@@ -1,5 +1,9 @@
 # Roadmap
 
+## 29/11 — PDF e menu Documenti e fatture
+- [x] PDF del singolo documento richiesto al click a Trevi Incassi dopo controllo del codice cliente e del documento non annullato; messaggi 404/429/503 e link firmato mai salvato o loggato. Estratto PDF ancora disattivato.
+- [x] «Documenti e saldo» rimosso dalle voci Acquisti, rotta e codice conservati; 22 test superati, build OK e menu mobile verificato. Apertura PDF reale non eseguita senza un documento contabile di prova.
+
 ## 28/11 — Anteprima Documenti e saldo clienti
 - [x] Correzione destinatario: mockup per il cliente con i propri documenti, saldo da pagare per fornitore e scaduti, senza registrazione incassi.
 - [x] Voce spostata nel menu Acquisti, disponibile anche a chi non vende.

@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { getMyContabilita } from "@/lib/contab-documents.functions";
+import { getContabDocumentPdf, getMyContabilita } from "@/lib/contab-documents.functions";
 import {
   byDestination, customerTotal, docStatus, inPeriod, isInvoice, isOpen, isSummaryInvoice, paymentsFor, shortDate,
   type ContabDoc, type Period,
@@ -30,9 +30,43 @@ function Updating() {
   return <Card><CardContent className="p-4 text-sm text-muted-foreground">Dati in aggiornamento</CardContent></Card>;
 }
 
-function PdfButton({ label = "Scarica PDF" }: { label?: string }) {
-  // Il link firmato verrà chiesto a Trevi Incassi al click, solo dopo conferma dell'indirizzo.
-  return <Button variant="outline" className="w-full" disabled><FileDown className="mr-2 h-4 w-4" />{label} — PDF non ancora disponibile</Button>;
+function DocumentPdfButton({ documentoId }: { documentoId: string }) {
+  const requestPdf = useServerFn(getContabDocumentPdf);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const openPdf = async () => {
+    setPending(true);
+    setError(null);
+    const popup = window.open("", "_blank");
+    if (popup) popup.opener = null;
+    try {
+      const result = await requestPdf({ data: { documentoId } });
+      if (!result.ok) {
+        popup?.close();
+        setError(result.message);
+        return;
+      }
+      if (popup) popup.location.replace(result.url);
+      else window.location.assign(result.url);
+    } catch {
+      popup?.close();
+      setError("Riprova tra poco");
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return <div className="space-y-2">
+    <Button variant="outline" className="w-full" disabled={pending} onClick={() => void openPdf()}>
+      <FileDown className="mr-2 h-4 w-4" />{pending ? "Apertura PDF…" : "Scarica PDF"}
+    </Button>
+    {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+  </div>;
+}
+
+function ExtractPdfButton() {
+  return <Button variant="outline" className="w-full" disabled><FileDown className="mr-2 h-4 w-4" />Scarica estratto PDF — Estratto PDF non ancora disponibile</Button>;
 }
 
 export function ContabDocumentsPage({ view, go }: { view: ContabView; go: (v: ContabView) => void }) {
@@ -76,7 +110,7 @@ export function ContabDocumentsPage({ view, go }: { view: ContabView; go: (v: Co
           ))}
         </CardContent></Card>
         {d.fattura ? <Card><CardContent className="p-4 text-sm"><p className="font-medium">Fattura collegata</p><p>Fatt. {d.fattura.numero} del {shortDate(d.fattura.data)}</p></CardContent></Card> : null}
-        <PdfButton />
+        <DocumentPdfButton documentoId={d.documento_id} />
       </div>
     );
   }
@@ -99,7 +133,7 @@ export function ContabDocumentsPage({ view, go }: { view: ContabView; go: (v: Co
           <p className="text-xs opacity-80">Totale cliente</p>
           <p className="text-2xl font-semibold">{total === null ? "Dati in aggiornamento" : euro(total)}</p>
         </CardContent></Card>
-        <PdfButton label="Scarica estratto PDF" />
+        <ExtractPdfButton />
       </div>
     );
   }

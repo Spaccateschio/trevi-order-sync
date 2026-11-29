@@ -12,8 +12,13 @@ describe("pagine per profilo aziendale", () => {
     const item = NAV_ITEMS.find((entry) => entry.key === "acquisti.documenti-saldo");
     assert.ok(item);
     assert.equal(item.capability, "buys");
-    assert.equal(item.dashboard, "acquisti");
+    assert.equal(item.menu, false);
+    assert.equal(item.dashboard, null);
     assert.equal(item.to, "/acquisti/documenti-saldo");
+    const nuova = NAV_ITEMS.find((entry) => entry.key === "acquisti.documenti-fatture");
+    assert.ok(nuova);
+    assert.equal(nuova.menu, true);
+    assert.equal(nuova.dashboard, "acquisti");
   });
   test("chi non vende non apre Vendite, Preparazione, Consegne e Danea", () => {
     for (const p of ["/vendite", "/vendite/clienti", "/vendite/ordini-clienti", "/vendite/prodotti", "/operativo", "/consegne", "/danea"]) {
