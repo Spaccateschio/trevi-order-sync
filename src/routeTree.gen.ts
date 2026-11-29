@@ -39,6 +39,7 @@ import { Route as PiattaformaTeamRouteImport } from './routes/piattaforma.team'
 import { Route as PiattaformaUtentiRouteImport } from './routes/piattaforma.utenti'
 import { Route as AuthenticatedAcquistiIndexRouteImport } from './routes/_authenticated/acquisti.index'
 import { Route as AuthenticatedAcquistiAcquistoDirettoAnteprimaRouteImport } from './routes/_authenticated/acquisti.acquisto-diretto-anteprima'
+import { Route as AuthenticatedAcquistiDocumentiFattureRouteImport } from './routes/_authenticated/acquisti.documenti-fatture'
 import { Route as AuthenticatedAcquistiDocumentiSaldoRouteImport } from './routes/_authenticated/acquisti.documenti-saldo'
 import { Route as AuthenticatedAcquistiFornitoriRouteImport } from './routes/_authenticated/acquisti.fornitori'
 import { Route as AuthenticatedAcquistiInventarioRouteImport } from './routes/_authenticated/acquisti.inventario'
@@ -220,6 +221,12 @@ const AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute =
     path: '/acquisti/acquisto-diretto-anteprima',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAcquistiDocumentiFattureRoute =
+  AuthenticatedAcquistiDocumentiFattureRouteImport.update({
+    id: '/acquisti/documenti-fatture',
+    path: '/acquisti/documenti-fatture',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAcquistiDocumentiSaldoRoute =
   AuthenticatedAcquistiDocumentiSaldoRouteImport.update({
     id: '/acquisti/documenti-saldo',
@@ -398,6 +405,7 @@ export interface FileRoutesByFullPath {
   '/piattaforma/utenti': typeof PiattaformaUtentiRoute
   '/piattaforma/': typeof PiattaformaIndexRoute
   '/acquisti/acquisto-diretto-anteprima': typeof AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute
+  '/acquisti/documenti-fatture': typeof AuthenticatedAcquistiDocumentiFattureRoute
   '/acquisti/documenti-saldo': typeof AuthenticatedAcquistiDocumentiSaldoRoute
   '/acquisti/fornitori': typeof AuthenticatedAcquistiFornitoriRoute
   '/acquisti/inventario': typeof AuthenticatedAcquistiInventarioRoute
@@ -453,6 +461,7 @@ export interface FileRoutesByTo {
   '/piattaforma/utenti': typeof PiattaformaUtentiRoute
   '/piattaforma': typeof PiattaformaIndexRoute
   '/acquisti/acquisto-diretto-anteprima': typeof AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute
+  '/acquisti/documenti-fatture': typeof AuthenticatedAcquistiDocumentiFattureRoute
   '/acquisti/documenti-saldo': typeof AuthenticatedAcquistiDocumentiSaldoRoute
   '/acquisti/fornitori': typeof AuthenticatedAcquistiFornitoriRoute
   '/acquisti/inventario': typeof AuthenticatedAcquistiInventarioRoute
@@ -511,6 +520,7 @@ export interface FileRoutesById {
   '/piattaforma/utenti': typeof PiattaformaUtentiRoute
   '/piattaforma/': typeof PiattaformaIndexRoute
   '/_authenticated/acquisti/acquisto-diretto-anteprima': typeof AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute
+  '/_authenticated/acquisti/documenti-fatture': typeof AuthenticatedAcquistiDocumentiFattureRoute
   '/_authenticated/acquisti/documenti-saldo': typeof AuthenticatedAcquistiDocumentiSaldoRoute
   '/_authenticated/acquisti/fornitori': typeof AuthenticatedAcquistiFornitoriRoute
   '/_authenticated/acquisti/inventario': typeof AuthenticatedAcquistiInventarioRoute
@@ -569,6 +579,7 @@ export interface FileRouteTypes {
     | '/piattaforma/utenti'
     | '/piattaforma/'
     | '/acquisti/acquisto-diretto-anteprima'
+    | '/acquisti/documenti-fatture'
     | '/acquisti/documenti-saldo'
     | '/acquisti/fornitori'
     | '/acquisti/inventario'
@@ -624,6 +635,7 @@ export interface FileRouteTypes {
     | '/piattaforma/utenti'
     | '/piattaforma'
     | '/acquisti/acquisto-diretto-anteprima'
+    | '/acquisti/documenti-fatture'
     | '/acquisti/documenti-saldo'
     | '/acquisti/fornitori'
     | '/acquisti/inventario'
@@ -681,6 +693,7 @@ export interface FileRouteTypes {
     | '/piattaforma/utenti'
     | '/piattaforma/'
     | '/_authenticated/acquisti/acquisto-diretto-anteprima'
+    | '/_authenticated/acquisti/documenti-fatture'
     | '/_authenticated/acquisti/documenti-saldo'
     | '/_authenticated/acquisti/fornitori'
     | '/_authenticated/acquisti/inventario'
@@ -936,6 +949,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAcquistiAcquistoDirettoAnteprimaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/acquisti/documenti-fatture': {
+      id: '/_authenticated/acquisti/documenti-fatture'
+      path: '/acquisti/documenti-fatture'
+      fullPath: '/acquisti/documenti-fatture'
+      preLoaderRoute: typeof AuthenticatedAcquistiDocumentiFattureRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/acquisti/documenti-saldo': {
       id: '/_authenticated/acquisti/documenti-saldo'
       path: '/acquisti/documenti-saldo'
@@ -1127,6 +1147,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOperativoRoute: typeof AuthenticatedOperativoRoute
   AuthenticatedVenditeRoute: typeof AuthenticatedVenditeRoute
   AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute: typeof AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute
+  AuthenticatedAcquistiDocumentiFattureRoute: typeof AuthenticatedAcquistiDocumentiFattureRoute
   AuthenticatedAcquistiDocumentiSaldoRoute: typeof AuthenticatedAcquistiDocumentiSaldoRoute
   AuthenticatedAcquistiFornitoriRoute: typeof AuthenticatedAcquistiFornitoriRoute
   AuthenticatedAcquistiInventarioRoute: typeof AuthenticatedAcquistiInventarioRoute
@@ -1164,6 +1185,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedVenditeRoute: AuthenticatedVenditeRoute,
   AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute:
     AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute,
+  AuthenticatedAcquistiDocumentiFattureRoute:
+    AuthenticatedAcquistiDocumentiFattureRoute,
   AuthenticatedAcquistiDocumentiSaldoRoute:
     AuthenticatedAcquistiDocumentiSaldoRoute,
   AuthenticatedAcquistiFornitoriRoute: AuthenticatedAcquistiFornitoriRoute,

@@ -44,6 +44,17 @@ export const Route = createFileRoute("/api/public/integrations/trevi-incassi/doc
 
         let raw: unknown;
         try { raw = await request.json(); } catch { return json({ error: "dati_non_validi", details: ["JSON non leggibile"] }, 400); }
+        // Evento contabile (ramo aggiuntivo): copia in sola lettura, il ramo DDT sotto resta invariato.
+        const { isContabilitaEvent, parseContabilita } = await import("@/lib/incassi/contabilita-schema");
+        if (isContabilitaEvent(raw)) {
+          const ev = parseContabilita(raw);
+          if (!ev.ok) return json({ error: "dati_non_validi", details: ev.details }, 400);
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data: outcome, error } = await supabaseAdmin.rpc("hub_contab_apply", { _seller: seller, _payload: ev.data as never });
+          if (error) { console.error("hub_contab_apply", error.message); return json({ error: "dati_non_validi", details: ["dati non applicabili"] }, 400); }
+          return json({ status: outcome }, 200);
+        }
+
         const parsed = Body.safeParse(raw);
         if (!parsed.success) return json({ error: "dati_non_validi", details: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`) }, 400);
         const b = parsed.data;

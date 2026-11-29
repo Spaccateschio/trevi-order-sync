@@ -883,6 +883,13 @@
       "when": 1795853400879,
       "tag": "0125_security_hardening_invites_archive_extra_items",
       "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "7",
+      "when": 1795939569382,
+      "tag": "0126_hub_contabilita_incassi",
+      "breakpoints": true
     }
   ]
 }

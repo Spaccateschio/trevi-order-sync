@@ -2439,6 +2439,174 @@ export type Database = {
           },
         ]
       }
+      hub_contab_documenti: {
+        Row: {
+          abbuono: number | null
+          anno: number | null
+          annullato: boolean
+          customer_code: string
+          data: string | null
+          destinazione: Json | null
+          documento_id: string
+          fattura: Json | null
+          importo_incasso: number | null
+          numero: string | null
+          pagato: number | null
+          residuo: number | null
+          rettifiche: number | null
+          scadenza: string | null
+          scadenza_stato: string | null
+          seller_company_id: string
+          sottotipo: string | null
+          stato_pagamento: string | null
+          tipo: string | null
+          totale: number | null
+          updated_at: string
+        }
+        Insert: {
+          abbuono?: number | null
+          anno?: number | null
+          annullato?: boolean
+          customer_code: string
+          data?: string | null
+          destinazione?: Json | null
+          documento_id: string
+          fattura?: Json | null
+          importo_incasso?: number | null
+          numero?: string | null
+          pagato?: number | null
+          residuo?: number | null
+          rettifiche?: number | null
+          scadenza?: string | null
+          scadenza_stato?: string | null
+          seller_company_id: string
+          sottotipo?: string | null
+          stato_pagamento?: string | null
+          tipo?: string | null
+          totale?: number | null
+          updated_at?: string
+        }
+        Update: {
+          abbuono?: number | null
+          anno?: number | null
+          annullato?: boolean
+          customer_code?: string
+          data?: string | null
+          destinazione?: Json | null
+          documento_id?: string
+          fattura?: Json | null
+          importo_incasso?: number | null
+          numero?: string | null
+          pagato?: number | null
+          residuo?: number | null
+          rettifiche?: number | null
+          scadenza?: string | null
+          scadenza_stato?: string | null
+          seller_company_id?: string
+          sottotipo?: string | null
+          stato_pagamento?: string | null
+          tipo?: string | null
+          totale?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      hub_contab_pagamenti: {
+        Row: {
+          customer_code: string
+          data: string | null
+          documento: Json | null
+          importo: number | null
+          luogo_id: string | null
+          metodo: string | null
+          pagamento_id: string
+          seller_company_id: string
+          updated_at: string
+        }
+        Insert: {
+          customer_code: string
+          data?: string | null
+          documento?: Json | null
+          importo?: number | null
+          luogo_id?: string | null
+          metodo?: string | null
+          pagamento_id: string
+          seller_company_id: string
+          updated_at?: string
+        }
+        Update: {
+          customer_code?: string
+          data?: string | null
+          documento?: Json | null
+          importo?: number | null
+          luogo_id?: string | null
+          metodo?: string | null
+          pagamento_id?: string
+          seller_company_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      hub_contab_saldi: {
+        Row: {
+          aggiornato_at: string | null
+          credito: number | null
+          customer_code: string
+          luogo_id: string | null
+          luogo_nome: string | null
+          saldo: number | null
+          saldo_id: string
+          seller_company_id: string
+          totale: boolean
+          updated_at: string
+        }
+        Insert: {
+          aggiornato_at?: string | null
+          credito?: number | null
+          customer_code: string
+          luogo_id?: string | null
+          luogo_nome?: string | null
+          saldo?: number | null
+          saldo_id: string
+          seller_company_id: string
+          totale?: boolean
+          updated_at?: string
+        }
+        Update: {
+          aggiornato_at?: string | null
+          credito?: number | null
+          customer_code?: string
+          luogo_id?: string | null
+          luogo_nome?: string | null
+          saldo?: number | null
+          saldo_id?: string
+          seller_company_id?: string
+          totale?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      hub_contab_versioni: {
+        Row: {
+          applied_at: string
+          customer_code: string
+          seller_company_id: string
+          versione: string
+        }
+        Insert: {
+          applied_at?: string
+          customer_code: string
+          seller_company_id: string
+          versione: string
+        }
+        Update: {
+          applied_at?: string
+          customer_code?: string
+          seller_company_id?: string
+          versione?: string
+        }
+        Relationships: []
+      }
       inventory_adjustments: {
         Row: {
           company_id: string
@@ -8317,6 +8485,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      hub_contab_apply: {
+        Args: { _payload: Json; _seller: string }
+        Returns: string
+      }
       incassi_find_orders: {
         Args: { _customer_code: string; _order_ref: string; _seller: string }
         Returns: {
@@ -8972,6 +9144,13 @@ export type Database = {
       mark_sell_request_notified: {
         Args: { _request_id: string; _target: string }
         Returns: undefined
+      }
+      my_contab_customer_codes: {
+        Args: never
+        Returns: {
+          code: string
+          seller_company_id: string
+        }[]
       }
       next_document_number: {
         Args: { _company_id: string; _prefix: string }

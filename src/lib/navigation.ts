@@ -17,6 +17,7 @@ import {
   UserRound,
   UsersRound,
   Wallet,
+  FileText,
   type LucideIcon,
 } from "lucide-react";
 
@@ -35,6 +36,7 @@ export type ModuleKey =
   | "acquisti.prodotti"
   | "acquisti.catalogo"
   | "acquisti.documenti-saldo"
+  | "acquisti.documenti-fatture"
   | "vendite"
   | "vendite.ordini-clienti"
   | "vendite.clienti"
@@ -82,6 +84,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "vendite.ordini-clienti", group: "vendite", to: "/vendite/ordini-clienti", label: "Ordini clienti", short: "Ordini", description: "Ordini ricevuti dai clienti B2B, con prodotti e consegna richiesta.", icon: ShoppingCart, capability: "sells", menu: true, dashboard: "vendite" },
   { key: "vendite.clienti", group: "vendite", to: "/vendite/clienti", label: "Clienti", short: "Clienti", description: "Gestisci clienti, destinazioni e collegamenti.", icon: UsersRound, capability: "sells", menu: true, dashboard: "vendite" },
   { key: "acquisti.documenti-saldo", group: "acquisti", to: "/acquisti/documenti-saldo", label: "Documenti e saldo", short: "Saldo", description: "I tuoi documenti e il saldo da pagare ai fornitori.", icon: Wallet, capability: "buys", menu: true, dashboard: "acquisti" },
+  { key: "acquisti.documenti-fatture", group: "acquisti", to: "/acquisti/documenti-fatture", label: "Documenti e fatture", short: "Fatture", description: "Documenti, fatture, pagamenti e saldo con il fornitore.", icon: FileText, capability: "buys", menu: true, dashboard: "acquisti" },
   { key: "vendite.prodotti", group: "vendite", to: "/vendite/prodotti", label: "Prodotti", short: "Prodotti", description: "Consulta catalogo, listini e unità di vendita.", icon: Package, capability: "sells", menu: true, dashboard: "vendite" },
   { key: "vendite.preparazione", group: "vendite", to: "/operativo", label: "Preparazione", short: "Preparazione", description: "Area operativa di preparazione ordini.", icon: ClipboardList, capability: "sells", roles: ["amministratore", "operatore"], menu: true, dashboard: "vendite" },
   { key: "vendite.consegne", group: "vendite", to: "/consegne", label: "Consegne", short: "Consegne", description: "Consegne assegnate e relativi stati.", icon: Truck, capability: "sells", roles: ["amministratore", "trasportatore"], menu: true, dashboard: "vendite" },
