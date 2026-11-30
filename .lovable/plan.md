@@ -1,57 +1,50 @@
-# Documenti e fatture (lettura da Trevi Incassi)
+# Richiesta documento non caricato — Documenti e fatture
 
 ## Risposte preliminari
 
-**1. Endpoint esistente**
-- File: `src/routes/api/public/integrations/trevi-incassi/documents.ts` (POST, `X-Incassi-Key` confrontata a tempo costante con `TREVI_INCASSI_KEY`; spento se `TREVI_INCASSI_ENABLED` ≠ `true`; venditore da `TREVI_INCASSI_SELLER_COMPANY_ID`).
-- Oggi **non distingue eventi**: c'è un solo schema Zod `.strict()` (external_id, doc_type ddt/preventivo, doc_number, doc_date, customer_code, notes, prepared_at, in_carico_at, consegna, lines). Tutto viene scritto con upsert su `supplier_delivery_documents` (chiave `source='trevi_incassi'` + `external_id`).
-- Nota: nel progetto **non esiste** nessuna tabella o integrazione `hub_documenti`; "Hub" corrisponde a questa app. L'integrazione da non toccare è questa sui DDT.
+1. Notifiche (campanella)
+   - Tabella `public.notifications` (id, company_id, type, title, body, link, entity_id uuid, created_at) + `public.notification_reads` (notification_id, user_id, read_at, dismissed_at). Migrazione `drizzle/migrations/0003_notifications_bell.sql`.
+   - Non esiste una funzione generica: ogni funzione DB fa `INSERT INTO public.notifications(company_id, type, ...)` (es. `notify_purchase_order_event`, `create_phone_order_from_document` in 0124).
+   - Recapito: per azienda, non per persona. Policy SELECT `is_company_member(company_id)`: ogni membro attivo dell'azienda la vede; lettura per utente in `notification_reads`. UI: `src/components/notification-bell.tsx` (realtime su `notifications`).
+   - Preferenze per tipo: non esistono.
+   - Notificare tutti i membri attivi di Trevi = una riga con `company_id = seller_company_id`. Nessun sistema nuovo.
+2. Fornitore del documento: `hub_contab_documenti.seller_company_id` (PK `seller_company_id, documento_id`), scritto dal ricevitore con `TREVI_INCASSI_SELLER_COMPANY_ID`.
 
-**2. Cliente ↔ codice Danea e pagina attuale**
-- Collegamento: `customer_records.internal_reference` (scheda cliente del venditore) = `customer_code` del DDT, confrontati senza maiuscole/spazi nella funzione DB `incassi_find_orders` → `supplier_customer_relations.customer_record_id` → `purchase_orders.company_id` (azienda acquirente). Il risultato si salva in `supplier_delivery_documents.buyer_company_id`.
-- Pagina attuale: rotta `src/routes/_authenticated/acquisti.documenti-saldo.tsx` → `src/components/purchase-documents/customer-documents-page.tsx`, dati da `src/lib/customer-documents.functions.ts` (legge `supplier_delivery_documents` per `buyer_company_id`, controllo `is_company_member`; saldo tentato da `TREVI_INCASSI_SALDI_URL`, oggi non configurato).
-- Conteggio (sola lettura): 199 schede cliente su 199 hanno `internal_reference` valorizzato; 8 sono legate a una relazione attiva con un'azienda acquirente in app; 0 codici puntano a più aziende acquirenti.
-- Rischio: il legame cliente→codice oggi passa da un ordine collegato. Per la nuova pagina serve un legame diretto azienda acquirente → `customer_code` che non dipenda dagli ordini.
+## Comportamento
 
-## Ricevitore (stesso endpoint, stessa chiave)
-- In `documents.ts`: se il corpo ha `evento: "contabilita_cliente"` si usa il nuovo schema strict; altrimenti resta identico il ramo DDT attuale (nessun cambiamento di comportamento).
-- Validazione completa: campi mancanti o non previsti → 400. Con `sostituzione=false` sono ammessi solo chiave + campi cambiati, ma comunque solo nomi previsti.
-- `versione` è un hash md5 dello stato completo: se è UGUALE a quella già applicata per il customer_code → 200 senza modifiche; se è diversa si applica (nessun confronto maggiore/minore).
-- `sostituzione=false`: solo upsert dei campi cambiati per chiave (`documento_id/pagamento_id/saldo_id`), nessuna cancellazione, così eventi ripetuti o in ritardo non tolgono dati.
-- `sostituzione=true`: unico caso che cancella le righe del customer_code mancanti negli elenchi, poi upsert delle altre.
-- Tutto in una sola transazione DB (funzione SECURITY DEFINER, EXECUTE solo service_role) protetta da `pg_advisory_xact_lock` per customer_code, anche se Incassi serializza già gli invii. Nessuno stato a metà: in caso di errore RAISE EXCEPTION e nulla viene scritto.
-- La versione viene scritta in `hub_contab_versioni` nella stessa transazione, come ultima operazione: risulta salvata solo se il commit riesce.
-- Nessuna risposta verso Incassi oltre 200/400/401/503.
+- PDF 404 nel dettaglio → «Documento non ancora caricato» + pulsante «Richiedi il documento» (gli altri errori restano invariati).
+- Se esiste già una richiesta aperta → «Richiesta già inviata il gg/mm», senza pulsante.
+- Click → richiesta creata, notifica a Trevi: «Il cliente <nome> chiede il documento <DDT|Fattura> n. <numero> del <gg/mm/aaaa>», link alla pagina del fornitore.
+- Limite: massimo 10 richieste per utente al giorno (oltre: «Hai raggiunto il limite di richieste per oggi»).
+- Fornitore: sezione «Documenti richiesti» in cima a Vendite → Clienti (`/vendite/clienti`), elenco aperte con cliente, documento, data e pulsante «Segna evasa». Nessun menu nuovo.
+- Chiusura automatica: quando il link PDF di quel documento risponde 200 (cliente o fornitore che lo apre), la richiesta aperta passa a «evasa».
+- Il cliente vede solo le proprie richieste; nessun dato interno.
 
-## Tabelle nuove (solo copia)
-- `hub_contab_documenti`, `hub_contab_pagamenti`, `hub_contab_saldi` con i campi del contratto, `customer_code`, `seller_company_id`, `updated_at`.
-- `hub_contab_versioni` (customer_code, ultima versione).
-- Collegamento cliente: funzione `my_contab_customer_codes()` che ricava i codici dell'utente autenticato da `customer_records.internal_reference` solo con relazione `supplier_customer_relations` attiva e utente membro attivo dell'azienda acquirente. Un codice con più aziende acquirenti viene escluso; codice mancante o escluso → nessun dato e messaggio «Dati in aggiornamento».
-- RLS: SELECT solo se `customer_code` ∈ `my_contab_customer_codes()`; nessun INSERT/UPDATE/DELETE per authenticated; scrittura solo service_role.
-- Documenti con `annullato=true` non vengono mai mostrati al cliente (filtro nella lettura e nella policy). Un pagamento rimosso da una sostituzione completa viene cancellato dalla copia e non compare più.
-- Le colonne interne (trasportatore, giro, chi ha incassato) non esistono proprio: il contratto non le prevede e verrebbero rifiutate.
+## Dettagli tecnici
 
-## PDF
-- Funzione server: verifica che il documento appartenga ai codici dell'utente, poi chiede a Incassi un link firmato breve con `X-Incassi-Key` e lo apre. Il percorso del file non arriva mai al browser.
-- URL esatto: lo chiedo a te dal codice di Incassi **dopo il tuo ok**; fino ad allora il pulsante mostra «PDF non ancora disponibile».
+Migrazione additiva:
+- `hub_contab_doc_requests`: id, seller_company_id, documento_id text, customer_code, requested_by uuid, requester_company_id uuid, stato text check (aperta|evasa), created_at, closed_at, closed_by. Indice unico parziale `(seller_company_id, documento_id) WHERE stato='aperta'`.
+- GRANT SELECT authenticated, ALL service_role; RLS SELECT: membro del fornitore (`is_company_member(seller_company_id)`) oppure `(seller_company_id, lower(btrim(customer_code))) IN my_contab_customer_codes()`. Nessun INSERT/UPDATE diretto.
+- RPC SECURITY DEFINER (search_path public), con `auth.uid()`:
+  - `request_contab_document(_documento_id text)`: verifica documento visibile al chiamante tramite `my_contab_customer_codes()` e non annullato (altrimenti RAISE), lock advisory per documento, se aperta esiste restituisce quella (`gia_inviata=true`), controllo limite giornaliero, insert + insert notifica `type='richiesta_documento'`, `entity_id=richiesta.id`.
+  - `close_contab_document_request(_id uuid)`: solo membro attivo del fornitore; aperta→evasa.
+  - `auto_close_contab_document_request(_seller uuid, _documento_id text)`: EXECUTE solo service_role, chiamata dal server dopo un 200 del PDF.
+- Nota regola workspace «company_id = get_user_company_id()»: qui la visibilità è per customer_code/fornitore come le tabelle `hub_contab_*`; la segnalo come scostamento voluto.
 
-## Pagina (mobile 390 px, una sola freccia indietro)
-- Nuova rotta `Acquisti → Documenti e fatture`, accanto alla pagina attuale che resta invariata finché la nuova non funziona.
-- E «Documenti e fatture»: riquadro scuro saldo (saldi con `totale=true`) e documenti aperti; chip destinazione e periodo; storico; righe DDT con stato; barra in basso Documenti / Fatture / Pagamenti; riepilogative in sezione a parte; abbuoni come riga «Abbuono», rettifiche come «Nota di credito / rettifica».
-- F «Dettaglio documento» e G «Saldo e riscontri» come da design.
-- Senza dati: «Dati in aggiornamento», mai 0,00 €.
+File:
+- `src/lib/incassi/contabilita-pdf.ts`: nuovo esito `not_uploaded` per 404 (additivo) + test.
+- `src/lib/contab-documents.functions.ts`: `getDocumentPdfLink` chiama l'auto-chiusura su 200; nuovi serverFn `requestContabDocument`, `getMyDocumentRequest`, `listSellerDocumentRequests`, `closeDocumentRequest` (sessione utente, RPC).
+- `src/components/contab-documents/contab-documents-page.tsx`: stato «Documento non ancora caricato» / pulsante / «Richiesta già inviata il gg/mm».
+- Nuovo `src/components/contab-documents/seller-document-requests.tsx` inserito in `src/routes/_authenticated/vendite_.clienti.tsx` (solo aggiunta in alto).
+- `src/lib/AGENTS.md`: regola richieste documento.
 
-## Test
-- Test puri: validazione (manca/extra → 400), sostituzione completa vs differenze, idempotenza su versione uguale, differenze senza cancellazioni, annullati nascosti, calcolo stati e testi delle righe.
-- Collaudo solo con 3 EMME ROMA SRL e dati di prova, nessuna scrittura su aziende reali.
-
-## File toccati
-- `src/routes/api/public/integrations/trevi-incassi/documents.ts` (solo ramo aggiuntivo)
-- nuovi: `src/lib/incassi/contabilita-schema.ts`, `src/lib/incassi/contabilita-apply.ts` (+ test), `src/lib/contab-documents.functions.ts`, `src/components/contab-documents/*`, `src/routes/_authenticated/acquisti.documenti-fatture*.tsx`
-- `src/lib/navigation.ts` (nuova voce), migrazione con tabelle/RLS/funzioni, `src/lib/AGENTS.md`
+Test (vitest + verifiche DB con rollback, solo 3 EMME / dati di prova):
+- doppia richiesta → seconda restituisce la stessa, una sola riga e una sola notifica;
+- documento non suo → rifiutata;
+- notifica solo con company_id del fornitore, il cliente non la legge;
+- 200 del PDF → richiesta evasa; 404 → esito `not_uploaded`.
 
 ## Rischi
-- Codice cliente su più aziende acquirenti o assente in `internal_reference`: l'utente non vede nulla (sicuro ma da verificare con Trevi).
-- Toccare l'endpoint DDT: mitigato con ramo separato e test che il vecchio corpo resta valido.
-- Differenze arrivate in ritardo dopo una sostituzione completa possono riportare un valore vecchio finché non arriva il prossimo stato completo (non cancellano mai nulla).
-- URL PDF da confermare in Incassi.
+- La chiusura automatica avviene solo quando qualcuno richiede il PDF: se nessuno lo riapre, la richiesta resta aperta finché il fornitore non la segna evasa.
+- La notifica va a tutta l'azienda fornitrice (nessuna preferenza per tipo).
+- Collaudo end-to-end richiede un documento di prova di 3 EMME senza file in Incassi.
