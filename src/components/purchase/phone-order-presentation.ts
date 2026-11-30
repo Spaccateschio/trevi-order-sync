@@ -27,7 +27,7 @@ export function phoneOrderTimeline(f: PhoneOrderTimelineFacts): OrderTimeline {
   return { steps, currentLabel, currentColor, contested: Boolean(f.contested), notDelivered: Boolean(f.not_delivered) && !f.delivered_at };
 }
 
-export type PhoneDocLine = { description: string | null; qty: number | null; um: string | null; price: number | null; total: number | null };
+export type PhoneDocLine = { description: string | null; customerProductCode: string | null; qty: number | null; um: string | null; price: number | null; total: number | null };
 export type PhoneOrderDocument = { order_id: string; doc_number: string | null; doc_date: string | null; prepared_at: string | null; confirmed_at: string | null; lines: PhoneDocLine[] };
 
 const num = (v: unknown): number | null => {
@@ -42,7 +42,7 @@ export function phoneDocLines(raw: unknown): PhoneDocLine[] {
   if (!Array.isArray(raw)) return [];
   return raw.map((r) => {
     const o = (r ?? {}) as Record<string, unknown>;
-    return { description: txt(o["description"]), qty: num(o["qty"]), um: txt(o["um"]), price: num(o["price"]), total: num(o["total"]) };
+    return { description: txt(o["description"]), customerProductCode: txt(o["customer_product_code"]), qty: num(o["qty"]), um: txt(o["um"]), price: num(o["price"]), total: num(o["total"]) };
   });
 }
 
@@ -50,6 +50,11 @@ export function phoneDocLines(raw: unknown): PhoneDocLine[] {
 export function phoneDocTotal(lines: PhoneDocLine[]): number | null {
   if (!lines.length || lines.some((l) => l.total == null)) return null;
   return Math.round(lines.reduce((s, l) => s + (l.total ?? 0), 0) * 100) / 100;
+}
+
+/** La nota tecnica creata da create_phone_order_from_document non è una nota scritta dal cliente. */
+export function isAutomaticPhoneOrderNote(note: string | null | undefined): boolean {
+  return /^Ordine telefonico · DDT(?:\s|$)/.test(note?.trim() ?? "");
 }
 
 export function phoneOrderHeading(d: Pick<PhoneOrderDocument, "doc_number" | "doc_date">): string {

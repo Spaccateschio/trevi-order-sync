@@ -352,7 +352,7 @@ export function PurchaseOrderDetail({
         <p>Caricato in magazzino: {qty(order.received_total)}</p>
       </div> : null}
 
-      <section className="space-y-2">
+      {!phoneDoc ? <section className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">
             Righe ordinate ({visibleItems.length}{itemFilter ? ` di ${items.length}` : ""}) {draft ? "" : "(congelate all'invio)"}
@@ -436,7 +436,7 @@ export function PurchaseOrderDetail({
             </tbody>
           </table>
         </div>
-      </section>
+      </section> : null}
 
       {details && relationQuery.data === true ? (
         <PriceInfoNotice

@@ -1,5 +1,10 @@
 # Roadmap
 
+## 30/11 — Codici cliente nel blocco DDT telefonico
+- [x] Con phoneDoc nascoste le righe d'ordine duplicate e la sola nota automatica; codice cliente da purchase_order_items.product_code con abbinamento univoco sul codice fornitore DDT. Annulla ordine invariato.
+- [x] Migrazione 0129 in sola lettura, 48 test superati e build OK; abbinamenti reali DDT 16848 verificati senza scritture sugli ordini.
+- [ ] Verifica visiva con un account autorizzato su un ordine telefonico: la sessione 3 EMME disponibile non ha questi ordini.
+
 ## 30/11 — Prelievo DDT senza ordine da Trevi Incassi
 - [x] Pulsante e sei periodi nel riquadro «DDT da abbinare», procedura di salvataggio condivisa con il push, soli clienti con relazione attiva e nessun aggiornamento dei documenti esistenti.
 - [x] 80 test Vitest + 9 test Bun superati; eliminati i 71 DDT automatici non abbinati. Prelievo reale «Oggi»: 38 trovati, 3 nuovi, 35 clienti non collegati; seconda prova: 0 nuovi, 3 già presenti. ALDER 16840 presente.

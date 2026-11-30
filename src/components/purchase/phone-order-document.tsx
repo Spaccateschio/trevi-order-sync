@@ -27,6 +27,7 @@ export function PhoneOrderDocumentBlock({ doc }: { doc: PhoneOrderDocument }) {
       {doc.lines.map((l, i) => <li key={i} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 px-3 py-2 text-sm">
         <div className="min-w-0">
           {l.description ? <p className="break-words font-medium">{l.description}</p> : null}
+          {l.customerProductCode ? <p className="text-xs text-muted-foreground">Cod. {l.customerProductCode}</p> : null}
           <p className="text-xs text-muted-foreground">
             {l.qty != null ? `${qtyFmt.format(l.qty)}${l.um ? ` ${l.um}` : ""}` : null}
             {l.price != null ? `${l.qty != null ? " · " : ""}${eur.format(l.price)}${l.um ? `/${l.um}` : ""}` : null}

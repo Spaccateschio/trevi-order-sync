@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { OrderTimelineBar } from "@/components/purchase/order-timeline-bar";
 import { PhoneOrderDocumentBlock, usePhoneOrderDocuments } from "@/components/purchase/phone-order-document";
+import { isAutomaticPhoneOrderNote } from "@/components/purchase/phone-order-presentation";
 import { orderPriceNote } from "@/lib/purchase";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -311,6 +312,7 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
       {orders.map((o) => {
         const items = itemsByOrder.get(o.id) ?? [];
         const expanded = open === o.id;
+        const phoneDoc = phoneDocs.data?.get(o.id) ?? null;
         return (
           <Card key={o.id}>
             <button
@@ -359,7 +361,7 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
             </button>
             {expanded ? (
               <CardContent className="space-y-3 border-t pt-3">
-                {phoneDocs.data?.get(o.id) ? <><OrderTimelineBar timeline={sellerOrderTimeline(facts(o))} /><PhoneOrderDocumentBlock doc={phoneDocs.data.get(o.id)!} /></> : null}
+                {phoneDoc ? <><OrderTimelineBar timeline={sellerOrderTimeline(facts(o))} /><PhoneOrderDocumentBlock doc={phoneDoc} /></> : null}
                 {(extrasQuery.data?.reqs ?? []).filter((r) => r.order_id === o.id).map((r) => (
                   <div key={r.id} className="space-y-2 rounded-md border border-warning bg-warning/10 p-3 text-sm">
                     <p className="font-medium">Il cliente chiede una modifica</p>
@@ -387,13 +389,13 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
                     {o.delivery_address_text ? <p className="text-muted-foreground">{o.delivery_address_text}</p> : null}
                   </div>
                 ) : null}
-                {o.notes ? (
+                {o.notes && (!phoneDoc || !isAutomaticPhoneOrderNote(o.notes)) ? (
                   <div className="text-sm">
                     <p className="font-medium">Note del cliente</p>
                     <p className="text-muted-foreground">{o.notes}</p>
                   </div>
                 ) : null}
-                <div className="space-y-1">
+                {!phoneDoc ? <div className="space-y-1">
                   <p className="text-sm font-medium">Prodotti ordinati</p>
                   {items.length === 0 ? (
                     <p className="text-sm text-muted-foreground">Nessuna riga disponibile.</p>
@@ -445,7 +447,7 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
                       {r.label} {r.old_value ? `(${r.old_value})` : ""} — tolto dal cliente
                     </p>
                   ))}
-                </div>
+                </div> : null}
                 {o.status === "inviato" ? (
                   <Button size="sm" variant="destructive" onClick={() => setCancelling(o)}>
                     <Trash2 className="mr-1 h-4 w-4" /> Annulla ordine
