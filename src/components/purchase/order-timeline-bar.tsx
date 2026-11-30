@@ -8,7 +8,7 @@ export function OrderTimelineBar({ timeline }: { timeline: OrderTimeline }) {
     <p className="text-sm">A che punto è: <span className="font-semibold">{timeline.currentLabel}</span>
       {timeline.notDelivered ? <span className="ml-2 rounded-full bg-destructive px-2 py-0.5 text-xs font-semibold text-destructive-foreground">Non consegnato</span> : null}
       {timeline.contested ? <span className="ml-2 rounded-full bg-destructive px-2 py-0.5 text-xs font-semibold text-destructive-foreground">Contestato</span> : null}</p>
-    <ol className="grid grid-cols-1 gap-2 sm:grid-cols-7">
+    <ol className={`grid grid-cols-1 gap-2 ${timeline.steps.length === 4 ? "sm:grid-cols-4" : "sm:grid-cols-7"}`}>
       {timeline.steps.map((s, i) => <li key={s.key} aria-current={s.current ? "step" : undefined}
         className={`flex items-center gap-2 rounded-md border p-2 text-xs sm:flex-col sm:items-start ${s.current ? "border-foreground bg-accent font-semibold" : "border-border"} ${s.reached ? "" : "text-muted-foreground"}`}>
         <span className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${s.color} ${s.reached ? "text-background" : "text-muted-foreground"}`}>{i + 1}</span>

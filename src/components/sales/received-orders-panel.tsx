@@ -7,6 +7,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Textarea } from "@/components/ui/textarea";
 
 import { supabase } from "@/integrations/supabase/client";
+import { OrderTimelineBar } from "@/components/purchase/order-timeline-bar";
+import { PhoneOrderDocumentBlock, usePhoneOrderDocuments } from "@/components/purchase/phone-order-document";
 import { orderPriceNote } from "@/lib/purchase";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -215,6 +217,7 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
       return new Map((data ?? []).map((d) => [d.order_id, d]));
     },
   });
+  const phoneDocs = usePhoneOrderDocuments(allOrders.filter((o) => o.phone_order).map((o) => o.id));
   const facts = (o: OrderRow) => ({ ...o, progress: progressQuery.data?.get(o.id) ?? null });
   const [filterChoice, setFilterChoice] = useState<SellerOrderFilter | null>(null);
   const filter = filterChoice ?? initialSellerFilter(allOrders.map(facts));
@@ -356,6 +359,7 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
             </button>
             {expanded ? (
               <CardContent className="space-y-3 border-t pt-3">
+                {phoneDocs.data?.get(o.id) ? <><OrderTimelineBar timeline={sellerOrderTimeline(facts(o))} /><PhoneOrderDocumentBlock doc={phoneDocs.data.get(o.id)!} /></> : null}
                 {(extrasQuery.data?.reqs ?? []).filter((r) => r.order_id === o.id).map((r) => (
                   <div key={r.id} className="space-y-2 rounded-md border border-warning bg-warning/10 p-3 text-sm">
                     <p className="font-medium">Il cliente chiede una modifica</p>

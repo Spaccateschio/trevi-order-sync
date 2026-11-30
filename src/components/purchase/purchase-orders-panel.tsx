@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { phoneOrderTimeline } from "./phone-order-presentation";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronDown, LayoutGrid, MoreHorizontal, Rows3, Copy, FilePlus2, MoreVertical, MessageSquare, Pencil, Phone, Send, Trash2, Truck } from "lucide-react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
@@ -222,7 +223,9 @@ export function PurchaseOrdersPanel({ companyId, initialFilter, onDetailChange }
   const isDead = (o: OrderOverviewRow) => o.status === "annullato" || (o.status === "bozza" && deadDrafts.has(o.order_id));
   // Presentazione: rango dello stato unico (orderTimeline) per scheda e ordinamento.
   const factsOf = (o: OrderOverviewRow) => timelineFacts.get(o.order_id) ?? { sent_at: null, seen_by_supplier_at: null, supplier_received_at: null, contested: false };
-  const ranked = orders.map((o) => { const t = orderTimeline({ status: o.status, ...factsOf(o) }); return { o, t, cancelled: isDead(o), rank: orderStageRank(o, t, isDead(o)) }; });
+  const isPhone = (o: OrderOverviewRow) => seenQuery.data?.find((r) => r.id === o.order_id)?.origin === "telefonico_ddt";
+  const timelineOf = (o: OrderOverviewRow, status: string) => isPhone(o) ? phoneOrderTimeline({ status, confirmed_at: o.created_at, ...factsOf(o) }) : orderTimeline({ status, ...factsOf(o) });
+  const ranked = orders.map((o) => { const t = timelineOf(o, o.status); return { o, t, cancelled: isDead(o), rank: orderStageRank(o, t, isDead(o)) }; });
   const filter: OrderListFilter = chosenFilter ?? (ordersQuery.isSuccess ? initialOrderFilter(ranked) : "in_arrivo");
   const viewMode = viewChoice ?? (isMobile ? "row" : "card");
   const multiDestination = (locationsQuery.data?.length ?? 0) > 1;
@@ -336,7 +339,7 @@ export function PurchaseOrdersPanel({ companyId, initialFilter, onDetailChange }
           const phone = phoneMap.get(order.order_id);
           const request = requestMap.get(order.order_id);
           const lines = (linesQuery.data ?? []).filter(l => l.order_id === order.order_id);
-          const stage = orderTimeline({ status: dead ? "annullato" : order.status, ...factsOf(order) });
+          const stage = timelineOf(order, dead ? "annullato" : order.status);
           const late = isLateOrder(order, today, dead, stage);
           const toggle = () => setExpanded((cur) => { const next = new Set(cur); if (next.has(order.order_id)) next.delete(order.order_id); else next.add(order.order_id); return next; });
           const ddtLabel = ddtArrivedLabel(ddtMap.get(order.order_id));
@@ -357,7 +360,7 @@ export function PurchaseOrdersPanel({ companyId, initialFilter, onDetailChange }
               <div className="min-w-0">
                 <p className="flex items-center gap-2 font-semibold"><span className="break-words">{order.supplier_name}</span></p>
                 <p className="flex flex-wrap items-center gap-2 text-sm font-medium">{order.number}{seenQuery.data?.find(r => r.id === order.order_id)?.origin === "telefonico_ddt" ? <Badge variant="outline">Ordine telefonico</Badge> : null}</p>
-                {(() => { const t = orderTimeline({ status: dead ? "annullato" : order.status, ...(timelineFacts.get(order.order_id) ?? { sent_at: null, seen_by_supplier_at: null, supplier_received_at: null, contested: false }) }); return <p className="mt-1 flex flex-wrap items-center gap-2 text-xs font-medium"><span className={`h-2.5 w-2.5 shrink-0 rounded-full ${t.currentColor}`} aria-hidden="true" /><span>{t.currentLabel}</span>{t.notDelivered && !dead ? <span className="inline-flex items-center gap-1 text-destructive"><span className="h-2.5 w-2.5 rounded-full bg-destructive" aria-hidden="true" />Non consegnato</span> : null}{t.contested && !dead ? <span className="inline-flex items-center gap-1 text-destructive"><span className="h-2.5 w-2.5 rounded-full bg-destructive" aria-hidden="true" />Contestato</span> : null}</p>; })()}
+                {(() => { const t = timelineOf(order, dead ? "annullato" : order.status); return <p className="mt-1 flex flex-wrap items-center gap-2 text-xs font-medium"><span className={`h-2.5 w-2.5 shrink-0 rounded-full ${t.currentColor}`} aria-hidden="true" /><span>{t.currentLabel}</span>{t.notDelivered && !dead ? <span className="inline-flex items-center gap-1 text-destructive"><span className="h-2.5 w-2.5 rounded-full bg-destructive" aria-hidden="true" />Non consegnato</span> : null}{t.contested && !dead ? <span className="inline-flex items-center gap-1 text-destructive"><span className="h-2.5 w-2.5 rounded-full bg-destructive" aria-hidden="true" />Contestato</span> : null}</p>; })()}
               </div>
               <div className="flex shrink-0 items-center">
               <DropdownMenu>

@@ -1,4 +1,5 @@
 import { compareOrderStage, orderStageRank, orderTimeline, type OrderTimeline } from '@/components/purchase/order-list-presentation';
+import { phoneOrderTimeline } from '@/components/purchase/phone-order-presentation';
 import { deliveryTimelineFacts } from '@/lib/incassi/incassi-link';
 
 export type SellerOrderFilter = 'da_lavorare' | 'in_consegna' | 'consegnati' | 'tutti';
@@ -9,10 +10,12 @@ export type SellerOrderFacts = {
   status: string; sent_at: string | null; seen_at: string | null; danea_exported_at: string | null;
   delivery_date: string | null; created_at: string; contested: boolean;
   progress?: Parameters<typeof deliveryTimelineFacts>[0];
+  phone_order?: boolean;
 };
 
 /** Same unified timeline as the customer side; Danea download stays a separate badge, never a state. */
 export function sellerOrderTimeline(o: SellerOrderFacts): OrderTimeline {
+  if (o.phone_order) return phoneOrderTimeline({ status: o.status, confirmed_at: o.created_at, contested: o.contested, ...deliveryTimelineFacts(o.progress) });
   return orderTimeline({ status: o.status, sent_at: o.sent_at, seen_by_supplier_at: o.seen_at, supplier_received_at: o.danea_exported_at, contested: o.contested, ...deliveryTimelineFacts(o.progress) });
 }
 

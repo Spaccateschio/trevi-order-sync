@@ -1,4 +1,6 @@
 import { OrderTimelineBar } from "./order-timeline-bar";
+import { phoneOrderTimeline } from "./phone-order-presentation";
+import { PhoneOrderDocumentBlock, usePhoneOrderDocuments } from "./phone-order-document";
 import { orderTimeline } from "./order-list-presentation";
 import { deliveryTimelineFacts } from "@/lib/incassi/incassi-link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -122,6 +124,9 @@ export function PurchaseOrderDetail({
       return data ? { ...data, progress: prog?.[0] ?? null } : data;
     },
   });
+
+  const phoneDocsQuery = usePhoneOrderDocuments([order.order_id]);
+  const phoneDoc = phoneDocsQuery.data?.get(order.order_id) ?? null;
 
   const deliveriesQuery = useQuery({
     queryKey: ["order-deliveries", order.order_id],
@@ -301,7 +306,9 @@ export function PurchaseOrderDetail({
           <span className="text-sm text-muted-foreground">da {order.shopping_list_number}</span>
         ) : null}
       </div>
-      {!draft && progressQuery.data ? <OrderTimelineBar timeline={orderTimeline({ status: order.status, sent_at: progressQuery.data.sent_at, seen_by_supplier_at: progressQuery.data.seen_by_supplier_at, supplier_received_at: progressQuery.data.danea_exported_at, contested: (deliveriesQuery.data ?? []).some((d) => d.status === "in_contestazione"), ...deliveryTimelineFacts(progressQuery.data.progress) })} /> : null}
+      {phoneDoc ? <OrderTimelineBar timeline={phoneOrderTimeline({ status: order.status, confirmed_at: phoneDoc.confirmed_at, contested: (deliveriesQuery.data ?? []).some((d) => d.status === "in_contestazione"), ...deliveryTimelineFacts(progressQuery.data?.progress ?? null), prepared_at: deliveryTimelineFacts(progressQuery.data?.progress ?? null).prepared_at ?? phoneDoc.prepared_at })} /> : null}
+      {phoneDoc ? <PhoneOrderDocumentBlock doc={phoneDoc} /> : null}
+      {!phoneDoc && !draft && progressQuery.data ? <OrderTimelineBar timeline={orderTimeline({ status: order.status, sent_at: progressQuery.data.sent_at, seen_by_supplier_at: progressQuery.data.seen_by_supplier_at, supplier_received_at: progressQuery.data.danea_exported_at, contested: (deliveriesQuery.data ?? []).some((d) => d.status === "in_contestazione"), ...deliveryTimelineFacts(progressQuery.data.progress) })} /> : null}
 
       {!draft ? (
         <button type="button" onClick={() => setShowDetails((v) => !v)} aria-expanded={showDetails} className="flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground">

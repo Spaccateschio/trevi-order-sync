@@ -9331,6 +9331,17 @@ export type Database = {
         Args: { _link_id: string; _patch: Json }
         Returns: string
       }
+      phone_order_document: {
+        Args: { _order_ids: string[] }
+        Returns: {
+          confirmed_at: string
+          doc_date: string
+          doc_number: string
+          lines: Json
+          order_id: string
+          prepared_at: string
+        }[]
+      }
       platform_permission: { Args: { _section: string }; Returns: string }
       platform_sell_requests: {
         Args: never
