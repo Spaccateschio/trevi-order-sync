@@ -1,5 +1,10 @@
 # Roadmap
 
+## 30/11 — Prelievo DDT senza ordine da Trevi Incassi
+- [x] Pulsante e sei periodi nel riquadro «DDT da abbinare», procedura di salvataggio condivisa con il push, soli clienti con relazione attiva e nessun aggiornamento dei documenti esistenti.
+- [x] 80 test Vitest + 9 test Bun superati; eliminati i 71 DDT automatici non abbinati. Prelievo reale «Oggi»: 38 trovati, 3 nuovi, 35 clienti non collegati; seconda prova: 0 nuovi, 3 già presenti. ALDER 16840 presente.
+- [ ] Controllo visivo del riquadro con un accesso dell'azienda fornitrice: la sessione disponibile appartiene solo a 3 EMME e non può aprire Ordini clienti.
+
 ## 29/11 — PDF e menu Documenti e fatture
 - [x] PDF del singolo documento richiesto al click a Trevi Incassi dopo controllo del codice cliente e del documento non annullato; messaggi 404/429/503 e link firmato mai salvato o loggato. Estratto PDF ancora disattivato.
 - [x] «Documenti e saldo» rimosso dalle voci Acquisti, rotta e codice conservati; 22 test superati, build OK e menu mobile verificato. Apertura PDF reale non eseguita senza un documento contabile di prova.

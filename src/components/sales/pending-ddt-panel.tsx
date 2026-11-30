@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { canCreatePhoneOrder, ddtAmount, existingOrderWarning, lineReady, manualMatchesPayload, mapPendingDocs, unmatchedCount } from "./phone-order-ddt-logic";
+import { DdtImportControls } from "./ddt-import-controls";
 
 const eur = (n: number) => n.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
 const date = (d: string | null) => d ? new Date(d).toLocaleDateString("it-IT") : "—";
@@ -33,11 +34,11 @@ export function PendingDdtPanel({ companyId }: { companyId: string }) {
     onError: (e: Error) => toast.error(e.message),
   });
   const rows = mapPendingDocs(query.data, manual);
-  if (!rows.length) return null;
   return <Card className="mb-4 border-primary/50">
     <CardHeader className="pb-2"><CardTitle className="flex flex-wrap items-center gap-2 text-base"><FileText className="size-4" />DDT da abbinare ({rows.length})</CardTitle>
       <p className="text-xs text-muted-foreground">Documenti arrivati da Incassi senza numero d'ordine. Visibili solo a te, non al cliente.</p></CardHeader>
     <CardContent className="space-y-4">
+      <DdtImportControls />
       {rows.map(({ doc: d, candidates }) => { const warn = existingOrderWarning(d); const missing = unmatchedCount(d); return <section key={d.id} className="min-w-0 space-y-2 border-t border-border pt-3 first:border-t-0 first:pt-0">
         <div className="flex flex-wrap items-baseline justify-between gap-2"><div className="min-w-0"><p className="break-words font-semibold">{d.customerName ?? "Cliente non riconosciuto"} <span className="text-xs font-normal text-muted-foreground">cod. {d.customerCode ?? "—"}</span></p><p className="text-xs text-muted-foreground">DDT {d.docNumber} del {date(d.docDate)} · {d.lines.length} righe · {eur(ddtAmount(d))}</p></div>
           {missing ? <Badge variant="destructive">{missing} da abbinare</Badge> : <Badge variant="secondary">Righe abbinate</Badge>}</div>
