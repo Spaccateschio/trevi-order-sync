@@ -18,6 +18,7 @@ const Documento = z.object({
   fattura: z.object({ id, numero: z.string().max(60), anno: z.number().int(), data: day }).strict().nullable(),
   destinazione: z.object({ id, nome: z.string().max(200), indirizzo: z.string().max(400).nullable() }).strict().nullable(),
   annullato: z.boolean(),
+  ha_pdf: z.boolean().optional(),
 }).strict();
 
 const Pagamento = z.object({

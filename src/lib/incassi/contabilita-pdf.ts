@@ -3,6 +3,19 @@ import { z } from "zod";
 export const INCASSI_PDF_ENDPOINT = "https://trevi-incassi.lovable.app/api/public/hub/pdf";
 export const PDF_NOT_AVAILABLE = "PDF non disponibile per questo documento";
 export const PDF_RETRY = "Riprova tra poco";
+export const PDF_NOT_UPLOADED = "Documento non ancora caricato";
+
+/** 404 di Incassi = documento senza file: il cliente può chiederne il caricamento. */
+export function isPdfNotUploaded(status: number): boolean {
+  return status === 404;
+}
+
+/** ha_pdf: false → non caricato subito; true → Scarica PDF; null/assente → si prova il link. */
+export function pdfInitialState(haPdf: boolean | null | undefined): "missing" | "download" | "try" {
+  if (haPdf === false) return "missing";
+  if (haPdf === true) return "download";
+  return "try";
+}
 
 const incassiPdfResponseSchema = z.object({
   url: z.string().url().refine((value) => value.startsWith("https://"), "Il link deve usare HTTPS"),

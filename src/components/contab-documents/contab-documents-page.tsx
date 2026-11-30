@@ -1,12 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronRight, FileDown, FileText, Receipt, Wallet } from "lucide-react";
+import { ChevronRight, FileDown, FileText, Receipt, Send, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { getContabDocumentPdf, getMyContabilita } from "@/lib/contab-documents.functions";
+import { getContabDocumentPdf, getMyContabilita, getMyDocumentRequest, requestContabDocument } from "@/lib/contab-documents.functions";
+import { PDF_NOT_UPLOADED, pdfInitialState } from "@/lib/incassi/contabilita-pdf";
 import {
   byDestination, customerTotal, docStatus, inPeriod, isInvoice, isOpen, isSummaryInvoice, paymentsFor, shortDate,
   type ContabDoc, type Period,
@@ -30,10 +31,38 @@ function Updating() {
   return <Card><CardContent className="p-4 text-sm text-muted-foreground">Dati in aggiornamento</CardContent></Card>;
 }
 
-function DocumentPdfButton({ documentoId }: { documentoId: string }) {
+function RequestDocumentBox({ documentoId }: { documentoId: string }) {
+  const readRequest = useServerFn(getMyDocumentRequest);
+  const sendRequest = useServerFn(requestContabDocument);
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["my-doc-request", documentoId], queryFn: () => readRequest({ data: { documentoId } }) });
+  const m = useMutation({
+    mutationFn: () => sendRequest({ data: { documentoId } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["my-doc-request", documentoId] }),
+  });
+  const sentAt = q.data?.open ? q.data.createdAt : m.data?.ok ? m.data.createdAt : null;
+  return <Card><CardContent className="space-y-2 p-4">
+    <p className="font-medium">{PDF_NOT_UPLOADED}</p>
+    {sentAt ? <p className="text-sm text-muted-foreground">Richiesta già inviata il {dayMonth(sentAt)}</p>
+      : <Button className="w-full" disabled={q.isLoading || m.isPending} onClick={() => m.mutate()}>
+          <Send className="mr-2 h-4 w-4" />{m.isPending ? "Invio richiesta…" : "Richiedi il documento"}
+        </Button>}
+    {m.data && !m.data.ok ? <p role="alert" className="text-sm text-destructive">{m.data.message}</p> : null}
+    {m.isError ? <p role="alert" className="text-sm text-destructive">Riprova tra poco</p> : null}
+  </CardContent></Card>;
+}
+
+function dayMonth(iso: string) {
+  return new Date(iso).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", timeZone: "Europe/Rome" });
+}
+
+function DocumentPdfButton({ documentoId, haPdf }: { documentoId: string; haPdf?: boolean | null | undefined }) {
   const requestPdf = useServerFn(getContabDocumentPdf);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [missing, setMissing] = useState(pdfInitialState(haPdf) === "missing");
+
+  if (missing) return <RequestDocumentBox documentoId={documentoId} />;
 
   const openPdf = async () => {
     setPending(true);
@@ -44,7 +73,8 @@ function DocumentPdfButton({ documentoId }: { documentoId: string }) {
       const result = await requestPdf({ data: { documentoId } });
       if (!result.ok) {
         popup?.close();
-        setError(result.message);
+        if (result.notUploaded) setMissing(true);
+        else setError(result.message);
         return;
       }
       if (popup) popup.location.replace(result.url);
@@ -110,7 +140,7 @@ export function ContabDocumentsPage({ view, go }: { view: ContabView; go: (v: Co
           ))}
         </CardContent></Card>
         {d.fattura ? <Card><CardContent className="p-4 text-sm"><p className="font-medium">Fattura collegata</p><p>Fatt. {d.fattura.numero} del {shortDate(d.fattura.data)}</p></CardContent></Card> : null}
-        <DocumentPdfButton documentoId={d.documento_id} />
+        <DocumentPdfButton key={d.documento_id} documentoId={d.documento_id} haPdf={d.ha_pdf} />
       </div>
     );
   }

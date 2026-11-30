@@ -23,3 +23,9 @@ test("riconosce l'evento senza toccare i DDT", () => {
   expect(isContabilitaEvent(full)).toBe(true);
   expect(isContabilitaEvent({ external_id: "x", doc_type: "ddt" })).toBe(false);
 });
+test("ha_pdf assente accettato", () => expect(parseContabilita(full).ok).toBe(true));
+test("ha_pdf booleano accettato", () => expect(parseContabilita({ ...full, documenti: [{ ...doc, ha_pdf: true }] }).ok).toBe(true));
+test("ha_pdf non booleano rifiutato", () => {
+  expect(parseContabilita({ ...full, documenti: [{ ...doc, ha_pdf: "si" }] }).ok).toBe(false);
+  expect(parseContabilita({ ...full, sostituzione: false, documenti: [{ documento_id: "d1", ha_pdf: 1 }] }).ok).toBe(false);
+});

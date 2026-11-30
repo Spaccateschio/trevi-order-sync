@@ -2439,6 +2439,74 @@ export type Database = {
           },
         ]
       }
+      hub_contab_doc_notified: {
+        Row: {
+          company_id: string
+          documento_id: string
+          notified_at: string
+          seller_company_id: string
+        }
+        Insert: {
+          company_id: string
+          documento_id: string
+          notified_at?: string
+          seller_company_id: string
+        }
+        Update: {
+          company_id?: string
+          documento_id?: string
+          notified_at?: string
+          seller_company_id?: string
+        }
+        Relationships: []
+      }
+      hub_contab_doc_requests: {
+        Row: {
+          closed_at: string | null
+          closed_by: string | null
+          created_at: string
+          customer_code: string
+          documento_id: string
+          id: string
+          requested_by: string
+          requester_company_id: string
+          seller_company_id: string
+          stato: string
+        }
+        Insert: {
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          customer_code: string
+          documento_id: string
+          id?: string
+          requested_by: string
+          requester_company_id: string
+          seller_company_id: string
+          stato?: string
+        }
+        Update: {
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          customer_code?: string
+          documento_id?: string
+          id?: string
+          requested_by?: string
+          requester_company_id?: string
+          seller_company_id?: string
+          stato?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hub_contab_doc_requests_requester_company_id_fkey"
+            columns: ["requester_company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hub_contab_documenti: {
         Row: {
           abbuono: number | null
@@ -2449,6 +2517,7 @@ export type Database = {
           destinazione: Json | null
           documento_id: string
           fattura: Json | null
+          ha_pdf: boolean | null
           importo_incasso: number | null
           numero: string | null
           pagato: number | null
@@ -2472,6 +2541,7 @@ export type Database = {
           destinazione?: Json | null
           documento_id: string
           fattura?: Json | null
+          ha_pdf?: boolean | null
           importo_incasso?: number | null
           numero?: string | null
           pagato?: number | null
@@ -2495,6 +2565,7 @@ export type Database = {
           destinazione?: Json | null
           documento_id?: string
           fattura?: Json | null
+          ha_pdf?: boolean | null
           importo_incasso?: number | null
           numero?: string | null
           pagato?: number | null
@@ -7608,6 +7679,23 @@ export type Database = {
         Args: { _company_id: string; _unit_id: string }
         Returns: boolean
       }
+      _contab_code_buyers: {
+        Args: { _code: string; _seller: string }
+        Returns: string[]
+      }
+      _contab_doc_label: {
+        Args: {
+          _data: string
+          _numero: string
+          _sottotipo: string
+          _tipo: string
+        }
+        Returns: string
+      }
+      _contab_doc_uploaded: {
+        Args: { _doc: string; _seller: string }
+        Returns: undefined
+      }
       _danea_export_line_price: {
         Args: {
           _line_unit: string
@@ -7923,6 +8011,10 @@ export type Database = {
         }
         Returns: string
       }
+      auto_close_contab_document_request: {
+        Args: { _documento_id: string }
+        Returns: undefined
+      }
       available_buyers: {
         Args: never
         Returns: {
@@ -8012,6 +8104,10 @@ export type Database = {
           _purchase_unit_id?: string
         }
         Returns: Json
+      }
+      close_contab_document_request: {
+        Args: { _id: string }
+        Returns: undefined
       }
       close_general_inventory: {
         Args: {
@@ -8714,6 +8810,15 @@ export type Database = {
       link_supplier_record_to_relation: {
         Args: { _relation_id: string; _supplier_record_id: string }
         Returns: string
+      }
+      list_seller_document_requests: {
+        Args: never
+        Returns: {
+          created_at: string
+          customer_name: string
+          documento: string
+          id: string
+        }[]
       }
       manage_card_favorite: {
         Args: { _company_id: string; _favorite: boolean; _link_id: string }
@@ -9613,6 +9718,10 @@ export type Database = {
         Returns: Json
       }
       request_company_sell: { Args: { _company_id: string }; Returns: string }
+      request_contab_document: {
+        Args: { _documento_id: string }
+        Returns: Json
+      }
       request_order_change: {
         Args: { _note: string; _order_id: string }
         Returns: string

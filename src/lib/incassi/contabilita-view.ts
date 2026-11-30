@@ -5,6 +5,7 @@ export type ContabDoc = {
   stato_pagamento: string | null; scadenza: string | null;
   fattura: { id: string; numero: string; anno: number; data: string } | null;
   destinazione: { id: string; nome: string; indirizzo: string | null } | null;
+  ha_pdf?: boolean | null;
 };
 export type ContabPay = { pagamento_id: string; data: string | null; importo: number | null; metodo: string | null; documento: { id: string; tipo: string; numero: string; anno: number; data: string } | null };
 export type ContabSaldo = { saldo_id: string; luogo_id: string | null; luogo_nome: string | null; totale: boolean; saldo: number | null; credito: number | null; aggiornato_at: string | null };

@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { CustomerRecordsPanel } from "@/components/companies/customer-records-panel";
 import { ProposedUpdatesPanel } from "@/components/companies/proposed-updates-panel";
+import { SellerDocumentRequests } from "@/components/contab-documents/seller-document-requests";
 import { activeCompany, companySells, hasRole, useIdentity } from "@/hooks/use-identity";
 
 export const Route = createFileRoute("/_authenticated/vendite_/clienti")({
@@ -50,6 +51,7 @@ function Clienti() {
       description="La tua anagrafica commerciale: un cliente esiste qui anche se non usa Trevi Fruit."
     >
       <div className="space-y-6">
+        {company ? <SellerDocumentRequests /> : null}
         {company ? <ProposedUpdatesPanel companyId={company.companyId} isAdmin={isAdmin} /> : null}
         {company ? <CustomerRecordsPanel companyId={company.companyId} isAdmin={isAdmin} /> : null}
         {isLoading ? <p className="text-sm text-muted-foreground">Caricamento…</p> : null}
