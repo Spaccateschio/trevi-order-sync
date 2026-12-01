@@ -105,7 +105,7 @@ export function useInventoryFieldPreferences(gridKey: string) {
           user_id: userId,
           grid_key: gridKey,
           device_class: deviceClass,
-          columns: { visibility } as unknown as Json,
+          columns: { visibility } as unknown as NonNullable<Json>,
         },
         { onConflict: "user_id,grid_key,device_class" },
       )

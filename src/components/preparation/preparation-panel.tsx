@@ -51,7 +51,6 @@ import {
   preparationDaneaLabel,
   preparationMatchesSearch,
   preparationStatus,
-  preparationToday,
   splitPreparationOrders,
   type PreparationCommand,
   type PreparationLine,
@@ -191,8 +190,8 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
         </Button>
       </div>
     );
-  // Solo presentazione: gli ordini con consegna precedente a oggi restano nel filtro «Arretrati».
-  const { current, backlog } = splitPreparationOrders(orders, preparationToday());
+  // Solo presentazione: gli ordini già consegnati (DDT «consegnato») restano nel filtro «Arretrati».
+  const { current, backlog } = splitPreparationOrders(orders);
   const scope = showBacklog ? backlog : current;
   const visible = scope.filter(
     (o) =>
@@ -264,7 +263,7 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
               type="button"
               variant={showBacklog ? "default" : "outline"}
               aria-pressed={showBacklog}
-              title="Ordini con consegna precedente a oggi"
+              title="Ordini già consegnati secondo il DDT"
               onClick={() => setShowBacklog((value) => !value)}
             >
               Arretrati
@@ -356,7 +355,7 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
                 : current.length
                   ? "Nessun ordine con questi filtri."
                   : backlog.length
-                    ? "Nessun ordine da oggi in poi. Quelli con consegna già passata sono in «Arretrati»."
+                    ? "Nessun ordine da preparare. Quelli già consegnati sono in «Arretrati»."
                     : "Nessun ordine ricevuto da preparare."}
             </p>
           )}

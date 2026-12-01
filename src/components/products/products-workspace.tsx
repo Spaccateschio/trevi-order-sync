@@ -339,7 +339,7 @@ export function ProductsWorkspace({ gridKey: baseGridKey, view, prodottoParam, i
     const save = async () => {
       if (pendingSaveRef.current !== save) return;
       pendingSaveRef.current = null;
-      const { error } = await supabase.from("user_grid_preferences").upsert({ user_id: userId, grid_key: gridKey, device_class: deviceClass, columns: columns as Json, sort: sorting as unknown as Json }, { onConflict: "user_id,grid_key,device_class" });
+      const { error } = await supabase.from("user_grid_preferences").upsert({ user_id: userId, grid_key: gridKey, device_class: deviceClass, columns: columns as unknown as NonNullable<Json>, sort: sorting as unknown as NonNullable<Json> }, { onConflict: "user_id,grid_key,device_class" });
       if (error) toast.error("Impossibile salvare le preferenze della griglia");
     };
     pendingSaveRef.current = save;

@@ -1,0 +1,3 @@
+S1 ok stessa U.M.:      '6363bcff-a845-4c53-804d-ec57478e9a8f'::uuid, '69663b17-5acf-402b-9d88-3d6aaeef404c'::uuid, 'b9db9303-4b9d-4135-a8d5-94bfb6fa5758'::uuid, 'ok', 2, 2, 2, 2
+S2 pezzi + kg:          '367e2f75-0281-4c6d-b01b-62022405bcf7'::uuid, 'a8400f01-4654-4215-9c08-a7ce51939e41'::uuid, '3cc8c515-e1dc-4a87-a64d-e278eeff791d'::uuid, 'ok', 3, 3, 1.2, 1.2
+S3 parziale:            '6363bcff-a845-4c53-804d-ec57478e9a8f'::uuid, '69663b17-5acf-402b-9d88-3d6aaeef404c'::uuid, 'b9db9303-4b9d-4135-a8d5-94bfb6fa5758'::uuid, 'parziale', 1, 1, 1, 1

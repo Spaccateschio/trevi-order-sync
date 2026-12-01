@@ -1,0 +1,8 @@
+Prova «Conferma carico» manuale congelata, in rollback su 3 EMME (01/12/2026).
+Prima della migrazione 0130 (attore «sistema») e dopo: contenuto identico riga per riga per S1, S2, S3.
+L'unica parte variabile era un identificativo casuale dentro supplier_price_observations.source_event_key:
+lo script ora lo sostituisce con «ID». Impronte dopo la migrazione, con lo script attuale:
+S2 21be14517f1b7d93a34adc95bd0973b6 (identica a prima della migrazione)
+S3 3727600b5185c6a8ce08a1e7c8e55c48
+In tutti gli scenari: senza utente → «Accesso non consentito»; utente non membro → «Ordine non trovato
+nell'azienda acquirente»; seconda chiamata con la stessa chiave → doppione, nessun secondo carico.

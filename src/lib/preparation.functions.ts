@@ -5,6 +5,7 @@ import {
   preparationInput,
   preparationError,
   withDaneaNumbers,
+  withDeliveryState,
   type PreparationBundle,
 } from "./preparation";
 
@@ -19,11 +20,16 @@ export const getPreparation = createServerFn({ method: "POST" })
     if (!bundle || typeof bundle !== "object" || Array.isArray(bundle))
       throw new Error("Preparazione non disponibile.");
     // Numero Danea: sola lettura con la sessione dell'utente (RLS del fornitore).
-    return withDaneaNumbers(bundle as unknown as PreparationBundle, async (ids) => {
+    const numbered = await withDaneaNumbers(bundle as unknown as PreparationBundle, async (ids) => {
       const { data: rows } = await context.supabase
         .from("purchase_orders")
         .select("id, danea_number")
         .in("id", ids);
+      return rows ?? [];
+    });
+    // Consegna: letta dal DDT collegato con la sessione dell'utente (stessa lettura della barra dell'ordine).
+    return withDeliveryState(numbered, async (ids) => {
+      const { data: rows } = await context.supabase.rpc("order_delivery_progress", { _order_ids: ids });
       return rows ?? [];
     });
   });

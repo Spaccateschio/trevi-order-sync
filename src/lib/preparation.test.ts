@@ -5,9 +5,9 @@ import {
   isPreparationBacklog,
   preparationDaneaLabel,
   preparationMatchesSearch,
-  preparationToday,
   splitPreparationOrders,
   withDaneaNumbers,
+  withDeliveryState,
   parsePreparationQuantity,
   preparationInput,
   type PreparationLine,
@@ -147,26 +147,21 @@ describe("Preparazione: numero Danea e arretrati (solo presentazione)", () => {
     expect(preparationMatchesSearch(withDanea, "999")).toBe(false);
     expect(preparationMatchesSearch(withDanea, "  ")).toBe(true);
   });
-  it("oggi è calcolato sul calendario di Roma", () => {
-    expect(preparationToday(new Date("2026-12-01T22:30:00Z"))).toBe("2026-12-01");
-    expect(preparationToday(new Date("2026-12-01T23:30:00Z"))).toBe("2026-12-02");
-    expect(preparationToday(new Date("2026-07-01T22:30:00Z"))).toBe("2026-07-02");
+  it("arretrato solo se il DDT collegato risulta consegnato, non per la data richiesta", () => {
+    // N. 37: ordinato la sera del 30/11 con data 30/11, consegnato il 01/12.
+    expect(isPreparationBacklog({ delivered: true, deliveredAt: "2026-12-01T06:36:00Z" })).toBe(true);
+    expect(isPreparationBacklog({ delivered: false, deliveredAt: null })).toBe(false);
+    expect(isPreparationBacklog({})).toBe(false);
   });
-  it("arretrato solo con consegna precedente a oggi", () => {
-    expect(isPreparationBacklog({ deliveryDate: "2026-11-30" }, "2026-12-01")).toBe(true);
-    expect(isPreparationBacklog({ deliveryDate: "2026-12-01" }, "2026-12-01")).toBe(false);
-    expect(isPreparationBacklog({ deliveryDate: "2026-12-02" }, "2026-12-01")).toBe(false);
-    expect(isPreparationBacklog({ deliveryDate: null }, "2026-12-01")).toBe(false);
-  });
-  it("separa correnti e arretrati senza perdere ordini", () => {
+  it("data passata ma non consegnato resta tra i correnti", () => {
     const list = [
-      { ...order, id: "a", deliveryDate: "2026-11-28" },
-      { ...order, id: "b", deliveryDate: "2026-12-01" },
+      { ...order, id: "a", deliveryDate: "2026-11-28", delivered: false, deliveredAt: null },
+      { ...order, id: "b", deliveryDate: "2026-12-05", delivered: true, deliveredAt: "2026-12-01T06:36:00Z" },
       { ...order, id: "c", deliveryDate: null },
     ];
-    const { current, backlog } = splitPreparationOrders(list, "2026-12-01");
-    expect(current.map((o) => o.id)).toEqual(["b", "c"]);
-    expect(backlog.map((o) => o.id)).toEqual(["a"]);
+    const { current, backlog } = splitPreparationOrders(list);
+    expect(current.map((o) => o.id)).toEqual(["a", "c"]);
+    expect(backlog.map((o) => o.id)).toEqual(["b"]);
     expect(list[0]?.status).toBe("inviato");
   });
 });
@@ -197,5 +192,30 @@ describe("Preparazione: lettura del numero Danea", () => {
       throw new Error("denied");
     });
     expect(result.orders.map((o) => o.daneaNumber)).toEqual([null, null]);
+  });
+});
+describe("Preparazione: stato di consegna dal DDT", () => {
+  const bundle = {
+    companyId: id,
+    members: [],
+    orders: [
+      { ...order, id: "a" },
+      { ...order, id: "b" },
+      { ...order, id: "c" },
+    ],
+  };
+  it("consegnato solo con consegna_stato «consegnato»", async () => {
+    const result = await withDeliveryState(bundle, async () => [
+      { order_id: "a", consegna_stato: "consegnato", consegna_at: "2026-12-01T06:36:00Z" },
+      { order_id: "b", consegna_stato: "non_consegnato", consegna_at: "2026-12-01T07:00:00Z" },
+    ]);
+    expect(result.orders.map((o) => o.delivered)).toEqual([true, false, false]);
+    expect(result.orders[0]?.deliveredAt).toBe("2026-12-01T06:36:00Z");
+  });
+  it("se la lettura fallisce nessun ordine diventa arretrato", async () => {
+    const result = await withDeliveryState(bundle, async () => {
+      throw new Error("denied");
+    });
+    expect(splitPreparationOrders(result.orders).backlog).toEqual([]);
   });
 });

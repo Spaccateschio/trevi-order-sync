@@ -911,6 +911,13 @@
       "when": 1796020966397,
       "tag": "0129_phone_order_document_customer_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "7",
+      "when": 1796146245581,
+      "tag": "0130_auto_close_delivered_orders",
+      "breakpoints": true
     }
   ]
 }

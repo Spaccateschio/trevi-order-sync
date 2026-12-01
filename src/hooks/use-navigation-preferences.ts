@@ -40,7 +40,7 @@ export function useNavigationPreferences(userId?: string, companyId?: string) {
   const save = useMutation({
     mutationFn: async (preferences: NavigationPreferences) => {
       if (!userId || !companyId) throw new Error("Azienda o utente non disponibile");
-      const { error } = await supabase.from("user_navigation_preferences").upsert({ user_id: userId, company_id: companyId, sidebar_items: preferences.sidebar as unknown as Json, dashboard_items: preferences.dashboard as unknown as Json }, { onConflict: "user_id,company_id" });
+      const { error } = await supabase.from("user_navigation_preferences").upsert({ user_id: userId, company_id: companyId, sidebar_items: preferences.sidebar as unknown as NonNullable<Json>, dashboard_items: preferences.dashboard as unknown as NonNullable<Json> }, { onConflict: "user_id,company_id" });
       if (error) throw new Error(error.message);
       return preferences;
     },

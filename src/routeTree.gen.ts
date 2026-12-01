@@ -60,6 +60,7 @@ import { Route as AuthenticatedAcquistiCatalogoIndexRouteImport } from './routes
 import { Route as AuthenticatedAcquistiListaSpesaStoricoRouteImport } from './routes/_authenticated/acquisti.lista-spesa_.storico'
 import { Route as ApiPublicDaneaOrdersRouteImport } from './routes/api/public/danea/orders'
 import { Route as ApiPublicDaneaProductsRouteImport } from './routes/api/public/danea/products'
+import { Route as ApiPublicJobsAutoCloseOrdersRouteImport } from './routes/api/public/jobs/auto-close-orders'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as AuthenticatedAcquistiCatalogoSellerIdIndexRouteImport } from './routes/_authenticated/acquisti.catalogo.$sellerId.index'
 import { Route as AuthenticatedAcquistiCatalogoSellerIdProductIdRouteImport } from './routes/_authenticated/acquisti.catalogo.$sellerId.$productId'
@@ -345,6 +346,12 @@ const ApiPublicDaneaProductsRoute = ApiPublicDaneaProductsRouteImport.update({
   path: '/api/public/danea/products',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicJobsAutoCloseOrdersRoute =
+  ApiPublicJobsAutoCloseOrdersRouteImport.update({
+    id: '/api/public/jobs/auto-close-orders',
+    path: '/api/public/jobs/auto-close-orders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
@@ -426,6 +433,7 @@ export interface FileRoutesByFullPath {
   '/acquisti/lista-spesa/storico': typeof AuthenticatedAcquistiListaSpesaStoricoRoute
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
+  '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/acquisti/catalogo/': typeof AuthenticatedAcquistiCatalogoIndexRoute
   '/acquisti/catalogo/$sellerId/$productId': typeof AuthenticatedAcquistiCatalogoSellerIdProductIdRoute
@@ -482,6 +490,7 @@ export interface FileRoutesByTo {
   '/acquisti/lista-spesa/storico': typeof AuthenticatedAcquistiListaSpesaStoricoRoute
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
+  '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/acquisti/catalogo': typeof AuthenticatedAcquistiCatalogoIndexRoute
   '/acquisti/catalogo/$sellerId/$productId': typeof AuthenticatedAcquistiCatalogoSellerIdProductIdRoute
@@ -541,6 +550,7 @@ export interface FileRoutesById {
   '/_authenticated/acquisti/lista-spesa_/storico': typeof AuthenticatedAcquistiListaSpesaStoricoRoute
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
+  '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/acquisti/catalogo/': typeof AuthenticatedAcquistiCatalogoIndexRoute
   '/_authenticated/acquisti/catalogo/$sellerId/$productId': typeof AuthenticatedAcquistiCatalogoSellerIdProductIdRoute
@@ -600,6 +610,7 @@ export interface FileRouteTypes {
     | '/acquisti/lista-spesa/storico'
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
+    | '/api/public/jobs/auto-close-orders'
     | '/lovable/email/transactional/preview'
     | '/acquisti/catalogo/'
     | '/acquisti/catalogo/$sellerId/$productId'
@@ -656,6 +667,7 @@ export interface FileRouteTypes {
     | '/acquisti/lista-spesa/storico'
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
+    | '/api/public/jobs/auto-close-orders'
     | '/lovable/email/transactional/preview'
     | '/acquisti/catalogo'
     | '/acquisti/catalogo/$sellerId/$productId'
@@ -714,6 +726,7 @@ export interface FileRouteTypes {
     | '/_authenticated/acquisti/lista-spesa_/storico'
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
+    | '/api/public/jobs/auto-close-orders'
     | '/lovable/email/transactional/preview'
     | '/_authenticated/acquisti/catalogo/'
     | '/_authenticated/acquisti/catalogo/$sellerId/$productId'
@@ -733,6 +746,7 @@ export interface RootRouteChildren {
   InvitoTokenRoute: typeof InvitoTokenRoute
   ApiPublicDaneaOrdersRoute: typeof ApiPublicDaneaOrdersRoute
   ApiPublicDaneaProductsRoute: typeof ApiPublicDaneaProductsRoute
+  ApiPublicJobsAutoCloseOrdersRoute: typeof ApiPublicJobsAutoCloseOrdersRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
   ApiPublicIntegrationsTreviIncassiDocumentsRoute: typeof ApiPublicIntegrationsTreviIncassiDocumentsRoute
 }
@@ -1096,6 +1110,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDaneaProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/auto-close-orders': {
+      id: '/api/public/jobs/auto-close-orders'
+      path: '/api/public/jobs/auto-close-orders'
+      fullPath: '/api/public/jobs/auto-close-orders'
+      preLoaderRoute: typeof ApiPublicJobsAutoCloseOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/transactional/preview': {
       id: '/lovable/email/transactional/preview'
       path: '/lovable/email/transactional/preview'
@@ -1275,6 +1296,7 @@ const rootRouteChildren: RootRouteChildren = {
   InvitoTokenRoute: InvitoTokenRoute,
   ApiPublicDaneaOrdersRoute: ApiPublicDaneaOrdersRoute,
   ApiPublicDaneaProductsRoute: ApiPublicDaneaProductsRoute,
+  ApiPublicJobsAutoCloseOrdersRoute: ApiPublicJobsAutoCloseOrdersRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
   ApiPublicIntegrationsTreviIncassiDocumentsRoute:
     ApiPublicIntegrationsTreviIncassiDocumentsRoute,

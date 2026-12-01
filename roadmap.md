@@ -486,3 +486,13 @@
 
 ## 01/12 — Preparazione: numero Danea e arretrati
 - [x] Card con «N. Danea» in evidenza e ORD in piccolo, ricerca su entrambi, filtro «Arretrati» con contatore; solo presentazione, 28 test superati, build OK. Verifica visiva non eseguita (ordini solo su trevi srl).
+
+## 01/12 — Chiusura automatica dopo 1 ora (strada A) + Preparazione + indagini
+- [x] «Conferma carico» congelata in rollback su 3 EMME: 3 scenari identici prima e dopo (.lovable/sql/tests/receive_freeze.*)
+- [x] Migrazione 0130: attore «sistema» in 7 funzioni del carico, auto_close_delivered_orders, elenco «da controllare», attivazione per fornitore (spenta)
+- [x] 14 scenari della chiusura automatica in rollback su 3 EMME (.lovable/sql/tests/auto_close_rollback.*)
+- [x] Route protetta /api/public/jobs/auto-close-orders + chiamata programmata ogni 10 minuti (regola spenta: esce subito)
+- [x] Preparazione: Arretrati = DDT collegato «consegnato» (non delivery_date)
+- [x] Report: pagina Consegne (segnaposto) e campanella notifiche
+- [ ] Attivazione della regola: la accende Andrea (delivery_auto_close_settings.activated_at); la route risponde sul sito solo dopo la pubblicazione
+- [ ] Non verificato a schermo: elenco «da controllare» e Arretrati (dati solo su trevi srl)

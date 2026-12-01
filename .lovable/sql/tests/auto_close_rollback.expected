@@ -1,0 +1,16 @@
+Esito in rollback su 3 EMME (01/12/2026), nessun dato salvato:
+01 regola spenta            → {attiva:false}, ordine «inviato», nessuna scrittura
+02 carico ok, due esecuzioni → 1 chiuso con carico (lotto 2 kg, costo 3,10), stato «consegnato», autore vuoto (sistema); seconda esecuzione: 0
+03 eccedenza kg (2,4 su 2)  → chiuso con carico 2,4 kg, nessuna contestazione, nessuna notifica
+04 parziale (1,5 su 2)      → chiuso con carico 1,5 kg, stato «consegnato»
+05 retroattivo              → stato «consegnato», voce «Chiuso retroattivamente, senza carico», nessun carico
+06 riga DDT in più          → resta «inviato», da controllare: «il DDT n. TEST-1 ha una riga non abbinabile all'ordine (Riga in più)»
+07 U.M. diversa             → resta «inviato», da controllare: «U.M. del DDT (cassa) non riconducibile al magazzino (kg) …»
+08 meno di un'ora           → non considerato
+09 non consegnato           → non considerato
+10 carico già confermato    → non considerato
+11 contestazione aperta     → non considerato
+12 consegna del fornitore in sospeso → da controllare: «C'è già una consegna da completare: riapri la ricezione», nessun carico
+13 pezzi ordinati + kg      → chiuso: 3 pezzi «come ordinato», lotto 1,2 kg dal DDT
+14 utente autenticato       → «Accesso non consentito»
+In ogni scenario: 0 notifiche, 0 contestazioni nuove, flag app.system_receipt_order vuoto a fine esecuzione.

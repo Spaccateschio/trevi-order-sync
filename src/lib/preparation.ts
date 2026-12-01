@@ -35,6 +35,9 @@ export type PreparationOrder = {
   number: string | null;
   /** Numero del documento in Danea (purchase_orders.danea_number); assente finché non è assegnato. */
   daneaNumber?: number | null;
+  /** DDT collegato con consegna «consegnato» (supplier_delivery_documents via order_delivery_progress). */
+  delivered?: boolean;
+  deliveredAt?: string | null;
   customer: string;
   deliveryDate: string | null;
   timeFrom: string | null;
@@ -134,30 +137,15 @@ export function preparationError(message: string) {
   return "Operazione non riuscita. I valori inseriti sono conservati; ricarica e riprova.";
 }
 
-/** Data di oggi (YYYY-MM-DD) sul calendario di Roma, per confrontarla con la data di consegna. */
-export function preparationToday(now = new Date()) {
-  const parts = new Intl.DateTimeFormat("en", {
-    timeZone: "Europe/Rome",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-  const get = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((part) => part.type === type)?.value ?? "";
-  return `${get("year")}-${get("month")}-${get("day")}`;
-}
-/** Arretrato = consegna richiesta prima di oggi. Senza data di consegna l'ordine resta tra i correnti. */
-export function isPreparationBacklog(order: Pick<PreparationOrder, "deliveryDate">, today: string) {
-  return order.deliveryDate !== null && order.deliveryDate.slice(0, 10) < today;
+/** Arretrato = ordine già consegnato: il DDT collegato risulta «consegnato» (Trevi Incassi). La data richiesta dal cliente non conta. */
+export function isPreparationBacklog(order: Pick<PreparationOrder, "deliveredAt" | "delivered">) {
+  return order.delivered === true || Boolean(order.deliveredAt);
 }
 /** Solo presentazione: separa gli ordini correnti dagli arretrati senza toccare lo stato dell'ordine. */
-export function splitPreparationOrders<T extends Pick<PreparationOrder, "deliveryDate">>(
-  orders: T[],
-  today: string,
-) {
+export function splitPreparationOrders<T extends Pick<PreparationOrder, "deliveredAt" | "delivered">>(orders: T[]) {
   const current: T[] = [],
     backlog: T[] = [];
-  for (const order of orders) (isPreparationBacklog(order, today) ? backlog : current).push(order);
+  for (const order of orders) (isPreparationBacklog(order) ? backlog : current).push(order);
   return { current, backlog };
 }
 /** Etichetta del numero Danea, solo quando esiste davvero. */
@@ -200,6 +188,34 @@ export async function withDaneaNumbers(
     orders: bundle.orders.map((order) => ({
       ...order,
       daneaNumber: numbers.get(order.id) ?? null,
+    })),
+  };
+}
+/**
+ * Aggiunge lo stato di consegna letto dal DDT collegato, a blocchi di 100.
+ * Sola lettura: se la lettura non riesce nessun ordine diventa arretrato.
+ */
+export async function withDeliveryState(
+  bundle: PreparationBundle,
+  read: (orderIds: string[]) => Promise<{ order_id: string; consegna_stato: string | null; consegna_at: string | null }[]>,
+): Promise<PreparationBundle> {
+  const delivered = new Map<string, string | null>();
+  const ids = bundle.orders.map((order) => order.id);
+  for (let start = 0; start < ids.length; start += 100) {
+    let rows: { order_id: string; consegna_stato: string | null; consegna_at: string | null }[] = [];
+    try {
+      rows = await read(ids.slice(start, start + 100));
+    } catch {
+      rows = [];
+    }
+    for (const row of rows) if (row.consegna_stato === "consegnato") delivered.set(row.order_id, row.consegna_at);
+  }
+  return {
+    ...bundle,
+    orders: bundle.orders.map((order) => ({
+      ...order,
+      delivered: delivered.has(order.id),
+      deliveredAt: delivered.get(order.id) ?? null,
     })),
   };
 }
