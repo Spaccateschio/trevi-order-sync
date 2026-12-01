@@ -8563,6 +8563,19 @@ export type Database = {
         }
         Returns: string
       }
+      danea_apply_product_sheet: {
+        Args: {
+          _archive_id: string
+          _company_id: string
+          _full: boolean
+          _label: string
+          _received: number
+          _rows: Json
+          _unpublish_ids: string[]
+          _user_id: string
+        }
+        Returns: Json
+      }
       danea_export_orders_priced: {
         Args: {
           _excluded: Json

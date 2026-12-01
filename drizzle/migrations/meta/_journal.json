@@ -953,6 +953,13 @@
       "when": 1796148138061,
       "tag": "0135_phone_order_article_favorite",
       "breakpoints": true
+    },
+    {
+      "idx": 136,
+      "version": "7",
+      "when": 1796156891003,
+      "tag": "0136_danea_apply_product_sheet",
+      "breakpoints": true
     }
   ]
 }

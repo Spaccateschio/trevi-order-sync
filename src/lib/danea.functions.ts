@@ -396,3 +396,93 @@ export const importDaneaFile = createServerFn({ method: "POST" })
 
     return result;
   });
+
+const MAX_SHEET_ROWS = 20000;
+const MAX_SHEET_COLUMNS = 80;
+const MAX_SHEET_CELL = 2000;
+
+function validateSheetInput(input: {
+  companyId: string;
+  archiveId: string;
+  format: string;
+  rows: unknown;
+  applyRemovals?: boolean;
+}) {
+  if (!input?.companyId) throw new Error("Azienda mancante");
+  if (!input?.archiveId) throw new Error("Scegli l'archivio Danea da aggiornare");
+  if (input.format !== "ods" && input.format !== "xlsx" && input.format !== "csv") {
+    throw new Error("Formato non riconosciuto: usa un file .ods, .xlsx o .csv");
+  }
+  if (!Array.isArray(input.rows) || !input.rows.length) throw new Error("File vuoto");
+  if (input.rows.length > MAX_SHEET_ROWS) throw new Error("File troppo grande");
+  const matrix = input.rows.map((row) => {
+    if (!Array.isArray(row)) throw new Error("File non leggibile");
+    if (row.length > MAX_SHEET_COLUMNS) throw new Error("Il file ha troppe colonne");
+    return row.map((cell) => {
+      const text = typeof cell === "string" ? cell : cell == null ? "" : String(cell);
+      if (text.length > MAX_SHEET_CELL) throw new Error("Il file contiene una cella troppo lunga");
+      return text;
+    });
+  });
+  return {
+    companyId: input.companyId,
+    archiveId: input.archiveId,
+    format: input.format as "ods" | "xlsx" | "csv",
+    matrix,
+    applyRemovals: input.applyRemovals === true,
+  };
+}
+
+/** Anteprima dell'elenco Prodotti Danea in .ods/.xlsx/.csv: nessuna scrittura. */
+export const analyzeDaneaSheetFile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(validateSheetInput)
+  .handler(async ({ data, context }) => {
+    await assertProductsManager(context.supabase, data.companyId);
+    const { analyzeDaneaSheet } = await import("@/lib/danea-sheet-import.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await assertArchiveOfCompany(supabaseAdmin, data.companyId, data.archiveId);
+    return analyzeDaneaSheet(data.companyId, data.archiveId, data.matrix);
+  });
+
+/**
+ * Importazione dell'elenco Prodotti Danea in .ods/.xlsx/.csv. Il flusso XML e la
+ * postazione restano invariati: qui si scrivono solo i dati presenti nel foglio.
+ */
+export const importDaneaSheetFile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(validateSheetInput)
+  .handler(async ({ data, context }) => {
+    await assertProductsManager(context.supabase, data.companyId);
+    const { importDaneaSheet } = await import("@/lib/danea-sheet-import.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await assertArchiveOfCompany(supabaseAdmin, data.companyId, data.archiveId);
+
+    const result = await importDaneaSheet({
+      companyId: data.companyId,
+      archiveId: data.archiveId,
+      userId: context.userId,
+      matrix: data.matrix,
+      format: data.format,
+      applyRemovals: data.applyRemovals,
+    });
+
+    await supabaseAdmin.from("audit_events").insert({
+      company_id: data.companyId,
+      actor_user_id: context.userId,
+      action: "danea.sheet_import",
+      entity_type: "danea_sync_run",
+      entity_id: result.runId,
+      detail: {
+        archive_id: data.archiveId,
+        format: data.format,
+        apply_removals: data.applyRemovals,
+        received: result.received,
+        created: result.created,
+        updated: result.updated,
+        unpublished: result.unpublished,
+      },
+    });
+
+    return result;
+  });

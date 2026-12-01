@@ -1,5 +1,10 @@
 # Roadmap
 
+## 01/12 — Importa da Danea da foglio (.ods/.xlsx/.csv)
+- [x] Elenco Prodotti di Danea accettato accanto all'XML, anteprima nuovi/aggiornati/invariati/da togliere, rimozione degli assenti solo con scelta esplicita (spenta con file parziale), nota in Prodotti sugli invii vuoti. Prezzi e fornitori mai scritti dal foglio.
+- [x] 15 test superati, prova con annullamento su 3 EMME (12 controlli attesi), build OK. Non pubblicato.
+- [ ] Prova a schermo con il file .ods reale di Andrea: non disponibile in questa sessione; nessuna importazione eseguita su trevi srl.
+
 ## 30/11 — Codici cliente nel blocco DDT telefonico
 - [x] Con phoneDoc nascoste le righe d'ordine duplicate e la sola nota automatica; codice cliente da purchase_order_items.product_code con abbinamento univoco sul codice fornitore DDT. Annulla ordine invariato.
 - [x] Migrazione 0129 in sola lettura, 48 test superati e build OK; abbinamenti reali DDT 16848 verificati senza scritture sugli ordini.

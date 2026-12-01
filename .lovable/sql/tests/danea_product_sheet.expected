@@ -1,0 +1,13 @@
+Eseguito il 01/12/2026 su 3 EMME ROMA SRL (archivio temporaneo, tutto annullato):
+01_esito: created 1, updated 2, unpublished 2
+02_nuovo: um pz, iva 4, stato pubblicato, origine danea, prezzi 0, um_vendita 1
+03_aggiornato: descrizione "NOME NUOVO", stato pubblicato
+04_ecommerce_no: stato non_pubblicato, tolto_il true
+05_assente_scelto: non_pubblicato
+06_assente_non_scelto: pubblicato
+07_storico: fonte manuale, modo full, esito completato, ricevuti 3, nuovi 1, aggiornati 2, tolti 2
+08_righe_totali: 5
+09_riga_non_valida: "Prodotto T-NEW3 senza descrizione"
+10_nulla_salvato: true
+11_righe_dopo_ripetizione: 5
+12_utente_normale: "permission denied for function danea_apply_product_sheet"

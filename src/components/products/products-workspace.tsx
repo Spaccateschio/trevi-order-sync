@@ -53,7 +53,9 @@ import { availableViews, columnAllowedForCaps, productsViewRedirect, resolveDeta
 import { companyProductPurchaseUnitsOptions } from "@/lib/product-purchase-units";
 
 import type { Json } from "@/integrations/supabase/types";
-import { analyzeDaneaFile, importDaneaFile } from "@/lib/danea.functions";
+import { analyzeDaneaFile, analyzeDaneaSheetFile, importDaneaFile, importDaneaSheetFile } from "@/lib/danea.functions";
+import { DaneaEmptySendNote, SheetPreview } from "@/components/products/danea-import-extras";
+import { sheetFormatOf, type SheetFormat } from "@/lib/danea-sheet";
 import { fetchAssignedPrices } from "@/lib/catalog";
 import { getProductImageUrls } from "@/lib/product-images.functions";
 import {
@@ -580,6 +582,7 @@ export function ProductsWorkspace({ gridKey: baseGridKey, view, prodottoParam, i
 
   return <AppShell title="Prodotti" compact wide>
     <div className="space-y-2">
+      {caps.sells ? <DaneaEmptySendNote companyId={companyId} /> : null}
       {/* Smartphone: barra operativa compatta sticky, visibile appena si inizia a scorrere. */}
       <div className={cn("sticky top-14 z-20 -mx-3 border-b border-border bg-background px-3 py-2 md:hidden", scrolled ? "block" : "hidden")}>
         <div className="flex items-center gap-1.5">
@@ -649,11 +652,12 @@ export function ProductsWorkspace({ gridKey: baseGridKey, view, prodottoParam, i
     <ProductDetailSheet product={deviceClass === "desktop" ? null : currentProduct} archiveName={currentProduct ? archiveNameById.get(currentProduct.archive_id) ?? "—" : "—"} listName={listName} isAdmin={isAdmin} cost={costsQuery.data ?? null} companyId={companyId} companyUnits={companyUnitsQuery.data ?? []} saleUnits={(saleUnitsQuery.data ?? []).filter((row) => row.product_id === currentProduct?.id)} onClose={() => setSelected(null)} initialTab={detailTab} caps={caps} />
     {companyId ? <SalesUnitBatchDialog open={unitBatchOpen} onOpenChange={setUnitBatchOpen} companyId={companyId} productIds={selectedProducts.map((product) => product.id)} units={companyUnitsQuery.data ?? []} /> : null}
     <InternalProductDialog open={newProductOpen} onOpenChange={setNewProductOpen} companyId={companyId} userId={userId} />
-    <ImportDialog open={importOpen} onOpenChange={setImportOpen} companyId={companyId} archives={archives.filter((archive) => archive.status === "attivo").map((archive) => ({ id: archive.id, name: archive.name, isDefault: archive.is_default }))} onImported={() => { void queryClient.invalidateQueries({ queryKey: ["prodotti", companyId] }); void queryClient.invalidateQueries({ queryKey: ["danea-listini", companyId] }); }} />
+    <ImportDialog open={importOpen} onOpenChange={setImportOpen} companyId={companyId} archives={archives.filter((archive) => archive.status === "attivo").map((archive) => ({ id: archive.id, name: archive.name, isDefault: archive.is_default }))} onImported={() => { void queryClient.invalidateQueries({ queryKey: ["prodotti", companyId] }); void queryClient.invalidateQueries({ queryKey: ["danea-ultimi-invii", companyId] }); void queryClient.invalidateQueries({ queryKey: ["danea-listini", companyId] }); }} />
   </AppShell>;
 }
 
 type Analysis = Awaited<ReturnType<typeof analyzeDaneaFile>>;
+type SheetAnalysis = Awaited<ReturnType<typeof analyzeDaneaSheetFile>>;
 
 function ImportDialog({
   open,
@@ -675,6 +679,12 @@ function ImportDialog({
   const [fileName, setFileName] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [archiveId, setArchiveId] = useState("");
+  // Elenco Prodotti di Danea in .ods/.xlsx/.csv: percorso separato, l'XML resta com'era.
+  const analyzeSheet = useServerFn(analyzeDaneaSheetFile);
+  const runSheetImport = useServerFn(importDaneaSheetFile);
+  const [sheet, setSheet] = useState<{ format: SheetFormat; rows: string[][] } | null>(null);
+  const [sheetAnalysis, setSheetAnalysis] = useState<SheetAnalysis | null>(null);
+  const [applyRemovals, setApplyRemovals] = useState(false);
 
   const chosenArchiveId =
     archiveId || archives.find((a) => a.isDefault)?.id || archives[0]?.id || "";
@@ -683,8 +693,35 @@ function ImportDialog({
     setXml(null);
     setFileName(null);
     setAnalysis(null);
+    setSheet(null);
+    setSheetAnalysis(null);
+    setApplyRemovals(false);
     if (fileRef.current) fileRef.current.value = "";
   };
+
+  const analyzeSheetMutation = useMutation({
+    mutationFn: async () =>
+      analyzeSheet({ data: { companyId: companyId!, archiveId: chosenArchiveId, format: sheet!.format, rows: sheet!.rows } }),
+    onSuccess: (result) => {
+      setSheetAnalysis(result);
+      setApplyRemovals(result.removalsDefault);
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
+  const importSheetMutation = useMutation({
+    mutationFn: async () =>
+      runSheetImport({ data: { companyId: companyId!, archiveId: chosenArchiveId, format: sheet!.format, rows: sheet!.rows, applyRemovals } }),
+    onSuccess: (result) => {
+      toast.success("Importazione Danea completata", {
+        description: `Nuovi ${result.created}, aggiornati ${result.updated}, invariati ${result.unchanged}, tolti dal catalogo ${result.unpublished}.`,
+      });
+      onImported();
+      reset();
+      onOpenChange(false);
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
 
   const analyzeMutation = useMutation({
     mutationFn: async () =>
@@ -722,8 +759,8 @@ function ImportDialog({
         <DialogHeader>
           <DialogTitle>Importa da Danea</DialogTitle>
           <DialogDescription>
-            Carica il file XML ottenuto con “Salva su file” di Danea Easyfatt. Viene usato lo stesso
-            motore del collegamento diretto.
+            Carica il file XML ottenuto con “Salva su file” di Danea Easyfatt, oppure l'elenco
+            Prodotti esportato da Danea in .ods, .xlsx o .csv (con la colonna «E-commerce»).
           </DialogDescription>
         </DialogHeader>
 
@@ -735,6 +772,7 @@ function ImportDialog({
               onValueChange={(v) => {
                 setArchiveId(v);
                 setAnalysis(null);
+                setSheetAnalysis(null);
               }}
             >
               <SelectTrigger className="mt-2">
@@ -758,18 +796,30 @@ function ImportDialog({
             <input
               ref={fileRef}
               type="file"
-              accept=".xml,text/xml,application/xml"
+              accept=".xml,.ods,.xlsx,.csv,text/xml,application/xml,text/csv,application/vnd.oasis.opendocument.spreadsheet,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               className="mt-2 w-full text-sm"
               onChange={async (event) => {
                 const file = event.target.files?.[0];
                 setAnalysis(null);
+                setSheet(null);
+                setSheetAnalysis(null);
+                setXml(null);
                 if (!file) {
-                  setXml(null);
                   setFileName(null);
                   return;
                 }
                 setFileName(file.name);
                 const buffer = await file.arrayBuffer();
+                const format = sheetFormatOf(file.name);
+                if (format) {
+                  try {
+                    const { readSheetMatrix } = await import("@/lib/danea-sheet-file");
+                    setSheet({ format, rows: await readSheetMatrix(buffer, format) });
+                  } catch {
+                    toast.error("File non leggibile: esporta di nuovo l'elenco Prodotti da Danea in .ods, .xlsx o .csv");
+                  }
+                  return;
+                }
                 // Lo stesso decodificatore usato dal collegamento diretto vive sul
                 // server: qui leggiamo il testo e lasciamo al lettore XML il resto.
                 const head = new TextDecoder("utf-8").decode(buffer.slice(0, 200));
@@ -793,11 +843,15 @@ function ImportDialog({
               className="mt-2"
               variant="outline"
               size="sm"
-              disabled={!xml || !companyId || !chosenArchiveId || analyzeMutation.isPending}
-              onClick={() => analyzeMutation.mutate()}
+              disabled={(!xml && !sheet) || !companyId || !chosenArchiveId || analyzeMutation.isPending || analyzeSheetMutation.isPending}
+              onClick={() => (sheet ? analyzeSheetMutation.mutate() : analyzeMutation.mutate())}
             >
-              {analyzeMutation.isPending ? "Analisi…" : "Analizza file"}
+              {analyzeMutation.isPending || analyzeSheetMutation.isPending ? "Analisi…" : "Analizza file"}
             </Button>
+
+            {sheetAnalysis ? (
+              <SheetPreview analysis={sheetAnalysis} applyRemovals={applyRemovals} onApplyRemovalsChange={setApplyRemovals} />
+            ) : null}
 
             {analysis ? (
               <div className="mt-3 space-y-1 rounded-lg border border-border bg-muted/40 p-3 text-sm">
@@ -863,10 +917,10 @@ function ImportDialog({
             Annulla
           </Button>
           <Button
-            disabled={!analysis || importMutation.isPending}
-            onClick={() => importMutation.mutate()}
+            disabled={sheet ? !sheetAnalysis || sheetAnalysis.errorCount > 0 || importSheetMutation.isPending : !analysis || importMutation.isPending}
+            onClick={() => (sheet ? importSheetMutation.mutate() : importMutation.mutate())}
           >
-            {importMutation.isPending ? "Importazione…" : "Conferma importazione"}
+            {importMutation.isPending || importSheetMutation.isPending ? "Importazione…" : "Conferma importazione"}
           </Button>
         </DialogFooter>
       </DialogContent>
