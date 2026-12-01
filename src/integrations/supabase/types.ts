@@ -8034,6 +8034,21 @@ export type Database = {
         Args: { _package_id: string }
         Returns: undefined
       }
+      _phone_order_catalog_actor: {
+        Args: { _buyer: string; _seller?: string }
+        Returns: boolean
+      }
+      _phone_order_customer_link: {
+        Args: {
+          _buyer: string
+          _code: string
+          _document_id: string
+          _line: number
+          _seller: string
+          _um: string
+        }
+        Returns: string
+      }
       _resolve_session_card: {
         Args: {
           _explicit: boolean

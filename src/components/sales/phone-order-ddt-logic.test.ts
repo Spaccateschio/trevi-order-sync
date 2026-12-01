@@ -45,3 +45,13 @@ describe('Crea prodotto da DDT: quando è proposto', () => {
   it('codice in più archivi: da controllare, mai creato', () => { expect(lineMatchState({ ...l, sellerProductCount: 2 })).toBe('codice_duplicato'); expect(canCreateProductFromLine({ ...l, sellerProductCount: 2 })).toBe(false); });
   it('dopo la creazione la riga resta da abbinare finché il cliente non ha l\'articolo', () => expect(canCreatePhoneOrder({ ...base, lines: [{ ...l, sellerProductCount: 1, sellerProductDescription: 'X', sellerProductFromDdt: true }] })).toBe(false));
 });
+
+describe('articolo del cliente creato con l\'ordine telefonico', () => {
+  const l = { ...base.lines[0]!, matchedProductId: null, sellerProductDescription: 'CICORIA IT PAD.', sellerProductCount: 1, customerLinkCount: 0 };
+  it('codice vendibile senza articolo del cliente: riga pronta e ordine creabile senza scelta manuale', () => { const line = { ...l, autoCreate: true }; expect(lineMatchState(line)).toBe('creata_con_ordine'); expect(canCreatePhoneOrder({ ...base, lines: [line] })).toBe(true); });
+  it('prodotto nascosto o non vendibile: riga da controllare, ordine bloccato', () => { const line = { ...l, autoCreate: false }; expect(lineMatchState(line)).toBe('non_vendibile'); expect(canCreatePhoneOrder({ ...base, lines: [line] })).toBe(false); });
+  it('più articoli del cliente con lo stesso codice: da controllare', () => expect(lineMatchState({ ...l, autoCreate: false, customerLinkCount: 2 })).toBe('articoli_multipli'));
+  it('creazione automatica ma senza U.M.: ancora bloccata', () => expect(canCreatePhoneOrder({ ...base, lines: [{ ...l, autoCreate: true, um: null }] })).toBe(false));
+  it('codice assente dal catalogo: resta «Crea prodotto da DDT»', () => expect(lineMatchState({ ...l, sellerProductDescription: null, sellerProductCount: 0, autoCreate: false })).toBe('creabile'));
+  it('mappatura di auto_create dal DB', () => { const [r] = mapPendingDocs([{ id: 'x', customer_name: 'A', customer_code: '1', doc_number: '9', doc_date: '2026-12-01', lines: [{ idx: 0, code: '0263', qty: 1, um_normalized: 'cassa', auto_link_id: null, seller_product_description: 'CICORIA', seller_product_count: 1, customer_link_count: 0, auto_create: true }], candidates: [] }]); expect(canCreatePhoneOrder(r!.doc)).toBe(true); });
+});

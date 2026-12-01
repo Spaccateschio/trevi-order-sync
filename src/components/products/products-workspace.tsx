@@ -67,6 +67,7 @@ import {
   type ProductColumn,
   type ProductRow,
   createdFromDdt,
+  createdBySupplierPhoneOrder,
   sortProducts,
 } from "@/lib/product-grid";
 
@@ -210,7 +211,7 @@ export function ProductsWorkspace({ gridKey: baseGridKey, view, prodottoParam, i
     refetchOnWindowFocus: true,
     queryFn: async () => {
       if (!companyId) return [];
-      const { data, error } = await supabase.from("products").select("id, archive_id, stock_unit_id, code, description, description_html, category, subcategory, danea_um, size_um, weight_um, vat_perc, vat_code, vat_description, vat_class, publish_status, created_from_document_id, last_sync_run_id, b2b_visible, commercial_availability, price_unit_id, danea_internal_id, notes, image_file_name, image_folder, supplier_code, supplier_name, supplier_product_code, supplier_notes, producer_name, product_type, barcode, link, custom_field_1, custom_field_2, custom_field_3, custom_field_4, first_received_at, last_received_at, product_prices(list_number, net_price, gross_price), product_images(id)").eq("company_id", companyId).order("description", { ascending: true });
+      const { data, error } = await supabase.from("products").select("id, archive_id, stock_unit_id, code, description, description_html, category, subcategory, danea_um, size_um, weight_um, vat_perc, vat_code, vat_description, vat_class, publish_status, created_from_document_id, created_from_company_id, last_sync_run_id, b2b_visible, commercial_availability, price_unit_id, danea_internal_id, notes, image_file_name, image_folder, supplier_code, supplier_name, supplier_product_code, supplier_notes, producer_name, product_type, barcode, link, custom_field_1, custom_field_2, custom_field_3, custom_field_4, first_received_at, last_received_at, product_prices(list_number, net_price, gross_price), product_images(id)").eq("company_id", companyId).order("description", { ascending: true });
       if (error) throw new Error(error.message);
       return (data ?? []) as unknown as ProductRow[];
     },
@@ -467,7 +468,7 @@ export function ProductsWorkspace({ gridKey: baseGridKey, view, prodottoParam, i
     return allProducts.filter((product) => {
       if (category !== "tutte" && product.category !== category) return false;
       if (archiveFilter !== "tutti" && product.archive_id !== archiveFilter) return false;
-      if (status === "creati_da_ddt" ? !createdFromDdt(product) : status !== "tutti" && product.publish_status !== status) return false;
+      if (status === "creati_da_ddt" ? !(createdFromDdt(product) || createdBySupplierPhoneOrder(product)) : status !== "tutti" && product.publish_status !== status) return false;
       if (imageFilter === "con" && !product.product_images) return false;
       if (imageFilter === "senza" && product.product_images) return false;
       if (unitConfigFilter === "da_completare" && !unitIssuesByProduct.has(product.id)) return false;
@@ -546,7 +547,7 @@ export function ProductsWorkspace({ gridKey: baseGridKey, view, prodottoParam, i
     return <>
       <Select value={category} onValueChange={(value) => { setCategory(value); setPage(0); }}><SelectTrigger className={triggerClass("w-44")}><SelectValue placeholder="Categoria" /></SelectTrigger><SelectContent><SelectItem value="tutte">Tutte le categorie</SelectItem>{categories.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent></Select>
       {archives.length > 1 ? <Select value={archiveFilter} onValueChange={(value) => { setArchiveFilter(value); setPage(0); }}><SelectTrigger className={triggerClass("w-44")}><SelectValue placeholder="Archivio" /></SelectTrigger><SelectContent><SelectItem value="tutti">Tutti gli archivi</SelectItem>{archives.map((archive) => <SelectItem key={archive.id} value={archive.id}>{archive.name}</SelectItem>)}</SelectContent></Select> : null}
-      <Select value={status} onValueChange={(value) => { setStatus(value); setPage(0); }}><SelectTrigger className={triggerClass("w-48")}><SelectValue placeholder="Stato" /></SelectTrigger><SelectContent><SelectItem value="pubblicato">Catalogo attuale</SelectItem><SelectItem value="non_pubblicato">Non più inviati</SelectItem><SelectItem value="creati_da_ddt">Creati da DDT, da completare</SelectItem><SelectItem value="tutti">Tutti gli stati</SelectItem></SelectContent></Select>
+      <Select value={status} onValueChange={(value) => { setStatus(value); setPage(0); }}><SelectTrigger className={triggerClass("w-48")}><SelectValue placeholder="Stato" /></SelectTrigger><SelectContent><SelectItem value="pubblicato">Catalogo attuale</SelectItem><SelectItem value="non_pubblicato">Non più inviati</SelectItem><SelectItem value="creati_da_ddt">Creati da DDT / ordine telefonico</SelectItem><SelectItem value="tutti">Tutti gli stati</SelectItem></SelectContent></Select>
       <Select value={imageFilter} onValueChange={(value) => { setImageFilter(value); setPage(0); }}><SelectTrigger className={triggerClass("w-40")}><SelectValue placeholder="Immagine" /></SelectTrigger><SelectContent><SelectItem value="tutte">Tutte le immagini</SelectItem><SelectItem value="con">Con immagine</SelectItem><SelectItem value="senza">Senza immagine</SelectItem></SelectContent></Select>
       {view === "acquisti" && isAdmin ? <Select value={supplierFilter} onValueChange={(value) => { setSupplierFilter(value); setPage(0); }}><SelectTrigger className={triggerClass("w-48")} aria-label="Fornitore"><SelectValue placeholder="Fornitore" /></SelectTrigger><SelectContent><SelectItem value="tutti">Tutti i fornitori</SelectItem>{supplierOptions.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}</SelectContent></Select> : null}
       <Select value={unitConfigFilter} onValueChange={(value) => { setUnitConfigFilter(value); setPage(0); }}><SelectTrigger className={triggerClass("w-56")} aria-label="Configurazione U.M."><SelectValue /></SelectTrigger><SelectContent><SelectItem value="tutte">Tutte le configurazioni U.M.</SelectItem><SelectItem value="da_completare">Configurazione U.M. da completare ({unitIssuesByProduct.size})</SelectItem><SelectItem value="senza_confezione">U.M. inventario senza confezione</SelectItem></SelectContent></Select>

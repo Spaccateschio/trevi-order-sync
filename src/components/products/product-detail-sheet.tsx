@@ -242,7 +242,7 @@ export function ProductDetailContent({ product, archiveName, listName, isAdmin, 
             <Field label="Categoria" value={product.category ?? "—"} />
             <Field label="Sottocategoria" value={product.subcategory ?? "—"} />
             <Field label="Archivio" value={archiveName} />
-            <Field label="Origine" value={product.danea_internal_id ? "Danea" : product.created_from_document_id && !product.last_sync_run_id ? "Creato da DDT, da completare" : "Creato in Trevi Fruit"} />
+            <Field label="Origine" value={product.danea_internal_id ? "Danea" : product.created_from_document_id && product.created_from_company_id ? "Creato dal fornitore da ordine telefonico" : product.created_from_document_id && !product.last_sync_run_id ? "Creato da DDT, da completare" : "Creato in Trevi Fruit"} />
             {caps.sells ? <Field label="Stato" value={product.publish_status === "pubblicato" ? "Pubblicato" : "Non pubblicato"} /> : null}
           </dl>
           <Collapsible open={daneaOpen} onOpenChange={setDaneaOpen} className="border-t border-border pt-2">

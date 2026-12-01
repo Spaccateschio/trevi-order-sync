@@ -932,6 +932,20 @@
       "when": 1796147146422,
       "tag": "0132_product_from_ddt_line",
       "breakpoints": true
+    },
+    {
+      "idx": 133,
+      "version": "7",
+      "when": 1796147818656,
+      "tag": "0133_phone_order_auto_customer_article",
+      "breakpoints": true
+    },
+    {
+      "idx": 134,
+      "version": "7",
+      "when": 1796147916283,
+      "tag": "0134_phone_order_auto_customer_article_fix",
+      "breakpoints": true
     }
   ]
 }

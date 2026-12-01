@@ -9,6 +9,8 @@ import {
   type ProductRow,
   CREATED_FROM_DDT_LABEL,
   createdFromDdt,
+  CREATED_BY_SUPPLIER_LABEL,
+  createdBySupplierPhoneOrder,
 } from "@/lib/product-grid";
 import { NOT_CONFIGURED } from "@/lib/products-view";
 import { cn } from "@/lib/utils";
@@ -109,6 +111,7 @@ export function ProductMobileList({
               ) : checked ? (
                 <div className="mt-1.5 flex justify-end"><Check className="h-3.5 w-3.5 text-primary" /></div>
               ) : null}
+              {createdBySupplierPhoneOrder(product) ? <Badge variant="outline" className="mt-2">{CREATED_BY_SUPPLIER_LABEL}</Badge> : null}
               {product.publish_status !== "pubblicato" ? (
                 <Badge variant="secondary" className="mt-2">{createdFromDdt(product) ? CREATED_FROM_DDT_LABEL : "Non pubblicato"}</Badge>
               ) : null}
