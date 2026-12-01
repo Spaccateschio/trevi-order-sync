@@ -48,7 +48,11 @@ import {
   canCompletePreparation,
   canConfirmPreparation,
   parsePreparationQuantity,
+  preparationDaneaLabel,
+  preparationMatchesSearch,
   preparationStatus,
+  preparationToday,
+  splitPreparationOrders,
   type PreparationCommand,
   type PreparationLine,
   type PreparationOrder,
@@ -98,6 +102,7 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
   const [selected, setSelected] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("Tutti");
+  const [showBacklog, setShowBacklog] = useState(false);
   const [printIds, setPrintIds] = useState<string[]>([]);
   const [drafts, setDrafts] = useState<
     Record<string, { quantity: string; weight: string; version: number; sourceSignature: string }>
@@ -186,12 +191,12 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
         </Button>
       </div>
     );
-  const visible = orders.filter(
+  // Solo presentazione: gli ordini con consegna precedente a oggi restano nel filtro «Arretrati».
+  const { current, backlog } = splitPreparationOrders(orders, preparationToday());
+  const scope = showBacklog ? backlog : current;
+  const visible = scope.filter(
     (o) =>
-      (filter === "Tutti" || preparationStatus(o) === filter) &&
-      `${o.customer} ${o.number ?? ""}`
-        .toLocaleLowerCase("it")
-        .includes(search.toLocaleLowerCase("it")),
+      (filter === "Tutti" || preparationStatus(o) === filter) && preparationMatchesSearch(o, search),
   );
   const locked = Boolean(order?.readyAt || order?.exportedAt);
   const busy = mutation.isPending;
@@ -202,7 +207,7 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
           {["Da preparare", "In lavorazione", "Pronti"].map((s) => (
             <div key={s}>
               <p className="text-2xl font-semibold">
-                {orders.filter((o) => preparationStatus(o) === s).length}
+                {scope.filter((o) => preparationStatus(o) === s).length}
               </p>
               <p className="text-xs text-muted-foreground">{s}</p>
             </div>
@@ -229,14 +234,15 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
       {!selected ? (
         <section data-tour="prep.elenco" className="space-y-4">
           <h2 className="font-semibold">
-            Ordini per cliente <span className="text-muted-foreground">{orders.length}</span>
+            {showBacklog ? "Ordini arretrati" : "Ordini per cliente"}{" "}
+            <span className="text-muted-foreground">{scope.length}</span>
           </h2>
           <div data-tour="prep.filtri" className="flex flex-wrap gap-2">
             <div className="relative min-w-0 flex-1">
               <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
               <Input
                 aria-label="Cerca cliente o ordine"
-                placeholder="Cliente o numero ordine"
+                placeholder="Cliente, N. Danea o ORD"
                 className="pl-9"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -254,6 +260,18 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
                 ))}
               </SelectContent>
             </Select>
+            <Button
+              type="button"
+              variant={showBacklog ? "default" : "outline"}
+              aria-pressed={showBacklog}
+              title="Ordini con consegna precedente a oggi"
+              onClick={() => setShowBacklog((value) => !value)}
+            >
+              Arretrati
+              <Badge variant="secondary" className="ml-1">
+                {backlog.length}
+              </Badge>
+            </Button>
           </div>
           {printIds.length > 0 && (
             <div
@@ -305,6 +323,9 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
                   }}
                 >
                   <div className="min-w-0 w-full space-y-2">
+                    {preparationDaneaLabel(o) && (
+                      <p className="text-lg font-bold leading-tight">{preparationDaneaLabel(o)}</p>
+                    )}
                     <p className="text-xs text-muted-foreground">
                       {o.number} · {o.deliveryDate ?? "Data non indicata"} {o.timeFrom?.slice(0, 5)}
                     </p>
@@ -328,9 +349,15 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
           </div>
           {!visible.length && (
             <p className="py-8 text-sm text-muted-foreground">
-              {orders.length
-                ? "Nessun ordine con questi filtri."
-                : "Nessun ordine ricevuto da preparare."}
+              {showBacklog
+                ? backlog.length
+                  ? "Nessun ordine arretrato con questi filtri."
+                  : "Nessun ordine arretrato."
+                : current.length
+                  ? "Nessun ordine con questi filtri."
+                  : backlog.length
+                    ? "Nessun ordine da oggi in poi. Quelli con consegna già passata sono in «Arretrati»."
+                    : "Nessun ordine ricevuto da preparare."}
             </p>
           )}
         </section>

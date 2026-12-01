@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   canCompletePreparation,
   canConfirmPreparation,
+  isPreparationBacklog,
+  preparationDaneaLabel,
+  preparationMatchesSearch,
+  preparationToday,
+  splitPreparationOrders,
+  withDaneaNumbers,
   parsePreparationQuantity,
   preparationInput,
   type PreparationLine,
@@ -123,5 +129,73 @@ describe("Preparazione: completamento", () => {
     expect(canCompletePreparation({ ...order, readyAt: "2026-10-18T12:00:00Z" }, members)).toBe(
       false,
     );
+  });
+});
+describe("Preparazione: numero Danea e arretrati (solo presentazione)", () => {
+  const withDanea = { ...order, number: "ORD-2026-00031", daneaNumber: 118 };
+  it("mostra «N.» solo quando il numero Danea esiste", () => {
+    expect(preparationDaneaLabel(withDanea)).toBe("N. 118");
+    expect(preparationDaneaLabel({ daneaNumber: null })).toBeNull();
+    expect(preparationDaneaLabel({})).toBeNull();
+  });
+  it("la ricerca trova numero Danea, ORD del cliente e cliente", () => {
+    expect(preparationMatchesSearch(withDanea, "118")).toBe(true);
+    expect(preparationMatchesSearch(withDanea, "n. 118")).toBe(true);
+    expect(preparationMatchesSearch(withDanea, "N.118")).toBe(true);
+    expect(preparationMatchesSearch(withDanea, "ord-2026-00031")).toBe(true);
+    expect(preparationMatchesSearch(withDanea, "clie")).toBe(true);
+    expect(preparationMatchesSearch(withDanea, "999")).toBe(false);
+    expect(preparationMatchesSearch(withDanea, "  ")).toBe(true);
+  });
+  it("oggi è calcolato sul calendario di Roma", () => {
+    expect(preparationToday(new Date("2026-12-01T22:30:00Z"))).toBe("2026-12-01");
+    expect(preparationToday(new Date("2026-12-01T23:30:00Z"))).toBe("2026-12-02");
+    expect(preparationToday(new Date("2026-07-01T22:30:00Z"))).toBe("2026-07-02");
+  });
+  it("arretrato solo con consegna precedente a oggi", () => {
+    expect(isPreparationBacklog({ deliveryDate: "2026-11-30" }, "2026-12-01")).toBe(true);
+    expect(isPreparationBacklog({ deliveryDate: "2026-12-01" }, "2026-12-01")).toBe(false);
+    expect(isPreparationBacklog({ deliveryDate: "2026-12-02" }, "2026-12-01")).toBe(false);
+    expect(isPreparationBacklog({ deliveryDate: null }, "2026-12-01")).toBe(false);
+  });
+  it("separa correnti e arretrati senza perdere ordini", () => {
+    const list = [
+      { ...order, id: "a", deliveryDate: "2026-11-28" },
+      { ...order, id: "b", deliveryDate: "2026-12-01" },
+      { ...order, id: "c", deliveryDate: null },
+    ];
+    const { current, backlog } = splitPreparationOrders(list, "2026-12-01");
+    expect(current.map((o) => o.id)).toEqual(["b", "c"]);
+    expect(backlog.map((o) => o.id)).toEqual(["a"]);
+    expect(list[0]?.status).toBe("inviato");
+  });
+});
+describe("Preparazione: lettura del numero Danea", () => {
+  const bundle = {
+    companyId: id,
+    members: [],
+    orders: [
+      { ...order, id: "a" },
+      { ...order, id: "b" },
+    ],
+  };
+  it("aggiunge solo i numeri esistenti, senza inventarli", async () => {
+    const asked: string[][] = [];
+    const result = await withDaneaNumbers(bundle, async (ids) => {
+      asked.push(ids);
+      return [
+        { id: "a", danea_number: 42 },
+        { id: "b", danea_number: null },
+      ];
+    });
+    expect(asked).toEqual([["a", "b"]]);
+    expect(result.orders.map((o) => o.daneaNumber)).toEqual([42, null]);
+    expect(result.orders[0]?.number).toBe("TEST");
+  });
+  it("se la lettura fallisce l'elenco resta disponibile", async () => {
+    const result = await withDaneaNumbers(bundle, async () => {
+      throw new Error("denied");
+    });
+    expect(result.orders.map((o) => o.daneaNumber)).toEqual([null, null]);
   });
 });

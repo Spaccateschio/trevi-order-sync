@@ -483,3 +483,6 @@
 ## 28/11 — Ordini telefonici da DDT Incassi senza ORD
 - [x] Mockup riquadro «DDT da abbinare» in «Ordini clienti» (dati di esempio, nessuna scrittura)
 - [x] Migrazione, esclusione Danea, riquadro con dati reali, etichetta «Ordine telefonico», test vitest e SQL in rollback
+
+## 01/12 — Preparazione: numero Danea e arretrati
+- [x] Card con «N. Danea» in evidenza e ORD in piccolo, ricerca su entrambi, filtro «Arretrati» con contatore; solo presentazione, 28 test superati, build OK. Verifica visiva non eseguita (ordini solo su trevi srl).

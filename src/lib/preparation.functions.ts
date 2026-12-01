@@ -1,7 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { preparationInput, preparationError, type PreparationBundle } from "./preparation";
+import {
+  preparationInput,
+  preparationError,
+  withDaneaNumbers,
+  type PreparationBundle,
+} from "./preparation";
 
 export const getPreparation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -13,7 +18,14 @@ export const getPreparation = createServerFn({ method: "POST" })
     if (error) throw new Error(preparationError(error.message));
     if (!bundle || typeof bundle !== "object" || Array.isArray(bundle))
       throw new Error("Preparazione non disponibile.");
-    return bundle as unknown as PreparationBundle;
+    // Numero Danea: sola lettura con la sessione dell'utente (RLS del fornitore).
+    return withDaneaNumbers(bundle as unknown as PreparationBundle, async (ids) => {
+      const { data: rows } = await context.supabase
+        .from("purchase_orders")
+        .select("id, danea_number")
+        .in("id", ids);
+      return rows ?? [];
+    });
   });
 
 export const savePreparation = createServerFn({ method: "POST" })

@@ -33,6 +33,8 @@ export type PreparationJson =
 export type PreparationOrder = {
   id: string;
   number: string | null;
+  /** Numero del documento in Danea (purchase_orders.danea_number); assente finché non è assegnato. */
+  daneaNumber?: number | null;
   customer: string;
   deliveryDate: string | null;
   timeFrom: string | null;
@@ -130,4 +132,74 @@ export function preparationError(message: string) {
   if (message.includes("PREP_INCOMPLETE"))
     return "Conferma tutte le righe o segnale come mancanti prima di completare.";
   return "Operazione non riuscita. I valori inseriti sono conservati; ricarica e riprova.";
+}
+
+/** Data di oggi (YYYY-MM-DD) sul calendario di Roma, per confrontarla con la data di consegna. */
+export function preparationToday(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: "Europe/Rome",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+/** Arretrato = consegna richiesta prima di oggi. Senza data di consegna l'ordine resta tra i correnti. */
+export function isPreparationBacklog(order: Pick<PreparationOrder, "deliveryDate">, today: string) {
+  return order.deliveryDate !== null && order.deliveryDate.slice(0, 10) < today;
+}
+/** Solo presentazione: separa gli ordini correnti dagli arretrati senza toccare lo stato dell'ordine. */
+export function splitPreparationOrders<T extends Pick<PreparationOrder, "deliveryDate">>(
+  orders: T[],
+  today: string,
+) {
+  const current: T[] = [],
+    backlog: T[] = [];
+  for (const order of orders) (isPreparationBacklog(order, today) ? backlog : current).push(order);
+  return { current, backlog };
+}
+/** Etichetta del numero Danea, solo quando esiste davvero. */
+export function preparationDaneaLabel(order: Pick<PreparationOrder, "daneaNumber">) {
+  return typeof order.daneaNumber === "number" ? `N. ${order.daneaNumber}` : null;
+}
+/** La ricerca trova cliente, ORD del cliente e numero Danea («12» oppure «N. 12»). */
+export function preparationMatchesSearch(
+  order: Pick<PreparationOrder, "customer" | "number" | "daneaNumber">,
+  search: string,
+) {
+  const text = search.trim().toLocaleLowerCase("it");
+  if (!text) return true;
+  const danea = preparationDaneaLabel(order);
+  const haystack = `${order.customer} ${order.number ?? ""} ${danea ?? ""} ${danea ? danea.replace(/\s+/g, "") : ""}`;
+  return haystack.toLocaleLowerCase("it").includes(text);
+}
+/**
+ * Aggiunge il numero Danea agli ordini dell'elenco, a blocchi di 100.
+ * Sola lettura: se la lettura non riesce l'elenco resta utilizzabile, senza numero.
+ */
+export async function withDaneaNumbers(
+  bundle: PreparationBundle,
+  read: (orderIds: string[]) => Promise<{ id: string; danea_number: number | null }[]>,
+): Promise<PreparationBundle> {
+  const numbers = new Map<string, number>();
+  const ids = bundle.orders.map((order) => order.id);
+  for (let start = 0; start < ids.length; start += 100) {
+    let rows: { id: string; danea_number: number | null }[] = [];
+    try {
+      rows = await read(ids.slice(start, start + 100));
+    } catch {
+      rows = [];
+    }
+    for (const row of rows)
+      if (typeof row.danea_number === "number") numbers.set(row.id, row.danea_number);
+  }
+  return {
+    ...bundle,
+    orders: bundle.orders.map((order) => ({
+      ...order,
+      daneaNumber: numbers.get(order.id) ?? null,
+    })),
+  };
 }
