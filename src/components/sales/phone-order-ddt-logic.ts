@@ -1,5 +1,5 @@
 /** Pure rules for «DDT da abbinare»: presentation only, the DB re-checks everything. */
-export type PendingDdtLine = { key: string; code: string | null; description: string | null; qty: number | null; um: string | null; price: number | null; matchedProductId: string | null; sellerProductDescription?: string | null; sellerProductCount?: number | null; sellerProductFromDdt?: boolean; autoCreate?: boolean; customerLinkCount?: number | null };
+export type PendingDdtLine = { key: string; code: string | null; description: string | null; qty: number | null; um: string | null; price: number | null; matchedProductId: string | null; sellerProductDescription?: string | null; sellerProductCount?: number | null; sellerProductFromDdt?: boolean; autoCreate?: boolean | undefined; customerLinkCount?: number | null };
 export type PendingDdt = { id: string; customerName: string | null; customerCode: string | null; docNumber: string | null; docDate: string | null; lines: PendingDdtLine[]; existingOrderNumber: string | null; existingOrderId?: string | null; existingOrderDaneaNumber?: number | null; existingOrderDate?: string | null; existingOrderLinkable?: boolean; ignoredAt?: string | null };
 export type PendingDdtCandidate = { linkId: string; code: string | null; description: string | null };
 
