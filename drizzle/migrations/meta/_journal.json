@@ -918,6 +918,13 @@
       "when": 1796146245581,
       "tag": "0130_auto_close_delivered_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 131,
+      "version": "7",
+      "when": 1796146936600,
+      "tag": "0131_pending_ddt_ignore_and_link",
+      "breakpoints": true
     }
   ]
 }

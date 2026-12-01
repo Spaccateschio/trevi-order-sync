@@ -496,3 +496,8 @@
 - [x] Report: pagina Consegne (segnaposto) e campanella notifiche
 - [ ] Attivazione della regola: la accende Andrea (delivery_auto_close_settings.activated_at); la route risponde sul sito solo dopo la pubblicazione
 - [ ] Non verificato a schermo: elenco «da controllare» e Arretrati (dati solo su trevi srl)
+
+## 01/12 — Riquadro «DDT da abbinare»
+- [x] Ignora/Ripristina con «Mostra ignorati», avviso più chiaro, «Collega a ORD-…», riconoscimento codice nel catalogo fornitore (migrazione 0131)
+- [ ] Decisione di Andrea: creare in automatico l'articolo del cliente quando il codice esiste solo nel catalogo del fornitore (oggi non si fa)
+- [ ] Non verificato a schermo (DDT in attesa solo su trevi srl)

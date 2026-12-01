@@ -1,6 +1,6 @@
 /** Pure rules for «DDT da abbinare»: presentation only, the DB re-checks everything. */
-export type PendingDdtLine = { key: string; code: string | null; description: string | null; qty: number | null; um: string | null; price: number | null; matchedProductId: string | null };
-export type PendingDdt = { id: string; customerName: string | null; customerCode: string | null; docNumber: string | null; docDate: string | null; lines: PendingDdtLine[]; existingOrderNumber: string | null };
+export type PendingDdtLine = { key: string; code: string | null; description: string | null; qty: number | null; um: string | null; price: number | null; matchedProductId: string | null; sellerProductDescription?: string | null };
+export type PendingDdt = { id: string; customerName: string | null; customerCode: string | null; docNumber: string | null; docDate: string | null; lines: PendingDdtLine[]; existingOrderNumber: string | null; existingOrderId?: string | null; existingOrderDaneaNumber?: number | null; existingOrderDate?: string | null; existingOrderLinkable?: boolean; ignoredAt?: string | null };
 export type PendingDdtCandidate = { linkId: string; code: string | null; description: string | null };
 
 export const lineReady = (l: PendingDdtLine) => l.matchedProductId != null && l.qty != null && l.qty > 0 && Boolean(l.um?.trim());
@@ -8,7 +8,28 @@ export const unmatchedCount = (d: PendingDdt) => d.lines.filter(l => !lineReady(
 /** Enabled only with a recognised customer and every line matched; an existing order is only a warning. */
 export const canCreatePhoneOrder = (d: PendingDdt) => d.customerName != null && d.lines.length > 0 && unmatchedCount(d) === 0;
 export const ddtAmount = (d: PendingDdt) => d.lines.reduce((s, l) => s + (l.qty ?? 0) * (l.price ?? 0), 0);
-export const existingOrderWarning = (d: PendingDdt) => d.existingOrderNumber ? `Il cliente ha già l'ordine ${d.existingOrderNumber} per questa data` : null;
+const itDate = (d: string | null | undefined) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d ?? ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : null; };
+/** Warning only: same active relation, order delivery_date = DDT date, order still open. Never blocks the phone order. */
+export const existingOrderWarning = (d: PendingDdt) => {
+  if (!d.existingOrderNumber) return null;
+  const n = d.existingOrderDaneaNumber != null ? ` (N. ${d.existingOrderDaneaNumber})` : '';
+  const day = itDate(d.existingOrderDate ?? d.docDate);
+  return `Il cliente ha già l'ordine ${d.existingOrderNumber}${n}${day ? ` del ${day}` : ''}. Se questo DDT ne fa parte non creare un ordine telefonico.`;
+};
+/** «Collega a ORD-…» only with the warning and when the DB says that order has no DDT yet; the DB re-checks. */
+export const canLinkToExistingOrder = (d: PendingDdt) => Boolean(d.existingOrderNumber && d.existingOrderId && d.existingOrderLinkable);
+export const isIgnored = (d: PendingDdt) => d.ignoredAt != null;
+/** Ignored DDT are hidden unless «Mostra ignorati» is on; nothing is deleted. */
+export const visiblePendingDocs = <T extends { doc: PendingDdt }>(rows: T[], showIgnored: boolean) => rows.filter(r => showIgnored || !isIgnored(r.doc));
+export const ignoredCount = (rows: { doc: PendingDdt }[]) => rows.filter(r => isIgnored(r.doc)).length;
+export type LineMatchState = 'abbinata' | 'in_catalogo' | 'non_trovato' | 'da_controllare';
+/** abbinata = customer article linked; in_catalogo = Danea code is a supplier product but the customer has no linked article;
+ *  non_trovato = code missing from the supplier catalogue (never created here); da_controllare = quantity or unit missing. */
+export function lineMatchState(l: PendingDdtLine): LineMatchState {
+  if (lineReady(l)) return 'abbinata';
+  if (l.matchedProductId != null) return 'da_controllare';
+  return l.sellerProductDescription != null ? 'in_catalogo' : 'non_trovato';
+}
 
 const num = (v: unknown) => typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null;
 const txt = (v: unknown) => typeof v === 'string' && v.trim() ? v : null;
@@ -19,8 +40,8 @@ export function mapPendingDocs(raw: unknown, manual: Record<string, Record<strin
     const id = String(d['id']);
     const lines = (Array.isArray(d['lines']) ? d['lines'] : []) as Record<string, unknown>[];
     return {
-      doc: { id, customerName: txt(d['customer_name']), customerCode: txt(d['customer_code']), docNumber: txt(d['doc_number']), docDate: txt(d['doc_date']), existingOrderNumber: txt(d['existing_order_number']),
-        lines: lines.map(l => { const key = String(l['idx']); return { key, code: txt(l['code']), description: txt(l['description']), qty: num(l['qty']), um: txt(l['um_normalized']), price: num(l['price']), matchedProductId: manual[id]?.[key] ?? txt(l['auto_link_id']) }; }) },
+      doc: { id, customerName: txt(d['customer_name']), customerCode: txt(d['customer_code']), docNumber: txt(d['doc_number']), docDate: txt(d['doc_date']), existingOrderNumber: txt(d['existing_order_number']), existingOrderId: txt(d['existing_order_id']), existingOrderDaneaNumber: num(d['existing_order_danea_number']), existingOrderDate: txt(d['existing_order_date']), existingOrderLinkable: d['existing_order_linkable'] === true, ignoredAt: txt(d['ignored_at']),
+        lines: lines.map(l => { const key = String(l['idx']); return { key, code: txt(l['code']), description: txt(l['description']), qty: num(l['qty']), um: txt(l['um_normalized']), price: num(l['price']), matchedProductId: manual[id]?.[key] ?? txt(l['auto_link_id']), sellerProductDescription: txt(l['seller_product_description']) }; }) },
       candidates: ((Array.isArray(d['candidates']) ? d['candidates'] : []) as Record<string, unknown>[]).map(c => ({ linkId: String(c['link_id']), code: txt(c['code']), description: txt(c['description']) })),
     };
   });

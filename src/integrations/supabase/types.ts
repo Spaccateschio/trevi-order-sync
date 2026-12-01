@@ -7066,6 +7066,43 @@ export type Database = {
           },
         ]
       }
+      supplier_delivery_document_ignores: {
+        Row: {
+          document_id: string
+          ignored_at: string
+          ignored_by: string
+          seller_company_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          document_id: string
+          ignored_at?: string
+          ignored_by: string
+          seller_company_id: string
+        }
+        Update: {
+          document_id?: string
+          ignored_at?: string
+          ignored_by?: string
+          seller_company_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_delivery_document_ignores_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: true
+            referencedRelation: "supplier_delivery_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_delivery_document_ignores_seller_company_id_fkey"
+            columns: ["seller_company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       supplier_delivery_documents: {
         Row: {
           buyer_company_id: string | null
@@ -9001,6 +9038,10 @@ export type Database = {
         Args: { _customer_record_id: string; _relation_id: string }
         Returns: undefined
       }
+      link_document_to_existing_order: {
+        Args: { _document_id: string; _order_id: string }
+        Returns: string
+      }
       link_price_series_to_product: {
         Args: {
           _company_id: string
@@ -10121,6 +10162,10 @@ export type Database = {
       set_default_price_list: {
         Args: { _company_id: string; _list_number: number }
         Returns: undefined
+      }
+      set_delivery_document_ignored: {
+        Args: { _document_id: string; _ignored: boolean }
+        Returns: boolean
       }
       set_goods_receipt_item: {
         Args: {
