@@ -1,5 +1,5 @@
 Eseguito il 01/12/2026, cliente 3 EMME ROMA SRL, tutto annullato:
-01_crea_e_riusa: ordine creato; righe 0034 (articolo nuovo) e 0283 (articolo esistente), entrambe con codice interno 00-xxx, um kg; articoli_cliente_0034 1; collegamenti_attivi_0034 1; articolo pubblicato, marcato dal DDT, cod_fornitore 0034, um_collegamento kg, preferiti 0, lotti 0; audit_attore_fornitore true
+01_crea_e_riusa: ordine creato; righe 0034 (articolo nuovo) e 0283 (articolo esistente), entrambe con codice interno 00-xxx, um kg; articoli_cliente_0034 1; collegamenti_attivi_0034 1; articolo pubblicato, marcato dal DDT, cod_fornitore 0034, um_collegamento kg, preferiti 0 (prima della migrazione 0135; ora 1, vedi phone_order_favorite.expected), lotti 0; audit_attore_fornitore true
 02_secondo_ddt_nessun_doppione: ordine creato; articoli_cliente_0034 1; collegamenti_attivi_0034 1
 03_rapporto_non_attivo: "Cliente non riconosciuto dal codice del DDT"; nessun articolo
 04_prodotto_nascosto: "Riga 1: il prodotto 1803 è nascosto o non vendibile a questo cliente"; nessun articolo

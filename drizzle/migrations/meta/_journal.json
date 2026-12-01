@@ -946,6 +946,13 @@
       "when": 1796147916283,
       "tag": "0134_phone_order_auto_customer_article_fix",
       "breakpoints": true
+    },
+    {
+      "idx": 135,
+      "version": "7",
+      "when": 1796148138061,
+      "tag": "0135_phone_order_article_favorite",
+      "breakpoints": true
     }
   ]
 }

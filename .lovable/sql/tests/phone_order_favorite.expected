@@ -1,0 +1,4 @@
+Eseguito il 01/12/2026, cliente 3 EMME ROMA SRL, tutto annullato:
+01_dopo_primo_ordine: preferito_articolo_nuovo 1, creato_da_utente_fornitore true, preferiti_totali_delta 1, preferiti_precedenti_intatti true, articolo_esistente_0283_preferito 0, lotti_articolo_nuovo 0
+02_dopo_secondo_ordine: preferito_articolo_nuovo 1, preferiti_totali_delta 1
+03_il_cliente_lo_toglie: preferito_articolo_nuovo 0, preferiti_totali_delta 0
