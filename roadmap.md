@@ -1,5 +1,9 @@
 # Roadmap
 
+## 01/12 — Chiusura automatica accesa per trevi srl
+- [x] Su richiesta di Andrea attivazione alle 21:55: al primo controllo 25 ordini già consegnati chiusi retroattivamente senza carico (0 carichi, 0 movimenti, 0 lotti), nessun ordine «da controllare».
+- [ ] 3 ordini telefonici rimasti per il limite di 25 a passaggio: attesi al controllo successivo.
+
 ## 01/12 — Importa da Danea da foglio (.ods/.xlsx/.csv)
 - [x] Elenco Prodotti di Danea accettato accanto all'XML, anteprima nuovi/aggiornati/invariati/da togliere, rimozione degli assenti solo con scelta esplicita (spenta con file parziale), nota in Prodotti sugli invii vuoti. Prezzi e fornitori mai scritti dal foglio.
 - [x] 15 test superati, prova con annullamento su 3 EMME (12 controlli attesi), build OK. Non pubblicato.
