@@ -58,3 +58,8 @@ describe("ordine della pagina Prodotti", () => {
     assert.deepEqual(noSort(byDescription), ["Zucchine IT", "Aglio SPAGNA", "Melanzane IT"]);
   });
 });
+
+import { createdFromDdt as _fromDdt } from "@/lib/product-grid";
+describe("prodotti creati da DDT", () => {
+  it("etichetta finché Danea non lo ricopre", () => { assert.equal(_fromDdt({ created_from_document_id: "d", last_sync_run_id: null }), true); assert.equal(_fromDdt({ created_from_document_id: "d", last_sync_run_id: "run" }), false); assert.equal(_fromDdt({ created_from_document_id: null }), false); });
+});

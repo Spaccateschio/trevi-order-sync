@@ -7,6 +7,8 @@ import {
   formatGridValue,
   type ProductColumn,
   type ProductRow,
+  CREATED_FROM_DDT_LABEL,
+  createdFromDdt,
 } from "@/lib/product-grid";
 import { NOT_CONFIGURED } from "@/lib/products-view";
 import { cn } from "@/lib/utils";
@@ -108,7 +110,7 @@ export function ProductMobileList({
                 <div className="mt-1.5 flex justify-end"><Check className="h-3.5 w-3.5 text-primary" /></div>
               ) : null}
               {product.publish_status !== "pubblicato" ? (
-                <Badge variant="secondary" className="mt-2">Non pubblicato</Badge>
+                <Badge variant="secondary" className="mt-2">{createdFromDdt(product) ? CREATED_FROM_DDT_LABEL : "Non pubblicato"}</Badge>
               ) : null}
             </button>
           </div>

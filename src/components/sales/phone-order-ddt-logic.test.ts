@@ -23,7 +23,7 @@ describe('mappatura DDT da abbinare', () => {
   it('cliente non riconosciuto: nessun nome, creazione bloccata', () => { const [r] = mapPendingDocs([{ ...raw[0], customer_name: null, lines: [raw[0]!.lines[0]] }]); expect(canCreatePhoneOrder(r!.doc)).toBe(false); });
 });
 
-import { canLinkToExistingOrder, ignoredCount, lineMatchState, visiblePendingDocs } from './phone-order-ddt-logic';
+import { canCreateProductFromLine, canLinkToExistingOrder, ignoredCount, lineMatchState, visiblePendingDocs } from './phone-order-ddt-logic';
 describe('DDT da abbinare: ignora, avviso, collegamento, catalogo', () => {
   const withOrder: PendingDdt = { ...base, existingOrderNumber: 'ORD-2026-00012', existingOrderId: 'o1', existingOrderDaneaNumber: 37, existingOrderDate: '2026-11-28', existingOrderLinkable: true };
   it('avviso con numero Danea e data', () => expect(existingOrderWarning(withOrder)).toBe("Il cliente ha già l'ordine ORD-2026-00012 (N. 37) del 28/11/2026. Se questo DDT ne fa parte non creare un ordine telefonico."));
@@ -31,7 +31,17 @@ describe('DDT da abbinare: ignora, avviso, collegamento, catalogo', () => {
   it('l\'avviso non blocca «Crea ordine telefonico»', () => expect(canCreatePhoneOrder(withOrder)).toBe(true));
   it('«Collega» solo con avviso e ordine senza DDT', () => { expect(canLinkToExistingOrder(withOrder)).toBe(true); expect(canLinkToExistingOrder({ ...withOrder, existingOrderLinkable: false })).toBe(false); expect(canLinkToExistingOrder(base)).toBe(false); });
   it('ignorati nascosti finché non si chiede di mostrarli, e contati', () => { const rows = [{ doc: base }, { doc: { ...base, id: 'i', ignoredAt: '2026-12-01T10:00:00Z' } }]; expect(visiblePendingDocs(rows, false).map(r => r.doc.id)).toEqual(['d']); expect(visiblePendingDocs(rows, true)).toHaveLength(2); expect(ignoredCount(rows)).toBe(1); });
-  it('stato riga: abbinata, in catalogo senza articolo del cliente, non trovata', () => { const l = base.lines[0]!; expect(lineMatchState(l)).toBe('abbinata'); expect(lineMatchState({ ...l, matchedProductId: null, sellerProductDescription: 'CICORIA IT PAD.' })).toBe('in_catalogo'); expect(lineMatchState({ ...l, matchedProductId: null, sellerProductDescription: null })).toBe('non_trovato'); });
+  it('stato riga: abbinata, in catalogo senza articolo del cliente, non trovata', () => { const l = base.lines[0]!; expect(lineMatchState(l)).toBe('abbinata'); expect(lineMatchState({ ...l, matchedProductId: null, sellerProductDescription: 'CICORIA IT PAD.' })).toBe('in_catalogo'); expect(lineMatchState({ ...l, matchedProductId: null, sellerProductDescription: null })).toBe('creabile'); });
   it('codice in catalogo ma cliente senza articolo: la creazione resta bloccata', () => expect(canCreatePhoneOrder({ ...base, lines: [{ ...base.lines[0]!, matchedProductId: null, sellerProductDescription: 'CICORIA IT PAD.' }] })).toBe(false));
   it('mappatura dei nuovi campi dal DB', () => { const [r] = mapPendingDocs([{ id: 'x', customer_name: 'A', customer_code: '1', doc_number: '9', doc_date: '2026-12-01', existing_order_number: 'ORD-2026-00001', existing_order_id: 'o', existing_order_danea_number: 5, existing_order_date: '2026-12-01', existing_order_linkable: true, ignored_at: '2026-12-01T09:00:00Z', lines: [{ idx: 0, code: '0263', qty: 1, um_normalized: 'cassa', auto_link_id: null, seller_product_description: 'CICORIA IT PAD.' }], candidates: [] }]); expect(r!.doc.ignoredAt).not.toBeNull(); expect(canLinkToExistingOrder(r!.doc)).toBe(true); expect(lineMatchState(r!.doc.lines[0]!)).toBe('in_catalogo'); });
+});
+
+describe('Crea prodotto da DDT: quando è proposto', () => {
+  const l = { ...base.lines[0]!, matchedProductId: null, sellerProductDescription: null, sellerProductCount: 0 };
+  it('codice assente dal catalogo, con descrizione e U.M.: creabile', () => expect(canCreateProductFromLine(l)).toBe(true));
+  it('codice vuoto: riga da controllare, nessuna creazione', () => { expect(lineMatchState({ ...l, code: ' ' })).toBe('non_creabile'); expect(canCreateProductFromLine({ ...l, code: null })).toBe(false); });
+  it('senza U.M. riconosciuta o descrizione: nessuna creazione', () => { expect(canCreateProductFromLine({ ...l, um: null })).toBe(false); expect(canCreateProductFromLine({ ...l, description: null })).toBe(false); });
+  it('codice già presente (un prodotto): non si crea un doppione', () => expect(canCreateProductFromLine({ ...l, sellerProductCount: 1, sellerProductDescription: 'X' })).toBe(false));
+  it('codice in più archivi: da controllare, mai creato', () => { expect(lineMatchState({ ...l, sellerProductCount: 2 })).toBe('codice_duplicato'); expect(canCreateProductFromLine({ ...l, sellerProductCount: 2 })).toBe(false); });
+  it('dopo la creazione la riga resta da abbinare finché il cliente non ha l\'articolo', () => expect(canCreatePhoneOrder({ ...base, lines: [{ ...l, sellerProductCount: 1, sellerProductDescription: 'X', sellerProductFromDdt: true }] })).toBe(false));
 });

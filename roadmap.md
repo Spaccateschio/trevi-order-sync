@@ -499,5 +499,6 @@
 
 ## 01/12 — Riquadro «DDT da abbinare»
 - [x] Ignora/Ripristina con «Mostra ignorati», avviso più chiaro, «Collega a ORD-…», riconoscimento codice nel catalogo fornitore (migrazione 0131)
-- [ ] Decisione di Andrea: creare in automatico l'articolo del cliente quando il codice esiste solo nel catalogo del fornitore (oggi non si fa)
+- [x] «Crea prodotto da DDT» (migrazione 0132): stesso codice, nascosto ai clienti, etichetta e filtro in Prodotti; prova in rollback su 3 EMME (.lovable/sql/tests/product_from_ddt.*)
+- [ ] Decisione di Andrea: creare l'articolo del CLIENTE quando non lo ha (senza, la riga non si abbina e l'ordine telefonico non parte)
 - [ ] Non verificato a schermo (DDT in attesa solo su trevi srl)

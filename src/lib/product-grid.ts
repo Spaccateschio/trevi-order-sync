@@ -24,6 +24,8 @@ export type ProductRow = {
   vat_description: string | null;
   vat_class: string | null;
   publish_status: "pubblicato" | "non_pubblicato";
+  created_from_document_id?: string | null;
+  last_sync_run_id?: string | null;
   b2b_visible: boolean;
   commercial_availability: "available" | "on_order" | "temporarily_unavailable";
   /** U.M. a cui è riferito il prezzo del prodotto (null = come U.M. base). */
@@ -141,7 +143,7 @@ export const PRODUCT_COLUMNS: ProductColumn[] = [
   { id: "vat", label: "IVA", size: 90, minSize: 72, value: (p) => p.vat_perc !== null ? `${p.vat_perc}%` : text(p.vat_code) },
   { id: "vat_class", label: "Classe IVA", size: 120, minSize: 90, value: (p) => text(p.vat_class) },
   { id: "vat_description", label: "Descrizione IVA", size: 160, minSize: 110, value: (p) => text(p.vat_description) },
-  { id: "status", label: "Stato", size: 128, minSize: 105, value: (p) => p.publish_status === "pubblicato" ? "Pubblicato" : "Non pubblicato" },
+  { id: "status", label: "Stato", size: 128, minSize: 105, value: (p) => createdFromDdt(p) ? CREATED_FROM_DDT_LABEL : p.publish_status === "pubblicato" ? "Pubblicato" : "Non pubblicato" },
   { id: "b2b_visible", label: "In vetrina B2B", size: 130, minSize: 105, value: (p) => p.b2b_visible ? "In vetrina" : "Nascosto" },
   { id: "commercial_availability", label: "Disponibilità", size: 150, minSize: 120, value: (p) => AVAILABILITY_LABELS[p.commercial_availability] },
   { id: "archive", label: "Archivio", size: 170, minSize: 110, value: (p, archives) => archives.get(p.archive_id) ?? "—" },
@@ -245,3 +247,6 @@ export function formatGridValue(column: ProductColumn, value: string | number | 
   if (column.numeric && typeof value === "number") return euro(value);
   return value === null || value === "" ? "—" : String(value);
 }
+export const CREATED_FROM_DDT_LABEL = "Creato da DDT, da completare";
+/** Created by the seller from a DDT line and not yet covered by a Danea import (which sets last_sync_run_id). */
+export const createdFromDdt = (p: { created_from_document_id?: string | null; last_sync_run_id?: string | null }) => p.created_from_document_id != null && p.last_sync_run_id == null;

@@ -925,6 +925,13 @@
       "when": 1796146936600,
       "tag": "0131_pending_ddt_ignore_and_link",
       "breakpoints": true
+    },
+    {
+      "idx": 132,
+      "version": "7",
+      "when": 1796147146422,
+      "tag": "0132_product_from_ddt_line",
+      "breakpoints": true
     }
   ]
 }

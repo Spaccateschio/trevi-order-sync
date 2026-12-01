@@ -1,0 +1,8 @@
+Eseguito il 01/12/2026 su 3 EMME ROMA SRL (dati temporanei, tutto annullato):
+amministratore: true
+01_creato: code T-NEW-1, um kg, stato non_pubblicato, b2b_visible false, categoria null, prezzi 0, origine danea, archivio Danea
+02_secondo_ddt: "Esiste già un prodotto con il codice t-new-1: nessun doppione creato"
+03_senza_codice: "Riga senza codice: prodotto non creato"
+04_senza_um: "Riga senza U.M. riconosciuta: prodotto non creato"
+05_senza_utente: "Non autorizzato"
+06_dopo_import: righe_con_codice 1, stessa_riga true, descrizione "DESCRIZIONE DANEA", id_danea 4711, stato pubblicato, b2b_visible false, da_completare false

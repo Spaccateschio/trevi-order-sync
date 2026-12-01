@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
-import { canCreatePhoneOrder, canLinkToExistingOrder, ddtAmount, existingOrderWarning, ignoredCount, isIgnored, lineMatchState, lineReady, manualMatchesPayload, mapPendingDocs, unmatchedCount, visiblePendingDocs } from "./phone-order-ddt-logic";
+import { canCreatePhoneOrder, canCreateProductFromLine, canLinkToExistingOrder, ddtAmount, existingOrderWarning, ignoredCount, isIgnored, lineMatchState, lineReady, manualMatchesPayload, mapPendingDocs, unmatchedCount, visiblePendingDocs } from "./phone-order-ddt-logic";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { DdtImportControls } from "./ddt-import-controls";
 
@@ -47,6 +47,11 @@ export function PendingDdtPanel({ companyId }: { companyId: string }) {
     onSuccess: async v => { toast.success(`DDT collegato a ${v.number}`); setLinkAsk(null); await refresh(); },
     onError: (e: Error) => toast.error(e.message),
   });
+  const createProduct = useMutation({
+    mutationFn: async (v: { id: string; idx: number; code: string }) => { const { error } = await supabase.rpc("create_product_from_document_line", { _document_id: v.id, _line_idx: v.idx }); if (error) throw new Error(error.message); return v; },
+    onSuccess: async v => { toast.success(`Prodotto ${v.code} creato: nascosto ai clienti, da completare in Prodotti`); await Promise.all([refresh(), cache.invalidateQueries({ queryKey: ["products"] })]); },
+    onError: (e: Error) => toast.error(e.message),
+  });
   const all = mapPendingDocs(query.data, manual);
   const hidden = ignoredCount(all);
   const rows = visiblePendingDocs(all, showIgnored);
@@ -61,8 +66,10 @@ export function PendingDdtPanel({ companyId }: { companyId: string }) {
           {isIgnored(d) ? <Badge variant="outline">Ignorato</Badge> : null}{missing ? <Badge variant="destructive">{missing} da abbinare</Badge> : <Badge variant="secondary">Righe abbinate</Badge>}</div>
                 <ul className="space-y-2 text-sm">{d.lines.map(l => <li key={l.key} className="min-w-0 space-y-1">
           <p className="break-words">{l.code} · {l.description} — {l.qty ?? "?"} {l.um ?? "U.M. da controllare"} × {eur(l.price ?? 0)}{lineReady(l) ? <span className="ml-2 text-xs text-muted-foreground">Abbinata</span> : null}</p>
-          {lineMatchState(l) === "in_catalogo" ? <p className="text-xs text-muted-foreground">Codice riconosciuto nel tuo catalogo: {l.sellerProductDescription}. Il cliente non ha ancora questo articolo tra i suoi.</p> : null}
-          {lineMatchState(l) === "non_trovato" ? <p className="text-xs font-medium text-destructive">Prodotto non trovato in catalogo</p> : null}
+          {lineMatchState(l) === "in_catalogo" ? <p className="text-xs text-muted-foreground">{l.sellerProductFromDdt ? "Prodotto creato da DDT, da completare" : "Codice riconosciuto nel tuo catalogo"}: {l.sellerProductDescription}. Il cliente non ha ancora questo articolo tra i suoi.</p> : null}
+          {lineMatchState(l) === "creabile" ? <div className="flex flex-wrap items-center gap-2"><p className="text-xs font-medium text-destructive">Prodotto non trovato in catalogo</p><Button type="button" size="sm" variant="outline" disabled={createProduct.isPending} onClick={() => createProduct.mutate({ id: d.id, idx: Number(l.key), code: l.code ?? "" })}>Crea prodotto da DDT</Button></div> : null}
+          {lineMatchState(l) === "codice_duplicato" ? <p className="text-xs font-medium text-destructive">Codice presente in più prodotti o archivi: riga da controllare</p> : null}
+          {lineMatchState(l) === "non_creabile" ? <p className="text-xs font-medium text-destructive">Riga da controllare: manca codice, descrizione o U.M.</p> : null}
           {!lineReady(l) && d.customerName && l.um ? <Select value={manual[d.id]?.[l.key] ?? ""} onValueChange={v => setManual(prev => ({ ...prev, [d.id]: { ...(prev[d.id] ?? {}), [l.key]: v } }))}><SelectTrigger className="h-9 w-full"><SelectValue placeholder="Scegli l'articolo del cliente" /></SelectTrigger><SelectContent>{candidates.map(c => <SelectItem key={c.linkId} value={c.linkId}>{c.code} · {c.description}</SelectItem>)}</SelectContent></Select> : null}
         </li>)}</ul>
         <div className="flex flex-wrap gap-2">

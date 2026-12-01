@@ -5059,6 +5059,7 @@ export type Database = {
           company_id: string
           created_at: string
           created_from_company_id: string | null
+          created_from_document_id: string | null
           created_from_product_id: string | null
           custom_field_1: string | null
           custom_field_2: string | null
@@ -5111,6 +5112,7 @@ export type Database = {
           company_id: string
           created_at?: string
           created_from_company_id?: string | null
+          created_from_document_id?: string | null
           created_from_product_id?: string | null
           custom_field_1?: string | null
           custom_field_2?: string | null
@@ -5162,6 +5164,7 @@ export type Database = {
           company_id?: string
           created_at?: string
           created_from_company_id?: string | null
+          created_from_document_id?: string | null
           created_from_product_id?: string | null
           custom_field_1?: string | null
           custom_field_2?: string | null
@@ -8499,6 +8502,10 @@ export type Database = {
       }
       create_phone_order_from_document: {
         Args: { _document_id: string; _line_matches?: Json }
+        Returns: string
+      }
+      create_product_from_document_line: {
+        Args: { _document_id: string; _line_idx: number }
         Returns: string
       }
       create_purchase_orders_from_list: {

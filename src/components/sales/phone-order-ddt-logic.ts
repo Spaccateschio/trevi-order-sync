@@ -1,5 +1,5 @@
 /** Pure rules for «DDT da abbinare»: presentation only, the DB re-checks everything. */
-export type PendingDdtLine = { key: string; code: string | null; description: string | null; qty: number | null; um: string | null; price: number | null; matchedProductId: string | null; sellerProductDescription?: string | null };
+export type PendingDdtLine = { key: string; code: string | null; description: string | null; qty: number | null; um: string | null; price: number | null; matchedProductId: string | null; sellerProductDescription?: string | null; sellerProductCount?: number | null; sellerProductFromDdt?: boolean };
 export type PendingDdt = { id: string; customerName: string | null; customerCode: string | null; docNumber: string | null; docDate: string | null; lines: PendingDdtLine[]; existingOrderNumber: string | null; existingOrderId?: string | null; existingOrderDaneaNumber?: number | null; existingOrderDate?: string | null; existingOrderLinkable?: boolean; ignoredAt?: string | null };
 export type PendingDdtCandidate = { linkId: string; code: string | null; description: string | null };
 
@@ -22,14 +22,19 @@ export const isIgnored = (d: PendingDdt) => d.ignoredAt != null;
 /** Ignored DDT are hidden unless «Mostra ignorati» is on; nothing is deleted. */
 export const visiblePendingDocs = <T extends { doc: PendingDdt }>(rows: T[], showIgnored: boolean) => rows.filter(r => showIgnored || !isIgnored(r.doc));
 export const ignoredCount = (rows: { doc: PendingDdt }[]) => rows.filter(r => isIgnored(r.doc)).length;
-export type LineMatchState = 'abbinata' | 'in_catalogo' | 'non_trovato' | 'da_controllare';
-/** abbinata = customer article linked; in_catalogo = Danea code is a supplier product but the customer has no linked article;
- *  non_trovato = code missing from the supplier catalogue (never created here); da_controllare = quantity or unit missing. */
+export type LineMatchState = 'abbinata' | 'in_catalogo' | 'creabile' | 'codice_duplicato' | 'non_creabile' | 'da_controllare';
+/** abbinata = customer article linked; in_catalogo = one supplier product has the Danea code but the customer has no linked article;
+ *  creabile = code missing from the supplier catalogue, with code, description and unit → «Crea prodotto da DDT»;
+ *  codice_duplicato = same code in more products/archives (never created); non_creabile = code, description or unit missing. */
 export function lineMatchState(l: PendingDdtLine): LineMatchState {
   if (lineReady(l)) return 'abbinata';
   if (l.matchedProductId != null) return 'da_controllare';
-  return l.sellerProductDescription != null ? 'in_catalogo' : 'non_trovato';
+  if ((l.sellerProductCount ?? (l.sellerProductDescription != null ? 1 : 0)) > 1) return 'codice_duplicato';
+  if (l.sellerProductDescription != null || (l.sellerProductCount ?? 0) === 1) return 'in_catalogo';
+  return l.code?.trim() && l.description?.trim() && l.um?.trim() ? 'creabile' : 'non_creabile';
 }
+export const canCreateProductFromLine = (l: PendingDdtLine) => lineMatchState(l) === 'creabile';
+
 
 const num = (v: unknown) => typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null;
 const txt = (v: unknown) => typeof v === 'string' && v.trim() ? v : null;
@@ -41,7 +46,7 @@ export function mapPendingDocs(raw: unknown, manual: Record<string, Record<strin
     const lines = (Array.isArray(d['lines']) ? d['lines'] : []) as Record<string, unknown>[];
     return {
       doc: { id, customerName: txt(d['customer_name']), customerCode: txt(d['customer_code']), docNumber: txt(d['doc_number']), docDate: txt(d['doc_date']), existingOrderNumber: txt(d['existing_order_number']), existingOrderId: txt(d['existing_order_id']), existingOrderDaneaNumber: num(d['existing_order_danea_number']), existingOrderDate: txt(d['existing_order_date']), existingOrderLinkable: d['existing_order_linkable'] === true, ignoredAt: txt(d['ignored_at']),
-        lines: lines.map(l => { const key = String(l['idx']); return { key, code: txt(l['code']), description: txt(l['description']), qty: num(l['qty']), um: txt(l['um_normalized']), price: num(l['price']), matchedProductId: manual[id]?.[key] ?? txt(l['auto_link_id']), sellerProductDescription: txt(l['seller_product_description']) }; }) },
+        lines: lines.map(l => { const key = String(l['idx']); return { key, code: txt(l['code']), description: txt(l['description']), qty: num(l['qty']), um: txt(l['um_normalized']), price: num(l['price']), matchedProductId: manual[id]?.[key] ?? txt(l['auto_link_id']), sellerProductDescription: txt(l['seller_product_description']), sellerProductCount: num(l['seller_product_count']), sellerProductFromDdt: l['seller_product_from_ddt'] === true }; }) },
       candidates: ((Array.isArray(d['candidates']) ? d['candidates'] : []) as Record<string, unknown>[]).map(c => ({ linkId: String(c['link_id']), code: txt(c['code']), description: txt(c['description']) })),
     };
   });
