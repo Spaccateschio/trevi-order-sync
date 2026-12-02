@@ -8756,6 +8756,16 @@ export type Database = {
           unit_code: string
         }[]
       }
+      disable_company_profile: {
+        Args: {
+          _actor_user_id: string
+          _company_id: string
+          _profile: string
+          _reason_code: string
+          _reason_text: string
+        }
+        Returns: undefined
+      }
       dismiss_notifications: { Args: { _ids?: string[] }; Returns: number }
       dispute_purchase_delivery_item: {
         Args: {

@@ -4,6 +4,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { notifySellRequest } from "./sell-request-email.server";
+import { verifyOwnPassword } from "./password-check.server";
+import { PROFILE_DISABLE_REASON_CODES, PROFILE_DISABLE_TEXT_MAX, profileDisableProblem } from "./sell-request-policy";
 
 const memberInput = z.object({ memberId: z.string().uuid() });
 async function resolveCompany(supabase: SupabaseClient<Database>, userId: string, memberId: string) {
@@ -30,9 +32,28 @@ export const cancelCompanySellRequest = createServerFn({ method: "POST" }).middl
   if (result.error) throw new Error(result.error.message);
   return { ok: true };
 });
+// Solo attivazione di «Compro»: la disattivazione passa da disableCompanyProfile (password + motivazione).
 export const setCompanyProfile = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => memberInput.extend({ buys: z.boolean(), sells: z.boolean() }).parse(input)).handler(async ({ data, context }) => {
   const companyId = await resolveCompany(context.supabase, context.userId, data.memberId);
   const result = await context.supabase.rpc("set_company_capabilities", { _company_id: companyId, _can_buy: data.buys, _can_sell: data.sells });
+  if (result.error) throw new Error(result.error.message);
+  return { ok: true };
+});
+const disableInput = memberInput.extend({
+  profile: z.enum(["compro", "vendo"]),
+  reasonCode: z.enum(PROFILE_DISABLE_REASON_CODES),
+  reasonText: z.string().trim().max(PROFILE_DISABLE_TEXT_MAX).default(""),
+  password: z.string().min(1).max(200),
+});
+export const disableCompanyProfile = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => disableInput.parse(input)).handler(async ({ data, context }) => {
+  const companyId = await resolveCompany(context.supabase, context.userId, data.memberId);
+  const problem = profileDisableProblem(data);
+  if (problem) throw new Error(problem);
+  const email = typeof context.claims["email"] === "string" ? context.claims["email"] : "";
+  if (!email) throw new Error("Impossibile verificare la password di questo utente");
+  if (!(await verifyOwnPassword(context.userId, email, data.password))) throw new Error("Password non corretta. Nessuna modifica eseguita.");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const result = await supabaseAdmin.rpc("disable_company_profile", { _company_id: companyId, _actor_user_id: context.userId, _profile: data.profile, _reason_code: data.reasonCode, _reason_text: data.reasonText });
   if (result.error) throw new Error(result.error.message);
   return { ok: true };
 });

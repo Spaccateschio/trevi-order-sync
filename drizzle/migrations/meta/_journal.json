@@ -967,6 +967,13 @@
       "when": 1796183625457,
       "tag": "0137_product_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 138,
+      "version": "7",
+      "when": 1796190492699,
+      "tag": "0138_company_profile_disable_protected",
+      "breakpoints": true
     }
   ]
 }
