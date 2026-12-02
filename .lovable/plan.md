@@ -59,7 +59,7 @@ Due soluzioni integrate, senza chiavi da inserire: Paddle e Stripe.
 
 - Ambiente di prova in anteprima (carte finte, nessun addebito); reale solo sul sito pubblicato dopo la verifica del fornitore di pagamento.
 - Serve: piano Lovable Pro o superiore; compilare il modulo di attivazione (nome, email, ragione sociale, paese); poi la verifica per andare in produzione.
-- L'attivazione non si può fare da questa sessione: va richiesta dalla chat dell'editor di Lovable, dove compare il modulo. Nessuna chiave va scritta in chat.
+- L'attivazione avviene con un modulo che compila Andrea (email, nome, ragione sociale, paese). Nessuna chiave va scritta in chat.
 - Attenzione specifica di questo progetto: anteprima e sito pubblicato usano lo stesso database. Un pagamento di prova non deve mai attivare un'azienda reale: i pagamenti di prova varranno solo per 3 EMME ROMA SRL.
 
 ### 5. Modello proposto
