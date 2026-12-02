@@ -27,6 +27,7 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedOperativoRouteImport } from './routes/_authenticated/operativo'
 import { Route as AuthenticatedVenditeRouteImport } from './routes/_authenticated/vendite'
 import { Route as ConsegnaTokenRouteImport } from './routes/consegna.$token'
+import { Route as InvitoCollaboratoreTokenRouteImport } from './routes/invito-collaboratore.$token'
 import { Route as InvitoTokenRouteImport } from './routes/invito.$token'
 import { Route as PiattaformaIndexRouteImport } from './routes/piattaforma.index'
 import { Route as PiattaformaAnalisiRouteImport } from './routes/piattaforma.analisi'
@@ -160,6 +161,12 @@ const ConsegnaTokenRoute = ConsegnaTokenRouteImport.update({
   path: '/consegna/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InvitoCollaboratoreTokenRoute =
+  InvitoCollaboratoreTokenRouteImport.update({
+    id: '/invito-collaboratore/$token',
+    path: '/invito-collaboratore/$token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const InvitoTokenRoute = InvitoTokenRouteImport.update({
   id: '/invito/$token',
   path: '/invito/$token',
@@ -407,6 +414,7 @@ export interface FileRoutesByFullPath {
   '/operativo': typeof AuthenticatedOperativoRoute
   '/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
+  '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
@@ -465,6 +473,7 @@ export interface FileRoutesByTo {
   '/operativo': typeof AuthenticatedOperativoRoute
   '/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
+  '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
@@ -526,6 +535,7 @@ export interface FileRoutesById {
   '/_authenticated/operativo': typeof AuthenticatedOperativoRoute
   '/_authenticated/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
+  '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
@@ -587,6 +597,7 @@ export interface FileRouteTypes {
     | '/operativo'
     | '/vendite'
     | '/consegna/$token'
+    | '/invito-collaboratore/$token'
     | '/invito/$token'
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
@@ -645,6 +656,7 @@ export interface FileRouteTypes {
     | '/operativo'
     | '/vendite'
     | '/consegna/$token'
+    | '/invito-collaboratore/$token'
     | '/invito/$token'
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
@@ -705,6 +717,7 @@ export interface FileRouteTypes {
     | '/_authenticated/operativo'
     | '/_authenticated/vendite'
     | '/consegna/$token'
+    | '/invito-collaboratore/$token'
     | '/invito/$token'
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
@@ -755,6 +768,7 @@ export interface RootRouteChildren {
   PiattaformaAccessoRoute: typeof PiattaformaAccessoRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ConsegnaTokenRoute: typeof ConsegnaTokenRoute
+  InvitoCollaboratoreTokenRoute: typeof InvitoCollaboratoreTokenRoute
   InvitoTokenRoute: typeof InvitoTokenRoute
   ApiPublicDaneaOrdersRoute: typeof ApiPublicDaneaOrdersRoute
   ApiPublicDaneaProductsRoute: typeof ApiPublicDaneaProductsRoute
@@ -889,6 +903,13 @@ declare module '@tanstack/react-router' {
       path: '/consegna/$token'
       fullPath: '/consegna/$token'
       preLoaderRoute: typeof ConsegnaTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invito-collaboratore/$token': {
+      id: '/invito-collaboratore/$token'
+      path: '/invito-collaboratore/$token'
+      fullPath: '/invito-collaboratore/$token'
+      preLoaderRoute: typeof InvitoCollaboratoreTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/invito/$token': {
@@ -1314,6 +1335,7 @@ const rootRouteChildren: RootRouteChildren = {
   PiattaformaAccessoRoute: PiattaformaAccessoRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ConsegnaTokenRoute: ConsegnaTokenRoute,
+  InvitoCollaboratoreTokenRoute: InvitoCollaboratoreTokenRoute,
   InvitoTokenRoute: InvitoTokenRoute,
   ApiPublicDaneaOrdersRoute: ApiPublicDaneaOrdersRoute,
   ApiPublicDaneaProductsRoute: ApiPublicDaneaProductsRoute,

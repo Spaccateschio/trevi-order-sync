@@ -6,6 +6,7 @@ import { DeliveryPreferencesForm } from "@/components/company/delivery-preferenc
 import { OperationalSchedulesForm } from "@/components/company/operational-schedules-form";
 import { SellerPriceInfoForm } from "@/components/company/seller-price-info-form";
 import { CompanyPhoneForm } from "@/components/company/company-phone-form";
+import { CollaboratorsPanel } from "@/components/company/collaborators-panel";
 import { CompanyProfile } from "@/components/company/company-profile";
 import { UnitCatalogue } from "@/components/company/unit-catalogue";
 import { InventoryLocationsManager } from "@/components/inventory/inventory-locations-manager";
@@ -60,10 +61,15 @@ function Amministrazione() {
             <TabsTrigger value="profilo">Profilo</TabsTrigger>
             <TabsTrigger value="magazzino">Magazzino</TabsTrigger>
             <TabsTrigger value="preferenze">Preferenze</TabsTrigger>
-            <TabsTrigger value="collaboratori">Collaboratori (anteprima)</TabsTrigger>
+            <TabsTrigger value="collaboratori">Collaboratori</TabsTrigger>
+            <TabsTrigger value="reparti">Reparti (anteprima)</TabsTrigger>
           </TabsList>
 
           <TabsContent value="collaboratori">
+            <CollaboratorsPanel memberId={company.memberId} />
+          </TabsContent>
+
+          <TabsContent value="reparti">
             <TeamMockup />
           </TabsContent>
 

@@ -524,3 +524,10 @@
 - [ ] In attesa dell'ok di Andrea sul mockup
 - [ ] Fase 1b: tracciamento esteso anonimo (ruolo, compra/vende, tutte le pagine, data-track, invio a gruppi, 13 mesi) e scheda Utilizzo reale; poi rimuovere la voce «Statistiche»
 - [ ] Fase 2: vendite e prezzi reali. Fase 3: geografia (geo_province) e idee extra
+
+## 02/12 — Ruoli aziendali
+- [x] Fase 1: pagina reale «Collaboratori» (Azienda → Collaboratori) con le funzioni esistenti; pagina /invito-collaboratore per accettare; nessun nuovo ruolo, nessuna modifica al database
+- [ ] Non verificato a schermo con un accesso reale (da provare su 3 EMME)
+- [ ] trevi srl non ha ancora un titolare assegnato: lì gli inviti restano spenti finché Andrea non autorizza l'assegnazione
+- [ ] Invio automatico dell'email di invito: non incluso (oggi il titolare copia il link)
+- [ ] Fase 2 (nuovi ruoli, incluso Cassiere, un'area per volta): solo dopo l'ok di Andrea
