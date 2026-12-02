@@ -29,6 +29,7 @@ import { Route as AuthenticatedVenditeRouteImport } from './routes/_authenticate
 import { Route as ConsegnaTokenRouteImport } from './routes/consegna.$token'
 import { Route as InvitoTokenRouteImport } from './routes/invito.$token'
 import { Route as PiattaformaIndexRouteImport } from './routes/piattaforma.index'
+import { Route as PiattaformaAnalisiRouteImport } from './routes/piattaforma.analisi'
 import { Route as PiattaformaAssistenzaRouteImport } from './routes/piattaforma.assistenza'
 import { Route as PiattaformaAziendeRouteImport } from './routes/piattaforma.aziende'
 import { Route as PiattaformaImpostazioniRouteImport } from './routes/piattaforma.impostazioni'
@@ -167,6 +168,11 @@ const InvitoTokenRoute = InvitoTokenRouteImport.update({
 const PiattaformaIndexRoute = PiattaformaIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => PiattaformaRoute,
+} as any)
+const PiattaformaAnalisiRoute = PiattaformaAnalisiRouteImport.update({
+  id: '/analisi',
+  path: '/analisi',
   getParentRoute: () => PiattaformaRoute,
 } as any)
 const PiattaformaAssistenzaRoute = PiattaformaAssistenzaRouteImport.update({
@@ -402,6 +408,7 @@ export interface FileRoutesByFullPath {
   '/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
+  '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
@@ -459,6 +466,7 @@ export interface FileRoutesByTo {
   '/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
+  '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
@@ -519,6 +527,7 @@ export interface FileRoutesById {
   '/_authenticated/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
+  '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
@@ -579,6 +588,7 @@ export interface FileRouteTypes {
     | '/vendite'
     | '/consegna/$token'
     | '/invito/$token'
+    | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
     | '/piattaforma/aziende'
     | '/piattaforma/impostazioni'
@@ -636,6 +646,7 @@ export interface FileRouteTypes {
     | '/vendite'
     | '/consegna/$token'
     | '/invito/$token'
+    | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
     | '/piattaforma/aziende'
     | '/piattaforma/impostazioni'
@@ -695,6 +706,7 @@ export interface FileRouteTypes {
     | '/_authenticated/vendite'
     | '/consegna/$token'
     | '/invito/$token'
+    | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
     | '/piattaforma/aziende'
     | '/piattaforma/impostazioni'
@@ -891,6 +903,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/piattaforma/'
       preLoaderRoute: typeof PiattaformaIndexRouteImport
+      parentRoute: typeof PiattaformaRoute
+    }
+    '/piattaforma/analisi': {
+      id: '/piattaforma/analisi'
+      path: '/analisi'
+      fullPath: '/piattaforma/analisi'
+      preLoaderRoute: typeof PiattaformaAnalisiRouteImport
       parentRoute: typeof PiattaformaRoute
     }
     '/piattaforma/assistenza': {
@@ -1258,6 +1277,7 @@ const PiattaformaAziendeRouteWithChildren =
   PiattaformaAziendeRoute._addFileChildren(PiattaformaAziendeRouteChildren)
 
 interface PiattaformaRouteChildren {
+  PiattaformaAnalisiRoute: typeof PiattaformaAnalisiRoute
   PiattaformaAssistenzaRoute: typeof PiattaformaAssistenzaRoute
   PiattaformaAziendeRoute: typeof PiattaformaAziendeRouteWithChildren
   PiattaformaImpostazioniRoute: typeof PiattaformaImpostazioniRoute
@@ -1270,6 +1290,7 @@ interface PiattaformaRouteChildren {
 }
 
 const PiattaformaRouteChildren: PiattaformaRouteChildren = {
+  PiattaformaAnalisiRoute: PiattaformaAnalisiRoute,
   PiattaformaAssistenzaRoute: PiattaformaAssistenzaRoute,
   PiattaformaAziendeRoute: PiattaformaAziendeRouteWithChildren,
   PiattaformaImpostazioniRoute: PiattaformaImpostazioniRoute,

@@ -9,6 +9,7 @@ import {
   Loader2,
   LogOut,
   Settings,
+  TrendingUp,
   Users,
   UsersRound,
 } from "lucide-react";
@@ -31,6 +32,7 @@ const NAV_ITEMS: {
 }[] = [
   { to: "/piattaforma", label: "Pannello", icon: LayoutDashboard, exact: true, section: null },
   { to: "/piattaforma/statistiche", label: "Statistiche", icon: BarChart3, exact: false, section: null, superOnly: true },
+  { to: "/piattaforma/analisi", label: "Analisi", icon: TrendingUp, exact: false, section: null, superOnly: true },
   { to: "/piattaforma/aziende", label: "Aziende", icon: Building2, exact: false, section: "aziende" },
   { to: "/piattaforma/richieste-vendo", label: "Richieste Vendo", icon: ClipboardList, exact: false, section: "aziende" },
   { to: "/piattaforma/utenti", label: "Utenti", icon: Users, exact: false, section: "utenti" },

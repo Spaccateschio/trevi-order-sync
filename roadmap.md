@@ -518,3 +518,9 @@
 - [x] Articolo del cliente creato in automatico con «Crea ordine telefonico» (migrazioni 0133–0134); 7 scenari in rollback sul cliente 3 EMME (.lovable/sql/tests/phone_order_auto_article.*)
 - [ ] Non verificato a schermo (DDT in attesa solo su trevi srl)
 - [x] Articolo creato da ordine telefonico segnato tra i preferiti dell'azienda cliente (migrazione 0135), prova in rollback su 3 EMME
+
+## 02/12 — Pagina «Analisi» della piattaforma (solo super admin)
+- [x] Fase 1a: mockup con dati finti (schede Utilizzo, Vendite, Prezzi, Geografia, Salute; filtri; interruttore aziende di prova), voce «Analisi» nel menu; «Statistiche» resta
+- [ ] In attesa dell'ok di Andrea sul mockup
+- [ ] Fase 1b: tracciamento esteso anonimo (ruolo, compra/vende, tutte le pagine, data-track, invio a gruppi, 13 mesi) e scheda Utilizzo reale; poi rimuovere la voce «Statistiche»
+- [ ] Fase 2: vendite e prezzi reali. Fase 3: geografia (geo_province) e idee extra
