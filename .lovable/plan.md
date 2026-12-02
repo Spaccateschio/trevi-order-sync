@@ -1,46 +1,106 @@
-# Ordini telefonici: presentazione per fornitore e cliente
+# Pagina «Analisi» nell'area Piattaforma (sola lettura, super admin)
 
-## Risposte
+## Cosa ho trovato (verificato ora su codice e database)
 
-1. Barra a 7 step
-- File: `src/components/purchase/order-list-presentation.ts`, funzione `orderTimeline(f)` (STEP_DEFS). Disegno: `order-timeline-bar.tsx` (`OrderTimelineBar`).
-- Fonti: 1 Inviato = `purchase_orders.sent_at`; 2 Visto = `seen_by_supplier_at`; 3 In lavorazione = `danea_exported_at`; 4 Pronto = DDT `prepared_at`; 5 In consegna = `in_carico_at`; 6 Consegnato = `consegna_at` solo se `consegna_stato='consegnato'`; 7 Completato = `status` consegnato/chiuso. Il campo «ricevuta» non viene usato.
-- I campi del DDT arrivano dalla funzione `order_delivery_progress(_order_ids)` (SECURITY DEFINER, DDT `link_status='collegato'`) e passano da `deliveryTimelineFacts` in `src/lib/incassi/incassi-link.ts`.
-- Lato fornitore la stessa barra passa da `sellerOrderTimeline` in `src/components/sales/received-order-presentation.ts`.
-- Problema: `create_phone_order_from_document` imposta `sent_at = now()` e `seen_by_supplier_at = now()`. Quindi oggi gli step 1 e 2 mostrano orari inventati.
+### 1. Super admin e protezione
+- Tabella `platform_team_members` (`user_id`, `is_super`, `status`, `perm_aziende`, `perm_utenti`, `perm_registro`, `perm_assistenza`, `perm_impostazioni`). Non è un ruolo aziendale: il super admin non appartiene ad alcuna azienda.
+- Funzioni SECURITY DEFINER: `is_platform_admin()` (membro attivo del team), `_is_active_platform_super()` (`is_super` e `status='attivo'`), `platform_permission(_section)`.
+- Menu e pagine: `src/components/platform/platform-shell.tsx` e route `src/routes/piattaforma.*.tsx`. Le voci con `superOnly: true` sono visibili solo al super admin.
+- Protezione vera: non il menu, ma le funzioni del database. Le tabelle riservate hanno RLS chiusa (es. `platform_usage_events`: policy `false`, nessuna lettura diretta) e si leggono solo da funzioni SECURITY DEFINER che controllano `_is_active_platform_super()` e restituiscono solo aggregati. Ogni consultazione va in `platform_audit_log`.
 
-2. Dove si vede il dettaglio
-- Cliente: elenco `src/components/purchase/purchase-orders-panel.tsx`, con il badge «Ordine telefonico» già presente (riga 359). Le righe vengono da `purchase_order_items` (`product_name`, `purchase_quantity`, `purchase_unit_code`). Il dettaglio è `purchase-order-detail.tsx`, con la barra alla riga 304. Il testo «Inviato – in attesa» è in `order-customer-actions.tsx:37`.
-- Fornitore: `src/components/sales/received-orders-panel.tsx`, card espandibile con il badge `phone_order` già presente. Ha solo il badge di stato, non la barra completa.
-- Dati del DDT leggibili oggi:
-  - Il cliente legge solo le date di avanzamento, tramite `order_delivery_progress`. La RLS di `supplier_delivery_documents` (`sdd_read_seller`) permette la lettura solo al fornitore: il cliente non vede `doc_number`, `doc_date` né `lines`.
-  - Sulle righe d'ordine sono copiati `ordered_quantity`, `unit_code` e `unit_cost` (= `price` del DDT), ma non `total` né la descrizione del DDT.
-  - Chiavi di `lines` nei dati reali: `code`, `description`, `qty`, `um`, `um_normalized`, `price`, `total`, `needs_review`.
+### 2. Tracciamento d'uso: esiste già
+- Pagina `/piattaforma/statistiche` («Statistiche di utilizzo», solo super admin): pagine viste, clic, pagina più aperta, uso da smartphone, andamento, pagine più visitate, elementi più cliccati.
+- Tabella `platform_usage_events`: `occurred_at`, `event_type` (`page_view`, `click`, `page_load`, `page_engagement`, `error`), `page_key`, `element_key`, `area`, `device` (`smartphone`/`computer`), `visit_id`, `metric_value`. Scrittura via `record_platform_usage_event`, lettura via `platform_usage_snapshot`.
+- Oggi: 1.804 eventi dal 22/11 (858 pagine viste, 713 tempi di caricamento, 186 permanenze, 47 clic).
+- Limiti attuali:
+  - Volutamente anonimo: nessun utente, azienda o ruolo (regola scritta in `src/lib/AGENTS.md`). Quindi oggi non si può dire «chi» usa cosa, né utenti attivi per azienda.
+  - Solo 11 pagine riconosciute (Lista, Ordini clienti, Inventario, Prodotti, Preparazione, Catalogo e 5 della piattaforma).
+  - Solo 5 pulsanti tracciati, scritti a mano nel codice (`confirm-quantity`, `confirm-cart`, `add-catalog-product`, `confirm-inventory-count`).
+  - Un invio per evento (non a gruppi), nessuna scadenza dei dati.
+- `audit_events` registra azioni sui dati (es. `shopping_list.open`), non la navigazione. Le statistiche di Lovable sul sito pubblicato contano le visite ma non sanno l'azienda.
 
-## Cambiamenti (solo additivi)
+### 3. Dati già presenti per le analisi
+- Ordini `purchase_orders`: `company_id` (acquirente), `relation_id` → `supplier_customer_relations.seller_company_id` (venditore), `status`, `origin` (`cliente` / `telefonico_ddt`), `sent_at`, `seen_by_supplier_at`, `delivery_date`, `closed_at`, `cancelled_at`, `send_channel`, `danea_number`. Oggi 67 ordini; 9 senza `relation_id` (fornitori non B2B, solo `supplier_record_id`).
+- Righe `purchase_order_items`: `product_id`, `product_name`, `product_code`, `supplier_product_code`, `purchase_quantity` + `purchase_unit_code`, `ordered_quantity` + `unit_code` (equivalente magazzino, può essere NULL), `conversion_factor`, `conversion_mode`, `unit_cost` + `price_unit_code`. Oggi 360 righe, 4 senza prezzo. U.M. presenti: kg 179, pz 55, mazzo 40, cassa 24, vaschetta 16, cs 16, confezione 14, nr 11, pezzo 5.
+- Valori reali consegnati: `supplier_delivery_documents.lines` (`code`, `description`, `qty`, `um`, `um_normalized`, `price`, `total`), con `seller_company_id`, `buyer_company_id`, `doc_date`, `consegna_stato`, `consegna_at`.
+- Prezzi di listino: `product_prices` (`product_id`, `list_number`, `net_price`, `gross_price`), `danea_price_lists` (`list_number`, `display_name`, `is_active`).
+- Prodotti `products`: `category`, `subcategory`, `publish_status`, `b2b_visible`, `origin`, `commercial_availability`.
+- Aziende `companies`: `city`, `province`, `country`, `postal_code`, `can_buy`, `can_sell`, `status`, `created_at`. Oggi 9 aziende, 1 sola venditrice.
+- Collegamenti `supplier_customer_relations`: `status`, `origin`, `requested_at`, `decided_at`. Utenti: `profiles`, `company_members`, `company_member_roles`. Liste: `shopping_lists` (`status`, `confirmed_at`, `closed_at`; oggi 22 aperte, 29 chiuse, 34 annullate). Inventari: `inventory_sessions`, `inventory_counts`. Danea: `danea_sync_runs` (`mode`, `outcome`, `received_count`, `error_message`, `total_ms`), `danea_auth_failures`, `danea_stations.last_success_at`.
 
-- Database: nuova funzione di sola lettura `phone_order_document(_order_ids uuid[])`, SECURITY DEFINER con search_path public. Restituisce `doc_number`, `doc_date`, `prepared_at` e `lines` (solo description, qty, um, price, total) per gli ordini con `origin='telefonico_ddt'`. È visibile solo a un membro dell'azienda cliente o fornitrice. Nessuna nuova tabella e nessuna modifica a RLS o funzioni esistenti.
-- `order-list-presentation.ts`: nuovo `phoneOrderTimeline(facts, confirmedAt)` con 4 step. Il primo è «Ordine preparato» con `prepared_at`, oppure con `created_at` dell'ordine (l'ora della conferma) se manca. Seguono In consegna, Consegnato e Completato. `orderTimeline` resta invariata.
-- `OrderTimelineBar`: la griglia si adatta al numero di step (`sm:grid-cols-4` per 4 step), senza cambiare l'aspetto degli ordini normali.
-- Nuovo componente `phone-order-document.tsx`, condiviso tra cliente e fornitore:
-  - intestazione «Ordine telefonico · DDT n. X del gg/mm/aaaa»;
-  - righe con descrizione, quantità e u.m., «€ prezzo/u.m.» e importo;
-  - totale del documento come somma dei `total` presenti, mostrata solo se tutte le righe hanno il totale;
-  - un dato mancante semplicemente non compare.
-- Cliente (`purchase-order-detail.tsx`, `purchase-orders-panel.tsx`): se l'ordine è telefonico si usano la barra a 4 step e il blocco DDT. Il cliente non vede «Inviato – in attesa» né frasi che dicano che ha inviato lui l'ordine. Restano lo stesso filtro e lo stesso badge.
-- Fornitore (`received-orders-panel.tsx`, `received-order-presentation.ts`): stessa barra e stesso blocco DDT nella card espansa. Le schede e lo stato del badge seguono la barra a 4 step.
-- Una sola freccia indietro (quella esistente di AppShell), con disposizione mobile first a 390 px.
+### 4. Regione e nazione
+- `companies.province` oggi non è affidabile: valori «RM», «monterotondo», vuoto. `country` è sempre «IT».
+- Proposta: tabella di riferimento `geo_province` (`sigla`, `nome`, `regione`, `nazione`) con le 107 province italiane, in sola lettura. L'analisi abbina per sigla; se la sigla manca prova con il CAP (`postal_code`).
+- Aziende non abbinate: gruppo «Provincia non indicata», sempre mostrato con il suo conteggio (mai nascosto). Estere: raggruppate per `country`, senza regione.
+- Nessuna correzione automatica dei dati delle aziende: la pagina elenca quelle da sistemare.
 
-## Test (vitest, puri)
-- Barra telefonica: 4 step, date da `prepared_at` / `in_carico_at` / `consegna_at`, ripiego sull'ora di conferma, nessuno step Inviato, Visto o In lavorazione.
-- Barra di un ordine normale identica a oggi (snapshot dei valori di `orderTimeline`).
-- Righe: prezzo e u.m. presi dal DDT; riga senza prezzo, senza prezzo né importo; totale assente se manca in una riga.
+### 5. Calcoli (nel database, restituiscono solo aggregati)
+- Regola valida per tutti: solo ordini inviati (`sent_at` non nullo), esclusi `bozza` e `annullato`.
+- Prodotti più venduti: mai sommare U.M. diverse. Classifica per quantità separata per U.M.; classifica unica «in kg» solo per le righe con equivalente certo (`conversion_mode` esatto), con indicata la quota di righe escluse. Classifica per valore = quantità × `unit_cost` solo quando `price_unit_code` coincide con l'U.M. della quantità; altrimenti si usa il `total` della riga DDT.
+- Attenzione: per regola del progetto il valore dell'ordine è indicativo; il valore reale nasce dal DDT. La pagina mostra due colonne distinte: «ordinato (indicativo)» e «consegnato (da DDT)».
+- Prezzo medio per prodotto: medio ponderato sulla quantità, minimo, massimo, numero di venditori, scarto tra venditori. Confronto tra venditori possibile solo per stesso prodotto e stessa U.M. di prezzo.
+- Venditore top: valore consegnato, numero ordini, clienti attivi nel periodo, quota telefonici. Acquirenti top: spesa, numero ordini, giorni tra un ordine e l'altro, fornitori usati.
+- Velocità: con i volumi attuali bastano funzioni di lettura con filtri. Tabelle riassuntive giornaliere solo se un domani i tempi lo richiedono.
 
-## File toccati
-Nuovi: migrazione `phone_order_document`, `phone-order-document.tsx`, `phone-order-presentation.ts` con test.
-Modificati: `order-list-presentation.ts`, `order-timeline-bar.tsx`, `purchase-order-detail.tsx`, `purchase-orders-panel.tsx`, `order-customer-actions.tsx`, `received-orders-panel.tsx`, `received-order-presentation.ts`, `AGENTS.md`.
+### 6. Pagina proposta
+Filtri in alto: periodo, nazione, regione, provincia, categoria prodotto, venditore, acquirente, canale (B2B / telefonico), dispositivo.
 
-## Rischi
-- `sent_at` e `seen_by_supplier_at` restano scritti nel database (non li tocco). Solo la presentazione li ignora, quindi altri punti che li leggono, come ordinamenti e banner, continuano a usarli.
-- Il cliente vedrà prezzi e importi del DDT. Questo è in contrasto con la regola «Ordini: mai totali in euro» di AGENTS.md: va accettata un'eccezione solo per gli ordini telefonici, perché il DDT è già un documento emesso.
-- Se il DDT viene ricevuto di nuovo con righe diverse, il blocco mostra le righe nuove, mentre le righe d'ordine restano quelle create.
+Schede:
+- Utilizzo: l'attuale «Statistiche» (pagine e pulsanti più usati) spostata qui.
+- Vendite: andamento ordini, prodotti più venduti, venditori top, acquirenti top, valore medio ordine.
+- Prezzi: medio, min, max, dispersione.
+- Geografia: tabella per regione/provincia.
+- Salute: Danea e qualità dei dati.
+
+Idee extra e disponibilità dei dati:
+
+| Analisi | Dati |
+|---|---|
+| Andamento ordini nel tempo, valore medio ordine | Ci sono |
+| Tempo tra invio e «visto dal fornitore» | Ci sono, esclusi i telefonici (orari non reali) |
+| Tempo tra invio e consegna, puntualità sulla `delivery_date` | Ci sono, dove esiste il DDT collegato |
+| Quota ordini telefonici | Ci sono |
+| Ordini annullati (oggi 24 su 67) e motivo | Ci sono |
+| Ordini ricevuti in magazzino ogni giorno (obiettivo dell'app) | Ci sono |
+| Prodotti in catalogo mai ordinati | Ci sono |
+| Liste abbandonate (aperte e ferme da N giorni) | Ci sono |
+| Nuove aziende, nuovi collegamenti, tempo di approvazione | Ci sono |
+| Salute Danea per venditore (ultimo invio, errori, accessi falliti) | Ci sono |
+| Chiusure automatiche e ordini «da controllare» | Ci sono |
+| Utenti attivi giornalieri/settimanali, per azienda e ruolo | Serve tracciamento nuovo |
+| Pagine e pulsanti più usati su tutta l'app | Serve estendere il tracciamento |
+| Ricerche senza risultati | Serve tracciamento nuovo (solo conteggio, senza testo cercato, oppure testo solo se approvato) |
+
+### 7. Riservatezza
+- Solo super admin attivo, anche per i membri del team con altri permessi.
+- Prezzi solo aggregati. Sotto 3 venditori il dato mostra l'avviso «meno di 3 venditori: non è una media di mercato». Oggi c'è 1 solo venditore, quindi ogni prezzo medio coincide con il suo listino: l'avviso comparirebbe ovunque.
+- Stessa soglia per gli acquirenti nelle viste geografiche (una provincia con 1 sola azienda la identifica).
+- Nessuna esportazione nella prima versione; ogni apertura registrata in `platform_audit_log`.
+- Serve altro: aggiornare l'informativa privacy e le condizioni d'uso (tracciamento d'uso e analisi aggregate dei dati commerciali), e dare alle aziende un modo per conoscere questa pratica.
+
+## Punto da decidere prima di tutto
+La richiesta di registrare utente, azienda e ruolo sugli eventi contrasta con la regola attuale (tracciamento solo anonimo). Due strade:
+- A. Restare anonimi: aggiungere solo `role` e tipo azienda (compra/vende) all'evento. Niente informativa nuova, ma niente «utenti attivi per azienda».
+- B. Registrare `user_id` e `company_id`: analisi complete, ma serve informativa, conservazione 13 mesi con cancellazione automatica e nuova regola in AGENTS.md.
+
+## Fasi
+1. Mockup della pagina «Analisi» con dati finti (regola del progetto: prima il mockup), poi tracciamento esteso: tutte le pagine, pulsanti con identificatore stabile `data-track`, invio a gruppi, scadenza 13 mesi; scheda Utilizzo con dati reali.
+2. Vendite e prezzi: funzioni aggregate, soglia dei 3 venditori, doppia colonna ordinato/consegnato.
+3. Geografia (`geo_province`) e idee extra, salute Danea, qualità dati.
+
+Ogni fase con test delle regole di calcolo e di accesso, senza pubblicare e senza toccare dati delle aziende.
+
+## Domande per Andrea
+1. Strada A (anonimo) o B (utente e azienda)?
+2. La nuova pagina sostituisce «Statistiche» o le si affianca?
+3. Il valore da mostrare come principale: consegnato da DDT o ordinato indicativo?
+4. Sotto 3 venditori: solo avviso (come hai scritto) oppure nascondere il prezzo?
+5. Ricerche senza risultati: salvare il testo cercato o solo il conteggio?
+6. Gli altri membri del team interno potranno mai vederla, o resta solo tua?
+7. 3 EMME ROMA SRL (azienda di prova) va esclusa dalle analisi?
+
+## Dettagli tecnici
+- Nuove funzioni di sola lettura SECURITY DEFINER con `search_path = public`, `EXECUTE` solo `authenticated`, controllo `_is_active_platform_super()` come prima istruzione; chiamate da server function con `context.supabase`.
+- Estensione di `platform_usage_events` solo con colonne aggiunte; `record_platform_usage_event` accetta un gruppo di eventi e ricava ruolo/azienda dal database, mai dal browser.
+- Cancellazione oltre 13 mesi con il lavoro programmato già esistente.
+- Nessuna modifica a ordini, Danea, Incassi, ricezione, prezzi.
