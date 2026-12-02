@@ -274,6 +274,7 @@ export function SupplierCatalogView({ embedded = false }: { embedded?: boolean }
           price,
           priceUnit: priceUnitCode(product),
           availability: product.commercial_availability,
+          supplierNote: product.customer_note?.trim() || null,
         });
       }
     }

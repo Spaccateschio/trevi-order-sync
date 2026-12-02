@@ -292,6 +292,13 @@ function CatalogProductPage() {
             </div>
 
 
+            {product.customer_note?.trim() ? (
+              <div className="rounded-xl border border-border bg-card p-4 text-sm">
+                <p className="text-xs uppercase text-muted-foreground">Nota del fornitore</p>
+                <p className="mt-1 break-words">{product.customer_note.trim()}</p>
+              </div>
+            ) : null}
+
             {product.description_html || product.notes ? (
               <div className="rounded-xl border border-border bg-card p-4 text-sm">
                 <p className="text-xs uppercase text-muted-foreground">Descrizione</p>

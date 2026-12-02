@@ -5,6 +5,7 @@ import {
   buildDaneaOrdersXml,
   daneaLinePrice,
   daneaOrderNumber,
+  daneaTruncatedNoteWarnings,
   matchesDaneaFilter,
   parseDaneaRequestFilter,
   type DaneaOrderCandidate,
@@ -178,4 +179,36 @@ test("ordini storici senza numero Danea mantengono il numero dell'ORD (4 e 5)", 
     order({ order_id: "y", number: "ORD-2026-00005", danea_number: 5, already_exported: true }),
   ]).xml).Documents.Document;
   assert.deepEqual(docs.map((d: { Number: number }) => d.Number), [4, 5]);
+});
+
+test("nota del cliente sulla riga: intera fino a 120 caratteri, tra quantità e nota prezzo", () => {
+  const r = buildDaneaOrdersXml("TREVI SRL", [order({ lines: [line({ notes: "maturo, calibro grande" })] })]);
+  const notes = String(parse(r.xml).Documents.Document[0].Rows.Row[0].Notes);
+  assert.ok(notes.includes(" – maturo, calibro grande") || notes.startsWith("maturo, calibro grande"), notes);
+  assert.deepEqual(daneaTruncatedNoteWarnings([order({ lines: [line({ notes: "maturo" })] })], ["o1"]), []);
+});
+
+test("nota del cliente oltre 120 caratteri: accorciata con … nell'XML e segnalata, mai tagliata in silenzio", () => {
+  const long = "x".repeat(150);
+  const o = order({ lines: [line({ notes: long }), line({ item_id: "i2", seller_code: "0197", notes: "verde" })] });
+  const r = buildDaneaOrdersXml("TREVI SRL", [o]);
+  const rows = parse(r.xml).Documents.Document[0].Rows.Row as { Notes?: string }[];
+  const cut = rows.map((row) => String(row.Notes ?? "")).find((n) => n.includes("xxx"))!;
+  assert.ok(cut.includes(`${"x".repeat(119)}…`), cut);
+  assert.ok(!cut.includes("x".repeat(120)));
+  assert.deepEqual(daneaTruncatedNoteWarnings([o], ["o1"]), [
+    "Nota del cliente abbreviata a 120 caratteri nello scarico (intera in Hub): ORD-2026-99999 · 0446",
+  ]);
+  // Ordini non compresi nello scarico: nessuna segnalazione. La nota in ingresso non viene modificata.
+  assert.deepEqual(daneaTruncatedNoteWarnings([o], []), []);
+  assert.equal(o.lines[0]!.notes, long);
+});
+
+test("riscarico: stessa regola del primo scarico, la nota accorciata resta identica", () => {
+  const long = "y".repeat(150);
+  const first = buildDaneaOrdersXml("TREVI SRL", [order({ lines: [line({ notes: long })] })]);
+  const again = buildDaneaOrdersXml("TREVI SRL", [order({ already_exported: true, lines: [line({ notes: long })] })]);
+  const n1 = String(parse(first.xml).Documents.Document[0].Rows.Row[0].Notes);
+  const n2 = String(parse(again.xml).Documents.Document[0].Rows.Row[0].Notes);
+  assert.ok(n1.includes(`${"y".repeat(119)}…`) && n2.includes(`${"y".repeat(119)}…`));
 });

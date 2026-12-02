@@ -6,6 +6,7 @@
  */
 import {
   buildDaneaOrdersXml,
+  daneaTruncatedNoteWarnings,
   filterHasNumberRange,
   matchesDaneaFilter,
   type DaneaExportPrice,
@@ -105,7 +106,8 @@ export async function exportDaneaOrders(
       _station_id: station.id,
       _order_ids: newIds,
       _excluded: check.excluded,
-      _warnings: warnings,
+      // Solo al primo scarico: note del cliente accorciate nell'XML (la nota intera resta in Hub).
+      _warnings: [...warnings, ...daneaTruncatedNoteWarnings(candidates, newIds)],
     });
     if (markError) {
       if (markError.message.includes("DANEA_CONCURRENT")) continue;

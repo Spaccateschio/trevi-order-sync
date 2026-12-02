@@ -232,11 +232,12 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
   const runItemNotes = useServerFn(setShoppingListItemNotes);
   // Note libere del prodotto: solo Liste aperte; nessun tocco a quantità, quote o ordini.
   const itemNotesMutation = useMutation({
-    mutationFn: async (input: { itemId: string; notes: string | null }) => {
-      await runItemNotes({ data: { companyId, itemId: input.itemId, notes: input.notes } });
+    mutationFn: async (input: { itemId: string; notes: string | null; remember: boolean }) => {
+      await runItemNotes({ data: { companyId, itemId: input.itemId, notes: input.notes, remember: input.remember } });
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["shopping-extras-locks"] });
+      void queryClient.invalidateQueries({ queryKey: ["product-note-preferences", companyId] });
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Nota non salvata"),
   });
@@ -2588,9 +2589,9 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                 onRemove={stable(`${row.item_id}:l:onRemove`, () => removeMutation.mutate(row.item_id))}
                 onSaveNotes={stable(`${row.item_id}:l:onSaveNotes`, 
                   editable
-                    ? async (notes) => {
+                    ? async (notes, remember) => {
                         try {
-                          await itemNotesMutation.mutateAsync({ itemId: row.item_id, notes });
+                          await itemNotesMutation.mutateAsync({ itemId: row.item_id, notes, remember });
                           return true;
                         } catch {
                           return false;

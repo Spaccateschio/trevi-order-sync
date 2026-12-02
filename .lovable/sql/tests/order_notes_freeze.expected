@@ -1,0 +1,17 @@
+3 EMME ROMA SRL, Lista c13ff1e7…, tutto annullato a fine prova.
+
+PRIMA della modifica (funzioni originali):
+generate nota=f: 9918e4373e5a1606a00c802f71603708 righe_ordine=4 esito=NESSUN ERRORE note=[]
+generate nota=t: e42323393f70c5f5b567956103ddbf16 righe_ordine=4 esito=NESSUN ERRORE note=[]
+close nota=f: 2e60b54bae0fa1ad3da76e5c906cddb8 righe_ordine=4 esito=NESSUN ERRORE note=[]
+close nota=t: a1fdd4edf1ff53613551c7097f6c52f9 righe_ordine=4 esito=NESSUN ERRORE note=[]
+create nota=f: 7201d5395c6a4b309a0e3cd11312e1a9 righe_ordine=4 esito=NESSUN ERRORE note=[]
+create nota=t: 1ceb7da4531a6a9bd19a6592f5f6f644 righe_ordine=4 esito=NESSUN ERRORE note=[]
+
+DOPO la migrazione 0137 (atteso: «nota=f» identiche; «nota=t» con la nota copiata sulla riga d'ordine):
+generate nota=f: 9918e4373e5a1606a00c802f71603708 righe_ordine=4 esito=NESSUN ERRORE note=[]
+generate nota=t: 43c409d99388a89bff26db14593a1a03 righe_ordine=4 esito=NESSUN ERRORE note=["maturo, calibro grande"]
+close nota=f: 2e60b54bae0fa1ad3da76e5c906cddb8 righe_ordine=4 esito=NESSUN ERRORE note=[]
+close nota=t: 160af2c575fcbfaa88ff2cda32eaeafb righe_ordine=4 esito=NESSUN ERRORE note=["maturo, calibro grande"]
+create nota=f: 7201d5395c6a4b309a0e3cd11312e1a9 righe_ordine=4 esito=NESSUN ERRORE note=[]
+create nota=t: 0c628b3cf72fcfc803169ab026c30280 righe_ordine=4 esito=NESSUN ERRORE note=["maturo, calibro grande"]

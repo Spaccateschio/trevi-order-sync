@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { cleanNote, PRODUCT_NOTE_MAX } from "@/lib/product-notes";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -120,6 +122,65 @@ function AvailabilitySelector({ product, companyId, editable }: { product: Produ
         </SelectContent>
       </Select>
     </SettingRow>
+  );
+}
+
+/** Nota del fornitore per i clienti: testo libero di Hub, distinto dalle note Danea e dalla nota del cliente. */
+function CustomerNoteEditor({ product, companyId, editable }: { product: ProductRow; companyId: string; editable: boolean }) {
+  const queryClient = useQueryClient();
+  const saved = product.customer_note ?? "";
+  const [draft, setDraft] = useState(saved);
+  const [editingFor, setEditingFor] = useState(product.id);
+  // Cambiando prodotto nel pannello la bozza riparte dalla nota salvata di quel prodotto.
+  if (editingFor !== product.id) {
+    setEditingFor(product.id);
+    setDraft(saved);
+  }
+  const mutation = useMutation({
+    mutationFn: async (value: string) => {
+      const { error } = await supabase.rpc("set_product_customer_note", {
+        _company_id: companyId,
+        _product_id: product.id,
+        _note: value,
+      });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => {
+      toast.success("Nota per i clienti salvata");
+      void queryClient.invalidateQueries({ queryKey: ["prodotti", companyId] });
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+  const next = cleanNote(draft) ?? "";
+  const count = [...next].length;
+  const tooLong = count > PRODUCT_NOTE_MAX;
+  const changed = next !== (cleanNote(saved) ?? "");
+
+  return (
+    <div className="space-y-1.5 py-2">
+      <p className="flex items-center gap-1.5 text-sm font-medium">
+        <span>Nota per i clienti</span>
+        <InfoHint text="I clienti collegati la leggono come «Nota del fornitore» nella tua vetrina e sulle loro card. Danea e gli import non la modificano." />
+      </p>
+      <Textarea
+        value={draft}
+        rows={2}
+        maxLength={PRODUCT_NOTE_MAX}
+        disabled={!editable || mutation.isPending}
+        aria-label="Nota per i clienti"
+        aria-invalid={tooLong}
+        placeholder="es. solo cassa intera, arrivo il martedì"
+        onChange={(event) => setDraft(event.target.value)}
+      />
+      <div className="flex items-center justify-between gap-2">
+        <p className={tooLong ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>{count}/{PRODUCT_NOTE_MAX}</p>
+        {editable ? (
+          <Button type="button" size="sm" disabled={!changed || tooLong || mutation.isPending} onClick={() => mutation.mutate(next)}>
+            {mutation.isPending ? "Salvataggio…" : "Salva nota"}
+          </Button>
+        ) : null}
+      </div>
+    </div>
   );
 }
 
@@ -269,6 +330,7 @@ export function ProductDetailContent({ product, archiveName, listName, isAdmin, 
               <ShowcaseToggle product={product} companyId={companyId} editable={isAdmin} />
               <AvailabilitySelector product={product} companyId={companyId} editable={isAdmin} />
               <PriceUnitSelector product={product} companyId={companyId} companyUnits={companyUnits} editable={isAdmin} />
+              <CustomerNoteEditor product={product} companyId={companyId} editable={isAdmin} />
             </div>
           ) : null}
           <section className="border-t border-border pt-2">

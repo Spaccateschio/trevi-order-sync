@@ -1,4 +1,7 @@
 import { ShoppingQuantityEditor } from "./shopping-quantity-editor";
+import type { SupplierNote } from "@/lib/product-notes";
+import { fetchSupplierNotes } from "@/lib/product-notes-reads";
+import { SupplierNoteLine } from "./supplier-note-line";
 import { ShoppingMobileCard } from "./shopping-mobile-card";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { catalogConfirmAction, createConfirmationGuard } from "./shopping-quantity-state";
@@ -67,6 +70,8 @@ export type CatalogEntry = {
   isB2b: boolean;
   hasNonB2b: boolean;
   hasB2b: boolean;
+  /** Note dei fornitori sul loro prodotto (sola lettura). */
+  supplierNotes?: SupplierNote[];
 };
 
 export function useCatalogEntries({ companyId, archiveId, enabled }: { companyId: string; archiveId: string; enabled: boolean }) {
@@ -95,6 +100,13 @@ export function useCatalogEntries({ companyId, archiveId, enabled }: { companyId
         created_from_product_id: string | null;
       }[];
     },
+  });
+
+  const supplierNotesQuery = useQuery({
+    queryKey: ["supplier-product-notes", companyId],
+    enabled: enabled && Boolean(companyId),
+    staleTime: 60_000,
+    queryFn: () => fetchSupplierNotes(companyId),
   });
 
   const linksQuery = useQuery({
@@ -185,6 +197,7 @@ export function useCatalogEntries({ companyId, archiveId, enabled }: { companyId
         isB2b: false,
         hasB2b: b2bOf.has(p.id),
         hasNonB2b: (linksQuery.data ?? []).some((l) => l.is_active && l.product_id === p.id && !l.b2b_item_id && Boolean(l.supplier_record_id)),
+        supplierNotes: supplierNotesQuery.data?.get(p.id) ?? [],
       };
     });
     const owned = new Set((productsQuery.data ?? []).map((p) => p.created_from_product_id).filter(Boolean));
@@ -210,11 +223,12 @@ export function useCatalogEntries({ companyId, archiveId, enabled }: { companyId
           isB2b: true,
           hasB2b: true,
           hasNonB2b: false,
+          supplierNotes: p.customer_note?.trim() ? [{ supplierName: cat.sellerName, note: p.customer_note.trim() }] : [],
         });
       }
     }
     return [...own, ...b2b];
-  }, [productsQuery.data, linksQuery.data, cataloguesQuery.data, ownUnitsQuery.data]);
+  }, [productsQuery.data, linksQuery.data, cataloguesQuery.data, ownUnitsQuery.data, supplierNotesQuery.data]);
 
   const favoriteIds = useMemo(() => (productsQuery.data ?? []).map((p) => p.id).sort(), [productsQuery.data]);
   const favoritesQuery = useQuery({
@@ -647,7 +661,7 @@ export function CatalogProductCard({
       header={<div className="flex min-w-0 items-start gap-2">{image}<div className="min-w-0 flex-1"><p className="break-words font-display text-base font-bold uppercase leading-tight">{name}</p>{nonPurchase || saving ? <Badge variant="outline" className="mt-0.5 text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}</div>{star}{menu}</div>}
       summary={<span className="block">{inventorySummary}<span className="text-base font-bold">{nonPurchase ? "Non acquistare" : `Da acquistare ${quantity !== null ? `${quantity} ${unitCode ?? ""}` : saving ? `${saving.quantity} ${saving.unitCode ?? ""}` : "—"}`}</span></span>}
       supplier={show.suppliers ? <span>Fornitore: {supplier}</span> : null} suggested={null} warnings={null}>
-      <p className="text-xs text-muted-foreground">{meta}</p>{controls}{addSupplier}
+      <p className="text-xs text-muted-foreground">{meta}</p><SupplierNoteLine notes={entry.supplierNotes} />{controls}{addSupplier}
     </ShoppingMobileCard>;
   }
 
@@ -660,6 +674,7 @@ export function CatalogProductCard({
           <p className="truncate text-muted-foreground">{meta}</p>
           <p className="truncate text-muted-foreground">{supplier}{entry.isB2b ? " · catalogo B2B" : ""}</p>
           {inventorySummary}
+          <SupplierNoteLine notes={entry.supplierNotes} />
         </div>
         {nonPurchase || saving ? <Badge variant="outline" className="text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}
         {star}
@@ -682,6 +697,7 @@ export function CatalogProductCard({
       </div>
       {nonPurchase ? <Badge variant="outline" className="w-fit text-[10px]">Non acquistare</Badge> : null}
       {inventorySummary}
+      <SupplierNoteLine notes={entry.supplierNotes} />
       {controls}
       {show.suppliers ? <div className="space-y-1 border-t border-border pt-1.5">
         <p className="text-[10px] font-semibold uppercase text-muted-foreground">Fornitori</p>

@@ -1,0 +1,21 @@
+01_ricorda_attivo: nota_riga "maturo", preferenza "maturo", autore_utente1 true
+02_ricorda_spento: nota_riga "verde", preferenza "maturo"
+03_bozza_creata: ["verde"]
+04_ultimo_salvataggio_vince: preferenza "calibro grande", autore_utente2 true, righe_preferenza 1, bozza_allineata ["calibro grande"], altre_righe_bozza_con_nota 0
+05_ordine_inviato_invariato: nota_riga_lista "dopo invio", preferenza "dopo invio", nota_riga_ordine ["calibro grande"]
+06_121_caratteri: La nota può avere al massimo 120 caratteri
+07_120_caratteri: NESSUN ERRORE
+08_vecchia_chiamata_121: La nota può avere al massimo 120 caratteri
+09_nota_storica_lunga: esito NESSUN ERRORE, lunghezza_riga 200, lunghezza_preferenza 120 (resta quella precedente)
+10_nuova_lista: proposta_uguale_alla_preferenza true, senza_preferenza null
+11_nota_esplicita_resta: "solo oggi"
+12_nota_vuota_toglie_preferenza: 0
+13_non_membro_scrive / 14_non_membro_legge: Accesso non consentito; 15_non_membro_tabella: 0
+20_cliente_scrive_nota_fornitore: Permessi insufficienti
+21_fornitore_121: La nota può avere al massimo 120 caratteri
+22_non_membro_cliente_legge: Accesso non consentito
+23_cliente_collegato: funzione ["solo cassa intera"], vetrina "solo cassa intera"
+24_prodotto_nascosto: funzione 0, vetrina 0
+25_senza_collegamento_attivo: funzione 0, vetrina 0
+26_nota_cliente_e_fornitore_distinte: 0
+30_dopo_import: descrizione "NOME NUOVO", nota_fornitore "nota che resta"

@@ -960,6 +960,13 @@
       "when": 1796156891003,
       "tag": "0136_danea_apply_product_sheet",
       "breakpoints": true
+    },
+    {
+      "idx": 137,
+      "version": "7",
+      "when": 1796183625457,
+      "tag": "0137_product_notes",
+      "breakpoints": true
     }
   ]
 }

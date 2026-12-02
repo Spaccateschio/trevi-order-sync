@@ -10,6 +10,9 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { cleanNote, noteModifiedText, noteTooLong, PRODUCT_NOTE_HINT, PRODUCT_NOTE_MAX } from "@/lib/product-notes";
+import { SupplierNoteLine } from "./supplier-note-line";
 
 import { ALL_VISIBLE, type DisplayPrefs } from "./card-display";
 import { CardSuppliers } from "./card-suppliers";
@@ -192,7 +195,8 @@ export function ShoppingListCard({
   onOpenSuppliers: () => void;
   onRemove: () => void;
   /** Nota libera del prodotto: salvata solo su Liste aperte; null = nota rimossa. */
-  onSaveNotes?: ((notes: string | null) => Promise<boolean>) | undefined;
+  /** Salva la nota della riga; con remember anche la preferenza dell'azienda per l'articolo. */
+  onSaveNotes?: ((notes: string | null, remember: boolean) => Promise<boolean>) | undefined;
   onToggleLock: () => void;
   lockPending?: boolean;
   /** Conferma automatica (uscita dal campo, Invio, tasti rapidi): niente pulsante «Conferma». */
@@ -299,11 +303,22 @@ export function ShoppingListCard({
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
   const [noteSaving, setNoteSaving] = useState(false);
-  const noteLine = itemNotes ? (
-    <p className="flex items-start gap-1 text-[11px] leading-tight text-muted-foreground">
-      <StickyNote className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
-      <span className="min-w-0 break-words">{itemNotes}</span>
-    </p>
+  const [noteRemember, setNoteRemember] = useState(true);
+  const notePreference = extra?.notePreference ?? null;
+  const noteModified = noteModifiedText(notePreference);
+  const noteOverLimit = noteTooLong(noteDraft, itemNotes);
+  const noteCount = [...noteDraft.trim()].length;
+  const supplierNotes = extra?.supplierNotes;
+  const noteLine = itemNotes || supplierNotes?.length ? (
+    <div className="space-y-0.5">
+      {itemNotes ? (
+        <p className="flex items-start gap-1 text-[11px] leading-tight text-muted-foreground">
+          <StickyNote className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 break-words">{itemNotes}</span>
+        </p>
+      ) : null}
+      <SupplierNoteLine notes={supplierNotes} />
+    </div>
   ) : null;
   const suggested = row.current_suggested ?? row.suggested_quantity;
   const isFavorite = Boolean(extra?.isFavorite);
@@ -390,7 +405,7 @@ export function ShoppingListCard({
             Fornitori e ripartizione
           </DropdownMenuItem>
           {onSaveNotes ? (
-            <DropdownMenuItem onClick={() => { setNoteDraft(itemNotes ?? ""); setNoteOpen(true); }}>
+            <DropdownMenuItem onClick={() => { setNoteDraft(itemNotes ?? ""); setNoteRemember(true); setNoteOpen(true); }}>
               <StickyNote aria-hidden="true" />
               {itemNotes ? "Modifica nota" : "Aggiungi nota"}
             </DropdownMenuItem>
@@ -423,25 +438,41 @@ export function ShoppingListCard({
           <DialogContent className="max-w-sm">
             <DialogHeader>
               <DialogTitle>Note di {name}</DialogTitle>
-              <DialogDescription>Nota libera su questa Lista: non cambia quantità, fornitori o ordini.</DialogDescription>
+              <DialogDescription>Come vuoi questo prodotto: il fornitore la legge sulla riga dell'ordine. Non cambia quantità o fornitori.</DialogDescription>
             </DialogHeader>
             <Textarea
               value={noteDraft}
               rows={3}
-              maxLength={1000}
+              maxLength={Math.max(PRODUCT_NOTE_MAX, [...(itemNotes ?? "")].length)}
               aria-label={`Note di ${name}`}
-              placeholder="Es. consegna al mattino, grappolo grosso…"
+              aria-invalid={noteOverLimit}
+              placeholder={PRODUCT_NOTE_HINT}
               onChange={(e) => setNoteDraft(e.target.value)}
             />
+            <p className={cn("text-xs text-muted-foreground", noteOverLimit && "text-destructive")}>
+              {noteOverLimit ? `Massimo ${PRODUCT_NOTE_MAX} caratteri: accorcia la nota. ` : null}
+              {noteCount}/{PRODUCT_NOTE_MAX} · {PRODUCT_NOTE_HINT}
+            </p>
+            <label className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-sm">
+              <span className="min-w-0">
+                <span className="block font-medium">Ricorda per i prossimi ordini</span>
+                <span className="block text-xs text-muted-foreground">
+                  {notePreference
+                    ? `Nota ricordata: «${notePreference.note}»${noteModified ? ` — ${noteModified}` : ""}`
+                    : "La nota verrà proposta nelle prossime Liste, modificabile ogni volta."}
+                </span>
+              </span>
+              <Switch checked={noteRemember} onCheckedChange={setNoteRemember} disabled={noteSaving} aria-label="Ricorda per i prossimi ordini" />
+            </label>
             <DialogFooter>
               <Button type="button" variant="outline" disabled={noteSaving} onClick={() => setNoteOpen(false)}>Annulla</Button>
               <Button
                 type="button"
-                disabled={noteSaving}
+                disabled={noteSaving || noteOverLimit}
                 onClick={async () => {
                   setNoteSaving(true);
                   try {
-                    const ok = await onSaveNotes(noteDraft.trim() ? noteDraft.trim() : null);
+                    const ok = await onSaveNotes(cleanNote(noteDraft), noteRemember);
                     if (ok) setNoteOpen(false);
                   } finally {
                     setNoteSaving(false);

@@ -965,6 +965,46 @@ export type Database = {
           },
         ]
       }
+      company_product_notes: {
+        Row: {
+          company_id: string
+          note: string
+          product_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          note: string
+          product_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          company_id?: string
+          note?: string
+          product_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_product_notes_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_product_notes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_product_supplier_favorites: {
         Row: {
           company_id: string
@@ -5065,6 +5105,7 @@ export type Database = {
           custom_field_2: string | null
           custom_field_3: string | null
           custom_field_4: string | null
+          customer_note: string | null
           danea_internal_id: string | null
           danea_um: string | null
           description: string | null
@@ -5118,6 +5159,7 @@ export type Database = {
           custom_field_2?: string | null
           custom_field_3?: string | null
           custom_field_4?: string | null
+          customer_note?: string | null
           danea_internal_id?: string | null
           danea_um?: string | null
           description?: string | null
@@ -5170,6 +5212,7 @@ export type Database = {
           custom_field_2?: string | null
           custom_field_3?: string | null
           custom_field_4?: string | null
+          customer_note?: string | null
           danea_internal_id?: string | null
           danea_um?: string | null
           description?: string | null
@@ -8402,6 +8445,15 @@ export type Database = {
         Returns: boolean
       }
       company_local_today: { Args: { _company_id: string }; Returns: string }
+      company_product_notes_list: {
+        Args: { _company_id: string }
+        Returns: {
+          note: string
+          product_id: string
+          updated_at: string
+          updated_by_name: string
+        }[]
+      }
       company_sells: { Args: { _company_id: string }; Returns: boolean }
       compute_purchase_need: {
         Args: {
@@ -10109,6 +10161,15 @@ export type Database = {
             }
             Returns: undefined
           }
+      save_shopping_item_note: {
+        Args: {
+          _company_id: string
+          _item_id: string
+          _notes: string
+          _remember?: boolean
+        }
+        Returns: undefined
+      }
       save_shopping_list_delivery_place:
         | {
             Args: {
@@ -10272,6 +10333,10 @@ export type Database = {
           _company_id: string
           _product_id: string
         }
+        Returns: undefined
+      }
+      set_product_customer_note: {
+        Args: { _company_id: string; _note: string; _product_id: string }
         Returns: undefined
       }
       set_product_habitual_locations: {
@@ -10573,6 +10638,14 @@ export type Database = {
       supplier_cancel_order: {
         Args: { _order_id: string; _reason: string }
         Returns: string
+      }
+      supplier_product_notes: {
+        Args: { _company_id: string }
+        Returns: {
+          note: string
+          product_id: string
+          supplier_name: string
+        }[]
       }
       supplier_record_match_suggestions: {
         Args: { _relation_id: string }

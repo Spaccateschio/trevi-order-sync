@@ -22,6 +22,8 @@
  * - Filtri di Danea (firstdate/lastdate/firstnum/lastnum) applicati.
  */
 
+import { daneaCustomerNote, PRODUCT_NOTE_MAX } from "./product-notes";
+
 export type DaneaOrderCustomer = {
   code: string | null;
   name: string | null;
@@ -323,7 +325,9 @@ function documentXml(order: DaneaOrderCandidate): string {
       : daneaLinePrice(line);
     // Riscarichi: nessun prefisso, l'XML resta identico a quello già inviato.
     const ordered = order.already_exported === true ? null : daneaOrderedNote(line);
-    const notes = [ordered, line.notes, decision.note].filter(Boolean).join(" – ");
+    // Nota del cliente: al massimo 120 caratteri con «…» (intera in Hub). Regola uguale per primo scarico e riscarichi,
+    // così l'XML di un ordine resta sempre identico a quello già inviato.
+    const notes = [ordered, daneaCustomerNote(line.notes).text, decision.note].filter(Boolean).join(" – ");
     x += "        <Row>\n";
     x += el("Code", line.seller_code, r);
     x += el("Description", line.description, r);
@@ -337,6 +341,25 @@ function documentXml(order: DaneaOrderCandidate): string {
   x += `${i}</Rows>\n`;
   x += "    </Document>\n";
   return x;
+}
+
+/**
+ * Segnalazioni per lo storico degli scarichi: note del cliente accorciate a 120 caratteri nell'XML.
+ * Una riga per ordine, con i codici degli articoli interessati; nessuna nota viene modificata in Hub.
+ */
+export function daneaTruncatedNoteWarnings(candidates: DaneaOrderCandidate[], orderIds: string[]): string[] {
+  const wanted = new Set(orderIds);
+  const out: string[] = [];
+  for (const order of candidates) {
+    if (!wanted.has(order.order_id)) continue;
+    const codes = order.lines
+      .filter((line) => daneaCustomerNote(line.notes).truncated)
+      .map((line) => line.seller_code ?? line.description ?? "riga");
+    if (codes.length) {
+      out.push(`Nota del cliente abbreviata a ${PRODUCT_NOTE_MAX} caratteri nello scarico (intera in Hub): ${order.number ?? order.order_id} · ${codes.join(", ")}`);
+    }
+  }
+  return out;
 }
 
 export type DaneaOrdersBuild = {

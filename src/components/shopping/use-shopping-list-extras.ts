@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { getFavoriteProductIds } from "@/lib/inventory-count.functions";
 import { getProductImageUrls } from "@/lib/product-images.functions";
 import type { OverviewRow } from "@/lib/shopping-list";
+import type { ProductNotePreference, SupplierNote } from "@/lib/product-notes";
+import { fetchNotePreferences, fetchSupplierNotes } from "@/lib/product-notes-reads";
 
 /** Dati di sola lettura per la Lista della Spesa: nessuna scrittura, solo presentazione. */
 
@@ -45,6 +47,10 @@ export type RowExtras = {
   decidedUnitCode: string | null;
   /** Nota libera del prodotto su questa Lista (shopping_list_items.notes). */
   itemNotes: string | null;
+  /** Nota ricordata dall'azienda per l'articolo (company_product_notes), con autore e data. */
+  notePreference?: ProductNotePreference | null;
+  /** Note dei fornitori collegati sul loro prodotto (sola lettura). */
+  supplierNotes?: SupplierNote[];
 };
 
 type AssignmentRead = {
@@ -126,6 +132,18 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
       if (error) throw new Error(error.message);
       return (data ?? []) as unknown as AssignmentRead[];
     },
+  });
+
+  const notePrefsQuery = useQuery({
+    queryKey: ["product-note-preferences", companyId],
+    enabled: Boolean(companyId) && productIds.length > 0,
+    queryFn: () => fetchNotePreferences(companyId),
+  });
+  const supplierNotesQuery = useQuery({
+    queryKey: ["supplier-product-notes", companyId],
+    enabled: Boolean(companyId) && productIds.length > 0,
+    staleTime: 60_000,
+    queryFn: () => fetchSupplierNotes(companyId),
   });
 
   const locksQuery = useQuery({
@@ -223,10 +241,12 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
         decidedUnitId: locksQuery.data?.get(row.item_id)?.unitId ?? null,
         decidedUnitCode: locksQuery.data?.get(row.item_id)?.unitCode ?? null,
         itemNotes: locksQuery.data?.get(row.item_id)?.itemNotes ?? null,
+        notePreference: notePrefsQuery.data?.get(row.product_id) ?? null,
+        supplierNotes: supplierNotesQuery.data?.get(row.product_id) ?? [],
       });
     }
     return map;
-  }, [rows, b2bQuery.data, orderedQuery.data, assignmentsQuery.data, productsQuery.data, imagesQuery.data, favoritesQuery.data, locksQuery.data]);
+  }, [rows, b2bQuery.data, orderedQuery.data, assignmentsQuery.data, productsQuery.data, imagesQuery.data, favoritesQuery.data, locksQuery.data, notePrefsQuery.data, supplierNotesQuery.data]);
 
   return { extras, b2bSupplierIds: b2bQuery.data ?? new Set<string>() };
 }

@@ -209,6 +209,7 @@ function SellerCatalogue() {
         price: pricesQuery.data?.get(product.id) ?? null,
         priceUnit: priceUnitCode(product),
         availability: product.commercial_availability,
+        supplierNote: product.customer_note?.trim() || null,
       }));
   }, [
     category,

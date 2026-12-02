@@ -22,6 +22,8 @@ export type CatalogProduct = {
   /** U.M. a cui è riferito il prezzo (es. kg): resta la stessa per ogni formato ordinato. */
   priceUnit: string | null;
   availability: "available" | "on_order" | "temporarily_unavailable";
+  /** Nota del fornitore sul prodotto, in sola lettura. */
+  supplierNote?: string | null;
 };
 
 
@@ -114,6 +116,9 @@ export function CatalogList({
                     {AVAILABILITY_NOTE[product.availability] ? (
                       <span className="block text-xs text-muted-foreground">{AVAILABILITY_NOTE[product.availability]}</span>
                     ) : null}
+                    {product.supplierNote ? (
+                      <span className="block text-xs text-muted-foreground"><span className="font-medium text-foreground">Nota del fornitore:</span> {product.supplierNote}</span>
+                    ) : null}
                   </Link>
                 </td>
                 {showSeller ? (
@@ -195,6 +200,9 @@ export function CatalogList({
                   </span>
                   {AVAILABILITY_NOTE[product.availability] ? (
                     <span className="block truncate text-xs text-muted-foreground">{AVAILABILITY_NOTE[product.availability]}</span>
+                  ) : null}
+                  {product.supplierNote ? (
+                    <span className="block break-words text-xs text-muted-foreground"><span className="font-medium text-foreground">Nota del fornitore:</span> {product.supplierNote}</span>
                   ) : null}
                   <span className="block truncate font-mono text-[11px] text-muted-foreground">
                     {product.code}

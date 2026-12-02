@@ -33,6 +33,8 @@ export type ProductRow = {
   price_unit_id: string | null;
   danea_internal_id: string | null;
   notes: string | null;
+  /** Nota del fornitore per i clienti (max 120): solo Hub, mai scritta da Danea o dagli import. */
+  customer_note?: string | null;
   image_file_name: string | null;
   image_folder: string | null;
   supplier_code: string | null;

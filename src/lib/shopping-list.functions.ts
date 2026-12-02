@@ -375,7 +375,11 @@ export const setShoppingListDeliveryDate = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Note libere del prodotto nella Lista: solo righe di Liste aperte, mai quantità o quote. */
+/**
+ * Nota del prodotto nella Lista: solo righe di Liste aperte, mai quantità o quote.
+ * Con «Ricorda per i prossimi ordini» la stessa nota diventa la preferenza dell'azienda per l'articolo.
+ * Limite 120 caratteri sul testo nuovo: lo verifica il database (una nota storica più lunga, lasciata uguale, resta valida).
+ */
 export const setShoppingListItemNotes = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
@@ -383,14 +387,16 @@ export const setShoppingListItemNotes = createServerFn({ method: "POST" })
       companyId: z.string().uuid(),
       itemId: z.string().uuid(),
       notes: z.string().trim().max(1000).nullable(),
+      remember: z.boolean().default(false),
     }).parse(input),
   )
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.rpc("set_shopping_list_item_notes", {
+    const { error } = await context.supabase.rpc("save_shopping_item_note", {
       _company_id: data.companyId,
       _item_id: data.itemId,
       // Null non è accettato dai tipi generati: la stringa vuota rimuove la nota (NULLIF nel database).
       _notes: data.notes ?? "",
+      _remember: data.remember,
     });
     if (error) throw new Error(error.message);
     return { ok: true };

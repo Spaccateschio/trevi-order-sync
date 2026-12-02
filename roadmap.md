@@ -1,5 +1,11 @@
 # Roadmap
 
+## 02/12 — Note per prodotto (cliente e fornitore)
+- [x] Nota della card copiata sulla riga d'ordine alla creazione (tre funzioni), preferenza per articolo con «Ricorda per i prossimi ordini», «Nota per i clienti» del fornitore in scheda prodotto e visibile al cliente collegato; limite 120 caratteri; scarico Danea accorciato con «…» e segnalato.
+- [x] Prove annullate su 3 EMME: comportamento senza nota identico prima/dopo sulle tre funzioni; 21 controlli sulle nuove regole attesi; 9 + 24 test superati. Non pubblicato.
+- [ ] Limite reale del campo Note di Danea: da verificare da Andrea con un import di prova.
+- [ ] Controllo a schermo (card Lista, scheda prodotto, vetrina) con un accesso di 3 EMME: non disponibile in questa sessione.
+
 ## 01/12 — Chiusura automatica accesa per trevi srl
 - [x] Su richiesta di Andrea attivazione alle 21:55: al primo controllo 25 ordini già consegnati chiusi retroattivamente senza carico (0 carichi, 0 movimenti, 0 lotti), nessun ordine «da controllare».
 - [ ] 3 ordini telefonici rimasti per il limite di 25 a passaggio: attesi al controllo successivo.
