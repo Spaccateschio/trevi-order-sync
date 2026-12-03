@@ -2542,6 +2542,131 @@ export type Database = {
           },
         ]
       }
+      hopper_read_keys: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          key_hash: string
+          key_prefix: string
+          key_salt: string
+          last_used_at: string | null
+          revoked_at: string | null
+          revoked_by: string | null
+          scope: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key_hash: string
+          key_prefix: string
+          key_salt: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          scope?: string
+          status?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          key_salt?: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          scope?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hopper_read_keys_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hopper_read_log: {
+        Row: {
+          bucket: string
+          hits: number
+          minute: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          hits?: number
+          minute: string
+        }
+        Update: {
+          bucket?: string
+          hits?: number
+          minute?: string
+        }
+        Relationships: []
+      }
+      hoppers: {
+        Row: {
+          board_code: string
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          name: string
+          product_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          board_code: string
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          product_id: string
+          updated_at?: string
+        }
+        Update: {
+          board_code?: string
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          product_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hoppers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hoppers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hub_contab_doc_notified: {
         Row: {
           company_id: string
@@ -8048,6 +8173,23 @@ export type Database = {
         Args: { _product_id: string }
         Returns: boolean
       }
+      _hopper_actor_is_admin: {
+        Args: { _actor: string; _company_id: string }
+        Returns: boolean
+      }
+      _hopper_item_matches: {
+        Args: { _company_id: string; _order_ids: string[] }
+        Returns: {
+          board_code: string
+          hopper_id: string
+          hopper_name: string
+          item_id: string
+          manual_reason: string
+          order_id: string
+          seller_code: string
+          seller_description: string
+        }[]
+      }
       _incassi_auto_link: {
         Args: { _buyer: string; _code: string; _seller: string }
         Returns: string
@@ -8916,6 +9058,39 @@ export type Database = {
         }
         Returns: boolean
       }
+      hopper_key_revoke: {
+        Args: { _actor: string; _company_id: string }
+        Returns: string
+      }
+      hopper_key_rotate: {
+        Args: {
+          _actor: string
+          _company_id: string
+          _hash: string
+          _prefix: string
+          _salt: string
+        }
+        Returns: string
+      }
+      hopper_key_touch: { Args: { _key_id: string }; Returns: number }
+      hopper_next_order: {
+        Args: { _after?: string; _company_id: string }
+        Returns: Json
+      }
+      hopper_rate_hit: {
+        Args: { _bucket: string; _increment?: boolean; _window_minutes: number }
+        Returns: number
+      }
+      hopper_read_key_status: {
+        Args: { _company_id: string }
+        Returns: {
+          created_at: string
+          key_prefix: string
+          last_used_at: string
+          revoked_at: string
+          status: string
+        }[]
+      }
       hub_contab_apply: {
         Args: { _payload: Json; _seller: string }
         Returns: string
@@ -9298,6 +9473,18 @@ export type Database = {
         }
         Returns: string
       }
+      manage_hopper: {
+        Args: {
+          _action: string
+          _board_code?: string
+          _company_id: string
+          _hopper_id?: string
+          _is_active?: boolean
+          _name?: string
+          _product_id?: string
+        }
+        Returns: string
+      }
       manage_internal_product: {
         Args: {
           _action: string
@@ -9657,6 +9844,15 @@ export type Database = {
           in_carico_at: string
           order_id: string
           prepared_at: string
+        }[]
+      }
+      order_item_hoppers: {
+        Args: { _order_ids: string[] }
+        Returns: {
+          board_code: string
+          hopper_name: string
+          item_id: string
+          manual_reason: string
         }[]
       }
       order_share_history: { Args: { _order_id: string }; Returns: Json }

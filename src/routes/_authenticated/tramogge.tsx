@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/app-shell";
-import { HoppersMockup } from "@/components/hoppers/hoppers-mockup";
-import { companySells, hasRole, useIdentity } from "@/hooks/use-identity";
+import { HoppersPanel } from "@/components/hoppers/hoppers-panel";
+import { activeCompany, companySells, hasRole, useIdentity } from "@/hooks/use-identity";
 
 export const Route = createFileRoute("/_authenticated/tramogge")({
   head: () => ({
@@ -21,11 +21,12 @@ export const Route = createFileRoute("/_authenticated/tramogge")({
 
 function TramoggePage() {
   const { data: identity } = useIdentity();
+  const companyId = activeCompany(identity)?.companyId;
   const allowed = hasRole(identity, "amministratore") && companySells(identity);
   return (
     <AppShell title="Tramogge">
-      {allowed ? (
-        <HoppersMockup />
+      {allowed && companyId ? (
+        <HoppersPanel companyId={companyId} />
       ) : (
         <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
           Pagina riservata all'amministratore di un'azienda con il profilo «Vendo» attivo.

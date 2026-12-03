@@ -534,7 +534,8 @@
 
 ## 03/12 — Tramogge (linea di preparazione con Arduino)
 - [x] Fase 1: mockup con dati finti della pagina «Tramogge» (/tramogge) e voce di menu dopo «Gestionale / Danea» (Vendo + amministratore)
-- [ ] In attesa dell'ok di Andrea sul mockup
-- [ ] Fase 2: tabelle, chiave reale (solo hash), pagina reale. Fase 3: porta di sola lettura con limiti e prova a lampadine
+- [x] Fase 2 (migrazioni 0139–0140): tabelle, chiave reale (solo hash), pagina reale con ricerca sui prodotti veri, porta di sola lettura con limiti, lampadina in «Ordini clienti» e «Preparazione»; prova in rollback .lovable/sql/tests/hoppers_rules.*
+- [ ] Non verificato a schermo (serve l'accesso di un amministratore di trevi srl); la porta con una chiave vera la prova Andrea
+- [ ] La porta sul sito risponde solo dopo la pubblicazione; in anteprima c'è l'indirizzo di prova
 - [ ] Rimandati: varianti di articolo, righe a numero, porta di scrittura per il peso erogato
 - [ ] Piano «Vendo a pagamento con Stripe»: scritto il 02/12, non ancora mostrato né approvato

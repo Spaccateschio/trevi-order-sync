@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { readSupplierOrder } from "@/lib/b2b-order-sharing";
 import { isReceivedOrder } from "@/lib/received-orders";
+import { HopperLight, useOrderItemHoppers } from "@/components/hoppers/hopper-light";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { initialSellerFilter, matchesSellerFilter, SELLER_FILTER_LABELS, SELLER_FILTERS, sellerOrderTimeline, sortSellerOrders, type SellerOrderFilter } from "./received-order-presentation";
 
@@ -209,6 +210,8 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
   });
 
   const allOrders = ordersQuery.data ?? [];
+  // Lampadina tramogge: sola lettura, solo ordini ancora da evadere.
+  const hopperLights = useOrderItemHoppers(allOrders.filter((o) => o.status === "inviato" || o.status === "parzialmente_consegnato").map((o) => o.id));
   const progressQuery = useQuery({
     queryKey: ["received-orders-progress", companyId, allOrders.map((o) => o.id).join(",")],
     enabled: allOrders.length > 0,
@@ -409,7 +412,7 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
                           }`}
                         >
                           <div className="min-w-0">
-                            <p className="truncate font-medium">{it.product_name ?? "Prodotto"}</p>
+                            <p className="flex min-w-0 items-center gap-1.5 font-medium"><span className="truncate">{it.product_name ?? "Prodotto"}</span><HopperLight hopper={hopperLights.get(it.id)} /></p>
                             {it.product_code ? <p className="text-xs text-muted-foreground">Cod. {it.product_code}</p> : null}
                           </div>
                           <div className="shrink-0 text-right">

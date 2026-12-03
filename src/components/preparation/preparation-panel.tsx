@@ -59,6 +59,7 @@ import {
 import { startPreparationGuide } from "@/lib/guides/preparation-guide";
 import { cn } from "@/lib/utils";
 import { printPreparation } from "./preparation-print";
+import { HopperLight, useOrderItemHoppers } from "@/components/hoppers/hopper-light";
 
 export function RealPreparationGuideButton() {
   return (
@@ -114,6 +115,8 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const orders = query.data?.orders ?? [];
+  // Lampadina tramogge: sola lettura, non entra nei calcoli né nell'impronta delle righe.
+  const hopperLights = useOrderItemHoppers(orders.map((o) => o.id));
   const members = query.data?.members ?? [];
   const order = orders.find((o) => o.id === selected);
   const productIds = [
@@ -478,7 +481,7 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
-                      <h3 className="break-words font-semibold">{l.name ?? "Prodotto"}</h3>
+                      <h3 className="break-words font-semibold">{l.name ?? "Prodotto"} <HopperLight hopper={hopperLights.get(l.id)} /></h3>
                       <p className="mt-1 text-sm text-muted-foreground">
                         Richiesti{" "}
                         <strong className="text-foreground">

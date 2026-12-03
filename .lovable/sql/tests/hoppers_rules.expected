@@ -1,0 +1,16 @@
+Esito del 03/12 (transazione annullata, dati reali di trevi srl solo letti):
+01 tramogge create: 3
+02 lampadine in Hub: LIMONI SPAGNA T2 accesa; POMODORI CILIEGINO IT T1 accesa (2 righe); MELANZANE TONDE IT T3 «unita_diversa» (2 righe, ordinate a pz su articolo a kg)
+03 scrittura diretta su hoppers: rifiutata      05 porta chiamata dal browser: rifiutata
+04 chiavi dal browser: dopo la migrazione 0140 nessun permesso (prima: tabella vuota per le regole di riga)
+06 articolo di un'altra azienda: «Articolo non trovato nel catalogo dell'azienda»
+07 primo ordine: ORD-2026-00011 ALDER SRL, CILIEGINO T1, MELANZANE T3 manuale, le altre «nessuna_tramoggia»
+08 differenze fra porta e lampadina: 0
+09 campi riga: boardCode, code, description, hopperName, itemId, manualReason, note, quantity, unit (nessun prezzo)
+10 successivi: ORD-2026-00004, ORD-2026-00010, nessuno
+11 tramoggia limoni disattivata: 0 lampadine, dopo ALDER si passa a ORD-2026-00010
+12 ordine «Pronto» escluso: il primo diventa ORD-2026-00010
+13 utente di 3 EMME: 0 tramogge, 0 lampadine, «Permessi insufficienti», «solo con il profilo Vendo»
+14 chiavi: una sola attiva, rigenerare revoca la precedente, estraneo rifiutato, storico created/regenerated/revoked
+15 limiti: 61ª richiesta = 61 (oltre 60), falliti 0 → 10
+16 ordini, righe e Preparazione invariati: true

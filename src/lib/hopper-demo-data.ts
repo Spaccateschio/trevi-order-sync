@@ -1,13 +1,15 @@
 /**
  * Mockup «Tramogge» (Fase 1): solo dati finti e regole pure.
- * Nessuna tabella, funzione, chiave o porta reale.
+ * Nessuna tabella, funzione, chiave o porta reale: le regole vere sono in hoppers.ts.
  */
+import { searchArticles, shortCustomerName, SHORT_NAME_MAX } from "./hoppers";
+
+export { searchArticles, shortCustomerName, SHORT_NAME_MAX };
 export type DemoArticle = { code: string; description: string; saleUnit: string };
 export type DemoHopper = { id: string; name: string; articleCode: string; boardCode: string; active: boolean };
 export type DemoOrderLine = { code: string; quantity: number; unit: string; note: string | null };
 export type DemoOrder = { number: string; deliveryDate: string; legalName: string; displayName: string | null; lines: DemoOrderLine[] };
 
-export const SHORT_NAME_MAX = 20;
 export const DEMO_ENDPOINT = "https://suitefficio.com/api/public/tramogge/prossimo-ordine";
 
 /** Catalogo finto: nella versione reale sono gli articoli `products` dell'azienda venditrice (gli stessi della pagina Prodotti). */
@@ -80,37 +82,6 @@ export const DEMO_ORDER: DemoOrder = {
 
 export const MANUAL_NO_HOPPER = "nessuna tramoggia attiva per questo articolo";
 export const MANUAL_UNIT = "riga a numero su articolo venduto al chilo";
-
-const COMPANY_FORMS = new Set(["SRL", "SRLS", "SNC", "SAS", "SPA", "SS", "SAPA", "SCARL", "SOCCOOP"]);
-const DANGLING = new Set(["DI", "E", "&", "DEL", "DELLA", "DEI", "C"]);
-const plain = (word: string) => word.replace(/[.,]/g, "").toUpperCase();
-
-/** Ricerca articoli: codice o parte della descrizione, senza distinguere maiuscole e minuscole. */
-export function searchArticles(articles: DemoArticle[], query: string) {
-  const q = query.trim().toLowerCase();
-  if (!q) return articles;
-  return articles.filter((a) => a.code.toLowerCase().includes(q) || a.description.toLowerCase().includes(q));
-}
-
-/**
- * Forma breve per display: nome breve se presente; altrimenti ragione sociale senza forma societaria
- * (SRL, SNC, SAS, SPA, SRLS…) e senza «E FIGLI» in coda, tagliata a 20 caratteri all'ultima parola intera.
- */
-export function shortCustomerName(legalName: string, displayName?: string | null) {
-  const words = ((displayName ?? "").trim() || legalName.trim()).split(/\s+/).filter(Boolean);
-  const dropTail = () => {
-    for (;;) {
-      const last = plain(words[words.length - 1] ?? "");
-      if (words.length > 1 && (COMPANY_FORMS.has(last) || DANGLING.has(last))) words.pop();
-      else if (words.length > 2 && last === "FIGLI" && ["E", "&"].includes(plain(words[words.length - 2] ?? ""))) words.splice(-2, 2);
-      else return;
-    }
-  };
-  dropTail();
-  while (words.length > 1 && words.join(" ").length > SHORT_NAME_MAX) words.pop();
-  dropTail();
-  return words.join(" ").slice(0, SHORT_NAME_MAX).trimEnd();
-}
 
 /** Tramoggia della riga oppure motivo «manuale»; la nota non viene mai interpretata. */
 export function resolveLine(line: DemoOrderLine, hoppers: DemoHopper[], articles: DemoArticle[]) {

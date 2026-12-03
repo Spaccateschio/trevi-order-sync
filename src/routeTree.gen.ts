@@ -64,6 +64,7 @@ import { Route as AuthenticatedAcquistiListaSpesaStoricoRouteImport } from './ro
 import { Route as ApiPublicDaneaOrdersRouteImport } from './routes/api/public/danea/orders'
 import { Route as ApiPublicDaneaProductsRouteImport } from './routes/api/public/danea/products'
 import { Route as ApiPublicJobsAutoCloseOrdersRouteImport } from './routes/api/public/jobs/auto-close-orders'
+import { Route as ApiPublicTramoggeProssimoOrdineRouteImport } from './routes/api/public/tramogge/prossimo-ordine'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as AuthenticatedAcquistiCatalogoSellerIdIndexRouteImport } from './routes/_authenticated/acquisti.catalogo.$sellerId.index'
 import { Route as AuthenticatedAcquistiCatalogoSellerIdProductIdRouteImport } from './routes/_authenticated/acquisti.catalogo.$sellerId.$productId'
@@ -371,6 +372,12 @@ const ApiPublicJobsAutoCloseOrdersRoute =
     path: '/api/public/jobs/auto-close-orders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicTramoggeProssimoOrdineRoute =
+  ApiPublicTramoggeProssimoOrdineRouteImport.update({
+    id: '/api/public/tramogge/prossimo-ordine',
+    path: '/api/public/tramogge/prossimo-ordine',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
@@ -456,6 +463,7 @@ export interface FileRoutesByFullPath {
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
   '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
+  '/api/public/tramogge/prossimo-ordine': typeof ApiPublicTramoggeProssimoOrdineRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/acquisti/catalogo/': typeof AuthenticatedAcquistiCatalogoIndexRoute
   '/acquisti/catalogo/$sellerId/$productId': typeof AuthenticatedAcquistiCatalogoSellerIdProductIdRoute
@@ -516,6 +524,7 @@ export interface FileRoutesByTo {
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
   '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
+  '/api/public/tramogge/prossimo-ordine': typeof ApiPublicTramoggeProssimoOrdineRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/acquisti/catalogo': typeof AuthenticatedAcquistiCatalogoIndexRoute
   '/acquisti/catalogo/$sellerId/$productId': typeof AuthenticatedAcquistiCatalogoSellerIdProductIdRoute
@@ -579,6 +588,7 @@ export interface FileRoutesById {
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
   '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
+  '/api/public/tramogge/prossimo-ordine': typeof ApiPublicTramoggeProssimoOrdineRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/acquisti/catalogo/': typeof AuthenticatedAcquistiCatalogoIndexRoute
   '/_authenticated/acquisti/catalogo/$sellerId/$productId': typeof AuthenticatedAcquistiCatalogoSellerIdProductIdRoute
@@ -642,6 +652,7 @@ export interface FileRouteTypes {
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
     | '/api/public/jobs/auto-close-orders'
+    | '/api/public/tramogge/prossimo-ordine'
     | '/lovable/email/transactional/preview'
     | '/acquisti/catalogo/'
     | '/acquisti/catalogo/$sellerId/$productId'
@@ -702,6 +713,7 @@ export interface FileRouteTypes {
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
     | '/api/public/jobs/auto-close-orders'
+    | '/api/public/tramogge/prossimo-ordine'
     | '/lovable/email/transactional/preview'
     | '/acquisti/catalogo'
     | '/acquisti/catalogo/$sellerId/$productId'
@@ -764,6 +776,7 @@ export interface FileRouteTypes {
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
     | '/api/public/jobs/auto-close-orders'
+    | '/api/public/tramogge/prossimo-ordine'
     | '/lovable/email/transactional/preview'
     | '/_authenticated/acquisti/catalogo/'
     | '/_authenticated/acquisti/catalogo/$sellerId/$productId'
@@ -785,6 +798,7 @@ export interface RootRouteChildren {
   ApiPublicDaneaOrdersRoute: typeof ApiPublicDaneaOrdersRoute
   ApiPublicDaneaProductsRoute: typeof ApiPublicDaneaProductsRoute
   ApiPublicJobsAutoCloseOrdersRoute: typeof ApiPublicJobsAutoCloseOrdersRoute
+  ApiPublicTramoggeProssimoOrdineRoute: typeof ApiPublicTramoggeProssimoOrdineRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
   ApiPublicIntegrationsTreviIncassiDocumentsRoute: typeof ApiPublicIntegrationsTreviIncassiDocumentsRoute
 }
@@ -1176,6 +1190,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsAutoCloseOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/tramogge/prossimo-ordine': {
+      id: '/api/public/tramogge/prossimo-ordine'
+      path: '/api/public/tramogge/prossimo-ordine'
+      fullPath: '/api/public/tramogge/prossimo-ordine'
+      preLoaderRoute: typeof ApiPublicTramoggeProssimoOrdineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/transactional/preview': {
       id: '/lovable/email/transactional/preview'
       path: '/lovable/email/transactional/preview'
@@ -1361,6 +1382,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDaneaOrdersRoute: ApiPublicDaneaOrdersRoute,
   ApiPublicDaneaProductsRoute: ApiPublicDaneaProductsRoute,
   ApiPublicJobsAutoCloseOrdersRoute: ApiPublicJobsAutoCloseOrdersRoute,
+  ApiPublicTramoggeProssimoOrdineRoute: ApiPublicTramoggeProssimoOrdineRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
   ApiPublicIntegrationsTreviIncassiDocumentsRoute:
     ApiPublicIntegrationsTreviIncassiDocumentsRoute,

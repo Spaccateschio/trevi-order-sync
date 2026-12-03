@@ -974,6 +974,20 @@
       "when": 1796190492699,
       "tag": "0138_company_profile_disable_protected",
       "breakpoints": true
+    },
+    {
+      "idx": 139,
+      "version": "7",
+      "when": 1796280074735,
+      "tag": "0139_hoppers_read_port",
+      "breakpoints": true
+    },
+    {
+      "idx": 140,
+      "version": "7",
+      "when": 1796280385373,
+      "tag": "0140_hoppers_tighten_grants",
+      "breakpoints": true
     }
   ]
 }
