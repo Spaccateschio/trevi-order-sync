@@ -10,12 +10,53 @@ export type DemoOrder = { number: string; deliveryDate: string; legalName: strin
 export const SHORT_NAME_MAX = 20;
 export const DEMO_ENDPOINT = "https://suitefficio.com/api/public/tramogge/prossimo-ordine";
 
+/** Catalogo finto: nella versione reale sono gli articoli `products` dell'azienda venditrice (gli stessi della pagina Prodotti). */
 export const DEMO_ARTICLES: DemoArticle[] = [
   { code: "0101", description: "PATATE", saleUnit: "kg" },
   { code: "0102", description: "CIPOLLE", saleUnit: "kg" },
   { code: "0103", description: "MELANZANE", saleUnit: "kg" },
   { code: "0104", description: "ZUCCHINE", saleUnit: "kg" },
   { code: "0105", description: "POMODORI", saleUnit: "kg" },
+  { code: "0106", description: "CIPOLLE ROSSE DI TROPEA", saleUnit: "kg" },
+  { code: "0107", description: "PATATE NOVELLE", saleUnit: "kg" },
+  { code: "0108", description: "PATATE DOLCI", saleUnit: "kg" },
+  { code: "0109", description: "POMODORI CILIEGINO", saleUnit: "kg" },
+  { code: "0110", description: "POMODORI SAN MARZANO", saleUnit: "kg" },
+  { code: "0111", description: "PEPERONI ROSSI", saleUnit: "kg" },
+  { code: "0112", description: "PEPERONI GIALLI", saleUnit: "kg" },
+  { code: "0113", description: "CAROTE", saleUnit: "kg" },
+  { code: "0114", description: "SEDANO", saleUnit: "pz" },
+  { code: "0115", description: "FINOCCHI", saleUnit: "kg" },
+  { code: "0116", description: "CARCIOFI ROMANESCHI", saleUnit: "pz" },
+  { code: "0117", description: "BROCCOLI", saleUnit: "kg" },
+  { code: "0118", description: "CAVOLFIORE", saleUnit: "pz" },
+  { code: "0119", description: "SPINACI", saleUnit: "kg" },
+  { code: "0120", description: "BIETA", saleUnit: "kg" },
+  { code: "0121", description: "CICORIA", saleUnit: "kg" },
+  { code: "0122", description: "LATTUGA ROMANA", saleUnit: "pz" },
+  { code: "0123", description: "RUCOLA", saleUnit: "mz" },
+  { code: "0124", description: "RADICCHIO", saleUnit: "kg" },
+  { code: "0125", description: "PUNTARELLE", saleUnit: "kg" },
+  { code: "0126", description: "AGLIO", saleUnit: "kg" },
+  { code: "0127", description: "PREZZEMOLO", saleUnit: "mz" },
+  { code: "0128", description: "BASILICO", saleUnit: "mz" },
+  { code: "0129", description: "ZUCCA", saleUnit: "kg" },
+  { code: "0130", description: "FUNGHI CHAMPIGNON", saleUnit: "kg" },
+  { code: "0201", description: "MELE GOLDEN", saleUnit: "kg" },
+  { code: "0202", description: "MELE FUJI", saleUnit: "kg" },
+  { code: "0203", description: "PERE ABATE", saleUnit: "kg" },
+  { code: "0204", description: "ARANCE TAROCCO", saleUnit: "kg" },
+  { code: "0205", description: "LIMONI", saleUnit: "kg" },
+  { code: "0206", description: "CLEMENTINE", saleUnit: "kg" },
+  { code: "0207", description: "BANANE", saleUnit: "kg" },
+  { code: "0208", description: "KIWI", saleUnit: "kg" },
+  { code: "0209", description: "UVA BIANCA", saleUnit: "kg" },
+  { code: "0210", description: "FRAGOLE", saleUnit: "ct" },
+  { code: "0211", description: "PESCHE GIALLE", saleUnit: "kg" },
+  { code: "0212", description: "ALBICOCCHE", saleUnit: "kg" },
+  { code: "0213", description: "ANGURIA", saleUnit: "pz" },
+  { code: "0214", description: "MELONE", saleUnit: "pz" },
+  { code: "0215", description: "ANANAS", saleUnit: "pz" },
 ];
 
 export const DEMO_HOPPERS: DemoHopper[] = [
@@ -40,10 +81,35 @@ export const DEMO_ORDER: DemoOrder = {
 export const MANUAL_NO_HOPPER = "nessuna tramoggia attiva per questo articolo";
 export const MANUAL_UNIT = "riga a numero su articolo venduto al chilo";
 
-/** Forma breve per display: nome breve se presente, altrimenti ragione sociale tagliata a 20 caratteri. */
+const COMPANY_FORMS = new Set(["SRL", "SRLS", "SNC", "SAS", "SPA", "SS", "SAPA", "SCARL", "SOCCOOP"]);
+const DANGLING = new Set(["DI", "E", "&", "DEL", "DELLA", "DEI", "C"]);
+const plain = (word: string) => word.replace(/[.,]/g, "").toUpperCase();
+
+/** Ricerca articoli: codice o parte della descrizione, senza distinguere maiuscole e minuscole. */
+export function searchArticles(articles: DemoArticle[], query: string) {
+  const q = query.trim().toLowerCase();
+  if (!q) return articles;
+  return articles.filter((a) => a.code.toLowerCase().includes(q) || a.description.toLowerCase().includes(q));
+}
+
+/**
+ * Forma breve per display: nome breve se presente; altrimenti ragione sociale senza forma societaria
+ * (SRL, SNC, SAS, SPA, SRLS…) e senza «E FIGLI» in coda, tagliata a 20 caratteri all'ultima parola intera.
+ */
 export function shortCustomerName(legalName: string, displayName?: string | null) {
-  const base = (displayName ?? "").trim() || legalName.trim();
-  return base.length <= SHORT_NAME_MAX ? base : base.slice(0, SHORT_NAME_MAX).trimEnd();
+  const words = ((displayName ?? "").trim() || legalName.trim()).split(/\s+/).filter(Boolean);
+  const dropTail = () => {
+    for (;;) {
+      const last = plain(words[words.length - 1] ?? "");
+      if (words.length > 1 && (COMPANY_FORMS.has(last) || DANGLING.has(last))) words.pop();
+      else if (words.length > 2 && last === "FIGLI" && ["E", "&"].includes(plain(words[words.length - 2] ?? ""))) words.splice(-2, 2);
+      else return;
+    }
+  };
+  dropTail();
+  while (words.length > 1 && words.join(" ").length > SHORT_NAME_MAX) words.pop();
+  dropTail();
+  return words.join(" ").slice(0, SHORT_NAME_MAX).trimEnd();
 }
 
 /** Tramoggia della riga oppure motivo «manuale»; la nota non viene mai interpretata. */

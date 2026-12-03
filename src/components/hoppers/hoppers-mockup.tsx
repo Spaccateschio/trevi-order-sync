@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Copy, KeyRound, Pencil, Plus } from "lucide-react";
+import { Check, ChevronsUpDown, Copy, KeyRound, Pencil, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
 import {
   DEMO_ARTICLES,
@@ -25,6 +25,7 @@ import {
   DEMO_HOPPERS,
   DEMO_ORDER,
   buildSampleResponse,
+  searchArticles,
   type DemoHopper,
 } from "@/lib/hopper-demo-data";
 
@@ -49,6 +50,55 @@ async function copy(text: string, label: string) {
   } catch {
     toast.error("Copia non riuscita: seleziona il testo e copialo a mano.");
   }
+}
+
+/** Ricerca articolo: digita codice o descrizione; elenco scorrevole di tutto il catalogo. */
+function ArticlePicker({ id, value, onChange }: { id: string; value: string; onChange: (code: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const selected = DEMO_ARTICLES.find((a) => a.code === value);
+  const results = searchArticles(DEMO_ARTICLES, query);
+  return (
+    <Popover open={open} onOpenChange={(next) => { setOpen(next); if (!next) setQuery(""); }} modal>
+      <PopoverTrigger asChild>
+        <Button id={id} type="button" variant="outline" role="combobox" aria-expanded={open} className="w-full justify-between font-normal">
+          <span className="min-w-0 truncate">{selected ? `${selected.code} · ${selected.description} · ${selected.saleUnit}` : "Cerca per codice o descrizione"}</span>
+          <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-(--radix-popover-trigger-width) p-0">
+        <div className="flex items-center gap-2 border-b border-border px-3">
+          <Search className="size-4 shrink-0 text-muted-foreground" />
+          <Input
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Codice o descrizione"
+            aria-label="Cerca articolo"
+            className="h-10 border-0 px-0 shadow-none focus-visible:ring-0"
+          />
+        </div>
+        <p className="px-3 pt-2 text-xs text-muted-foreground">{results.length} di {DEMO_ARTICLES.length} articoli</p>
+        <ul role="listbox" aria-label="Articoli" className="max-h-64 overflow-y-auto overscroll-contain p-1">
+          {results.map((a) => (
+            <li key={a.code} role="option" aria-selected={a.code === value}>
+              <button
+                type="button"
+                className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:outline-hidden"
+                onClick={() => { onChange(a.code); setOpen(false); setQuery(""); }}
+              >
+                <span className="font-mono text-xs text-muted-foreground">{a.code}</span>
+                <span className="min-w-0 truncate">{a.description}</span>
+                <span className="text-xs text-muted-foreground">{a.saleUnit}</span>
+                <Check className={a.code === value ? "size-4" : "size-4 opacity-0"} />
+              </button>
+            </li>
+          ))}
+          {results.length === 0 ? <li className="px-2 py-3 text-sm text-muted-foreground">Nessun articolo trovato.</li> : null}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
 }
 
 export function HoppersMockup() {
@@ -233,14 +283,8 @@ export function HoppersMockup() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="tramoggia-articolo">Articolo</Label>
-                <Select value={draft.articleCode} onValueChange={(articleCode) => setDraft({ ...draft, articleCode })}>
-                  <SelectTrigger id="tramoggia-articolo"><SelectValue placeholder="Scegli un articolo" /></SelectTrigger>
-                  <SelectContent>
-                    {DEMO_ARTICLES.map((a) => (
-                      <SelectItem key={a.code} value={a.code}>{a.code} · {a.description}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <ArticlePicker id="tramoggia-articolo" value={draft.articleCode} onChange={(articleCode) => setDraft({ ...draft, articleCode })} />
+                <p className="text-xs text-muted-foreground">Nella versione reale: gli stessi articoli e codici della tua pagina Prodotti.</p>
               </div>
               <div className="space-y-1">
                 <Label htmlFor="tramoggia-scheda">Codice scheda</Label>
