@@ -42,10 +42,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { getPreparation, savePreparation } from "@/lib/preparation.functions";
+import { getPreparation, releasePreparation, savePreparation, takePreparation } from "@/lib/preparation.functions";
 import { getProductImageUrls } from "@/lib/product-images.functions";
 import {
   canCompletePreparation,
+  canReleasePreparation,
+  isPreparationMine,
+  preparationTakeOnOpen,
   canConfirmPreparation,
   parsePreparationQuantity,
   preparationDaneaLabel,
@@ -88,13 +91,17 @@ const actions: Record<string, string> = {
   missing: "Prodotto mancante",
   unlock: "Riga sbloccata",
   ready: "Ordine pronto",
+  take: "Ordine preso",
+  release: "Ordine rilasciato",
 };
 const fmt = (value: number | null) =>
   value === null ? "—" : new Intl.NumberFormat("it-IT", { maximumFractionDigits: 4 }).format(value);
 
 export function PreparationPanel({ memberId, userId }: { memberId: string; userId: string }) {
   const read = useServerFn(getPreparation),
-    write = useServerFn(savePreparation);
+    write = useServerFn(savePreparation),
+    take = useServerFn(takePreparation),
+    release = useServerFn(releasePreparation);
   const getImages = useServerFn(getProductImageUrls);
   const cache = useQueryClient();
   const queryKey = ["preparation", userId, memberId];
@@ -145,6 +152,35 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
       if (data.action === "ready") setReview(false);
       await cache.invalidateQueries({ queryKey });
       toast.success(data.action === "ready" ? "Ordine pronto" : "Preparazione salvata");
+    },
+    onError: (e: Error) => {
+      setError(e.message);
+      toast.error(e.message);
+      void cache.invalidateQueries({ queryKey });
+    },
+  });
+  // Entrare in un ordine non ancora preso lo prende: la presa è atomica nel database, qui si mostra solo l'esito.
+  const takeMutation = useMutation({
+    mutationFn: (orderId: string) => take({ data: { orderId } }),
+    onSuccess: async (result) => {
+      await cache.invalidateQueries({ queryKey });
+      await cache.invalidateQueries({ queryKey: ["order-item-hoppers"] });
+      if (result.result === "taken") toast.success("Ordine preso: ora è in lavorazione a tuo nome");
+      if (result.result === "taken_by_other")
+        toast.info(`Preso da ${result.name ?? "un collega"}: puoi consultarlo ma non prepararlo`);
+    },
+    onError: (e: Error) => {
+      toast.error(e.message);
+      void cache.invalidateQueries({ queryKey });
+    },
+  });
+  const releaseMutation = useMutation({
+    mutationFn: (orderId: string) => release({ data: { orderId } }),
+    onSuccess: async () => {
+      setSelected(null);
+      await cache.invalidateQueries({ queryKey });
+      await cache.invalidateQueries({ queryKey: ["order-item-hoppers"] });
+      toast.success("Ordine rilasciato");
     },
     onError: (e: Error) => {
       setError(e.message);
@@ -204,8 +240,12 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
     (o) =>
       (filter === "Tutti" || preparationStatus(o) === filter) && preparationMatchesSearch(o, search),
   );
-  const locked = Boolean(order?.readyAt || order?.exportedAt);
-  const busy = mutation.isPending;
+  const actor = { actorMemberId: query.data?.actorMemberId ?? null, actorIsAdmin: query.data?.actorIsAdmin === true };
+  const orderLocked = Boolean(order?.readyAt || order?.exportedAt);
+  const mine = order ? isPreparationMine(order, actor.actorMemberId) : false;
+  // Righe e «Pronto» solo per chi ha preso l'ordine; gli altri consultano.
+  const locked = orderLocked || !mine;
+  const busy = mutation.isPending || takeMutation.isPending || releaseMutation.isPending;
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
@@ -342,6 +382,7 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
                   onClick={() => {
                     setSelected(o.id);
                     setError(null);
+                    if (preparationTakeOnOpen(o)) takeMutation.mutate(o.id);
                   }}
                 >
                   <div className="min-w-0 w-full space-y-2">
@@ -439,8 +480,9 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div data-tour="prep.preparatore" className="w-56 space-y-1.5">
               <Label>Preparatore</Label>
+              {actor.actorIsAdmin ? (
               <Select
-                disabled={locked || busy}
+                disabled={orderLocked || busy}
                 value={order.assignedMemberId ?? "none"}
                 onValueChange={(id) =>
                   command(order, "assign", { assignedMemberId: id === "none" ? null : id })
@@ -458,7 +500,19 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
                   ))}
                 </SelectContent>
               </Select>
+              ) : (
+                <p className="text-sm font-medium">
+                  {order.assignedMemberId
+                    ? `Preso da ${members.find((m) => m.id === order.assignedMemberId)?.name ?? "un collega non più attivo"}`
+                    : "Non ancora preso"}
+                </p>
+              )}
             </div>
+            {canReleasePreparation(order, actor) && (
+              <Button variant="outline" size="sm" disabled={busy || dirty} onClick={() => releaseMutation.mutate(order.id)}>
+                Rilascia
+              </Button>
+            )}
             <Button
               data-tour="prep.storico"
               variant="outline"
@@ -469,6 +523,12 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
               Storico
             </Button>
           </div>
+          {order.assignedMemberId && !mine && !order.readyAt && (
+            <p role="status" className="border-l-2 border-stage-working pl-3 text-sm">
+              Preso da {members.find((m) => m.id === order.assignedMemberId)?.name ?? "un collega"}: puoi consultarlo ma non
+              prepararlo. Può rilasciarlo chi l'ha preso o un amministratore.
+            </p>
+          )}
           <p className="text-xs text-muted-foreground">
             {order.lines.filter((l) => l.state !== "pending" && !l.sourceChanged).length} di{" "}
             {order.lines.length} articoli verificati

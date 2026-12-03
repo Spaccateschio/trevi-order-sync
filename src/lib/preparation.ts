@@ -61,6 +61,9 @@ export type PreparationOrder = {
 };
 export type PreparationBundle = {
   companyId: string;
+  /** Chi sta guardando: serve per «preso da me» e per i comandi riservati all'amministratore. L'autorità resta il database. */
+  actorMemberId?: string | null;
+  actorIsAdmin?: boolean;
   members: { id: string; name: string }[];
   orders: PreparationOrder[];
 };
@@ -163,6 +166,37 @@ export function preparationStage(
     ? "in_lavorazione"
     : "da_preparare";
 }
+const OPEN_ORDER_STATUSES = ["inviato", "parzialmente_consegnato"];
+/** Entrando in un ordine non ancora preso e non pronto lo si prende: è la presa che lo porta «In lavorazione». */
+export function preparationTakeOnOpen(
+  order: Pick<PreparationOrder, "stage" | "hasDdt" | "readyAt" | "assignedMemberId" | "lines" | "status">,
+) {
+  return !order.assignedMemberId && preparationStage(order) !== "pronto" && OPEN_ORDER_STATUSES.includes(order.status);
+}
+/** Righe e «Pronto» solo per chi ha preso l'ordine (stessa guardia del database). */
+export function isPreparationMine(order: Pick<PreparationOrder, "assignedMemberId">, actorMemberId: string | null | undefined) {
+  return Boolean(actorMemberId) && order.assignedMemberId === actorMemberId;
+}
+/** Rilascia solo chi ha preso l'ordine o un amministratore; mai un ordine già pronto. */
+export function canReleasePreparation(
+  order: Pick<PreparationOrder, "assignedMemberId" | "readyAt">,
+  actor: Pick<PreparationBundle, "actorMemberId" | "actorIsAdmin">,
+) {
+  return Boolean(order.assignedMemberId) && !order.readyAt && (isPreparationMine(order, actor.actorMemberId) || actor.actorIsAdmin === true);
+}
+export type PreparationTakeResult = {
+  result: "taken" | "already_mine" | "taken_by_other" | "ready";
+  name: string | null;
+};
+export function parsePreparationTake(value: unknown): PreparationTakeResult {
+  const row = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  const result = row["result"];
+  const name = row["name"];
+  return {
+    result: result === "taken" || result === "already_mine" || result === "taken_by_other" ? result : "ready",
+    name: typeof name === "string" ? name : null,
+  };
+}
 export function preparationStatus(order: PreparationOrder) {
   return PREPARATION_STAGE_LABEL[preparationStage(order)];
 }
@@ -178,6 +212,10 @@ export function preparationError(message: string) {
   if (message.includes("PREP_READY")) return "L'ordine è già pronto e non può essere modificato.";
   if (message.includes("PREP_LINE_LOCKED"))
     return "Riga già confermata: ricarica i dati e usa la matita per correggere.";
+  if (message.includes("PREP_NOT_OWNER"))
+    return "Ordine preso da un altro preparatore: può prepararlo o rilasciarlo solo chi l'ha preso, oppure un amministratore può rilasciarlo.";
+  if (message.includes("PREP_TAKEN"))
+    return "Un collega ha preso questo ordine un istante prima di te.";
   if (message.includes("PREP_INVALID_MEMBER")) return "Scegli un preparatore attivo dell'azienda.";
   if (message.includes("PREP_INCOMPLETE"))
     return "Conferma tutte le righe o segnale come mancanti prima di completare.";

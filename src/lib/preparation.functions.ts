@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   preparationInput,
   preparationError,
+  parsePreparationTake,
   withDaneaNumbers,
   withDeliveryState,
   type PreparationBundle,
@@ -32,6 +33,28 @@ export const getPreparation = createServerFn({ method: "POST" })
       const { data: rows } = await context.supabase.rpc("order_delivery_progress", { _order_ids: ids });
       return rows ?? [];
     });
+  });
+
+const orderInput = (input: unknown) => z.object({ orderId: z.string().uuid() }).parse(input);
+
+/** Presa atomica entrando nell'ordine: decide solo il database (auth.uid()), mai un membro inviato dal browser. */
+export const takePreparation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(orderInput)
+  .handler(async ({ data, context }) => {
+    const { data: result, error } = await context.supabase.rpc("take_order_preparation", { _order_id: data.orderId });
+    if (error) throw new Error(preparationError(error.message));
+    return parsePreparationTake(result);
+  });
+
+/** Rilascio: solo chi ha preso l'ordine o un amministratore (controllo nel database). */
+export const releasePreparation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(orderInput)
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("release_order_preparation", { _order_id: data.orderId });
+    if (error) throw new Error(preparationError(error.message));
+    return { ok: true };
   });
 
 export const savePreparation = createServerFn({ method: "POST" })

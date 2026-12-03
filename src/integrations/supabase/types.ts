@@ -9860,6 +9860,7 @@ export type Database = {
       order_item_hoppers: {
         Args: { _order_ids: string[] }
         Returns: {
+          active: boolean
           board_code: string
           hopper_name: string
           item_id: string
@@ -10261,6 +10262,7 @@ export type Database = {
         Args: { _buyer_company_id: string; _seller_company_id: string }
         Returns: boolean
       }
+      release_order_preparation: { Args: { _order_id: string }; Returns: Json }
       remove_product_image: {
         Args: {
           _actor_user_id: string
@@ -10889,6 +10891,7 @@ export type Database = {
         Args: { _company_id: string }
         Returns: Json
       }
+      take_order_preparation: { Args: { _order_id: string }; Returns: Json }
       toggle_product_destination_star: {
         Args: {
           _company_id: string

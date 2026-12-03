@@ -11,6 +11,10 @@ import {
   parsePreparationQuantity,
   preparationInput,
   preparationStage,
+  preparationTakeOnOpen,
+  isPreparationMine,
+  canReleasePreparation,
+  parsePreparationTake,
   preparationStatus,
   parsePreparationStage,
   PREPARATION_STAGES,
@@ -251,5 +255,37 @@ describe("Preparazione: passaggio condiviso (Da preparare / In lavorazione / Pro
     expect(new Set(PREPARATION_STAGES.map((s) => PREPARATION_STAGE_TONE[s].badge)).size).toBe(3);
     expect(parsePreparationStage("pronto")).toBe("pronto");
     expect(parsePreparationStage(undefined)).toBeNull();
+  });
+});
+
+describe("Preparazione: presa entrando nell'ordine e rilascio", () => {
+  const fresh: PreparationOrder = { ...order, assignedMemberId: null, lines: [line], stage: "da_preparare" };
+  const other = "00000000-0000-4000-8000-000000000002";
+  it("entrare prende solo un ordine non preso e non pronto", () => {
+    expect(preparationTakeOnOpen(fresh)).toBe(true);
+    expect(preparationTakeOnOpen({ ...fresh, exportedAt: "2026-12-03T05:00:00Z" } as PreparationOrder)).toBe(true); // anche scaricato da Danea
+    expect(preparationTakeOnOpen({ ...fresh, stage: "in_lavorazione" })).toBe(true); // rilasciato con righe lavorate
+    expect(preparationTakeOnOpen({ ...fresh, assignedMemberId: other, stage: "in_lavorazione" })).toBe(false);
+    expect(preparationTakeOnOpen({ ...fresh, stage: "pronto", hasDdt: true })).toBe(false);
+    expect(preparationTakeOnOpen({ ...fresh, status: "consegnato" })).toBe(false);
+  });
+  it("prepara solo chi ha preso l'ordine", () => {
+    expect(isPreparationMine({ assignedMemberId: id }, id)).toBe(true);
+    expect(isPreparationMine({ assignedMemberId: other }, id)).toBe(false);
+    expect(isPreparationMine({ assignedMemberId: null }, id)).toBe(false);
+    expect(isPreparationMine({ assignedMemberId: null }, null)).toBe(false);
+  });
+  it("rilascia chi ha preso l'ordine o un amministratore, mai un ordine pronto o non preso", () => {
+    const taken = { assignedMemberId: other, readyAt: null };
+    expect(canReleasePreparation(taken, { actorMemberId: other, actorIsAdmin: false })).toBe(true);
+    expect(canReleasePreparation(taken, { actorMemberId: id, actorIsAdmin: true })).toBe(true);
+    expect(canReleasePreparation(taken, { actorMemberId: id, actorIsAdmin: false })).toBe(false);
+    expect(canReleasePreparation({ ...taken, readyAt: "2026-12-03T05:00:00Z" }, { actorMemberId: other, actorIsAdmin: true })).toBe(false);
+    expect(canReleasePreparation({ assignedMemberId: null, readyAt: null }, { actorMemberId: id, actorIsAdmin: true })).toBe(false);
+  });
+  it("legge l'esito della presa senza inventare un successo", () => {
+    expect(parsePreparationTake({ result: "taken" })).toEqual({ result: "taken", name: null });
+    expect(parsePreparationTake({ result: "taken_by_other", name: "Mario Rossi" })).toEqual({ result: "taken_by_other", name: "Mario Rossi" });
+    expect(parsePreparationTake(null).result).toBe("ready");
   });
 });

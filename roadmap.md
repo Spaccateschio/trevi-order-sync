@@ -541,6 +541,10 @@
 - [ ] Piano «Vendo a pagamento con Stripe»: scritto il 02/12, non ancora mostrato né approvato
 
 ## 03/12 — Preparazione: tre passaggi (Da preparare / In lavorazione / Pronti)
-- [x] Fase 1 (migrazione 0141, sola lettura): regola unica nel database, «Pronti» anche da DDT collegato, colori e filtri in Preparazione, badge in «Ordini clienti», lampadina e porta solo su «Da preparare» non scaricati da Danea; prova .lovable/sql/tests/preparation_stage.*
+- [x] Fase 1 (migrazione 0141): regola unica nel database, «Pronti» anche da DDT collegato, colori e filtri in Preparazione, badge in «Ordini clienti»
+- [x] Fase 2 (migrazione 0142): entrando in un ordine lo si prende (presa atomica), rilascio da chi l'ha preso o dall'amministratore, righe e «Pronto» solo a chi l'ha preso; valido anche per ordini scaricati da Danea (righe e «Pronto» lì restano bloccati)
+- [x] Tramogge: porta e lampadina accesa solo su ordini «In lavorazione» non scaricati da Danea; lampadina spenta su «Da preparare»; nulla su «Pronti»
+- [x] Prove in rollback: .lovable/sql/tests/preparation_stage.* e preparation_take_release.*
 - [ ] Non verificato a schermo (serve l'accesso di un membro di trevi srl)
-- [ ] Fase 2 (pulsante «Prepara», presa/rilascio anche su ordini scaricati da Danea, conferma righe e «Pronto» ancora bloccati lì, blocco di due utenti insieme): solo dopo l'ok di Andrea
+- [ ] Non provato: rilascio rifiutato a un operatore non amministratore e due sessioni davvero contemporanee (trevi srl ha un solo membro)
+- [ ] src/lib/preparation.functions.test.ts: 6 test falliscono per la simulazione del server (non toccata): da sistemare a parte

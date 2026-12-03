@@ -211,7 +211,7 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
   });
 
   const allOrders = ordersQuery.data ?? [];
-  // Lampadina tramogge: sola lettura, solo ordini ancora da evadere.
+  // Lampadina tramogge: sola lettura; accesa solo su ordini «In lavorazione» non scaricati da Danea, spenta su «Da preparare» (lo decide il database).
   const hopperLights = useOrderItemHoppers(allOrders.filter((o) => o.status === "inviato" || o.status === "parzialmente_consegnato").map((o) => o.id));
   const progressQuery = useQuery({
     queryKey: ["received-orders-progress", companyId, allOrders.map((o) => o.id).join(",")],

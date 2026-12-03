@@ -19,3 +19,7 @@ Aggiornamento del 03/12 dopo la migrazione 0141 (passaggio di preparazione): i p
 Oggi i 4 ordini aperti (ORD-2026-00004, 00009, 00010, 00011) sono tutti «Pronti» con DDT e scaricati da Danea: 0 lampadine e coda della porta vuota, come deciso.
 Rieseguiti e invariati: 03, 04, 05, 06, 13 (permessi) e 16 (dati invariati: true). Chiavi e limiti (14, 15) non rieseguiti: funzioni non toccate.
 L'abbinamento porta = lampadina è ora provato in preparation_stage.sql (punti 04–10 e 14).
+
+Aggiornamento del 03/12 dopo la migrazione 0142: la porta e la lampadina accesa servono solo ordini «In lavorazione» (presi in Preparazione)
+non scaricati da Danea; su «Da preparare» la lampadina è spenta. I punti 02, 07, 10, 11, 12 di questo file descrivono la regola precedente:
+le prove aggiornate sono preparation_stage.sql e preparation_take_release.sql (blocco B).

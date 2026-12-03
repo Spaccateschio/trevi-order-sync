@@ -1,14 +1,11 @@
-Esito del 03/12 dopo la migrazione 0141 (transazione annullata, dati reali di trevi srl solo letti):
-01 elenco Preparazione: 4 ordini, impronta senza i tre campi nuovi 3a04135b06039e789a7c338bc6557a1d = identica a quella presa PRIMA della migrazione
+Esito del 03/12 dopo le migrazioni 0141 e 0142 (transazione annullata, dati reali di trevi srl solo letti):
+01 elenco Preparazione: 4 ordini; impronta senza i campi nuovi 3a04135b06039e789a7c338bc6557a1d = identica a quella presa PRIMA delle migrazioni
 02 differenze fra Preparazione e Ordini clienti: 0
 03 passaggi su tutti gli ordini inviati nel tempo: pronto+ddt 16, pronto+ddt+danea 23, da_preparare 3, da_preparare+danea 19, in_lavorazione+danea 1
-04 lampadine su ordini non «Da preparare»: 0      05 lampadine accese (con tramogge di prova): 18
-06 regola interna chiamata dal browser: rifiutata
-07 lampadine uguali all'abbinamento di prima sugli stessi ordini: true
-08 coda della porta: vuota (i 4 ordini aperti hanno tutti il DDT e lo scarico Danea)   09 coda = coda di prima ristretta: true
-10 la porta serve ordini con DDT, Danea o presi: 0
-11 ORD-2026-00004 RIPOSATI GIOVANNI SRL: stato inviato, DDT sì, passaggio «pronto», lampadine no
-12 DDT collegati non «Pronti»: 0; «Pronti» senza DDT né pronto manuale: 0
-13 ordini, righe, Preparazione e DDT invariati dopo le letture: true
-14 passaggi di prova (scritture annullate): da_preparare con 9 lampadine → preso = in_lavorazione, 0 lampadine → pronto = pronto, 0 lampadine
-15 passaggi visibili a un utente di 3 EMME: 0
+04 lampadine (con tramogge di prova): tutte spente (da_preparare 18, da_preparare+danea 149, in_lavorazione+danea 10); nessuna su «Pronti»
+05 regola interna chiamata dal browser: rifiutata
+06 lampadine accese = abbinamento sugli ordini servibili: true
+07 ordini in coda alla porta: 0 (nessun ordine «In lavorazione» senza Danea)   08 coda = coda attesa: true   09 ordini serviti fuori regola: 0
+10 ORD-2026-00004 RIPOSATI GIOVANNI SRL: stato inviato, DDT sì, passaggio «pronto», tramogge no      11 DDT collegati non «Pronti»: 0
+12 ordini, righe, Preparazione e DDT invariati dopo le letture: true
+13 passaggi visibili a un utente di 3 EMME: 0

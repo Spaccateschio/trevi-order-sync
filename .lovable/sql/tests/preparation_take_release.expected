@@ -1,0 +1,21 @@
+Esito del 03/12 dopo la migrazione 0142 (transazioni annullate, nulla salvato).
+BLOCCO A (ORD-2026-00020 di 3 EMME ROMA SRL, riportato a «inviato» solo dentro la prova):
+03 l'utente entra: taken; entra di nuovo: already_mine
+05 ordine a nome di un altro: taken_by_other, con il nome di chi l'ha preso
+06 conferma riga su ordine altrui: PREP_NOT_OWNER     07 «Pronto» su ordine altrui: PREP_NOT_OWNER
+08 l'amministratore rilascia l'ordine altrui: released
+09 estraneo (utente di 3 EMME) entra: PREP_FORBIDDEN   10 estraneo rilascia: PREP_FORBIDDEN
+11 riprende dopo il rilascio: taken   12 chi ha preso conferma la riga: riuscita   13 sblocca la riga: riuscita
+14 rilascia: released   15 rilascia un ordine non preso: not_taken
+16 scaricato da Danea: presa taken, conferma riga PREP_LOCKED, rilascio released
+17 «Pronti»: entrare = ready (nessuna scrittura), 0 lampadine
+19 storico: take, confirm, unlock, release, take, release (più i rilasci/prese intermedi)
+20 righe di tutti gli ordini invariate: true
+BLOCCO B (ORD-2026-00026 di 3 EMME, con tramogge di prova):
+01 «Da preparare»: 0 lampadine accese, 7 spente      02 porta prima della presa: nessun ordine
+03 presa: taken, passaggio in_lavorazione, 3 lampadine accese (le altre 4 «manuale»)
+04 porta dopo la presa: ORD-2026-00026 con 3 righe servite da tramoggia
+05 stesso ordine scaricato da Danea: resta in_lavorazione, 0 lampadine accese, porta: nessun ordine
+06 dopo il rilascio: da_preparare, 0 lampadine accese, porta: nessun ordine
+NON provato: il rifiuto del rilascio a un operatore non amministratore del venditore e due sessioni davvero contemporanee
+(il venditore ha un solo membro; la presa scrive solo se l'ordine non è di nessuno, sotto il blocco per azienda).
