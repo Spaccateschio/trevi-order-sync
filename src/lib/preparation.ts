@@ -50,6 +50,12 @@ export type PreparationOrder = {
   version: number;
   assignedMemberId: string | null;
   readyAt: string | null;
+  /** Passaggio calcolato dal database (_order_preparation_stage): unica regola per Preparazione, Ordini clienti, lampadina e porta. */
+  stage?: string | null;
+  /** DDT di Trevi Incassi collegato all'ordine: basta questo per «Pronti». */
+  hasDdt?: boolean;
+  /** Ordine servibile dalle tramogge: «Da preparare» e non scaricato da Danea. */
+  hopperEligible?: boolean;
   lines: PreparationLine[];
   events: PreparationEvent[];
 };
@@ -112,12 +118,53 @@ export function canCompletePreparation(
     order.lines.every((l) => l.state !== "pending" && !l.sourceChanged)
   );
 }
+export const PREPARATION_STAGES = ["da_preparare", "in_lavorazione", "pronto"] as const;
+export type PreparationStage = (typeof PREPARATION_STAGES)[number];
+export const PREPARATION_STAGE_LABEL: Record<PreparationStage, string> = {
+  da_preparare: "Da preparare",
+  in_lavorazione: "In lavorazione",
+  pronto: "Pronti",
+};
+/** Colori dei tre passaggi: solo token di src/styles.css, uguali in Preparazione e Ordini clienti. */
+export const PREPARATION_STAGE_TONE: Record<PreparationStage, { badge: string; card: string; tile: string; active: string }> = {
+  da_preparare: {
+    badge: "border-stage-todo/70 bg-stage-todo/20 text-foreground",
+    card: "border-l-4 border-l-stage-todo",
+    tile: "border-l-stage-todo",
+    active: "bg-stage-todo/20",
+  },
+  in_lavorazione: {
+    badge: "border-stage-working/70 bg-stage-working/20 text-foreground",
+    card: "border-l-4 border-l-stage-working bg-stage-working/5",
+    tile: "border-l-stage-working",
+    active: "bg-stage-working/20",
+  },
+  pronto: {
+    badge: "border-stage-ready/70 bg-stage-ready/20 text-foreground",
+    card: "border-l-4 border-l-stage-ready bg-stage-ready/5",
+    tile: "border-l-stage-ready",
+    active: "bg-stage-ready/20",
+  },
+};
+export function parsePreparationStage(value: unknown): PreparationStage | null {
+  return PREPARATION_STAGES.find((stage) => stage === value) ?? null;
+}
+/**
+ * Passaggio dell'ordine: quello calcolato dal database. Solo se manca (lettura vecchia o non riuscita)
+ * si ricade sulla stessa regola con i dati già presenti, senza mai scrivere nulla.
+ */
+export function preparationStage(
+  order: Pick<PreparationOrder, "stage" | "hasDdt" | "readyAt" | "assignedMemberId" | "lines">,
+): PreparationStage {
+  const fromDatabase = parsePreparationStage(order.stage);
+  if (fromDatabase) return fromDatabase;
+  if (order.readyAt || order.hasDdt) return "pronto";
+  return order.assignedMemberId || order.lines.some((l) => l.state !== "pending")
+    ? "in_lavorazione"
+    : "da_preparare";
+}
 export function preparationStatus(order: PreparationOrder) {
-  return order.readyAt
-    ? "Pronti"
-    : order.assignedMemberId || order.lines.some((l) => l.state !== "pending")
-      ? "In lavorazione"
-      : "Da preparare";
+  return PREPARATION_STAGE_LABEL[preparationStage(order)];
 }
 export function preparationError(message: string) {
   if (message.includes("PREP_FORBIDDEN"))

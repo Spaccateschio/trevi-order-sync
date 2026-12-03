@@ -50,7 +50,11 @@ import {
   parsePreparationQuantity,
   preparationDaneaLabel,
   preparationMatchesSearch,
+  preparationStage,
   preparationStatus,
+  PREPARATION_STAGES,
+  PREPARATION_STAGE_LABEL,
+  PREPARATION_STAGE_TONE,
   splitPreparationOrders,
   type PreparationCommand,
   type PreparationLine,
@@ -206,14 +210,30 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div className="grid flex-1 grid-cols-3 gap-3">
-          {["Da preparare", "In lavorazione", "Pronti"].map((s) => (
-            <div key={s}>
-              <p className="text-2xl font-semibold">
-                {scope.filter((o) => preparationStatus(o) === s).length}
-              </p>
-              <p className="text-xs text-muted-foreground">{s}</p>
-            </div>
-          ))}
+          {PREPARATION_STAGES.map((stage) => {
+            const s = PREPARATION_STAGE_LABEL[stage];
+            const tone = PREPARATION_STAGE_TONE[stage];
+            const active = filter === s;
+            return (
+              <button
+                key={stage}
+                type="button"
+                aria-pressed={active}
+                title={active ? "Mostra tutti i passaggi" : `Mostra solo: ${s}`}
+                onClick={() => setFilter(active ? "Tutti" : s)}
+                className={cn(
+                  "min-w-0 rounded-md border border-l-4 border-border px-3 py-2 text-left transition-colors",
+                  tone.tile,
+                  active ? tone.active : "hover:bg-muted",
+                )}
+              >
+                <p className="text-2xl font-semibold">
+                  {scope.filter((o) => preparationStage(o) === stage).length}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">{s}</p>
+              </button>
+            );
+          })}
         </div>
         <Button
           variant="ghost"
@@ -317,7 +337,7 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
                   variant="outline"
                   className={cn(
                     "h-auto min-h-36 w-full items-start justify-start whitespace-normal p-4 pl-10 text-left",
-                    o.readyAt && "border-success/40 bg-success/5",
+                    PREPARATION_STAGE_TONE[preparationStage(o)].card,
                   )}
                   onClick={() => {
                     setSelected(o.id);
@@ -333,7 +353,7 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
                     </p>
                     <p className="break-words font-semibold">{o.customer}</p>
                     <div className="flex items-center justify-between gap-2">
-                      <Badge variant="outline" className={o.readyAt ? "text-success" : ""}>
+                      <Badge variant="outline" className={PREPARATION_STAGE_TONE[preparationStage(o)].badge}>
                         {preparationStatus(o)}
                       </Badge>
                       <ChevronRight className="size-4 shrink-0" />
@@ -341,8 +361,13 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
                     <p className="text-xs text-muted-foreground">
                       {o.lines.filter((l) => l.state !== "pending" && !l.sourceChanged).length}/
                       {o.lines.length} articoli ·{" "}
-                      {members.find((m) => m.id === o.assignedMemberId)?.name ?? "Non assegnato"}
+                      {o.assignedMemberId
+                        ? `Preso da ${members.find((m) => m.id === o.assignedMemberId)?.name ?? "un collega non più attivo"}`
+                        : "Non assegnato"}
                     </p>
+                    {o.hasDdt && !o.readyAt && (
+                      <p className="text-xs text-muted-foreground">Pronto: DDT presente in Incassi</p>
+                    )}
                     {o.exportedAt && <Badge variant="secondary">Scaricato da Danea</Badge>}
                   </div>
                 </Button>
@@ -401,7 +426,7 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
             {order.notes && (
               <p className="mt-2 whitespace-pre-wrap break-words text-sm">{order.notes}</p>
             )}
-            <Badge className="mt-3" variant="outline">
+            <Badge className={cn("mt-3", PREPARATION_STAGE_TONE[preparationStage(order)].badge)} variant="outline">
               {preparationStatus(order)}
             </Badge>
           </header>

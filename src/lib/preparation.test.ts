@@ -10,6 +10,12 @@ import {
   withDeliveryState,
   parsePreparationQuantity,
   preparationInput,
+  preparationStage,
+  preparationStatus,
+  parsePreparationStage,
+  PREPARATION_STAGES,
+  PREPARATION_STAGE_LABEL,
+  PREPARATION_STAGE_TONE,
   type PreparationLine,
   type PreparationOrder,
 } from "./preparation";
@@ -217,5 +223,33 @@ describe("Preparazione: stato di consegna dal DDT", () => {
       throw new Error("denied");
     });
     expect(splitPreparationOrders(result.orders).backlog).toEqual([]);
+  });
+});
+
+describe("Preparazione: passaggio condiviso (Da preparare / In lavorazione / Pronti)", () => {
+  const fresh: PreparationOrder = { ...order, assignedMemberId: null, lines: [line] };
+  it("usa il passaggio calcolato dal database, senza ricalcolarlo", () => {
+    // Ordine con DDT in Incassi: il database dice «pronto» anche senza ready_at.
+    expect(preparationStage({ ...fresh, stage: "pronto", hasDdt: true })).toBe("pronto");
+    expect(preparationStatus({ ...fresh, stage: "pronto", hasDdt: true })).toBe("Pronti");
+    expect(preparationStage({ ...order, stage: "da_preparare" })).toBe("da_preparare");
+    expect(preparationStage({ ...fresh, stage: "in_lavorazione" })).toBe("in_lavorazione");
+  });
+  it("senza passaggio dal database applica la stessa regola: DDT o pronto, poi preso o riga lavorata", () => {
+    expect(preparationStage(fresh)).toBe("da_preparare");
+    expect(preparationStage({ ...fresh, hasDdt: true })).toBe("pronto");
+    expect(preparationStage({ ...fresh, readyAt: "2026-12-03T05:00:00Z" })).toBe("pronto");
+    expect(preparationStage({ ...fresh, assignedMemberId: id })).toBe("in_lavorazione");
+    expect(preparationStage({ ...fresh, lines: [{ ...line, state: "missing" }] })).toBe("in_lavorazione");
+    expect(preparationStage({ ...fresh, stage: "sconosciuto" })).toBe("da_preparare");
+  });
+  it("lo scarico in Danea è solo un'etichetta: non cambia il passaggio", () => {
+    expect(preparationStage({ ...fresh, exportedAt: "2026-12-03T05:00:00Z" } as PreparationOrder)).toBe("da_preparare");
+  });
+  it("ogni passaggio ha etichetta e colore propri", () => {
+    expect(PREPARATION_STAGES.map((s) => PREPARATION_STAGE_LABEL[s])).toEqual(["Da preparare", "In lavorazione", "Pronti"]);
+    expect(new Set(PREPARATION_STAGES.map((s) => PREPARATION_STAGE_TONE[s].badge)).size).toBe(3);
+    expect(parsePreparationStage("pronto")).toBe("pronto");
+    expect(parsePreparationStage(undefined)).toBeNull();
   });
 });

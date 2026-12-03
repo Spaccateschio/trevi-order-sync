@@ -16,6 +16,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { readSupplierOrder } from "@/lib/b2b-order-sharing";
 import { isReceivedOrder } from "@/lib/received-orders";
 import { HopperLight, useOrderItemHoppers } from "@/components/hoppers/hopper-light";
+import { parsePreparationStage, PREPARATION_STAGE_LABEL, PREPARATION_STAGE_TONE } from "@/lib/preparation";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { initialSellerFilter, matchesSellerFilter, SELLER_FILTER_LABELS, SELLER_FILTERS, sellerOrderTimeline, sortSellerOrders, type SellerOrderFilter } from "./received-order-presentation";
 
@@ -221,6 +222,18 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
       return new Map((data ?? []).map((d) => [d.order_id, d]));
     },
   });
+  // Passaggio di preparazione: stessa regola del database usata da Preparazione, lampadina e porta. Sola lettura.
+  const openOrderIds = allOrders.filter((o) => o.status === "inviato" || o.status === "parzialmente_consegnato").map((o) => o.id).sort();
+  const stageQuery = useQuery({
+    queryKey: ["received-orders-preparation-stage", companyId, openOrderIds.join(",")],
+    enabled: openOrderIds.length > 0,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("order_preparation_stage", { _order_ids: openOrderIds });
+      if (error) return new Map<string, string>();
+      return new Map((data ?? []).map((d) => [d.order_id, d.stage]));
+    },
+  });
   const phoneDocs = usePhoneOrderDocuments(allOrders.filter((o) => o.phone_order).map((o) => o.id));
   const facts = (o: OrderRow) => ({ ...o, progress: progressQuery.data?.get(o.id) ?? null });
   const [filterChoice, setFilterChoice] = useState<SellerOrderFilter | null>(null);
@@ -342,6 +355,9 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
                   {o.modified_at && !o.seen_at && o.status === "inviato" ? (
                     <Badge variant="outline" className="border-warning text-warning-foreground bg-warning/20">Modificato</Badge>
                   ) : null}
+                  {(() => { const stage = parsePreparationStage(stageQuery.data?.get(o.id)); return stage ? (
+                    <Badge variant="outline" className={PREPARATION_STAGE_TONE[stage].badge} title="Passaggio di preparazione">{PREPARATION_STAGE_LABEL[stage]}</Badge>
+                  ) : null; })()}
                   {o.phone_order ? <Badge variant="outline">Ordine telefonico</Badge> : null}
                   {o.danea_exported_at ? (
                     <Badge variant="outline">Scaricato da Danea</Badge>

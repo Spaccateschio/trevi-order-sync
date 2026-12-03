@@ -8219,6 +8219,17 @@ export type Database = {
         Args: { _package_id: string }
         Returns: undefined
       }
+      _order_preparation_stage: {
+        Args: { _company_id: string; _order_ids: string[] }
+        Returns: {
+          danea_exported: boolean
+          has_ddt: boolean
+          hopper_eligible: boolean
+          order_id: string
+          stage: string
+          taken_by_member_id: string
+        }[]
+      }
       _phone_order_catalog_actor: {
         Args: { _buyer: string; _seller?: string }
         Returns: boolean
@@ -9853,6 +9864,17 @@ export type Database = {
           hopper_name: string
           item_id: string
           manual_reason: string
+        }[]
+      }
+      order_preparation_stage: {
+        Args: { _order_ids: string[] }
+        Returns: {
+          danea_exported: boolean
+          has_ddt: boolean
+          hopper_eligible: boolean
+          order_id: string
+          stage: string
+          taken_by_member_id: string
         }[]
       }
       order_share_history: { Args: { _order_id: string }; Returns: Json }

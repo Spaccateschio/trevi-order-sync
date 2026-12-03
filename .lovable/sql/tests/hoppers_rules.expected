@@ -14,3 +14,8 @@ Esito del 03/12 (transazione annullata, dati reali di trevi srl solo letti):
 14 chiavi: una sola attiva, rigenerare revoca la precedente, estraneo rifiutato, storico created/regenerated/revoked
 15 limiti: 61ª richiesta = 61 (oltre 60), falliti 0 → 10
 16 ordini, righe e Preparazione invariati: true
+
+Aggiornamento del 03/12 dopo la migrazione 0141 (passaggio di preparazione): i punti 02, 07, 10, 11 e 12 dipendono dagli ordini aperti del momento.
+Oggi i 4 ordini aperti (ORD-2026-00004, 00009, 00010, 00011) sono tutti «Pronti» con DDT e scaricati da Danea: 0 lampadine e coda della porta vuota, come deciso.
+Rieseguiti e invariati: 03, 04, 05, 06, 13 (permessi) e 16 (dati invariati: true). Chiavi e limiti (14, 15) non rieseguiti: funzioni non toccate.
+L'abbinamento porta = lampadina è ora provato in preparation_stage.sql (punti 04–10 e 14).

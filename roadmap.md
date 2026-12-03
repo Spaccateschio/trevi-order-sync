@@ -539,3 +539,8 @@
 - [ ] La porta sul sito risponde solo dopo la pubblicazione; in anteprima c'è l'indirizzo di prova
 - [ ] Rimandati: varianti di articolo, righe a numero, porta di scrittura per il peso erogato
 - [ ] Piano «Vendo a pagamento con Stripe»: scritto il 02/12, non ancora mostrato né approvato
+
+## 03/12 — Preparazione: tre passaggi (Da preparare / In lavorazione / Pronti)
+- [x] Fase 1 (migrazione 0141, sola lettura): regola unica nel database, «Pronti» anche da DDT collegato, colori e filtri in Preparazione, badge in «Ordini clienti», lampadina e porta solo su «Da preparare» non scaricati da Danea; prova .lovable/sql/tests/preparation_stage.*
+- [ ] Non verificato a schermo (serve l'accesso di un membro di trevi srl)
+- [ ] Fase 2 (pulsante «Prepara», presa/rilascio anche su ordini scaricati da Danea, conferma righe e «Pronto» ancora bloccati lì, blocco di due utenti insieme): solo dopo l'ok di Andrea
