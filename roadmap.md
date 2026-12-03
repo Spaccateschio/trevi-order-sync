@@ -531,3 +531,10 @@
 - [ ] trevi srl non ha ancora un titolare assegnato: lì gli inviti restano spenti finché Andrea non autorizza l'assegnazione
 - [ ] Invio automatico dell'email di invito: non incluso (oggi il titolare copia il link)
 - [ ] Fase 2 (nuovi ruoli, incluso Cassiere, un'area per volta): solo dopo l'ok di Andrea
+
+## 03/12 — Tramogge (linea di preparazione con Arduino)
+- [x] Fase 1: mockup con dati finti della pagina «Tramogge» (/tramogge) e voce di menu dopo «Gestionale / Danea» (Vendo + amministratore)
+- [ ] In attesa dell'ok di Andrea sul mockup
+- [ ] Fase 2: tabelle, chiave reale (solo hash), pagina reale. Fase 3: porta di sola lettura con limiti e prova a lampadine
+- [ ] Rimandati: varianti di articolo, righe a numero, porta di scrittura per il peso erogato
+- [ ] Piano «Vendo a pagamento con Stripe»: scritto il 02/12, non ancora mostrato né approvato

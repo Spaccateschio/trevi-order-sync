@@ -18,6 +18,7 @@ import {
   UsersRound,
   Wallet,
   FileText,
+  Filter,
   type LucideIcon,
 } from "lucide-react";
 
@@ -51,6 +52,7 @@ export type ModuleKey =
   | "impostazioni.magazzino"
   | "impostazioni.account"
   | "impostazioni.gestionale"
+  | "impostazioni.tramogge"
   | "impostazioni.personalizzazione";
 
 export type NavItem = {
@@ -95,6 +97,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "impostazioni.magazzino", group: "impostazioni", to: "/amministrazione", search: { sezione: "magazzino" }, label: "Magazzino / Zone", short: "Magazzino", description: "Configura le zone usate dall’inventario.", icon: Boxes, roles: ["amministratore"], menu: true, dashboard: "impostazioni" },
   { key: "impostazioni.account", group: "impostazioni", to: "/account", label: "Account", short: "Account", description: "Dati personali e accesso.", icon: UserRound, menu: true, dashboard: "impostazioni" },
   { key: "impostazioni.gestionale", group: "impostazioni", to: "/danea", label: "Gestionale / Danea", short: "Danea", description: "Postazioni, archivi e collegamento al gestionale.", icon: PlugZap, capability: "sells", roles: ["amministratore"], menu: true, dashboard: "impostazioni" },
+  { key: "impostazioni.tramogge", group: "impostazioni", to: "/tramogge", label: "Tramogge", short: "Tramogge", description: "Porta di lettura e tramogge della linea di preparazione.", icon: Filter, capability: "sells", roles: ["amministratore"], menu: true, dashboard: "impostazioni" },
   { key: "impostazioni.personalizzazione", group: "impostazioni", to: "/impostazioni/navigazione", label: "Personalizzazione", short: "Personalizza", description: "Scegli ordine e visibilità di menu e dashboard.", icon: SlidersHorizontal, menu: true, dashboard: "impostazioni", alwaysVisible: true },
 ];
 
@@ -117,7 +120,7 @@ export function authorizedNavItems(identity: Identity | null | undefined) {
 }
 
 /** Pagine riservate per profilo aziendale (solo visibilità frontend). */
-const SELL_ONLY_PREFIXES = ["/vendite", "/operativo", "/consegne", "/danea"];
+const SELL_ONLY_PREFIXES = ["/vendite", "/operativo", "/consegne", "/danea", "/tramogge"];
 const BUY_ONLY_PREFIXES = ["/acquisti"];
 
 function matchesPrefix(pathname: string, prefixes: string[]) {

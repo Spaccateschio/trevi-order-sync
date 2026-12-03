@@ -21,7 +21,7 @@ describe("pagine per profilo aziendale", () => {
     assert.equal(nuova.dashboard, "acquisti");
   });
   test("chi non vende non apre Vendite, Preparazione, Consegne e Danea", () => {
-    for (const p of ["/vendite", "/vendite/clienti", "/vendite/ordini-clienti", "/vendite/prodotti", "/operativo", "/consegne", "/danea"]) {
+    for (const p of ["/vendite", "/vendite/clienti", "/vendite/ordini-clienti", "/vendite/prodotti", "/operativo", "/consegne", "/danea", "/tramogge"]) {
       assert.equal(isPathAllowedForProfile(p, soloCompra), false);
     }
   });
@@ -31,7 +31,7 @@ describe("pagine per profilo aziendale", () => {
     }
   });
   test("chi compra e vende apre tutto", () => {
-    for (const p of ["/vendite/clienti", "/danea", "/acquisti/ordini", "/consegne"]) {
+    for (const p of ["/vendite/clienti", "/danea", "/tramogge", "/acquisti/ordini", "/consegne"]) {
       assert.equal(isPathAllowedForProfile(p, entrambi), true);
     }
   });

@@ -1,0 +1,1 @@
+- /tramogge is a mockup (hoppers-mockup.tsx + hopper-demo-data.ts, isolated state, fake key): no table, function, key or endpoint until Andrea approves Phase 2; the future read endpoint stays read-only and separate from any later write endpoint, so hopper hardware can never change orders.

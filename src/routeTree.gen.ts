@@ -25,6 +25,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedImpostazioniRouteImport } from './routes/_authenticated/impostazioni'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedOperativoRouteImport } from './routes/_authenticated/operativo'
+import { Route as AuthenticatedTramoggeRouteImport } from './routes/_authenticated/tramogge'
 import { Route as AuthenticatedVenditeRouteImport } from './routes/_authenticated/vendite'
 import { Route as ConsegnaTokenRouteImport } from './routes/consegna.$token'
 import { Route as InvitoCollaboratoreTokenRouteImport } from './routes/invito-collaboratore.$token'
@@ -149,6 +150,11 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
 const AuthenticatedOperativoRoute = AuthenticatedOperativoRouteImport.update({
   id: '/operativo',
   path: '/operativo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTramoggeRoute = AuthenticatedTramoggeRouteImport.update({
+  id: '/tramogge',
+  path: '/tramogge',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedVenditeRoute = AuthenticatedVenditeRouteImport.update({
@@ -412,6 +418,7 @@ export interface FileRoutesByFullPath {
   '/impostazioni': typeof AuthenticatedImpostazioniRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/operativo': typeof AuthenticatedOperativoRoute
+  '/tramogge': typeof AuthenticatedTramoggeRoute
   '/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
@@ -471,6 +478,7 @@ export interface FileRoutesByTo {
   '/impostazioni': typeof AuthenticatedImpostazioniRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/operativo': typeof AuthenticatedOperativoRoute
+  '/tramogge': typeof AuthenticatedTramoggeRoute
   '/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
@@ -533,6 +541,7 @@ export interface FileRoutesById {
   '/_authenticated/impostazioni': typeof AuthenticatedImpostazioniRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/operativo': typeof AuthenticatedOperativoRoute
+  '/_authenticated/tramogge': typeof AuthenticatedTramoggeRoute
   '/_authenticated/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
@@ -595,6 +604,7 @@ export interface FileRouteTypes {
     | '/impostazioni'
     | '/onboarding'
     | '/operativo'
+    | '/tramogge'
     | '/vendite'
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
@@ -654,6 +664,7 @@ export interface FileRouteTypes {
     | '/impostazioni'
     | '/onboarding'
     | '/operativo'
+    | '/tramogge'
     | '/vendite'
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
@@ -715,6 +726,7 @@ export interface FileRouteTypes {
     | '/_authenticated/impostazioni'
     | '/_authenticated/onboarding'
     | '/_authenticated/operativo'
+    | '/_authenticated/tramogge'
     | '/_authenticated/vendite'
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
@@ -889,6 +901,13 @@ declare module '@tanstack/react-router' {
       path: '/operativo'
       fullPath: '/operativo'
       preLoaderRoute: typeof AuthenticatedOperativoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tramogge': {
+      id: '/_authenticated/tramogge'
+      path: '/tramogge'
+      fullPath: '/tramogge'
+      preLoaderRoute: typeof AuthenticatedTramoggeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/vendite': {
@@ -1206,6 +1225,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedImpostazioniRoute: typeof AuthenticatedImpostazioniRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedOperativoRoute: typeof AuthenticatedOperativoRoute
+  AuthenticatedTramoggeRoute: typeof AuthenticatedTramoggeRoute
   AuthenticatedVenditeRoute: typeof AuthenticatedVenditeRoute
   AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute: typeof AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute
   AuthenticatedAcquistiDocumentiFattureRoute: typeof AuthenticatedAcquistiDocumentiFattureRoute
@@ -1243,6 +1263,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedImpostazioniRoute: AuthenticatedImpostazioniRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedOperativoRoute: AuthenticatedOperativoRoute,
+  AuthenticatedTramoggeRoute: AuthenticatedTramoggeRoute,
   AuthenticatedVenditeRoute: AuthenticatedVenditeRoute,
   AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute:
     AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute,

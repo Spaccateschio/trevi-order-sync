@@ -13,7 +13,11 @@ function identity(roles: AppRole[], buys: boolean, sells: boolean): Identity {
     memberships: [{ memberId: "m", companyId: "c", companyName: "Prova", capabilities: { buys, sells }, roles }],
   };
 }
-const keys = (roles: AppRole[], buys: boolean, sells: boolean) => authorizedNavItems(identity(roles, buys, sells)).map((i) => i.key);
+/** Voce aggiunta dopo la fotografia: si controlla a parte, così le voci di prima restano confrontate una per una. */
+const TRAMOGGE = "impostazioni.tramogge";
+const allKeys = (roles: AppRole[], buys: boolean, sells: boolean) => authorizedNavItems(identity(roles, buys, sells)).map((i) => i.key);
+const keys = (roles: AppRole[], buys: boolean, sells: boolean) => allKeys(roles, buys, sells).filter((k) => k !== TRAMOGGE);
+const BEFORE = NAV_ITEMS.filter((i) => i.key !== TRAMOGGE);
 
 const BUY = ["acquisti", "acquisti.lista-spesa", "acquisti.ordini", "acquisti.ricezione", "acquisti.inventario", "acquisti.fabbisogno", "acquisti.fornitori", "acquisti.prodotti", "acquisti.catalogo", "acquisti.documenti-saldo", "acquisti.documenti-fatture"];
 const SELL = ["vendite", "vendite.ordini-clienti", "vendite.clienti", "vendite.prodotti"];
@@ -23,8 +27,8 @@ const sorted = (list: string[]) => [...list].sort();
 
 describe("accessi dei ruoli esistenti: invariati", () => {
   it("l'amministratore di un'azienda che compra e vende vede ogni pagina", () => {
-    expect(keys(["amministratore"], true, true)).toEqual(NAV_ITEMS.map((i) => i.key));
-    expect(NAV_ITEMS).toHaveLength(26);
+    expect(keys(["amministratore"], true, true)).toEqual(BEFORE.map((i) => i.key));
+    expect(BEFORE).toHaveLength(26);
   });
 
   it("l'amministratore vede le stesse pagine di prima per ogni profilo aziendale", () => {
@@ -51,12 +55,22 @@ describe("accessi dei ruoli esistenti: invariati", () => {
   });
 
   it("le pagine riservate restano le stesse cinque", () => {
-    expect(NAV_ITEMS.filter((i) => i.roles).map((i) => [i.key, i.roles])).toEqual([
+    expect(BEFORE.filter((i) => i.roles).map((i) => [i.key, i.roles])).toEqual([
       ["vendite.preparazione", ["amministratore", "operatore"]],
       ["vendite.consegne", ["amministratore", "trasportatore"]],
       ["impostazioni.azienda", ["amministratore"]],
       ["impostazioni.magazzino", ["amministratore"]],
       ["impostazioni.gestionale", ["amministratore"]],
     ]);
+  });
+
+  it("«Tramogge»: subito dopo Danea, solo profilo Vendo e amministratore", () => {
+    const index = NAV_ITEMS.findIndex((i) => i.key === TRAMOGGE);
+    expect(NAV_ITEMS[index - 1]?.key).toBe("impostazioni.gestionale");
+    expect(NAV_ITEMS[index]).toMatchObject({ to: "/tramogge", capability: "sells", roles: ["amministratore"] });
+    expect(allKeys(["amministratore"], false, true)).toContain(TRAMOGGE);
+    expect(allKeys(["amministratore"], true, true)).toContain(TRAMOGGE);
+    expect(allKeys(["amministratore"], true, false)).not.toContain(TRAMOGGE);
+    expect(allKeys(["operatore", "trasportatore"], true, true)).not.toContain(TRAMOGGE);
   });
 });
