@@ -2,7 +2,9 @@
 
 ## 03/12 — Postazioni e coda delle tramogge
 - [x] Mockup con dati finti in /tramogge-postazioni (link dalla pagina Tramogge): postazioni, pulsante «Invia alle tramogge», coda, display e nuova risposta della porta; 10 test sulle regole. Nessuna tabella, funzione o porta reale toccata; non pubblicato.
-- [ ] Versione reale (tabelle postazioni/coda, pulsante in Preparazione, nuova risposta): solo dopo l'ok di Andrea sul mockup.
+- [x] Mockup aggiornato alle decisioni di Andrea: postazione scelta dal dispositivo (temporanea), ordine sulla scheda solo mentre è aperto, nessuna coda, «Libera postazione» dell'amministratore, segnale ogni 15 s e liberazione dopo 2 minuti, lampadina per tramoggia; 12 test.
+- [ ] Versione reale (tabelle postazioni/sessioni, aggancio alla Preparazione, nuova risposta): solo dopo l'ok di Andrea sul mockup.
+- [ ] Dopo la versione reale: aggiornare il programma Arduino (ordine.assegnazione, da_preparare, tramogge, data di consegna) e provare le altre tre lampadine.
 - [ ] Controllo a schermo dell'anteprima: serve un accesso da amministratore di un'azienda che vende, non disponibile in questa sessione.
 
 ## 02/12 — Note per prodotto (cliente e fornitore)

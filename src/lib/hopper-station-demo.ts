@@ -1,6 +1,9 @@
 /**
- * Mockup «Postazioni e coda delle tramogge»: solo dati finti e regole pure.
+ * Mockup «Postazioni delle tramogge»: solo dati finti e regole pure.
  * Nessuna tabella, funzione, chiave o porta reale; le regole vere di oggi restano in hoppers.ts.
+ *
+ * Regola: il preparatore sceglie la postazione dal proprio dispositivo (scelta temporanea, vale finché non la lascia);
+ * la scheda mostra un ordine solo finché quell'ordine è aperto sullo schermo di chi tiene la postazione.
  */
 import { DEMO_ARTICLES, MANUAL_NO_HOPPER, MANUAL_UNIT, type DemoArticle } from "./hopper-demo-data";
 import { shortCustomerName } from "./hoppers";
@@ -19,12 +22,16 @@ export type StationOrder = {
   ready: boolean;
   lines: StationLine[];
 };
-/** active = ordine sul display della postazione; altrimenti in coda, in ordine di seq. */
-export type Assignment = { id: string; stationId: string; orderId: string; sentBy: string; sentAt: string; seq: number; active: boolean };
-export type StationState = { stations: Station[]; orders: StationOrder[]; assignments: Assignment[]; autoRelease: boolean; counter: number };
+/** Chi tiene la postazione. orderId = ordine sul display; assignment cambia a ogni nuovo arrivo (fa suonare il buzzer). */
+export type Session = { stationId: string; userId: string; orderId: string | null; assignment: string | null; openedAt: string | null; silentSeconds: number };
+/** Dispositivo del preparatore: postazione scelta, ordine aperto sullo schermo, segnali di presenza attivi o no. */
+export type Device = { stationId: string | null; openOrderId: string | null; online: boolean; notice: string | null };
+export type StationState = { stations: Station[]; orders: StationOrder[]; sessions: Session[]; devices: Record<string, Device>; counter: number; clock: number };
 export type Outcome = { state: StationState; error: string | null };
 
 export const ONLINE_WITHIN_SECONDS = 30;
+export const HEARTBEAT_SECONDS = 15;
+export const SESSION_TIMEOUT_SECONDS = 120;
 
 export const DEMO_USERS: StationUser[] = [
   { id: "u1", name: "Mario", admin: false },
@@ -41,12 +48,16 @@ export const STATION_ARTICLES: DemoArticle[] = [
 ];
 
 const line = (id: string, code: string, quantity: number, unit: string, note: string | null = null): StationLine => ({ id, code, quantity, unit, note, done: false });
+const EMPTY_DEVICE: Device = { stationId: null, openOrderId: null, online: true, notice: null };
+const CLOCK_START = Date.UTC(2026, 11, 4, 5, 10, 0);
+const isoAt = (clock: number) => new Date(CLOCK_START + clock * 1000).toISOString();
 
 export function initialStationState(): StationState {
   return {
-    autoRelease: true,
     counter: 0,
-    assignments: [],
+    clock: 0,
+    sessions: [],
+    devices: {},
     stations: [
       {
         id: "s1", name: "Postazione 1", active: true, lastSeenSecondsAgo: 4,
@@ -57,14 +68,16 @@ export function initialStationState(): StationState {
           { boardCode: "T4", name: "Kiwi", articleCode: "0320" },
         ],
       },
-      { id: "s2", name: "Postazione 2", active: false, lastSeenSecondsAgo: null, hoppers: [{ boardCode: "T1", name: "Patate", articleCode: "0101" }] },
+      { id: "s2", name: "Postazione 2", active: true, lastSeenSecondsAgo: 9, hoppers: [{ boardCode: "T1", name: "Patate", articleCode: "0101" }, { boardCode: "T2", name: "Cipolle", articleCode: "0206" }] },
+      { id: "s3", name: "Postazione 3", active: false, lastSeenSecondsAgo: null, hoppers: [] },
     ],
     orders: [
+      // Due righe sulla stessa tramoggia (T1): la lampadina resta accesa finché non sono confermate entrambe.
       { id: "o1", number: "ORD-2026-0412", deliveryDate: "2026-12-04", legalName: "TRATTORIA DEL BUON RICORDO DI ROSSI MARIO E FIGLI SNC", takenBy: "u1", daneaExported: false, ready: false,
-        lines: [line("o1-1", "0250", 10, "kg"), line("o1-2", "0206", 5, "kg", "piccole"), line("o1-3", "0320", 2, "ct"), line("o1-4", "0104", 3, "kg")] },
+        lines: [line("o1-1", "0250", 10, "kg"), line("o1-2", "0206", 5, "kg", "piccole"), line("o1-5", "0250", 4, "kg", "verdi"), line("o1-3", "0320", 2, "ct"), line("o1-4", "0104", 3, "kg")] },
       { id: "o2", number: "ORD-2026-0413", deliveryDate: "2026-12-04", legalName: "BAR CENTRALE SRL", takenBy: "u2", daneaExported: false, ready: false,
         lines: [line("o2-1", "0225", 2, "kg"), line("o2-2", "0250", 4, "kg")] },
-      { id: "o3", number: "ORD-2026-0414", deliveryDate: "2026-12-05", legalName: "PIZZERIA DA GINO SAS", takenBy: "u1", daneaExported: false, ready: false,
+      { id: "o3", number: "ORD-2026-0414", deliveryDate: "2026-12-05", legalName: "PIZZERIA DA GINO SAS", takenBy: null, daneaExported: false, ready: false,
         lines: [line("o3-1", "0206", 8, "kg"), line("o3-2", "0105", 6, "kg")] },
       { id: "o4", number: "ORD-2026-0415", deliveryDate: "2026-12-04", legalName: "OSTERIA LA PERGOLA", takenBy: "u2", daneaExported: false, ready: false,
         lines: [line("o4-1", "0104", 5, "kg"), line("o4-2", "0113", 3, "kg")] },
@@ -78,8 +91,15 @@ export function initialStationState(): StationState {
 
 export const userName = (id: string | null) => DEMO_USERS.find((u) => u.id === id)?.name ?? "nessuno";
 export const articleOf = (code: string) => STATION_ARTICLES.find((a) => a.code === code);
+export const deviceOf = (state: StationState, userId: string): Device => state.devices[userId] ?? EMPTY_DEVICE;
+export const sessionOfStation = (state: StationState, stationId: string) => state.sessions.find((s) => s.stationId === stationId) ?? null;
+export const sessionOfUser = (state: StationState, userId: string) => state.sessions.find((s) => s.userId === userId) ?? null;
+const stationOf = (state: StationState, id: string | null) => state.stations.find((s) => s.id === id);
 const fail = (state: StationState, error: string): Outcome => ({ state, error });
 const done = (state: StationState): Outcome => ({ state: settle(state), error: null });
+const withDevice = (state: StationState, userId: string, patch: Partial<Device>): StationState =>
+  ({ ...state, devices: { ...state.devices, [userId]: { ...deviceOf(state, userId), ...patch } } });
+const newSession = (stationId: string, userId: string): Session => ({ stationId, userId, orderId: null, assignment: null, openedAt: null, silentSeconds: 0 });
 
 /** Stessa regola di oggi: tramoggia della postazione per l'articolo, «manuale» se manca o se l'unità è diversa. */
 export function lineHopper(row: StationLine, station: Station | undefined) {
@@ -90,86 +110,114 @@ export function lineHopper(row: StationLine, station: Station | undefined) {
   return { hopper, manual: null };
 }
 
-/** Articoli su tramoggia ancora da preparare: sono le sole lampadine accese. */
+/** Righe su tramoggia ancora da preparare. */
 export function remainingHopperLines(order: StationOrder, station: Station | undefined) {
   return order.lines.filter((l) => !l.done && lineHopper(l, station).hopper).length;
 }
 
-export const activeOf = (state: StationState, stationId: string) => state.assignments.find((a) => a.stationId === stationId && a.active) ?? null;
-export const queueOf = (state: StationState, stationId: string) =>
-  state.assignments.filter((a) => a.stationId === stationId && !a.active).sort((a, b) => a.seq - b.seq);
+/** Una lampadina resta accesa finché sulla sua tramoggia c'è almeno una riga da preparare. */
+export function hopperLit(order: StationOrder | undefined, station: Station, boardCode: string) {
+  return Boolean(order?.lines.some((l) => !l.done && lineHopper(l, station).hopper?.boardCode === boardCode));
+}
 
-function orderValid(state: StationState, order: StationOrder | undefined, station: Station | undefined, needsLines: boolean) {
-  if (!order || !station || !order.takenBy || order.ready || order.daneaExported) return false;
-  return !needsLines || remainingHopperLines(order, station) > 0;
+/** Motivo per cui l'ordine aperto non va sulla postazione di chi lo guarda, oppure null. */
+export function orderBlock(order: StationOrder, station: Station, userId: string) {
+  if (order.takenBy !== userId) return order.takenBy ? `Preso da ${userName(order.takenBy)}: puoi solo guardarlo.` : "Ordine non preso.";
+  if (order.ready) return "Ordine già «Pronto»: le tramogge non servono più.";
+  if (order.daneaExported) return "Ordine scaricato da Danea: le tramogge non si usano.";
+  if (remainingHopperLines(order, station) > 0) return null;
+  return order.lines.some((l) => lineHopper(l, station).hopper) ? "Articoli su tramoggia finiti: la postazione è tornata in attesa." : "Nessun articolo sulle tramogge: si prepara a mano.";
 }
 
 /**
- * Riallinea postazioni e coda dopo ogni azione: l'ordine attivo lascia la postazione quando è «Pronto», rilasciato
- * o (con la liberazione automatica) senza più articoli su tramoggia; poi parte da solo il primo ordine valido in coda.
- * Non segna mai un ordine come «Pronto».
+ * Riallinea le postazioni dopo ogni azione: ogni postazione mostra l'ordine aperto sul dispositivo di chi la tiene,
+ * se valido; altrimenti torna in attesa. Un nuovo arrivo (anche un rientro) riceve una nuova «assegnazione».
+ * Non segna mai un ordine come «Pronto» e non tocca chi tiene la postazione.
  */
 export function settle(state: StationState): StationState {
-  let assignments = state.assignments;
-  for (const station of state.stations) {
-    const order = (id: string) => state.orders.find((o) => o.id === id);
-    const active = assignments.find((a) => a.stationId === station.id && a.active);
-    if (active && !orderValid(state, order(active.orderId), station, state.autoRelease)) assignments = assignments.filter((a) => a.id !== active.id);
-    if (!station.active || assignments.some((a) => a.stationId === station.id && a.active)) continue;
-    const queue = assignments.filter((a) => a.stationId === station.id).sort((a, b) => a.seq - b.seq);
-    for (const next of queue) {
-      if (orderValid(state, order(next.orderId), station, true)) {
-        assignments = assignments.map((a) => (a.id === next.id ? { ...a, active: true } : a));
-        break;
-      }
-      assignments = assignments.filter((a) => a.id !== next.id);
-    }
-  }
-  return { ...state, assignments };
+  let counter = state.counter;
+  const sessions = state.sessions.map((s) => {
+    const station = stationOf(state, s.stationId);
+    const order = state.orders.find((o) => o.id === deviceOf(state, s.userId).openOrderId);
+    const wanted = station?.active && order && !orderBlock(order, station, s.userId) ? order.id : null;
+    if (wanted === s.orderId) return s;
+    if (!wanted) return { ...s, orderId: null, assignment: null, openedAt: null };
+    counter += 1;
+    return { ...s, orderId: wanted, assignment: `a-${counter}`, openedAt: isoAt(state.clock) };
+  });
+  return { ...state, sessions, counter };
 }
 
-/** Motivo per cui l'ordine non può essere inviato alla postazione, oppure null. */
-export function sendBlock(state: StationState, order: StationOrder, station: Station, user: StationUser) {
-  if (!order.takenBy) return "Ordine ancora «Da preparare»: aprilo in Preparazione per prenderlo.";
-  if (order.ready) return "Ordine già «Pronto».";
-  if (order.daneaExported) return "Ordine scaricato da Danea: le tramogge non si usano.";
-  if (order.takenBy !== user.id) return `Preso da ${userName(order.takenBy)}: può inviarlo solo chi l'ha preso.`;
-  if (state.assignments.some((a) => a.orderId === order.id)) return "Ordine già inviato alle tramogge.";
-  if (!station.active) return "Postazione disattivata.";
-  if (remainingHopperLines(order, station) === 0) return "Nessun articolo sulle tramogge: si prepara a mano.";
-  return null;
+/** Scelta della postazione dal dispositivo: vale finché non la si lascia. Una postazione in uso non si prende. */
+export function chooseStation(state: StationState, stationId: string, user: StationUser): Outcome {
+  const station = stationOf(state, stationId);
+  if (!station) return fail(state, "Postazione non trovata.");
+  if (!station.active) return fail(state, "Postazione disattivata.");
+  const holder = sessionOfStation(state, stationId);
+  if (holder && holder.userId !== user.id) return fail(state, `${station.name} è in uso da ${userName(holder.userId)}.`);
+  if (holder) return done(state);
+  const sessions = [...state.sessions.filter((s) => s.userId !== user.id), newSession(stationId, user.id)];
+  return done(withDevice({ ...state, sessions }, user.id, { stationId, notice: null }));
 }
 
-/** «Invia alle tramogge»: parte subito se la postazione è libera, altrimenti va in coda. Non sovrascrive mai l'ordine attivo. */
-export function sendToStation(state: StationState, orderId: string, stationId: string, user: StationUser, now: string): Outcome {
+/** «Lascia postazione»: la scheda torna in attesa e un altro preparatore può sceglierla. */
+export function leaveStation(state: StationState, user: StationUser): Outcome {
+  return done(withDevice({ ...state, sessions: state.sessions.filter((s) => s.userId !== user.id) }, user.id, { stationId: null, notice: null }));
+}
+
+/** «Libera postazione»: solo amministratore. Chi la teneva deve sceglierla di nuovo: non la riprende da solo. */
+export function adminFreeStation(state: StationState, stationId: string, user: StationUser): Outcome {
+  if (!user.admin) return fail(state, "Solo un amministratore può liberare la postazione.");
+  const station = stationOf(state, stationId);
+  const holder = sessionOfStation(state, stationId);
+  if (!station || !holder) return fail(state, "Postazione già libera.");
+  const freed = { ...state, sessions: state.sessions.filter((s) => s.stationId !== stationId) };
+  return done(withDevice(freed, holder.userId, { stationId: null, notice: `${station.name} è stata liberata dall'amministratore: sceglila di nuovo per usarla.` }));
+}
+
+/** Entrare in un ordine: se è «Da preparare» lo si prende (come oggi); se si tiene una postazione, la scheda lo riceve da sola. */
+export function enterOrder(state: StationState, orderId: string, user: StationUser): Outcome {
   const order = state.orders.find((o) => o.id === orderId);
-  const station = state.stations.find((s) => s.id === stationId);
-  if (!order || !station) return fail(state, "Ordine o postazione non trovati.");
-  const block = sendBlock(state, order, station, user);
-  if (block) return fail(state, block);
-  const counter = state.counter + 1;
-  const assignment: Assignment = { id: `a-${counter}`, stationId, orderId, sentBy: user.id, sentAt: now, seq: counter, active: !activeOf(state, stationId) };
-  return done({ ...state, counter, assignments: [...state.assignments, assignment] });
+  if (!order) return fail(state, "Ordine non trovato.");
+  const taken = !order.takenBy && !order.ready ? patchOrder(state, orderId, (o) => ({ ...o, takenBy: user.id })) : state;
+  return done(withDevice(taken, user.id, { openOrderId: orderId }));
 }
 
-/** «Togli dalle tramogge» o dalla coda: solo chi ha inviato l'ordine o un amministratore. */
-export function removeFromStation(state: StationState, assignmentId: string, user: StationUser): Outcome {
-  const assignment = state.assignments.find((a) => a.id === assignmentId);
-  if (!assignment) return fail(state, "Ordine non più sulla postazione.");
-  if (!user.admin && assignment.sentBy !== user.id) return fail(state, `Inviato da ${userName(assignment.sentBy)}: può toglierlo solo lui o un amministratore.`);
-  return done({ ...state, assignments: state.assignments.filter((a) => a.id !== assignmentId) });
+/** Tornare alla lista: la scheda torna in attesa, la postazione resta al preparatore e l'ordine resta suo. */
+export function exitOrder(state: StationState, user: StationUser): Outcome {
+  return done(withDevice(state, user.id, { openOrderId: null }));
 }
 
-/** Priorità in coda: solo l'amministratore; l'ordine attivo non si tocca. */
-export function moveInQueue(state: StationState, assignmentId: string, direction: -1 | 1, user: StationUser): Outcome {
-  if (!user.admin) return fail(state, "Solo un amministratore può cambiare la priorità.");
-  const assignment = state.assignments.find((a) => a.id === assignmentId && !a.active);
-  if (!assignment) return fail(state, "Ordine non in coda.");
-  const queue = queueOf(state, assignment.stationId);
-  const other = queue[queue.findIndex((a) => a.id === assignmentId) + direction];
-  if (!other) return fail(state, "Posizione non disponibile.");
-  const swap = (a: Assignment) => (a.id === assignment.id ? { ...a, seq: other.seq } : a.id === other.id ? { ...a, seq: assignment.seq } : a);
-  return done({ ...state, assignments: state.assignments.map(swap) });
+/**
+ * Browser chiuso o rete persa (online = false): i segnali di presenza si fermano.
+ * Al ritorno il dispositivo riprende la postazione scelta solo se è ancora libera.
+ */
+export function setDeviceOnline(state: StationState, userId: string, online: boolean): Outcome {
+  const device = deviceOf(state, userId);
+  if (!online) return done(withDevice(state, userId, { online: false }));
+  let next = withDevice({ ...state, sessions: state.sessions.map((s) => (s.userId === userId ? { ...s, silentSeconds: 0 } : s)) }, userId, { online: true });
+  if (!device.stationId || sessionOfUser(next, userId)) return done(next);
+  const station = stationOf(next, device.stationId);
+  const holder = sessionOfStation(next, device.stationId);
+  if (!station || !station.active || holder) {
+    const why = holder ? `ora è in uso da ${userName(holder.userId)}` : "non è più disponibile";
+    return done(withDevice(next, userId, { stationId: null, notice: `${station?.name ?? "La postazione"} ${why}: scegli un'altra postazione.` }));
+  }
+  next = { ...next, sessions: [...next.sessions, newSession(station.id, userId)] };
+  return done(withDevice(next, userId, { notice: null }));
+}
+
+/** Passa il tempo: una postazione senza segnali per 2 minuti si libera da sola (nella realtà: a ogni lettura della scheda). */
+export function advanceTime(state: StationState, seconds: number): Outcome {
+  let next: StationState = { ...state, clock: state.clock + seconds };
+  const sessions: Session[] = [];
+  for (const s of state.sessions) {
+    if (deviceOf(state, s.userId).online) { sessions.push(s); continue; }
+    const silentSeconds = s.silentSeconds + seconds;
+    if (silentSeconds < SESSION_TIMEOUT_SECONDS) { sessions.push({ ...s, silentSeconds }); continue; }
+    next = withDevice(next, s.userId, { notice: `Nessun segnale da 2 minuti: ${stationOf(state, s.stationId)?.name ?? "la postazione"} è stata liberata.` });
+  }
+  return done({ ...next, sessions });
 }
 
 function ownOrder(state: StationState, orderId: string, user: StationUser, adminAllowed: boolean) {
@@ -178,10 +226,11 @@ function ownOrder(state: StationState, orderId: string, user: StationUser, admin
   if (order.takenBy !== user.id && !(adminAllowed && user.admin)) return `Preso da ${userName(order.takenBy)}.`;
   return null;
 }
-const patchOrder = (state: StationState, orderId: string, patch: (o: StationOrder) => StationOrder) =>
-  ({ ...state, orders: state.orders.map((o) => (o.id === orderId ? patch(o) : o)) });
+function patchOrder(state: StationState, orderId: string, patch: (o: StationOrder) => StationOrder): StationState {
+  return { ...state, orders: state.orders.map((o) => (o.id === orderId ? patch(o) : o)) };
+}
 
-/** Conferma di un articolo in Preparazione: spegne solo la sua lampadina. */
+/** Conferma di un articolo in Preparazione: la lampadina si spegne solo se sulla tramoggia non restano altre righe. */
 export function confirmLine(state: StationState, orderId: string, lineId: string, user: StationUser): Outcome {
   const block = ownOrder(state, orderId, user, false);
   if (block) return fail(state, block);
@@ -193,14 +242,18 @@ export function markReady(state: StationState, orderId: string, user: StationUse
   return block ? fail(state, block) : done(patchOrder(state, orderId, (o) => ({ ...o, ready: true })));
 }
 
+/** Rilascio: l'ordine torna «Da preparare» e si chiude sugli schermi che lo avevano aperto. */
 export function releaseOrder(state: StationState, orderId: string, user: StationUser): Outcome {
   const block = ownOrder(state, orderId, user, true);
-  return block ? fail(state, block) : done(patchOrder(state, orderId, (o) => ({ ...o, takenBy: null })));
+  if (block) return fail(state, block);
+  const devices = Object.fromEntries(Object.entries(state.devices).map(([id, d]) => [id, d.openOrderId === orderId ? { ...d, openOrderId: null } : d]));
+  return done(patchOrder({ ...state, devices }, orderId, (o) => ({ ...o, takenBy: null })));
 }
 
-/** Una postazione con un ordine attivo o in coda non si disattiva: prima va svuotata. */
+/** Una postazione in uso non si disattiva: prima va lasciata o liberata. */
 export function setStationActive(state: StationState, stationId: string, active: boolean): Outcome {
-  if (!active && state.assignments.some((a) => a.stationId === stationId)) return fail(state, "Postazione occupata: togli prima l'ordine attivo e la coda.");
+  const holder = sessionOfStation(state, stationId);
+  if (!active && holder) return fail(state, `Postazione in uso da ${userName(holder.userId)}: prima va liberata.`);
   return done({ ...state, stations: state.stations.map((s) => (s.id === stationId ? { ...s, active } : s)) });
 }
 
@@ -214,14 +267,14 @@ export function saveStation(state: StationState, id: string | null, rawName: str
 }
 
 export function setHopperArticle(state: StationState, stationId: string, boardCode: string, articleCode: string): Outcome {
-  const station = state.stations.find((s) => s.id === stationId);
+  const station = stationOf(state, stationId);
   if (!station || !articleOf(articleCode)) return fail(state, "Postazione o articolo non trovati.");
   if (station.hoppers.some((h) => h.boardCode !== boardCode && h.articleCode === articleCode)) return fail(state, "Articolo già associato a un'altra tramoggia della postazione.");
   const hoppers = station.hoppers.map((h) => (h.boardCode === boardCode ? { ...h, articleCode } : h));
   return done({ ...state, stations: state.stations.map((s) => (s.id === stationId ? { ...s, hoppers } : s)) });
 }
 
-/** Stato di collegamento: ricavato dall'ultima lettura della scheda, senza scrivere nulla in più. */
+/** Stato di collegamento della scheda: ricavato dall'ultima lettura, senza scrivere nulla in più. */
 export function connectionOf(station: Station) {
   const s = station.lastSeenSecondsAgo;
   if (s === null) return { online: false, label: "Mai collegata" };
@@ -229,15 +282,15 @@ export function connectionOf(station: Station) {
   return { online: false, label: `Ultima lettura ${Math.max(1, Math.round(s / 60))} min fa` };
 }
 
-/** Proposta della nuova risposta della porta: campi di oggi invariati, più postazione, assegnazione, da_preparare e riepilogo. */
+/** Proposta della nuova risposta della porta: campi di oggi invariati, più postazione, assegnazione, da_preparare, tramogge e riepilogo. */
 export function buildStationResponse(state: StationState, stationId: string) {
-  const station = state.stations.find((s) => s.id === stationId);
-  const active = activeOf(state, stationId);
-  const order = active ? state.orders.find((o) => o.id === active.orderId) : undefined;
-  const postazione = { id: stationId, nome: station?.name ?? "" };
-  const in_coda = queueOf(state, stationId).length;
-  if (!station || !active || !order) {
-    return { postazione, ordine: null, messaggio: "Nessun ordine sulla postazione", cliente: null, righe: [], riepilogo: { tramogge_da_preparare: 0, manuali_da_preparare: 0, in_coda } };
+  const station = stationOf(state, stationId);
+  const session = sessionOfStation(state, stationId);
+  const order = session?.orderId ? state.orders.find((o) => o.id === session.orderId) : undefined;
+  const postazione = { id: stationId, nome: station?.name ?? "", preparatore: session ? userName(session.userId) : null };
+  const tramogge = (station?.hoppers ?? []).map((h) => ({ codice_scheda: h.boardCode, nome: h.name, accesa: station ? hopperLit(order, station, h.boardCode) : false }));
+  if (!station || !session || !order) {
+    return { postazione, ordine: null, messaggio: "In attesa di un ordine", cliente: null, righe: [], tramogge, riepilogo: { tramogge_da_preparare: 0, manuali_da_preparare: 0 } };
   }
   const righe = order.lines.map((l) => {
     const { hopper, manual } = lineHopper(l, station);
@@ -254,13 +307,13 @@ export function buildStationResponse(state: StationState, stationId: string) {
   });
   return {
     postazione,
-    ordine: { id: order.id, numero: order.number, consegna: order.deliveryDate, assegnazione: active.id, inviato_alle: active.sentAt },
+    ordine: { id: order.id, numero: order.number, consegna: order.deliveryDate, assegnazione: session.assignment ?? "", aperto_alle: session.openedAt },
     cliente: { ragione_sociale: order.legalName, breve: shortCustomerName(order.legalName) },
     righe,
+    tramogge,
     riepilogo: {
       tramogge_da_preparare: righe.filter((r) => r.tramoggia && r.da_preparare).length,
       manuali_da_preparare: righe.filter((r) => !r.tramoggia && r.da_preparare).length,
-      in_coda,
     },
   };
 }

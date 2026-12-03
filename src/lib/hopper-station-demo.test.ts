@@ -1,135 +1,157 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  DEMO_USERS, activeOf, buildStationResponse, buzzerRings, confirmLine, connectionOf, initialStationState, markReady, moveInQueue, queueOf,
-  releaseOrder, removeFromStation, sendToStation, setHopperArticle, setStationActive, type StationState,
+  DEMO_USERS, adminFreeStation, advanceTime, buildStationResponse, buzzerRings, chooseStation, confirmLine, connectionOf, deviceOf, enterOrder,
+  exitOrder, initialStationState, leaveStation, markReady, releaseOrder, sessionOfStation, setDeviceOnline, setHopperArticle, setStationActive,
+  type StationState,
 } from "./hopper-station-demo";
 
 const [mario, lucia, andrea] = [DEMO_USERS[0]!, DEMO_USERS[1]!, DEMO_USERS[2]!];
-const NOW = "2026-12-04T06:10:00+01:00";
 const ok = (out: { state: StationState; error: string | null }) => {
   expect(out.error).toBeNull();
   return out.state;
 };
+const marioOnS1 = () => ok(chooseStation(initialStationState(), "s1", mario));
+const lamps = (s: StationState, station = "s1") => buildStationResponse(s, station).tramogge.filter((t) => t.accesa).map((t) => t.codice_scheda);
 
-describe("mockup postazioni tramogge: invio, coda e liberazione", () => {
-  it("prima dell'invio la postazione non ha ordini: nessuna lampadina e nessun buzzer", () => {
-    const res = buildStationResponse(initialStationState(), "s1");
+describe("mockup postazioni tramogge: postazione scelta dal dispositivo", () => {
+  it("senza postazione scelta, entrare in un ordine non accende nulla", () => {
+    const s = ok(enterOrder(initialStationState(), "o1", mario));
+    const res = buildStationResponse(s, "s1");
     expect(res.ordine).toBeNull();
     expect(res.righe).toEqual([]);
+    expect(lamps(s)).toEqual([]);
     expect(buzzerRings(null, res)).toBe(false);
   });
 
-  it("postazione libera: l'ordine parte; postazione occupata: il secondo va in coda e non sovrascrive", () => {
-    let s = ok(sendToStation(initialStationState(), "o1", "s1", mario, NOW));
-    expect(activeOf(s, "s1")?.orderId).toBe("o1");
-    s = ok(sendToStation(s, "o2", "s1", lucia, NOW));
-    expect(activeOf(s, "s1")?.orderId).toBe("o1");
-    expect(queueOf(s, "s1").map((a) => a.orderId)).toEqual(["o2"]);
-    expect(buildStationResponse(s, "s1").riepilogo.in_coda).toBe(1);
-  });
-
-  it("invia solo chi ha preso l'ordine; rifiutati Danea, da preparare, senza articoli su tramoggia e doppio invio", () => {
-    const s = initialStationState();
-    expect(sendToStation(s, "o1", "s1", lucia, NOW).error).toContain("Preso da Mario");
-    expect(sendToStation(s, "o1", "s1", andrea, NOW).error).toContain("Preso da Mario");
-    expect(sendToStation(s, "o5", "s1", mario, NOW).error).toContain("Danea");
-    expect(sendToStation(s, "o6", "s1", mario, NOW).error).toContain("Da preparare");
-    expect(sendToStation(s, "o4", "s1", lucia, NOW).error).toContain("Nessun articolo sulle tramogge");
-    expect(sendToStation(s, "o1", "s2", mario, NOW).error).toContain("disattivata");
-    const sent = ok(sendToStation(s, "o1", "s1", mario, NOW));
-    expect(sendToStation(sent, "o1", "s1", mario, NOW).error).toContain("già inviato");
-  });
-
-  it("la conferma di un articolo spegne solo la sua lampadina; le righe manuali restano visibili senza lampadina", () => {
-    let s = ok(sendToStation(initialStationState(), "o1", "s1", mario, NOW));
-    expect(confirmLine(s, "o1", "o1-1", lucia).error).toContain("Preso da Mario");
-    s = ok(confirmLine(s, "o1", "o1-1", mario));
-    const res = buildStationResponse(s, "s1");
-    expect(res.righe.map((r) => [r.codice, r.tramoggia?.codice_scheda ?? null, r.da_preparare])).toEqual([
-      ["0250", "T1", false],
-      ["0206", "T2", true],
-      ["0320", null, true],
-      ["0104", null, true],
-    ]);
-    expect(res.riepilogo).toEqual({ tramogge_da_preparare: 1, manuali_da_preparare: 2, in_coda: 0 });
-    expect(res.ordine?.consegna).toBe("2026-12-04");
-  });
-
-  it("finiti gli articoli su tramoggia la postazione si libera, l'ordine NON diventa Pronto e parte il successivo", () => {
-    let s = ok(sendToStation(initialStationState(), "o1", "s1", mario, NOW));
-    s = ok(sendToStation(s, "o2", "s1", lucia, NOW));
-    s = ok(confirmLine(s, "o1", "o1-1", mario));
-    s = ok(confirmLine(s, "o1", "o1-2", mario));
-    const o1 = s.orders.find((o) => o.id === "o1")!;
-    expect(o1.ready).toBe(false);
-    expect(o1.takenBy).toBe("u1");
-    expect(o1.lines.filter((l) => !l.done).map((l) => l.id)).toEqual(["o1-3", "o1-4"]);
-    expect(activeOf(s, "s1")?.orderId).toBe("o2");
-    expect(queueOf(s, "s1")).toEqual([]);
-  });
-
-  it("con la liberazione automatica spenta l'ordine resta sulla postazione fino a Pronto o rilascio", () => {
-    let s: StationState = { ...initialStationState(), autoRelease: false };
-    s = ok(sendToStation(s, "o1", "s1", mario, NOW));
-    s = ok(sendToStation(s, "o2", "s1", lucia, NOW));
-    s = ok(confirmLine(s, "o1", "o1-1", mario));
-    s = ok(confirmLine(s, "o1", "o1-2", mario));
-    expect(activeOf(s, "s1")?.orderId).toBe("o1");
-    expect(buildStationResponse(s, "s1").riepilogo.tramogge_da_preparare).toBe(0);
-    s = ok(markReady(s, "o1", mario));
-    expect(activeOf(s, "s1")?.orderId).toBe("o2");
-  });
-
-  it("il rilascio dell'ordine libera la postazione; la coda salta gli ordini non più validi", () => {
-    let s = ok(sendToStation(initialStationState(), "o1", "s1", mario, NOW));
-    s = ok(sendToStation(s, "o2", "s1", lucia, NOW));
-    s = ok(sendToStation(s, "o3", "s1", mario, NOW));
-    s = ok(markReady(s, "o2", lucia));
-    expect(queueOf(s, "s1").map((a) => a.orderId)).toEqual(["o2", "o3"]);
-    s = ok(releaseOrder(s, "o1", andrea));
-    expect(activeOf(s, "s1")?.orderId).toBe("o3");
-    expect(s.assignments).toHaveLength(1);
-  });
-
-  it("coda: priorità e rimozione solo dell'amministratore o di chi ha inviato; l'attivo non si sposta", () => {
-    let s = ok(sendToStation(initialStationState(), "o1", "s1", mario, NOW));
-    s = ok(sendToStation(s, "o2", "s1", lucia, NOW));
-    s = ok(sendToStation(s, "o3", "s1", mario, NOW));
-    const [second, third] = queueOf(s, "s1");
-    expect(moveInQueue(s, third!.id, -1, mario).error).toContain("amministratore");
-    expect(moveInQueue(s, activeOf(s, "s1")!.id, 1, andrea).error).toContain("non in coda");
-    s = ok(moveInQueue(s, third!.id, -1, andrea));
-    expect(queueOf(s, "s1").map((a) => a.orderId)).toEqual(["o3", "o2"]);
-    expect(activeOf(s, "s1")?.orderId).toBe("o1");
-    expect(removeFromStation(s, second!.id, mario).error).toContain("Inviato da Lucia");
-    s = ok(removeFromStation(s, second!.id, andrea));
-    expect(queueOf(s, "s1").map((a) => a.orderId)).toEqual(["o3"]);
-    s = ok(removeFromStation(s, activeOf(s, "s1")!.id, mario));
-    expect(activeOf(s, "s1")?.orderId).toBe("o3");
-  });
-
-  it("buzzer: suona all'arrivo di un nuovo ordine con articoli su tramoggia, mai alle riletture dello stesso", () => {
-    let s = ok(sendToStation(initialStationState(), "o1", "s1", mario, NOW));
+  it("scelta una volta la postazione, ogni ordine in cui si entra arriva da solo; uscendo la scheda torna in attesa ma la postazione resta", () => {
+    let s = ok(enterOrder(marioOnS1(), "o1", mario));
     const first = buildStationResponse(s, "s1");
+    expect(first.ordine?.numero).toBe("ORD-2026-0412");
+    expect(first.postazione.preparatore).toBe("Mario");
     expect(buzzerRings(null, first)).toBe(true);
-    const announced = first.ordine!.assegnazione;
-    s = ok(confirmLine(s, "o1", "o1-1", mario));
-    expect(buzzerRings(announced, buildStationResponse(s, "s1"))).toBe(false);
-    s = ok(sendToStation(s, "o2", "s1", lucia, NOW));
-    s = ok(confirmLine(s, "o1", "o1-2", mario));
-    expect(buzzerRings(announced, buildStationResponse(s, "s1"))).toBe(true);
+    s = ok(exitOrder(s, mario));
+    expect(buildStationResponse(s, "s1").ordine).toBeNull();
+    expect(sessionOfStation(s, "s1")?.userId).toBe("u1");
+    expect(s.orders.find((o) => o.id === "o1")?.takenBy).toBe("u1");
+    s = ok(enterOrder(s, "o3", mario));
+    expect(s.orders.find((o) => o.id === "o3")?.takenBy).toBe("u1");
+    expect(buildStationResponse(s, "s1").ordine?.numero).toBe("ORD-2026-0414");
   });
 
-  it("postazioni: occupata non si disattiva; cambiare l'articolo di una tramoggia cambia le lampadine; stato di collegamento", () => {
-    let s = ok(sendToStation(initialStationState(), "o1", "s1", mario, NOW));
-    expect(setStationActive(s, "s1", false).error).toContain("occupata");
+  it("rientro: dati aggiornati e nuovo arrivo (il buzzer suona di nuovo); la rilettura dello stesso ordine non suona", () => {
+    let s = ok(enterOrder(marioOnS1(), "o1", mario));
+    const first = buildStationResponse(s, "s1").ordine!.assegnazione;
+    s = ok(confirmLine(s, "o1", "o1-2", mario));
+    expect(buzzerRings(first, buildStationResponse(s, "s1"))).toBe(false);
+    s = ok(enterOrder(ok(exitOrder(s, mario)), "o1", mario));
+    const again = buildStationResponse(s, "s1");
+    expect(again.ordine!.assegnazione).not.toBe(first);
+    expect(buzzerRings(first, again)).toBe(true);
+    expect(again.righe.find((r) => r.codice === "0206")?.da_preparare).toBe(false);
+    expect(lamps(s)).toEqual(["T1"]);
+  });
+
+  it("due righe sulla stessa tramoggia: la lampadina si spegne solo quando sono confermate entrambe", () => {
+    let s = ok(enterOrder(marioOnS1(), "o1", mario));
+    expect(lamps(s)).toEqual(["T1", "T2"]);
+    s = ok(confirmLine(s, "o1", "o1-1", mario));
+    expect(lamps(s)).toEqual(["T1", "T2"]);
+    s = ok(confirmLine(s, "o1", "o1-5", mario));
+    expect(lamps(s)).toEqual(["T2"]);
+  });
+
+  it("le righe manuali restano sul display; finiti gli articoli su tramoggia la postazione torna in attesa senza segnare «Pronto»", () => {
+    let s = ok(enterOrder(marioOnS1(), "o1", mario));
+    const res = buildStationResponse(s, "s1");
+    expect(res.righe).toHaveLength(5);
+    expect(res.righe.filter((r) => r.tramoggia === null).map((r) => r.codice)).toEqual(["0320", "0104"]);
+    expect(res.riepilogo).toEqual({ tramogge_da_preparare: 3, manuali_da_preparare: 2 });
+    for (const id of ["o1-1", "o1-2", "o1-5"]) s = ok(confirmLine(s, "o1", id, mario));
+    expect(buildStationResponse(s, "s1").ordine).toBeNull();
+    expect(sessionOfStation(s, "s1")?.userId).toBe("u1");
+    expect(s.orders.find((o) => o.id === "o1")?.ready).toBe(false);
+  });
+
+  it("una postazione in uso non si prende, non si sovrascrive e non si disattiva", () => {
+    let s = ok(enterOrder(marioOnS1(), "o1", mario));
+    expect(chooseStation(s, "s1", lucia).error).toContain("in uso da Mario");
+    s = ok(enterOrder(s, "o2", lucia));
+    expect(buildStationResponse(s, "s1").ordine?.numero).toBe("ORD-2026-0412");
+    expect(setStationActive(s, "s1", false).error).toContain("in uso da Mario");
+    expect(chooseStation(s, "s3", lucia).error).toContain("disattivata");
+  });
+
+  it("cambiare o lasciare la postazione: la precedente si libera per gli altri", () => {
+    let s = ok(enterOrder(marioOnS1(), "o3", mario));
+    s = ok(chooseStation(s, "s2", mario));
+    expect(sessionOfStation(s, "s1")).toBeNull();
+    expect(buildStationResponse(s, "s2").ordine?.numero).toBe("ORD-2026-0414");
+    s = ok(chooseStation(s, "s1", lucia));
+    s = ok(leaveStation(s, mario));
+    expect(sessionOfStation(s, "s2")).toBeNull();
+    expect(deviceOf(s, "u1").stationId).toBeNull();
+    expect(buildStationResponse(s, "s2").ordine).toBeNull();
+  });
+
+  it("«Libera postazione» solo per l'amministratore; chi la teneva non la riprende da solo", () => {
+    let s = ok(enterOrder(marioOnS1(), "o1", mario));
+    expect(adminFreeStation(s, "s1", lucia).error).toContain("amministratore");
+    s = ok(adminFreeStation(s, "s1", andrea));
+    expect(sessionOfStation(s, "s1")).toBeNull();
+    expect(deviceOf(s, "u1").notice).toContain("liberata dall'amministratore");
+    s = ok(enterOrder(ok(exitOrder(s, mario)), "o1", mario));
+    s = ok(setDeviceOnline(s, "u1", true));
+    expect(buildStationResponse(s, "s1").ordine).toBeNull();
+    expect(s.orders.find((o) => o.id === "o1")?.takenBy).toBe("u1");
+    s = ok(chooseStation(s, "s1", lucia));
+    expect(sessionOfStation(s, "s1")?.userId).toBe("u2");
+  });
+
+  it("browser chiuso o rete persa: la postazione resta fino a 2 minuti, poi si libera; al ritorno si riprende solo se libera", () => {
+    let s = ok(enterOrder(marioOnS1(), "o1", mario));
+    s = ok(setDeviceOnline(s, "u1", false));
+    s = ok(advanceTime(s, 105));
+    expect(buildStationResponse(s, "s1").ordine?.numero).toBe("ORD-2026-0412");
+    const back = ok(setDeviceOnline(s, "u1", true));
+    expect(ok(advanceTime(back, 300)).sessions).toHaveLength(1);
+    s = ok(advanceTime(s, 15));
+    expect(sessionOfStation(s, "s1")).toBeNull();
+    expect(buildStationResponse(s, "s1").ordine).toBeNull();
+    expect(deviceOf(s, "u1").notice).toContain("Nessun segnale da 2 minuti");
+    const resumed = ok(setDeviceOnline(s, "u1", true));
+    expect(buildStationResponse(resumed, "s1").ordine?.numero).toBe("ORD-2026-0412");
+    const taken = ok(setDeviceOnline(ok(chooseStation(s, "s1", lucia)), "u1", true));
+    expect(sessionOfStation(taken, "s1")?.userId).toBe("u2");
+    expect(deviceOf(taken, "u1").stationId).toBeNull();
+    expect(deviceOf(taken, "u1").notice).toContain("in uso da Lucia");
+  });
+
+  it("mai sulla postazione: ordine scaricato da Danea, senza articoli su tramoggia, di un altro preparatore", () => {
+    const base = marioOnS1();
+    expect(buildStationResponse(ok(enterOrder(base, "o5", mario)), "s1").ordine).toBeNull();
+    expect(buildStationResponse(ok(enterOrder(base, "o2", mario)), "s1").ordine).toBeNull();
+    const luciaOnS1 = ok(chooseStation(initialStationState(), "s1", lucia));
+    expect(buildStationResponse(ok(enterOrder(luciaOnS1, "o4", lucia)), "s1").ordine).toBeNull();
+  });
+
+  it("«Pronto» e rilascio liberano la scheda; conferma e «Pronto» solo di chi ha preso l'ordine", () => {
+    const s = ok(enterOrder(marioOnS1(), "o1", mario));
+    expect(confirmLine(s, "o1", "o1-1", lucia).error).toContain("Preso da Mario");
+    expect(markReady(s, "o1", andrea).error).toContain("Preso da Mario");
+    expect(buildStationResponse(ok(markReady(s, "o1", mario)), "s1").ordine).toBeNull();
+    const released = ok(releaseOrder(s, "o1", andrea));
+    expect(buildStationResponse(released, "s1").ordine).toBeNull();
+    expect(deviceOf(released, "u1").openOrderId).toBeNull();
+    expect(sessionOfStation(released, "s1")?.userId).toBe("u1");
+  });
+
+  it("collegamento della scheda dall'ultima lettura; un articolo sta su una sola tramoggia della postazione", () => {
+    const s = initialStationState();
+    expect(connectionOf(s.stations[0]!).online).toBe(true);
+    expect(connectionOf({ ...s.stations[0]!, lastSeenSecondsAgo: 31 }).online).toBe(false);
+    expect(connectionOf(s.stations[2]!).label).toBe("Mai collegata");
     expect(setHopperArticle(s, "s1", "T2", "0250").error).toContain("già associato");
-    s = ok(setHopperArticle(s, "s1", "T2", "0104"));
-    expect(buildStationResponse(s, "s1").righe.map((r) => r.tramoggia?.codice_scheda ?? null)).toEqual(["T1", null, null, "T2"]);
-    const [one, two] = s.stations;
-    expect(connectionOf(one!)).toEqual({ online: true, label: "Ultima lettura 4 s fa" });
-    expect(connectionOf(two!)).toEqual({ online: false, label: "Mai collegata" });
-    expect(connectionOf({ ...one!, lastSeenSecondsAgo: 300 })).toEqual({ online: false, label: "Ultima lettura 5 min fa" });
+    expect(ok(setHopperArticle(s, "s1", "T2", "0104")).stations[0]!.hoppers[1]!.articleCode).toBe("0104");
   });
 });
