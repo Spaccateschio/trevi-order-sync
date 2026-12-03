@@ -67,7 +67,7 @@ function ArticlePicker({ id, articles, loading, value, onChange }: { id: string;
       <PopoverTrigger asChild>
         <Button id={id} type="button" variant="outline" role="combobox" aria-expanded={open} className="w-full justify-between font-normal">
           <span className="min-w-0 truncate">
-            {selected ? `${selected.code ?? "—"} · ${selected.description ?? ""} · ${selected.danea_um ?? "U.M. non indicata"}` : "Cerca per codice o descrizione"}
+            {selected ? `${selected.code ?? "—"} · ${selected.description ?? ""}${selected.publish_status !== "pubblicato" ? " · non pubblicato" : ""}` : "Cerca per codice o descrizione"}
           </span>
           <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
         </Button>
@@ -90,7 +90,7 @@ function ArticlePicker({ id, articles, loading, value, onChange }: { id: string;
             <li key={a.id} role="option" aria-selected={a.id === value}>
               <button
                 type="button"
-                className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:outline-hidden"
+                className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:outline-hidden"
                 onClick={() => { onChange(a.id); setOpen(false); setQuery(""); }}
               >
                 <span className="font-mono text-xs text-muted-foreground">{a.code ?? "—"}</span>
@@ -98,7 +98,6 @@ function ArticlePicker({ id, articles, loading, value, onChange }: { id: string;
                   <span className="block truncate">{a.description ?? "Senza descrizione"}</span>
                   {a.publish_status !== "pubblicato" ? <span className="text-xs text-muted-foreground">non pubblicato</span> : null}
                 </span>
-                <span className="text-xs text-muted-foreground">{a.danea_um ?? ""}</span>
                 <Check className={a.id === value ? "size-4" : "size-4 opacity-0"} />
               </button>
             </li>
