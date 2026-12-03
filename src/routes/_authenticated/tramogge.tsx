@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/app-shell";
 import { HoppersPanel } from "@/components/hoppers/hoppers-panel";
@@ -26,7 +26,13 @@ function TramoggePage() {
   return (
     <AppShell title="Tramogge">
       {allowed && companyId ? (
-        <HoppersPanel companyId={companyId} />
+        <div className="space-y-4">
+          <p className="rounded-xl border border-dashed border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+            In preparazione: postazioni, pulsante «Invia alle tramogge» e coda.{" "}
+            <Link to="/tramogge-postazioni" className="font-medium text-foreground underline underline-offset-4">Apri l'anteprima con dati finti</Link>
+          </p>
+          <HoppersPanel companyId={companyId} />
+        </div>
       ) : (
         <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
           Pagina riservata all'amministratore di un'azienda con il profilo «Vendo» attivo.

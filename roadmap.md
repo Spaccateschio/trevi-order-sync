@@ -1,5 +1,10 @@
 # Roadmap
 
+## 03/12 — Postazioni e coda delle tramogge
+- [x] Mockup con dati finti in /tramogge-postazioni (link dalla pagina Tramogge): postazioni, pulsante «Invia alle tramogge», coda, display e nuova risposta della porta; 10 test sulle regole. Nessuna tabella, funzione o porta reale toccata; non pubblicato.
+- [ ] Versione reale (tabelle postazioni/coda, pulsante in Preparazione, nuova risposta): solo dopo l'ok di Andrea sul mockup.
+- [ ] Controllo a schermo dell'anteprima: serve un accesso da amministratore di un'azienda che vende, non disponibile in questa sessione.
+
 ## 02/12 — Note per prodotto (cliente e fornitore)
 - [x] Nota della card copiata sulla riga d'ordine alla creazione (tre funzioni), preferenza per articolo con «Ricorda per i prossimi ordini», «Nota per i clienti» del fornitore in scheda prodotto e visibile al cliente collegato; limite 120 caratteri; scarico Danea accorciato con «…» e segnalato.
 - [x] Prove annullate su 3 EMME: comportamento senza nota identico prima/dopo sulle tre funzioni; 21 controlli sulle nuove regole attesi; 9 + 24 test superati. Non pubblicato.
