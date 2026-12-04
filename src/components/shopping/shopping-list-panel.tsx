@@ -1,6 +1,7 @@
 import { catalogLimitForAllProducts, catalogLimitForMissingReveal, matchesShoppingFilters, shoppingFiltersForMissingReveal, shoppingSortKey, visibleWhenFilteringMissing, type FilterFlag, type ProductFilterFacts, type SortKey } from "./shopping-list-filters";
 import { hasEnteredQuantity, selectShoppingPrintRows, type ShoppingPrintRow } from "./shopping-list-print-data";
 import { ShoppingListPrintPreview } from "./shopping-list-print-preview";
+import { ShoppingToolbarButton } from "./toolbar-button";
 import { confirmationQuantity, quantityHasDraft, createConfirmationGuard } from "./shopping-quantity-state";
 import { finishMobileCard, toggleMobileCard, unlockSelectedProduct } from "./shopping-mobile-card-state";
 import { canClearShoppingQuantities, clearCatalogQuantityDrafts, canLeaveShoppingDrafts, resolveOrdinaryList, shoppingListAcceptsDrafts, shoppingReadyState } from "./shopping-list-ready-state";
@@ -21,6 +22,9 @@ import {
   Search,
   SlidersHorizontal,
   Eye,
+  FilePlus2,
+  FilePenLine,
+  FileX2,
   Star,
   Trash2,
   Truck,
@@ -1908,7 +1912,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
   const clearQuantitiesControl = canClearShoppingQuantities(list, ready.showProducts || previewMode) ? (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button type="button" size="sm" variant="outline" className="h-8 shrink-0 px-2 text-xs" disabled={cartSaving}>Svuota quantità</Button>
+        <ShoppingToolbarButton label="Svuota quantità" icon={Trash2} variant="outline" disabled={cartSaving} />
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -1953,20 +1957,14 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
         <div className="flex flex-wrap items-center justify-end gap-1.5 md:hidden">
           {clearQuantitiesControl}
           <div className="grid grid-cols-2 rounded-md border border-border p-0.5" role="group" aria-label="Visualizzazione prodotti">
-            <Button type="button" size="sm" className="h-8 px-2 text-xs" variant={viewMode === "card" ? "default" : "ghost"} aria-pressed={viewMode === "card"} onClick={() => changeViewMode("card")}>
-              <LayoutGrid aria-hidden="true" /> Card
-            </Button>
-            <Button type="button" size="sm" className="h-8 px-2 text-xs" variant={viewMode === "row" ? "default" : "ghost"} aria-pressed={viewMode === "row"} onClick={() => changeViewMode("row")}>
-              <Rows3 aria-hidden="true" /> Righe
-            </Button>
+            <ShoppingToolbarButton label="Card" icon={LayoutGrid} variant={viewMode === "card" ? "default" : "ghost"} aria-pressed={viewMode === "card"} onClick={() => changeViewMode("card")} />
+            <ShoppingToolbarButton label="Righe" icon={Rows3} variant={viewMode === "row" ? "default" : "ghost"} aria-pressed={viewMode === "row"} onClick={() => changeViewMode("row")} />
           </div>
           <Button type="button" size="icon" variant="outline" className="size-9" aria-label="Stampa risultati" onClick={() => setPrintOpen(true)}><Printer aria-hidden="true" /></Button>
         </div>
         <div className="-mx-1 flex gap-1.5 overflow-x-auto md:hidden px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">
           {editable ? (
-            <Button type="button" size="sm" variant="outline" className="h-7 text-xs" disabled={listMutation.isPending} onClick={() => { setGenMounted(list?.id ?? null); setGenOpen("bozze"); }}>
-              Bozze
-            </Button>
+            <ShoppingToolbarButton label="Bozze" icon={FilePenLine} variant="outline" disabled={listMutation.isPending} onClick={() => { setGenMounted(list?.id ?? null); setGenOpen("bozze"); }} />
           ) : null}
           {list && list.status === "confermata" ? (
             <Button type="button" size="sm" variant="outline" className="h-7 text-xs" disabled={listMutation.isPending} onClick={() => listMutation.mutate("close")}>
@@ -1984,21 +1982,16 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
             </>
           ) : null}
           {list ? (
-            <Button
+            <ShoppingToolbarButton label="Nuova lista" icon={FilePlus2}
               type="button"
               size="sm"
               variant="outline"
-              className="h-7 text-xs"
               disabled={listMutation.isPending || createListMutation.isPending}
               onClick={requestNewList}
-            >
-              <Plus aria-hidden="true" />Nuova lista
-            </Button>
+            />
           ) : null}
           {editable ? (
-            <Button type="button" size="sm" variant="destructive" className="h-7 text-xs" disabled={listMutation.isPending} onClick={() => listMutation.mutate("cancel")}>
-              Annulla lista
-            </Button>
+            <ShoppingToolbarButton label="Annulla lista" icon={FileX2} variant="destructive" disabled={listMutation.isPending} onClick={() => listMutation.mutate("cancel")} />
           ) : null}
         </div>
       </div>
@@ -2006,19 +1999,15 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
         <div className="flex flex-wrap gap-2">
           {editable ? (
             <>
-              <Button
+              <ShoppingToolbarButton label="Annulla lista" icon={FileX2}
                 type="button"
                 size="sm"
                 variant="destructive"
                 data-tour="spesa.annulla"
                 disabled={listMutation.isPending}
                 onClick={() => listMutation.mutate("cancel")}
-              >
-                Annulla lista
-              </Button>
-              <Button type="button" size="sm" variant="outline" data-tour="spesa.bozze" disabled={listMutation.isPending} onClick={() => { setGenMounted(list?.id ?? null); setGenOpen("bozze"); }}>
-                Bozze
-              </Button>
+              />
+              <ShoppingToolbarButton label="Bozze" icon={FilePenLine} variant="outline" data-tour="spesa.bozze" disabled={listMutation.isPending} onClick={() => { setGenMounted(list?.id ?? null); setGenOpen("bozze"); }} />
               <Button type="button" size="sm" disabled={listMutation.isPending} onClick={openGeneration}>
                 Invia ordini per fornitore
               </Button>
@@ -2050,7 +2039,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
             </>
           ) : null}
           {list ? (
-            <Button
+            <ShoppingToolbarButton label="Nuova lista" icon={FilePlus2}
               type="button"
               size="sm"
               variant="outline"
@@ -2058,10 +2047,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
               disabled={listMutation.isPending || createListMutation.isPending || !archivesQuery.data?.length}
               title="Lista straordinaria, non collegata all'inventario"
               onClick={requestNewList}
-            >
-              <Plus aria-hidden="true" />
-              Nuova lista
-            </Button>
+            />
           ) : null}
         </div>
       </div>
@@ -2164,12 +2150,8 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
         {(listOrdersQuery.data ?? []).some((order) => order.sent_at) ? <span className="mr-auto flex-1 text-center text-sm font-bold uppercase text-destructive" role="status">Ordine inviato</span> : null}
         <span className="text-xs text-muted-foreground">Vista prodotti</span>
           <div className="grid grid-cols-2 rounded-md border border-border p-0.5" role="group" aria-label="Visualizzazione prodotti">
-            <Button type="button" size="sm" className="h-8 text-xs" variant={viewMode === "card" ? "default" : "ghost"} aria-pressed={viewMode === "card"} onClick={() => changeViewMode("card")}>
-              <LayoutGrid aria-hidden="true" /> Card
-            </Button>
-            <Button type="button" size="sm" className="h-8 text-xs" variant={viewMode === "row" ? "default" : "ghost"} aria-pressed={viewMode === "row"} onClick={() => changeViewMode("row")}>
-              <Rows3 aria-hidden="true" /> Righe
-            </Button>
+            <ShoppingToolbarButton label="Card" icon={LayoutGrid} variant={viewMode === "card" ? "default" : "ghost"} aria-pressed={viewMode === "card"} onClick={() => changeViewMode("card")} />
+            <ShoppingToolbarButton label="Righe" icon={Rows3} variant={viewMode === "row" ? "default" : "ghost"} aria-pressed={viewMode === "row"} onClick={() => changeViewMode("row")} />
           </div>
           {clearQuantitiesControl}
         </div>
