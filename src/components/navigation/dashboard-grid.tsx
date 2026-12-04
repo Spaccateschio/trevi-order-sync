@@ -12,6 +12,15 @@ const HOME_SHORTCUTS: ModuleKey[] = [
   "acquisti.lista-spesa",
   "vendite.consegne",
   "impostazioni.tramogge",
+  // Se un profilo non ha tutte le attività principali, si propongono solo altre aree già autorizzate.
+  "acquisti.ordini",
+  "vendite.ordini-clienti",
+  "acquisti.inventario",
+  "vendite.clienti",
+  "acquisti.fornitori",
+  "vendite.prodotti",
+  "acquisti.prodotti",
+  "acquisti.catalogo",
 ];
 
 const SHORTCUT_TONES = [
@@ -52,7 +61,7 @@ export function DashboardGrid({ dashboard }: { dashboard: "main" | NavGroupKey }
     const shortcuts = HOME_SHORTCUTS.flatMap((key) => {
       const item = authorized.find((candidate) => candidate.key === key);
       return item?.to ? [item] : [];
-    });
+    }).slice(0, 4);
     const firstName = identity?.profile?.firstName?.trim();
 
     return (
@@ -65,7 +74,7 @@ export function DashboardGrid({ dashboard }: { dashboard: "main" | NavGroupKey }
               <p className="truncate text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                 {company?.companyName ?? "Il tuo spazio di lavoro"}
               </p>
-              <h2 id="home-welcome" className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+              <h2 id="home-welcome" className="mt-2 text-2xl font-semibold capitalize tracking-tight sm:text-3xl">
                 Bentornato{firstName ? `, ${firstName}` : ""}
               </h2>
               <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">
