@@ -433,6 +433,8 @@ export function InventoryCountPanel({
   const [productDialogRow, setProductDialogRow] = useState<InventoryCountRow | null>(null);
   const productReturnScroll = useRef(0);
   const fieldPreferences = useInventoryFieldPreferences("inventario-conteggio");
+  // Le Righe ricordano scelte proprie, distinte da quelle delle Card.
+  const rowFieldPreferences = useInventoryFieldPreferences("inventario-conteggio-righe", "rows");
 
 
   const sessionQuery = useQuery({
@@ -2367,6 +2369,7 @@ export function InventoryCountPanel({
             supplierInfo={supplierInfo}
             priceSeries={priceSeries}
             fieldPreferences={fieldPreferences}
+            rowFieldPreferences={rowFieldPreferences}
             locationOptions={activeLocations.map((location) => ({ id: location.id, name: location.name }))}
             onRecount={(row) => recountMutation.mutate(row)}
             onNonCompliance={(row) => {
@@ -3083,6 +3086,7 @@ function PhysicalCount({
   supplierInfo,
   priceSeries,
   fieldPreferences,
+  rowFieldPreferences,
   locationOptions,
   onRecount,
   onNonCompliance,
@@ -3156,6 +3160,7 @@ function PhysicalCount({
   supplierInfo: Map<string, SupplierInfo>;
   priceSeries: Map<string, PriceSeriesRow>;
   fieldPreferences: FieldPreferences;
+  rowFieldPreferences: FieldPreferences;
   locationOptions: { id: string; name: string }[];
   onRecount: (row: InventoryCountRow) => void;
   onNonCompliance: (row: InventoryCountRow) => void;
@@ -3177,6 +3182,7 @@ function PhysicalCount({
 }) {
   const [layout, setLayout] = useState<"cards" | "rows">("cards");
   const [layoutKey, setLayoutKey] = useState<string | null>(null);
+  const shownPreferences = layout === "rows" ? rowFieldPreferences : fieldPreferences;
   useEffect(() => {
     let active = true;
     void supabase.auth.getUser().then(({ data }) => {
@@ -3385,20 +3391,20 @@ function PhysicalCount({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-56">
-                <DropdownMenuLabel className="text-xs">Informazioni da mostrare</DropdownMenuLabel>
-                {fieldPreferences.fields.map((field) => (
+                <DropdownMenuLabel className="text-xs">Cosa vedere nelle {layout === "rows" ? "righe" : "card"}</DropdownMenuLabel>
+                {shownPreferences.fields.map((field) => (
                   <DropdownMenuCheckboxItem
                     key={field.id}
-                    checked={fieldPreferences.isVisible(field.id)}
+                    checked={shownPreferences.isVisible(field.id)}
                     onCheckedChange={(checked) =>
-                      fieldPreferences.setVisibility((current) => ({ ...current, [field.id]: checked }))
+                      shownPreferences.setVisibility((current) => ({ ...current, [field.id]: checked }))
                     }
                   >
                     {field.label}
                   </DropdownMenuCheckboxItem>
                 ))}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={fieldPreferences.reset}>Ripristina predefinite</DropdownMenuItem>
+                <DropdownMenuItem onClick={shownPreferences.reset}>Ripristina predefinite</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             {printAction}
@@ -3559,7 +3565,7 @@ function PhysicalCount({
                   description: row.description,
                   code: row.code,
                   node: (
-                    <SupplierTintFrame tones={rowTones(row)} className="flex h-full flex-col">
+                    <SupplierTintFrame tones={rowTones(row)} className="flex h-full flex-col" showNames={layout !== "rows" || shownPreferences.isVisible("fornitore")}>
                     <ProductCard
                       layout={layout}
                       deferred
@@ -3571,7 +3577,7 @@ function PhysicalCount({
                       actionsEnabled={sessionActive}
                       supplier={supplierInfo.get(row.product_id) ?? null}
                       priceSeries={priceSeries.get(row.product_id) ?? null}
-                      isVisible={fieldPreferences.isVisible}
+                      isVisible={shownPreferences.isVisible}
                       onChange={(value) => onDraftChange(rowKey(row), value)}
                       onConfirm={() => onConfirm(row)}
                       onToggleFavorite={() => onToggleFavorite(row)}
@@ -3825,6 +3831,18 @@ const ProductCard = memo(function ProductCard({
 
   const tomMarked = tomMarks.keys.has(rowKey(row)) && !locked;
   const tomCurrent = tomMarks.current === rowKey(row);
+  // Righe: sotto il nome solo ciò che l'utente ha acceso dal menu; il fornitore è già nella fascia in alto.
+  const rowSubline = [isVisible("codice") ? row.code : null, isVisible("zona") && row.location_name ? row.location_name : null].filter(Boolean).join(" · ");
+  const unitControl = (triggerClass: string) => editable && allowedUnits.length ? (
+    <Select value={chosenUnitId ?? ""} onValueChange={(id) => unitChoice.choose(rowKey(row), id)}>
+      <SelectTrigger aria-label="Unità di misura inventario" className={triggerClass}><SelectValue placeholder="U.M." /></SelectTrigger>
+      <SelectContent>{allowedUnits.map((option) => <SelectItem key={option.id} value={option.id}>{option.code}</SelectItem>)}</SelectContent>
+    </Select>
+  ) : unit ? (
+    <span className={cn("font-semibold leading-none text-muted-foreground/90", rowLayout ? "shrink-0 text-xs" : "text-[10px]")} aria-label="Unità di misura inventario">
+      {unit}
+    </span>
+  ) : null;
   return (
     <article
       data-tom-card={rowKey(row)}
@@ -3847,10 +3865,8 @@ const ProductCard = memo(function ProductCard({
       {/* Nome a tutta larghezza, comandi a destra; immagine e scritte sotto, così il nome non compete con l'immagine. */}
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-1 gap-y-1">
         <div className="col-start-1 row-start-1 min-w-0">
-          <p title={name} className="truncate font-display text-[13px] font-bold uppercase leading-tight @[340px]:text-sm">{name}</p>
-          {rowLayout ? <p className="truncate text-[10px] leading-tight text-muted-foreground" title={`Cod. ${row.code} · ${cardTitle(row)}${isVisible("zona") && row.location_name ? ` · Zona conteggio: ${row.location_name}` : ""}`}>
-            {row.code} · {cardTitle(row)}{isVisible("zona") && row.location_name ? ` · ${row.location_name}` : ""}
-          </p> : null}
+          <p title={name} className={cn("font-display text-[13px] font-bold uppercase leading-tight @[340px]:text-sm", rowLayout ? "line-clamp-2 break-words" : "truncate")}>{name}</p>
+          {rowLayout && rowSubline ? <p className="truncate text-[10px] leading-tight text-muted-foreground" title={rowSubline}>{rowSubline}</p> : null}
           {showCard && !rowLayout ? (
             <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1">
               <span className="truncate text-[11px] font-semibold leading-tight text-foreground">{cardTitle(row)}</span>
@@ -3871,9 +3887,7 @@ const ProductCard = memo(function ProductCard({
           )}
           <div className="min-w-0 flex-1">
           <p className="text-[11px] leading-tight text-muted-foreground">
-            Cod. {row.code}
-            {unit ? ` · ${unit}` : ""}
-            {isVisible("zona") ? ` · Zona conteggio: ${row.location_name}` : ""}
+            {[isVisible("codice") ? `Cod. ${row.code}` : null, unit || null, isVisible("zona") ? `Zona conteggio: ${row.location_name}` : null].filter(Boolean).join(" · ")}
           </p>
           <HabitualZoneControl productId={row.product_id} disabled={!editable} />
           {isVisible("categoria") && row.category ? (
@@ -3911,12 +3925,12 @@ const ProductCard = memo(function ProductCard({
           </div>
         </div>
         <div className="col-start-2 row-start-1 flex shrink-0 items-center justify-end gap-0.5">
-          <PriceTrendIcon
+          {rowLayout && !isVisible("prezzo_acquisto") ? null : <PriceTrendIcon
             series={priceSeries}
             label={`Andamento prezzo di ${name}`}
             companyId={companyId}
             productId={row.product_id}
-          />
+          />}
           {isAdmin ? (
             <Button
               type="button"
@@ -4033,7 +4047,7 @@ const ProductCard = memo(function ProductCard({
       </div>
 
       {/* Card stretta (< 340 px): «Conferma» va a capo a tutta larghezza invece di comprimersi o perdere il testo. */}
-      <div className={rowLayout ? "grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2" : "mt-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-1.5 @[340px]:grid-cols-[auto_minmax(110px,1fr)_auto_auto]"}>
+      <div className={rowLayout ? "flex min-w-0 items-center gap-2" : "mt-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-1.5 @[340px]:grid-cols-[auto_minmax(110px,1fr)_auto_auto]"}>
         <div className={rowLayout ? "hidden" : undefined}>
           <p className="text-[9px] leading-none text-muted-foreground">Calcolata</p>
           <p className="mt-1 text-sm font-bold leading-none">
@@ -4041,19 +4055,13 @@ const ProductCard = memo(function ProductCard({
             {calculated === null || (history && !history.hasCount) ? "—" : formatQuantity(calculated, row.stock_unit_code ?? "")}
           </p>
         </div>
-        <div className="min-w-0">
-          <div className="flex items-center justify-between gap-1">
+        {rowLayout && isVisible("prezzo_acquisto") && supplier?.cost != null ? (
+          <p className="shrink-0 whitespace-nowrap text-xs font-semibold" aria-label={`Prezzo ${name}`}>€ {Number(supplier.cost).toFixed(2).replace(".", ",")}</p>
+        ) : null}
+        <div className={rowLayout ? "min-w-0 flex-1" : "min-w-0"}>
+          <div className={rowLayout ? "hidden" : "flex items-center justify-between gap-1"}>
             <p className="text-[9px] font-medium leading-none text-muted-foreground">Quantità fisica</p>
-            {editable && allowedUnits.length ? (
-              <Select value={chosenUnitId ?? ""} onValueChange={(id) => unitChoice.choose(rowKey(row), id)}>
-                <SelectTrigger aria-label="Unità di misura inventario" className="h-6 w-24 px-1 text-[10px]"><SelectValue placeholder="U.M." /></SelectTrigger>
-                <SelectContent>{allowedUnits.map((option) => <SelectItem key={option.id} value={option.id}>{option.code}</SelectItem>)}</SelectContent>
-              </Select>
-            ) : unit ? (
-              <span className="text-[10px] font-semibold leading-none text-muted-foreground/90" aria-label="Unità di misura inventario">
-                {unit}
-              </span>
-            ) : null}
+            {rowLayout ? null : unitControl("h-6 w-24 px-1 text-[10px]")}
           </div>
           <div className={rowLayout ? "mt-0.5 flex items-center gap-1" : "mt-1 flex items-center gap-1"}>
             <Input
@@ -4086,6 +4094,7 @@ const ProductCard = memo(function ProductCard({
               }}
               aria-label={`Quantità fisica ${name}`}
             />
+            {rowLayout ? unitControl("h-8 w-20 shrink-0 px-1.5 text-xs font-semibold") : null}
             {correctionTarget || (!cycleLocked && row.counted !== null) ? (
               <Button
                 type="button"
@@ -4116,7 +4125,7 @@ const ProductCard = memo(function ProductCard({
             </div>
           ) : null}
         </div>
-        <div className="text-right">
+        <div className={isVisible("differenza") ? "text-right" : "hidden"}>
           <p className="text-[9px] leading-none text-muted-foreground">Differenza</p>
           <p
             className={cn(

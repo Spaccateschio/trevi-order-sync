@@ -3,13 +3,15 @@ import { Check, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** Shared purchase controls only: no inventory writes or unit conversions. */
-export function ShoppingQuantityEditor({ input, quick, details, editable, locked = false, busy = false, ready, name, onConfirm, hideConfirm = false }: {
+export function ShoppingQuantityEditor({ input, quick, details, editable, locked = false, busy = false, ready, name, onConfirm, hideConfirm = false, compact = false }: {
   input: ReactNode; quick?: ReactNode; details?: ReactNode;
   editable: boolean; locked?: boolean; busy?: boolean; ready: boolean;
   name: string; onConfirm: () => void; hideConfirm?: boolean;
+  /** Righe: niente intestazione, solo campo e U.M. */
+  compact?: boolean;
 }) {
   return <div className="min-w-0 space-y-1.5 max-md:space-y-1">
-    <p className="text-[10px] font-semibold uppercase text-muted-foreground">Quantità da acquistare</p>
+    {compact ? null : <p className="text-[10px] font-semibold uppercase text-muted-foreground">Quantità da acquistare</p>}
     {input}
     {details}
     {editable && !hideConfirm ? <Button type="button" size="sm" variant={locked ? "secondary" : "default"}

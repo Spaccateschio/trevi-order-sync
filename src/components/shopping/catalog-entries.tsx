@@ -29,6 +29,7 @@ import { getCatalogImageUrls } from "@/lib/catalog.functions";
 import { catalogSupplierLabel } from "@/lib/card-labels";
 import { parseQuantity, qty as formatQuantity } from "@/lib/inventory";
 import { ALL_VISIBLE, type DisplayPrefs } from "./card-display";
+import { shortPrice } from "./row-price";
 import type { StockInfo } from "./shopping-list-card";
 import {
   adoptCatalogProduct,
@@ -598,8 +599,8 @@ export function CatalogProductCard({
       {onRestoreNonPurchase ? <Button size="sm" variant="outline" onClick={onRestoreNonPurchase}>Ripristina</Button> : null}
     </div>
   ) : null;
-  const controls = nonPurchase ? nonPurchaseBlock : canAdd ? (
-    <ShoppingQuantityEditor editable hideConfirm={deferred} ready={ready || quantity === 0} busy={adding || confirming} name={name} onConfirm={() => void confirm()} input={<div className="flex min-w-0 items-center gap-1">
+  const controls = (compact = false) => nonPurchase ? nonPurchaseBlock : canAdd ? (
+    <ShoppingQuantityEditor compact={compact} editable hideConfirm={deferred} ready={ready || quantity === 0} busy={adding || confirming} name={name} onConfirm={() => void confirm()} input={<div className="flex min-w-0 items-center gap-1">
       <Input className="h-9 min-w-0 flex-1 text-right text-base font-bold" inputMode="decimal" placeholder="Q.tà" value={qty} aria-label={`Quantità ${entry.code}`} onChange={(e) => setQty(e.target.value)} disabled={confirming} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); if (!deferred) void confirm(); } }} />
       <Select value={unit} onValueChange={setUnit}>
         <SelectTrigger className="h-8 w-24 text-xs" aria-label={`U.M. acquisto ${entry.code}`}>
@@ -615,14 +616,15 @@ export function CatalogProductCard({
       {unit === MANUAL ? (
         <Input className="h-8 w-20 text-xs uppercase" placeholder="U.M." value={manual} aria-label={`Altra U.M. ${entry.code}`} onChange={(e) => setManual(e.target.value)} />
       ) : null}
-    </div>} quick={<div className="grid grid-cols-4 gap-1">{[1, 3, 5, 10].map((step) =>
+    </div>} quick={!show.quick ? null : <div className="grid grid-cols-4 gap-1">{[1, 3, 5, 10].map((step) =>
       <Button key={step} type="button" variant="outline" size="sm" className="h-8 min-w-0 px-0 text-xs font-bold"
         disabled={confirming || adding} aria-label={`Aggiungi ${step} ${unitCode ?? ""} alla quantità da acquistare di ${name}`}
         onClick={() => setQty(String(Math.round(((parseQuantity(qty) ?? 0) + step) * 1000) / 1000))}>
         +{step}{unitCode ? ` ${unitCode.toLowerCase()}` : ""}
       </Button>)}</div>} />
   ) : null;
-  const meta = [entry.code, entry.category, entry.subcategory, entry.baseUm].filter(Boolean).join(" · ");
+  const meta = [show.code ? entry.code : null, ...(show.category ? [entry.category, entry.subcategory, entry.baseUm] : [])].filter(Boolean).join(" · ");
+  const metaLine = meta ? <p className="truncate text-muted-foreground">{meta}</p> : null;
   const priceQuery = useQuery({
     queryKey: ["shopping-catalog-card-price", entry.key],
     enabled: show.price,
@@ -655,6 +657,8 @@ export function CatalogProductCard({
   const priceText = priceQuery.data
     ? `Prezzo ${new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(priceQuery.data.net)}${priceQuery.data.unit ? ` / ${priceQuery.data.unit}` : ""} ${priceQuery.data.gross ? "lordo" : "netto"} (indicativo)`
     : priceQuery.isLoading ? "Prezzo…" : "Prezzo su richiesta";
+  const rowPriceText = priceQuery.data ? shortPrice(priceQuery.data.net, priceQuery.data.unit) : priceQuery.isLoading ? "…" : null;
+  const totalLine = show.lastCount ? <p>Totale inventario {stock?.stock != null ? `${formatQuantity(stock.stock)} ${stock.stockUnit ?? ""}` : stock?.total != null ? `${formatQuantity(stock.total)} ${stock.totalUnit ?? ""}` : stock?.totalReason === "um_diverse" ? "U.M. diverse" : "—"}</p> : null;
   const inventorySummary = <div className="space-y-0.5 text-xs font-normal text-muted-foreground">
     {show.lastCount ? <p>Totale inventario {stock?.stock != null ? `${formatQuantity(stock.stock)} ${stock.stockUnit ?? ""}` : stock?.total != null ? `${formatQuantity(stock.total)} ${stock.totalUnit ?? ""}` : stock?.totalReason === "um_diverse" ? "U.M. diverse" : "—"}</p> : null}
     {(false as boolean) && show.stock ? <p>Giacenza {stock?.stock != null ? `${formatQuantity(stock.stock)} ${stock.stockUnit ?? ""}` : "—"}</p> : null}
@@ -714,39 +718,50 @@ export function CatalogProductCard({
   if (isMobile && layout === "card" && onToggleMobile) {
     return <ShoppingMobileCard id={entry.key} name={name} open={mobileOpen} onToggle={onToggleMobile}
       locked={false} recheck={false} busy={adding || confirming}
-      header={<div className="flex min-w-0 items-start gap-2">{image}<div className="min-w-0 flex-1"><p className="break-words font-display text-base font-bold uppercase leading-tight">{name}</p>{nonPurchase || saving ? <Badge variant="outline" className="mt-0.5 text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}</div>{star}{menu()}</div>}
+      header={<div className="flex min-w-0 items-start gap-2">{show.photo ? image : null}<div className="min-w-0 flex-1"><p className="break-words font-display text-base font-bold uppercase leading-tight">{name}</p>{nonPurchase || saving ? <Badge variant="outline" className="mt-0.5 text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}</div>{star}{menu()}</div>}
       summary={<span className="block">{inventorySummary}<span className="text-base font-bold">{nonPurchase ? "Non acquistare" : `Da acquistare ${quantity !== null ? `${quantity} ${unitCode ?? ""}` : saving ? `${saving.quantity} ${saving.unitCode ?? ""}` : "—"}`}</span></span>}
       supplier={null} suggested={null} warnings={null}>
-      <p className="text-xs text-muted-foreground">{meta}</p><SupplierNoteLine notes={entry.supplierNotes} />{controls}{!suppliersOpen ? addSupplier : null}
+      {meta ? <p className="text-xs text-muted-foreground">{meta}</p> : null}<SupplierNoteLine notes={entry.supplierNotes} />{controls()}{!suppliersOpen ? addSupplier : null}
     </ShoppingMobileCard>;
   }
 
   if (layout === "row") {
+    // Stessa riga lineare dei prodotti in Lista: nome + stella + ⋮, poi prezzo, quantità e U.M.
     return (
-      <article className="flex min-w-0 flex-wrap items-center gap-2 rounded-md border-2 border-border bg-card px-2 py-1.5">
-        {image}
-        <div className="min-w-0 flex-1 text-xs">
-          <p className="break-words text-sm font-semibold">{name}</p>
-          <p className="truncate text-muted-foreground">{meta}</p>
-          {!deferred ? <p className="truncate text-muted-foreground">{supplier}{entry.isB2b ? " · catalogo B2B" : ""}</p> : null}
-          {inventorySummary}
-          <SupplierNoteLine notes={entry.supplierNotes} />
+      <article data-row-layout className="@container min-w-0 rounded-md border-2 border-border bg-card px-2 py-1">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 @min-[600px]:grid-cols-[minmax(0,1fr)_minmax(84px,auto)_minmax(200px,260px)_auto]">
+          <div className="flex min-w-0 items-center gap-2">
+            {show.photo ? image : null}
+            <div className="min-w-0 flex-1 text-xs">
+              <p className="line-clamp-2 break-words font-display text-sm font-bold uppercase leading-tight" title={name}>{name}</p>
+              {metaLine}
+              {totalLine ? <div className="text-[11px] text-muted-foreground">{totalLine}</div> : null}
+              <SupplierNoteLine notes={entry.supplierNotes} />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-0.5 @min-[600px]:order-4">
+            {nonPurchase || saving ? <Badge variant="outline" className="text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}
+            {star}
+            {menu()}
+          </div>
+          <div className="col-span-2 flex min-w-0 items-center gap-2 @min-[600px]:contents">
+            <p className={cn("shrink-0 whitespace-nowrap text-xs font-semibold @min-[600px]:order-2 @min-[600px]:text-right", !show.price && "hidden @min-[600px]:block")} aria-label={show.price ? `Prezzo ${name}` : undefined}>
+              {show.price ? (rowPriceText ?? <span className="font-normal text-muted-foreground">Su richiesta</span>) : null}
+            </p>
+            <div className="min-w-0 flex-1 @min-[600px]:order-3">{controls(true)}</div>
+          </div>
+          {addSupplier && !suppliersOpen ? <div className="col-span-full @min-[600px]:order-5">{addSupplier}</div> : null}
         </div>
-        {nonPurchase || saving ? <Badge variant="outline" className="text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}
-        {star}
-        {menu()}
-        {controls}
-        {addSupplier && !suppliersOpen ? <div className="w-full">{addSupplier}</div> : null}
       </article>
     );
   }
   return (
     <article className="flex min-w-0 flex-col gap-1.5 rounded-md border-2 border-border bg-card p-2">
       <div className="flex items-start gap-2">
-        {image}
+        {show.photo ? image : null}
         <div className="min-w-0 flex-1 text-xs">
           <p className="line-clamp-2 font-display text-sm font-bold uppercase leading-tight">{name}</p>
-          <p className="truncate text-muted-foreground">{meta}</p>
+          {metaLine}
         </div>
         {star}
         {menu()}
@@ -754,7 +769,7 @@ export function CatalogProductCard({
       {nonPurchase ? <Badge variant="outline" className="w-fit text-[10px]">Non acquistare</Badge> : null}
       {inventorySummary}
       <SupplierNoteLine notes={entry.supplierNotes} />
-      {controls}
+      {controls()}
 
     </article>
   );

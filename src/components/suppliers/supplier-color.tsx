@@ -64,7 +64,7 @@ export function SupplierDot({ color, className }: { color: SupplierColorCode; cl
 }
 
 /** Cornice della card: tinta del principale, fasce a sinistra (una per fornitore) e nome scritto. Stati e badge restano nella card. */
-export function SupplierTintFrame({ tones, children, className }: { tones: ProductSupplierTone[]; children: ReactNode; className?: string }) {
+export function SupplierTintFrame({ tones, children, className, showNames = true }: { tones: ProductSupplierTone[]; children: ReactNode; className?: string; showNames?: boolean }) {
   if (!tones.length) return <div className={cn("min-w-0", className)}>{children}</div>;
   const main = tones[0]!;
   return (
@@ -72,10 +72,10 @@ export function SupplierTintFrame({ tones, children, className }: { tones: Produ
       <div aria-hidden="true" className="absolute inset-y-0 left-0 flex w-1.5 overflow-hidden rounded-l-md">
         {tones.slice(0, 4).map((t) => <span key={t.recordId} className="flex-1" style={{ backgroundColor: supplierColorVar(t.color) }} />)}
       </div>
-      <p className="mb-0.5 truncate px-0.5 text-[10px] font-semibold text-foreground/80">
+      {showNames ? <p className="mb-0.5 truncate px-0.5 text-[10px] font-semibold text-foreground/80">
         <span className="sr-only">Fornitore: </span>
         {tones.map((t) => t.name).join(" · ")}
-      </p>
+      </p> : null}
       {children}
     </div>
   );

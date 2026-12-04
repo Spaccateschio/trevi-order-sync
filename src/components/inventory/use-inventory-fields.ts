@@ -12,6 +12,8 @@ import type { Json } from "@/integrations/supabase/types";
 
 export type InventoryFieldId =
   | "preferito"
+  | "codice"
+  | "differenza"
   | "zona"
   | "categoria"
   | "sottocategoria"
@@ -26,6 +28,7 @@ export type InventoryFieldId =
 
 export const INVENTORY_FIELDS: { id: InventoryFieldId; label: string; defaultVisible: boolean }[] = [
   { id: "preferito", label: "Preferito", defaultVisible: true },
+  { id: "codice", label: "Codice prodotto", defaultVisible: true },
   { id: "zona", label: "Zona", defaultVisible: true },
   { id: "categoria", label: "Categoria", defaultVisible: false },
   { id: "sottocategoria", label: "Sottocategoria", defaultVisible: false },
@@ -33,6 +36,7 @@ export const INVENTORY_FIELDS: { id: InventoryFieldId; label: string; defaultVis
   { id: "prezzo_acquisto", label: "Prezzo acquisto", defaultVisible: false },
   { id: "scorta_minima", label: "Scorta minima", defaultVisible: false },
   { id: "fabbisogno", label: "Fabbisogno", defaultVisible: false },
+  { id: "differenza", label: "Differenza", defaultVisible: true },
   { id: "nota", label: "Nota", defaultVisible: true },
   { id: "ultimo_conteggio", label: "Ultimo conteggio", defaultVisible: false },
   { id: "non_conforme", label: "Non conforme", defaultVisible: true },
@@ -45,15 +49,24 @@ const DEFAULTS: InventoryFieldVisibility = Object.fromEntries(
   INVENTORY_FIELDS.map((field) => [field.id, field.defaultVisible]),
 ) as InventoryFieldVisibility;
 
+/** Righe essenziali (Andrea 4/12): fornitore in alto, nome, stella, ⋮, prezzo, quantità e U.M.; il resto si accende dal menu. */
+const ROW_ON: readonly InventoryFieldId[] = ["preferito", "fornitore", "prezzo_acquisto"];
+export const INVENTORY_ROW_DEFAULTS: InventoryFieldVisibility = Object.fromEntries(
+  INVENTORY_FIELDS.map((field) => [field.id, ROW_ON.includes(field.id)]),
+) as InventoryFieldVisibility;
+
+export const inventoryFieldDefaults = (view: "cards" | "rows"): InventoryFieldVisibility => (view === "rows" ? INVENTORY_ROW_DEFAULTS : DEFAULTS);
+
 function deviceClassOf() {
   if (typeof window === "undefined") return "desktop";
   return window.innerWidth < 640 ? "smartphone" : "desktop";
 }
 
-export function useInventoryFieldPreferences(gridKey: string) {
+export function useInventoryFieldPreferences(gridKey: string, view: "cards" | "rows" = "cards") {
+  const defaults = inventoryFieldDefaults(view);
   const [deviceClass, setDeviceClass] = useState<string>("desktop");
   const [userId, setUserId] = useState<string | null>(null);
-  const [visibility, setVisibility] = useState<InventoryFieldVisibility>(DEFAULTS);
+  const [visibility, setVisibility] = useState<InventoryFieldVisibility>(defaults);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -92,9 +105,9 @@ export function useInventoryFieldPreferences(gridKey: string) {
   useEffect(() => {
     if (preferencesQuery.isLoading) return;
     const stored = preferencesQuery.data?.columns as { visibility?: InventoryFieldVisibility } | null;
-    setVisibility({ ...DEFAULTS, ...(stored?.visibility ?? {}) });
+    setVisibility({ ...defaults, ...(stored?.visibility ?? {}) });
     setReady(true);
-  }, [preferencesQuery.data, preferencesQuery.isLoading]);
+  }, [defaults, preferencesQuery.data, preferencesQuery.isLoading]);
 
   useEffect(() => {
     if (!ready || !userId) return;
@@ -114,7 +127,7 @@ export function useInventoryFieldPreferences(gridKey: string) {
       });
   }, [deviceClass, gridKey, ready, userId, visibility]);
 
-  const reset = useCallback(() => setVisibility(DEFAULTS), []);
+  const reset = useCallback(() => setVisibility(defaults), [defaults]);
   const isVisible = useCallback(
     (id: InventoryFieldId) => visibility[id] !== false,
     [visibility],

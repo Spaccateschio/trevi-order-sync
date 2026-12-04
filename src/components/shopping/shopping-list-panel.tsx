@@ -34,7 +34,7 @@ import { AddProductsDialog, Thumb } from "./add-products-dialog";
 import { CatalogProductCard, useCatalogActions, useCatalogEntries, useCatalogImages, type CatalogEntry } from "./catalog-entries";
 import { CYCLE_QUERY_KEY, EvaluationDecision, InventoryEvaluation, useEvaluationRows, useInventoryCountedRows, useSaveEvaluation, type CountedRow } from "./inventory-to-evaluate";
 import { statusFromQuantity, type EvaluationStatus } from "@/lib/inventory-evaluation";
-import { DISPLAY_FIELDS, MENU_DISPLAY_FIELDS, useCardDisplay } from "./card-display";
+import { menuDisplayFields, useCardDisplay } from "./card-display";
 import { ShoppingListCard, type StockInfo } from "./shopping-list-card";
 import { MemoCatalogProductCard, MemoShoppingListCard } from "./memo-cards";
 import { useStableCallbacks } from "@/lib/stable-props";
@@ -262,7 +262,6 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
   const [category, setCategory] = useState("all");
   const [supplierFilter, setSupplierFilter] = useState("all");
   const [flags, setFlags] = useState<Set<FilterFlag>>(new Set());
-  const display = useCardDisplay();
   const [sortBy, setSortBy] = useState<SortKey>("description");
   const [addOpen, setAddOpen] = useState(false);
   const [edits, setEdits] = useState<Record<string, string>>({});
@@ -286,6 +285,9 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
   const [cartBackSignal, setCartBackSignal] = useState(0);
   // Card / Righe: scelta solo visuale, ricordata sul dispositivo.
   const [viewMode, setViewMode] = useState<"card" | "row">("card");
+  const display = useCardDisplay(viewMode);
+  const displayFields = menuDisplayFields(viewMode);
+  const displayTarget = viewMode === "row" ? "righe" : "card";
   useEffect(() => {
     if (window.localStorage.getItem("shopping-list-view-mode") === "row") setViewMode("row");
   }, []);
@@ -1098,7 +1100,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
     ? `${summary.open} prodott${summary.open === 1 ? "o" : "i"} senza fornitore, quantità e U.M. d'acquisto`
     : undefined;
   const activeFilters = flags.size + (category !== "all" ? 1 : 0) + (supplierFilter !== "all" ? 1 : 0);
-  const hiddenFields = MENU_DISPLAY_FIELDS.filter(([field]) => !display.prefs[field]).length;
+  const hiddenFields = display.changed;
   const resetFilters = () => {
     setOnlyMissing(false);
     setFlags(new Set());
@@ -2314,13 +2316,14 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                   </div>
                 ))}
                 <div>
-                  <p className="px-1 text-[10px] font-semibold uppercase text-muted-foreground">Cosa vedere nelle card</p>
-                  {MENU_DISPLAY_FIELDS.map(([field, label]) => (
+                  <p className="px-1 text-[10px] font-semibold uppercase text-muted-foreground">Cosa vedere nelle {displayTarget}</p>
+                  {displayFields.map(([field, label]) => (
                     <label key={field} className="flex items-center gap-2 rounded px-1 py-1 text-xs hover:bg-muted">
                       <Checkbox checked={display.prefs[field]} onCheckedChange={(checked) => display.setField(field, checked === true)} />
                       {label}
                     </label>
                   ))}
+                  {display.changed ? <Button type="button" size="sm" variant="ghost" className="h-7 w-full text-xs" onClick={display.reset}>Ripristina predefinite</Button> : null}
                 </div>
                 {activeFilters || search ? (
                   <Button type="button" size="sm" variant="ghost" className="h-7 w-full text-xs" onClick={resetFilters}>Azzera filtri</Button>
@@ -2400,15 +2403,15 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
               <PopoverTrigger asChild>
                 <Button type="button" size="sm" variant={hiddenFields ? "default" : "outline"} className="h-8 px-2 text-xs">
                   <Eye aria-hidden="true" />
-                  Visualizza dati{hiddenFields ? ` (${hiddenFields} nascosti)` : ""}
+                  Visualizza dati{hiddenFields ? ` (${hiddenFields} modificati)` : ""}
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="end" className="w-64 p-2">
                 <p className="px-1 pb-1 text-[11px] text-muted-foreground">
-                  Cosa vedere dentro le card. Non nasconde prodotti e non modifica dati.
+                  Cosa vedere nelle {displayTarget}: la scelta resta salvata. Non nasconde prodotti e non modifica dati.
                 </p>
                 <div className="grid max-h-80 gap-0.5 overflow-y-auto">
-                  {MENU_DISPLAY_FIELDS.map(([field, label]) => (
+                  {displayFields.map(([field, label]) => (
                     <label key={field} className="flex items-center gap-2 rounded px-1 py-1 text-xs hover:bg-muted">
                       <Checkbox checked={display.prefs[field]} onCheckedChange={(checked) => display.setField(field, checked === true)} />
                       {label}
@@ -2417,7 +2420,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                 </div>
                 {hiddenFields ? (
                   <Button type="button" size="sm" variant="ghost" className="mt-1 h-7 w-full text-xs" onClick={display.reset}>
-                    Mostra tutto
+                    Ripristina predefinite
                   </Button>
                 ) : null}
               </PopoverContent>
@@ -2476,7 +2479,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                 const entry = item.value;
                 return (
                   <div key={`${list?.id ?? "next-purchase"}:${entry.key}`} id={`review-catalog-${entry.key}`} className="min-w-0">
-                  <SupplierTintFrame tones={itemTones(item)}>
+                  <SupplierTintFrame tones={itemTones(item)} showNames={display.prefs.suppliers}>
                   <MemoCatalogProductCard
                     key={`${list?.id ?? "next-purchase"}:${entry.key}`}
                     mobileOpen={mobileOpenId === entry.key}
@@ -2537,7 +2540,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                 );
               }
               const { kind, row, extra, stock } = item.value;
-              return <SupplierTintFrame key={row.item_id} tones={itemTones(item)}>{kind === "pending" ? (
+              return <SupplierTintFrame key={row.item_id} tones={itemTones(item)} showNames={display.prefs.suppliers}>{kind === "pending" ? (
                 <MemoShoppingListCard
                   key={row.item_id}
                   mobileOpen={mobileOpenId === row.item_id}

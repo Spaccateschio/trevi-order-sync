@@ -15,6 +15,7 @@ import { cleanNote, noteModifiedText, noteTooLong, PRODUCT_NOTE_HINT, PRODUCT_NO
 import { SupplierNoteLine } from "./supplier-note-line";
 
 import { ALL_VISIBLE, type DisplayPrefs } from "./card-display";
+import { useRowPrice } from "./row-price";
 import { CardSuppliers } from "./card-suppliers";
 import type { RowExtras } from "./use-shopping-list-extras";
 import { Button } from "@/components/ui/button";
@@ -347,6 +348,8 @@ export function ShoppingListCard({
       </span>
     );
 
+  // Prezzo nella riga: letto solo in vista Righe e solo se la voce è accesa.
+  const rowPrice = useRowPrice({ companyId, itemId: pending ? null : row.item_id, productId: row.product_id, assignedLinkIds: suppliers.map((s) => s.linkId), enabled: isRow && show.price });
   const assignmentLabel = rowLabel(factsFromRow(row, locked));
   const statusBadge = excluded ? <span className="text-xs font-semibold text-muted-foreground">Non acquistare</span> : !show.status && !show.assignStatus ? null : pending ? (
     show.status ? (
@@ -496,7 +499,7 @@ export function ShoppingListCard({
             <DialogDescription>{row.code}</DialogDescription>
           </DialogHeader>
           {supplierDialogOpen ? <CardSuppliers companyId={companyId} row={row} pending={pending} editable={editable}
-            assignments={suppliers} show={show} target={confirmedQuantityForSupplier(target, extra?.lockedAt ?? null)}
+            assignments={suppliers} show={ALL_VISIBLE} target={confirmedQuantityForSupplier(target, extra?.lockedAt ?? null)}
             decidedUnitId={otherUnit ? (extra?.decidedUnitId ?? null) : null} decidedCode={decidedCode}
             lockedAt={extra?.lockedAt ?? null} listConfirmed={listConfirmed} deselectedLinks={extra?.deselectedLinks ?? []} memory={memory} /> : null}
           <DialogFooter><Button type="button" variant="outline" onClick={() => setSupplierDialogOpen(false)}>Chiudi</Button></DialogFooter>
@@ -740,7 +743,7 @@ export function ShoppingListCard({
       pending={pending}
       editable={editable}
       assignments={suppliers}
-      show={show}
+      show={ALL_VISIBLE}
       target={confirmedQuantityForSupplier(target, extra?.lockedAt ?? null)}
       decidedUnitId={otherUnit ? (extra?.decidedUnitId ?? null) : null}
       decidedCode={decidedCode}
@@ -810,48 +813,41 @@ export function ShoppingListCard({
     const rowMeta = [
       show.category ? extra?.category ?? "—" : null,
       show.suggested ? `Suggerita ${suggested !== null && suggested !== undefined ? `${qty(suggested)} ${unit}` : "—"}` : null,
-      (false as boolean) && show.stock && stock?.stock !== null && stock?.stock !== undefined ? `Giacenza ${qty(stock.stock)} ${stock.stockUnit ?? unit}` : null,
       show.lastCount ? `Totale inventario ${inventoryTotalText}` : null,
     ].filter(Boolean);
+    const rowExtras = <>
+      {show.lockDate ? lockNote : null}
+      {show.splits ? memoryLine : null}
+      {noteLine}
+      {recheckNote}
+      {show.splits && !excluded ? totals : null}
+      {excluded ? null : orderState}
+    </>;
+    // Riga lineare: nome + stella + ⋮, poi prezzo, quantità e U.M.; su elenchi larghi tutto su una sola linea.
     return (
-      <article id={`item-${row.item_id}`} className={cn("@container min-w-0 rounded-md border-2 border-border bg-card px-2 py-1.5", locked && "border-primary/60 bg-primary/15", recheck && "border-warning bg-warning/10")}>
-        <div
-          className={cn(
-            "grid items-center gap-x-2 gap-y-1.5",
-            show.photo
-              ? "grid-cols-[36px_minmax(0,1fr)_auto] @min-[860px]:grid-cols-[36px_minmax(0,1.2fr)_minmax(250px,1fr)_minmax(0,1.2fr)_auto]"
-              : "grid-cols-[minmax(0,1fr)_auto] @min-[860px]:grid-cols-[minmax(0,1.2fr)_minmax(250px,1fr)_minmax(0,1.2fr)_auto]",
-          )}
-        >
-          {show.photo ? image("size-9") : null}
-          <div className="min-w-0">
-            <p className="break-words font-display text-sm font-bold uppercase leading-tight" title={name}>
-              {show.code ? <span className="text-muted-foreground">{row.code} · </span> : null}
-              {name}
+      <article id={`item-${row.item_id}`} data-row-layout className={cn("@container min-w-0 rounded-md border-2 border-border bg-card px-2 py-1", locked && "border-primary/60 bg-primary/15", recheck && "border-warning bg-warning/10")}>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 @min-[600px]:grid-cols-[minmax(0,1fr)_minmax(84px,auto)_minmax(200px,260px)_auto]">
+          <div className="flex min-w-0 items-center gap-2">
+            {show.photo ? image("size-8") : null}
+            <div className="min-w-0">
+              <p className="line-clamp-2 break-words font-display text-sm font-bold uppercase leading-tight" title={name}>
+                {show.code ? <span className="text-muted-foreground">{row.code} · </span> : null}
+                {name}
+              </p>
+              {statusBadge ? <div className="mt-0.5">{statusBadge}</div> : null}
+              {rowMeta.length ? <p className="truncate text-[11px] leading-tight text-muted-foreground">{rowMeta.join(" · ")}</p> : null}
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-0.5 @min-[600px]:order-4">{actions}</div>
+          <div className="col-span-2 flex min-w-0 items-center gap-2 @min-[600px]:contents">
+            <p className={cn("shrink-0 whitespace-nowrap text-xs font-semibold @min-[600px]:order-2 @min-[600px]:text-right", !show.price && "hidden @min-[600px]:block")} aria-label={show.price ? `Prezzo ${name}` : undefined}>
+              {show.price ? (rowPrice.data ?? (rowPrice.isLoading ? "…" : <span className="font-normal text-muted-foreground">Su richiesta</span>)) : null}
             </p>
-            <div className="mt-1 @min-[860px]:hidden">{statusBadge}</div>
-            {rowMeta.length ? <p className="truncate text-[11px] leading-tight text-muted-foreground">{rowMeta.join(" · ")}</p> : null}
+            <div className="min-w-0 flex-1 @min-[600px]:order-3">
+              {excluded ? excludedBlock : showQuantity ? <ShoppingQuantityEditor compact input={quantityBlock} details={<>{unitFixBlock}{equivalentNote}</>} editable={editable} locked={locked} busy={lockPending || saving} ready={confirmTarget !== null && confirmTarget >= 0} name={name} onConfirm={onToggleLock} hideConfirm={deferred} quick={show.quick ? quickButtons("h-7") : null} /> : null}
+            </div>
           </div>
-          <div className="flex items-center justify-end gap-0.5 @min-[860px]:order-2">
-            <div className="hidden @min-[860px]:block">{statusBadge}</div>
-            {actions}
-          </div>
-          <div className={cn("grid min-w-0 gap-1 @min-[860px]:col-span-1", show.photo ? "col-span-3" : "col-span-2")}>
-            {excluded ? excludedBlock : showQuantity ? <ShoppingQuantityEditor input={quantityBlock} details={<>{unitFixBlock}{equivalentNote}</>} editable={editable} locked={locked} busy={lockPending || saving} ready={confirmTarget !== null && confirmTarget >= 0} name={name} onConfirm={onToggleLock} hideConfirm={deferred} quick={show.quick ? quickButtons("h-8") : null} /> : null}
-          {show.lockDate ? lockNote : null}
-            {memoryLine}
-            {noteLine}
-          {recheckNote}
-          </div>
-          <div className={cn("min-w-0 space-y-0.5 @min-[860px]:order-1 @min-[860px]:col-span-1", show.photo ? "col-span-3" : "col-span-2")}>
-            {show.suppliers && !excluded ? (
-              <>
-                <div className="hidden">{supplierSectionOpen ? splitSummary : null}</div>
-                {show.splits ? totals : null}
-                {orderState}
-              </>
-            ) : null}
-          </div>
+          <div className="col-span-full min-w-0 space-y-0.5 empty:hidden @min-[600px]:order-5">{rowExtras}</div>
         </div>
       </article>
     );
