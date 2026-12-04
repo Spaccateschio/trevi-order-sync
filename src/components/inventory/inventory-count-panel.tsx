@@ -3390,7 +3390,7 @@ function PhysicalCount({
                   <Columns3 className="size-3.5" /> Colonne
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuContent align="start" collisionPadding={{ top: 8, bottom: 150 }} className="w-56">
                 <DropdownMenuLabel className="text-xs">Cosa vedere nelle {layout === "rows" ? "righe" : "card"}</DropdownMenuLabel>
                 {shownPreferences.fields.map((field) => (
                   <DropdownMenuCheckboxItem

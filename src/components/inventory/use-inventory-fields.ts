@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
@@ -68,6 +68,9 @@ export function useInventoryFieldPreferences(gridKey: string, view: "cards" | "r
   const [userId, setUserId] = useState<string | null>(null);
   const [visibility, setVisibility] = useState<InventoryFieldVisibility>(defaults);
   const [ready, setReady] = useState(false);
+  const queryClient = useQueryClient();
+  // Salvataggi in fila: l'ultima scelta è sempre l'ultima scritta.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   useEffect(() => {
     setDeviceClass(deviceClassOf());
@@ -111,7 +114,12 @@ export function useInventoryFieldPreferences(gridKey: string, view: "cards" | "r
 
   useEffect(() => {
     if (!ready || !userId) return;
-    void supabase
+    const key = ["inventory-field-preferences", gridKey, userId, deviceClass];
+    const current = (queryClient.getQueryData(key) as { columns?: { visibility?: InventoryFieldVisibility } } | null | undefined)?.columns?.visibility;
+    if (current && JSON.stringify({ ...defaults, ...current }) === JSON.stringify(visibility)) return;
+    // Copia in memoria aggiornata subito: rientrando nella pagina non torna la scelta precedente.
+    queryClient.setQueryData(key, { columns: { visibility } });
+    queue.current = queue.current.then(() => supabase
       .from("user_grid_preferences")
       .upsert(
         {
@@ -124,8 +132,8 @@ export function useInventoryFieldPreferences(gridKey: string, view: "cards" | "r
       )
       .then(({ error }) => {
         if (error) console.error(error.message);
-      });
-  }, [deviceClass, gridKey, ready, userId, visibility]);
+      }));
+  }, [defaults, deviceClass, gridKey, queryClient, ready, userId, visibility]);
 
   const reset = useCallback(() => setVisibility(defaults), [defaults]);
   const isVisible = useCallback(
