@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { newHopperKeyMaterial } from "./hoppers.server";
 
-const input = z.object({ companyId: z.string().uuid() });
+const input = z.object({ companyId: z.string().uuid(), stationId: z.string().uuid() });
 
 /** Controllo con la sessione dell'utente: il database decide chi è amministratore. */
 async function assertAdmin(
@@ -16,7 +16,7 @@ async function assertAdmin(
 }
 
 /**
- * Crea o rigenera la chiave di lettura: la precedente smette subito di funzionare.
+ * Crea o rigenera la chiave di lettura della postazione: la precedente smette subito di funzionare.
  * La chiave è restituita una sola volta; in tabella restano solo prefisso, hash e sale.
  */
 export const createHopperReadKey = createServerFn({ method: "POST" })
@@ -32,6 +32,7 @@ export const createHopperReadKey = createServerFn({ method: "POST" })
       _prefix: material.prefix,
       _hash: material.hash,
       _salt: material.salt,
+      _station_id: data.stationId,
     });
     if (error) throw new Error(error.message);
     return { key: material.key, prefix: material.prefix };
@@ -43,7 +44,7 @@ export const revokeHopperReadKey = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, data.companyId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.rpc("hopper_key_revoke", { _company_id: data.companyId, _actor: context.userId });
+    const { error } = await supabaseAdmin.rpc("hopper_key_revoke", { _company_id: data.companyId, _actor: context.userId, _station_id: data.stationId });
     if (error) throw new Error(error.message);
     return { ok: true };
   });

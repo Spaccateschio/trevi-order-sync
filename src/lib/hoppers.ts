@@ -105,3 +105,59 @@ export function readHopperKey(headers: { get(name: string): string | null }) {
 export function hopperKeyPrefix(key: string) {
   return key.slice(0, 16);
 }
+
+/** Postazioni: segnale del dispositivo ogni 15 s, postazione libera dopo 2 minuti di silenzio, scheda «collegata» se ha letto da poco. */
+export const STATION_SIGNAL_SECONDS = 15;
+export const STATION_TIMEOUT_SECONDS = 120;
+export const STATION_BOARD_ONLINE_SECONDS = 45;
+
+/** Dati della postazione come li restituisce il database (hopper_station_order). */
+export type StationPortData = {
+  station: { id: string; name: string; holder: string | null };
+  order: (Omit<HopperOrder, "lines"> & { assignment: string | null; openedAt: string | null; lines: (HopperOrderLine & { pending: boolean })[] }) | null;
+  hoppers: { boardCode: string; name: string; lit: boolean }[];
+};
+
+/**
+ * Risposta della porta per postazione: i campi di buildHopperResponse restano identici,
+ * in più postazione, ordine.assegnazione / aperto_alle, righe[].da_preparare, tramogge[] e riepilogo.
+ * Elenco fisso: mai prezzi né dati interni. «accesa» arriva già calcolata dal database.
+ */
+export function buildStationPortResponse(data: StationPortData | null) {
+  const postazione = data ? { id: data.station.id, nome: data.station.name, preparatore: data.station.holder } : null;
+  const tramogge = (data?.hoppers ?? []).map((h) => ({ codice_scheda: h.boardCode, nome: h.name, accesa: Boolean(data?.order) && h.lit === true }));
+  if (!data || !data.order) {
+    return {
+      postazione,
+      ordine: null,
+      messaggio: data ? "In attesa di un ordine" : "Chiave non associata a una postazione",
+      cliente: null,
+      righe: [],
+      tramogge,
+      riepilogo: { tramogge_da_preparare: 0, manuali_da_preparare: 0 },
+    };
+  }
+  const base = buildHopperResponse(data.order);
+  if (!base.ordine || !base.cliente || !base.righe) throw new Error("Ordine non leggibile");
+  const pending = data.order.lines.map((line) => line.pending !== false);
+  const righe = base.righe.map((riga, index) => ({ ...riga, da_preparare: pending[index] === true }));
+  return {
+    postazione,
+    ordine: { ...base.ordine, assegnazione: data.order.assignment ?? "", aperto_alle: data.order.openedAt },
+    cliente: base.cliente,
+    righe,
+    tramogge,
+    riepilogo: {
+      tramogge_da_preparare: righe.filter((r) => r.tramoggia && r.da_preparare).length,
+      manuali_da_preparare: righe.filter((r) => !r.tramoggia && r.da_preparare).length,
+    },
+  };
+}
+
+/** Stato della scheda dalla sua ultima lettura. */
+export function boardConnection(lastReadAt: string | null | undefined, now: number = Date.now()) {
+  if (!lastReadAt) return { online: false, label: "Scheda mai collegata" };
+  const seconds = Math.max(0, Math.round((now - new Date(lastReadAt).getTime()) / 1000));
+  if (seconds <= STATION_BOARD_ONLINE_SECONDS) return { online: true, label: "Scheda collegata" };
+  return { online: false, label: seconds < 3600 ? `Ultima lettura ${Math.max(1, Math.round(seconds / 60))} min fa` : `Ultima lettura ${new Date(lastReadAt).toLocaleString("it-IT")}` };
+}

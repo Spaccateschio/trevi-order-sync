@@ -1002,6 +1002,20 @@
       "when": 1796282919695,
       "tag": "0142_preparation_take_release_and_hopper_in_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "7",
+      "when": 1796368200736,
+      "tag": "0143_hopper_stations",
+      "breakpoints": true
+    },
+    {
+      "idx": 144,
+      "version": "7",
+      "when": 1796368585637,
+      "tag": "0144_hopper_stations_tighten_grants",
+      "breakpoints": true
     }
   ]
 }

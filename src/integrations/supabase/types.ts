@@ -2555,6 +2555,7 @@ export type Database = {
           revoked_at: string | null
           revoked_by: string | null
           scope: string
+          station_id: string | null
           status: string
         }
         ComputedFields: never
@@ -2570,6 +2571,7 @@ export type Database = {
           revoked_at?: string | null
           revoked_by?: string | null
           scope?: string
+          station_id?: string | null
           status?: string
         }
         Update: {
@@ -2584,6 +2586,7 @@ export type Database = {
           revoked_at?: string | null
           revoked_by?: string | null
           scope?: string
+          station_id?: string | null
           status?: string
         }
         Relationships: [
@@ -2592,6 +2595,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hopper_read_keys_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "hopper_stations"
             referencedColumns: ["id"]
           },
         ]
@@ -2615,6 +2625,101 @@ export type Database = {
         }
         Relationships: []
       }
+      hopper_station_sessions: {
+        Row: {
+          assignment: string | null
+          chosen_at: string
+          company_id: string
+          last_seen_at: string
+          member_id: string
+          opened_at: string | null
+          order_id: string | null
+          station_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignment?: string | null
+          chosen_at?: string
+          company_id: string
+          last_seen_at?: string
+          member_id: string
+          opened_at?: string | null
+          order_id?: string | null
+          station_id: string
+        }
+        Update: {
+          assignment?: string | null
+          chosen_at?: string
+          company_id?: string
+          last_seen_at?: string
+          member_id?: string
+          opened_at?: string | null
+          order_id?: string | null
+          station_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hopper_station_sessions_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hopper_station_sessions_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "company_members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hopper_station_sessions_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: true
+            referencedRelation: "hopper_stations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hopper_stations: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hopper_stations_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hoppers: {
         Row: {
           board_code: string
@@ -2625,6 +2730,7 @@ export type Database = {
           is_active: boolean
           name: string
           product_id: string
+          station_id: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -2637,6 +2743,7 @@ export type Database = {
           is_active?: boolean
           name: string
           product_id: string
+          station_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -2648,6 +2755,7 @@ export type Database = {
           is_active?: boolean
           name?: string
           product_id?: string
+          station_id?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -2663,6 +2771,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hoppers_station_id_fkey"
+            columns: ["station_id"]
+            isOneToOne: false
+            referencedRelation: "hopper_stations"
             referencedColumns: ["id"]
           },
         ]
@@ -8177,6 +8292,10 @@ export type Database = {
         Args: { _actor: string; _company_id: string }
         Returns: boolean
       }
+      _hopper_default_station: {
+        Args: { _actor: string; _company_id: string }
+        Returns: string
+      }
       _hopper_item_matches: {
         Args: { _company_id: string; _order_ids: string[] }
         Returns: {
@@ -8190,6 +8309,20 @@ export type Database = {
           seller_description: string
         }[]
       }
+      _hopper_item_matches_for: {
+        Args: { _company_id: string; _order_ids: string[]; _station_id: string }
+        Returns: {
+          board_code: string
+          hopper_id: string
+          hopper_name: string
+          item_id: string
+          manual_reason: string
+          order_id: string
+          seller_code: string
+          seller_description: string
+        }[]
+      }
+      _hopper_member_name: { Args: { _member_id: string }; Returns: string }
       _incassi_auto_link: {
         Args: { _buyer: string; _code: string; _seller: string }
         Returns: string
@@ -8554,6 +8687,7 @@ export type Database = {
         }
         Returns: Json
       }
+      choose_hopper_station: { Args: { _station_id: string }; Returns: Json }
       close_contab_document_request: {
         Args: { _id: string }
         Returns: undefined
@@ -9002,6 +9136,7 @@ export type Database = {
         }
         Returns: string
       }
+      free_hopper_station: { Args: { _station_id: string }; Returns: boolean }
       generate_direct_purchase_draft: {
         Args: {
           _generation_key: string
@@ -9070,7 +9205,7 @@ export type Database = {
         Returns: boolean
       }
       hopper_key_revoke: {
-        Args: { _actor: string; _company_id: string }
+        Args: { _actor: string; _company_id: string; _station_id?: string }
         Returns: string
       }
       hopper_key_rotate: {
@@ -9080,6 +9215,7 @@ export type Database = {
           _hash: string
           _prefix: string
           _salt: string
+          _station_id?: string
         }
         Returns: string
       }
@@ -9102,6 +9238,12 @@ export type Database = {
           status: string
         }[]
       }
+      hopper_station_order: { Args: { _key_id: string }; Returns: Json }
+      hopper_station_signal: {
+        Args: { _order_id?: string; _station_id: string }
+        Returns: string
+      }
+      hopper_stations_overview: { Args: { _company_id: string }; Returns: Json }
       hub_contab_apply: {
         Args: { _payload: Json; _seller: string }
         Returns: string
@@ -9317,6 +9459,7 @@ export type Database = {
       is_company_owner: { Args: { _company_id: string }; Returns: boolean }
       is_order_supplier: { Args: { _order_id: string }; Returns: boolean }
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      leave_hopper_station: { Args: { _station_id: string }; Returns: boolean }
       link_customer_record_to_relation: {
         Args: { _customer_record_id: string; _relation_id: string }
         Returns: undefined
@@ -9493,6 +9636,17 @@ export type Database = {
           _is_active?: boolean
           _name?: string
           _product_id?: string
+          _station_id?: string
+        }
+        Returns: string
+      }
+      manage_hopper_station: {
+        Args: {
+          _action: string
+          _company_id: string
+          _is_active?: boolean
+          _name?: string
+          _station_id?: string
         }
         Returns: string
       }

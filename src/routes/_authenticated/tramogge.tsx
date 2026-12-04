@@ -28,8 +28,8 @@ function TramoggePage() {
       {allowed && companyId ? (
         <div className="space-y-4">
           <p className="rounded-xl border border-dashed border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-            In preparazione: postazioni, pulsante «Invia alle tramogge» e coda.{" "}
-            <Link to="/tramogge-postazioni" className="font-medium text-foreground underline underline-offset-4">Apri l'anteprima con dati finti</Link>
+            Ogni scheda è una postazione: il preparatore la sceglie dal proprio dispositivo nella pagina Preparazione.{" "}
+            <Link to="/tramogge-postazioni" className="font-medium text-foreground underline underline-offset-4">Prova le regole con dati finti</Link>
           </p>
           <HoppersPanel companyId={companyId} />
         </div>

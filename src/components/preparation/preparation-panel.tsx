@@ -67,6 +67,7 @@ import { startPreparationGuide } from "@/lib/guides/preparation-guide";
 import { cn } from "@/lib/utils";
 import { printPreparation } from "./preparation-print";
 import { HopperLight, useOrderItemHoppers } from "@/components/hoppers/hopper-light";
+import { StationBar, useHopperStation } from "@/components/hoppers/station-bar";
 
 export function RealPreparationGuideButton() {
   return (
@@ -130,6 +131,8 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
   const hopperLights = useOrderItemHoppers(orders.map((o) => o.id));
   const members = query.data?.members ?? [];
   const order = orders.find((o) => o.id === selected);
+  // Postazione tramogge scelta da questo dispositivo: riceve l'ordine solo mentre è aperto qui.
+  const station = useHopperStation(query.data?.companyId, order ? order.id : null);
   const productIds = [
     ...new Set((order?.lines ?? []).flatMap((l) => (l.sellerProductId ? [l.sellerProductId] : []))),
   ];
@@ -248,6 +251,7 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
   const busy = mutation.isPending || takeMutation.isPending || releaseMutation.isPending;
   return (
     <div className="space-y-5">
+      <StationBar station={station} />
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div className="grid flex-1 grid-cols-3 gap-3">
           {PREPARATION_STAGES.map((stage) => {

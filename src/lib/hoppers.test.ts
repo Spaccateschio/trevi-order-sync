@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { NAV_ITEMS } from "./navigation";
 import {
   HOPPER_KEY_PATTERN,
+  boardConnection,
   buildHopperResponse,
+  buildStationPortResponse,
   hopperKeyPrefix,
   hopperLit,
   readHopperKey,
@@ -100,5 +102,61 @@ describe("tramogge: menu", () => {
     const i = NAV_ITEMS.findIndex((x) => x.key === "impostazioni.tramogge");
     expect(NAV_ITEMS[i - 1]?.key).toBe("impostazioni.gestionale");
     expect(NAV_ITEMS[i]).toMatchObject({ capability: "sells", roles: ["amministratore"], to: "/tramogge" });
+  });
+});
+
+describe("tramogge: risposta della porta per postazione", () => {
+  const station = { id: "s1", name: "Postazione 1", holder: "Mario Rossi" };
+  const line = (code: string, boardCode: string | null, manualReason: string | null, pending: boolean) => ({
+    itemId: code, code, description: `Articolo ${code}`, quantity: 2, unit: "kg", note: null,
+    boardCode, hopperName: boardCode ? `Tramoggia ${boardCode}` : null, manualReason, pending,
+  });
+  const order = (firstPending: boolean) => ({
+    id: "o1", number: "ORD-2026-00020", deliveryDate: "2026-12-04", legalName: "3 EMME ROMA SRL", displayName: null,
+    assignment: "a-1", openedAt: "2026-12-04T07:10:00+00:00",
+    lines: [line("0250", "T1", null, firstPending), line("0206", "T2", null, true), line("0104", null, "nessuna_tramoggia", true)],
+  });
+  const hoppers = (t1: boolean) => [{ boardCode: "T1", name: "Limoni", lit: t1 }, { boardCode: "T2", name: "Cipolle", lit: true }];
+
+  it("senza ordine aperto: ordine null, lampadine spente, postazione presente", () => {
+    const r = buildStationPortResponse({ station: { ...station, holder: null }, order: null, hoppers: hoppers(true) });
+    expect(r.ordine).toBeNull();
+    expect(r.messaggio).toBe("In attesa di un ordine");
+    expect(r.postazione).toEqual({ id: "s1", nome: "Postazione 1", preparatore: null });
+    expect(r.righe).toEqual([]);
+    expect(r.tramogge.every((t) => !t.accesa)).toBe(true);
+    expect(r.riepilogo).toEqual({ tramogge_da_preparare: 0, manuali_da_preparare: 0 });
+  });
+
+  it("con ordine aperto: campi di prima invariati, più assegnazione, da_preparare, tramogge e riepilogo", () => {
+    const data = { station, order: order(true), hoppers: hoppers(true) };
+    const r = buildStationPortResponse(data);
+    const before = buildHopperResponse(data.order);
+    expect(r.ordine).toEqual({ ...before.ordine, assegnazione: "a-1", aperto_alle: "2026-12-04T07:10:00+00:00" });
+    expect(r.cliente).toEqual(before.cliente);
+    expect(r.righe.map(({ da_preparare: _d, ...rest }) => rest)).toEqual(before.righe);
+    expect(r.righe.map((x) => x.da_preparare)).toEqual([true, true, true]);
+    expect(r.tramogge).toEqual([{ codice_scheda: "T1", nome: "Limoni", accesa: true }, { codice_scheda: "T2", nome: "Cipolle", accesa: true }]);
+    expect(r.riepilogo).toEqual({ tramogge_da_preparare: 2, manuali_da_preparare: 1 });
+    expect(JSON.stringify(r)).not.toMatch(/prezz|price|itemId/i);
+  });
+
+  it("dopo la conferma di un articolo: riga non più da preparare e lampadina spenta", () => {
+    const r = buildStationPortResponse({ station, order: order(false), hoppers: hoppers(false) });
+    expect(r.righe[0]?.da_preparare).toBe(false);
+    expect(r.tramogge[0]).toEqual({ codice_scheda: "T1", nome: "Limoni", accesa: false });
+    expect(r.riepilogo.tramogge_da_preparare).toBe(1);
+    expect(r.ordine?.assegnazione).toBe("a-1");
+  });
+
+  it("chiave senza postazione: nessun ordine", () => {
+    expect(buildStationPortResponse(null)).toMatchObject({ postazione: null, ordine: null, tramogge: [] });
+  });
+
+  it("scheda collegata solo con una lettura recente", () => {
+    const now = Date.parse("2026-12-04T07:00:00Z");
+    expect(boardConnection(null, now).online).toBe(false);
+    expect(boardConnection("2026-12-04T06:59:40Z", now)).toEqual({ online: true, label: "Scheda collegata" });
+    expect(boardConnection("2026-12-04T06:55:00Z", now)).toEqual({ online: false, label: "Ultima lettura 5 min fa" });
   });
 });

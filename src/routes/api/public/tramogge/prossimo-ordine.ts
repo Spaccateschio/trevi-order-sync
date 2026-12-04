@@ -10,9 +10,9 @@ function json(body: unknown, status: number) {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Porta di SOLA LETTURA per le tramogge: un ordine alla volta, il più vecchio da preparare.
- * L'azienda si ricava dalla chiave. Nessuna scrittura su ordini, Preparazione, giacenze o Danea:
- * in Hub resta solo il conteggio degli accessi. Parametro facoltativo «dopo» = id dell'ordine già servito.
+ * Porta di SOLA LETTURA per le tramogge: l'ordine aperto sullo schermo di chi tiene la postazione della chiave.
+ * Postazione e azienda si ricavano dalla chiave. Nessuna scrittura su ordini, Preparazione, giacenze o Danea:
+ * in Hub resta solo il conteggio degli accessi. Il vecchio parametro «dopo» è accettato e ignorato.
  */
 export const Route = createFileRoute("/api/public/tramogge/prossimo-ordine")({
   server: {
@@ -27,13 +27,11 @@ export const Route = createFileRoute("/api/public/tramogge/prossimo-ordine")({
           if (after !== null && !UUID.test(after)) return json({ errore: "Parametro «dopo» non valido" }, 400);
 
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          const { buildHopperResponse } = await import("@/lib/hoppers");
-          const { data, error } = await supabaseAdmin.rpc("hopper_next_order", {
-            _company_id: auth.companyId,
-            ...(after ? { _after: after } : {}),
-          });
+          const { buildStationPortResponse } = await import("@/lib/hoppers");
+          // La chiave appartiene a una postazione: si legge solo l'ordine aperto da chi la tiene.
+          const { data, error } = await supabaseAdmin.rpc("hopper_station_order", { _key_id: auth.keyId });
           if (error) throw new Error(error.message);
-          return json(buildHopperResponse((data as Parameters<typeof buildHopperResponse>[0]) ?? null), 200);
+          return json(buildStationPortResponse((data as Parameters<typeof buildStationPortResponse>[0]) ?? null), 200);
         } catch (error) {
           console.error("[Tramogge] lettura ordine:", error);
           return json({ errore: "Errore temporaneo: riprova" }, 500);

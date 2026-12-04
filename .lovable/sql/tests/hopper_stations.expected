@@ -1,0 +1,19 @@
+Esito atteso (04/12/2026), tutto annullato a fine prova:
+00 chiave reale attiva su «Postazione 1»; tramogge reali T1–T4 su «Postazione 1»
+01 tramogge di prova 3; codice scheda doppio e nome postazione doppio rifiutati
+02 chiavi attive dell'azienda 2 (una per postazione: la chiave reale non viene revocata)
+03 postazione libera: preparatore null, ordine null, 0 lampadine
+04 scelta «chosen», ordine preso «taken»; sulla lista: preparatore presente, ordine null
+05 dentro l'ordine: segnale ok, 3 righe, 3 su tramoggia da preparare, 3 lampadine, assegnazione presente
+06 rilettura: stessa assegnazione
+07 dopo la conferma di un articolo: ordine presente, riga da_preparare false, 2 lampadine
+08 ritorno alla lista: ordine null, 0 lampadine, postazione ancora sua
+09 rientro: nuova assegnazione
+10 scaricato da Danea: ordine null
+11 postazione di un altro: scelta «busy», segnale «lost», non mia e occupata, disattivazione rifiutata, ordine null
+12 dopo 121 s di silenzio: preparatore null, scelta «chosen»
+13 dopo «Libera postazione»: segnale «lost», seconda liberazione «Postazione già libera», preparatore null
+14 ordine rilasciato: ordine null; lascia postazione true
+15 estraneo (3 EMME): scelta, elenco, libera, rinomina «Permessi insufficienti»; porta rifiutata; 0 postazioni visibili
+   (15e: dopo la migrazione 0144 le presenze risultano «non leggibile»)
+16 righe d'ordine invariate: true
