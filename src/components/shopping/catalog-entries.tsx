@@ -600,7 +600,7 @@ export function CatalogProductCard({
     </div>
   ) : null;
   const quickRow = <div className="grid grid-cols-4 gap-1">{[1, 3, 5, 10].map((step) =>
-    <Button key={step} type="button" variant="outline" size="sm" className="h-8 min-w-0 px-0 text-xs font-bold"
+    <Button key={step} type="button" variant="outline" size="sm" className="h-8 min-w-0 px-0 text-xs font-bold max-md:h-7 max-md:text-[11px]"
       disabled={confirming || adding} aria-label={`Aggiungi ${step} ${unitCode ?? ""} alla quantità da acquistare di ${name}`}
       onClick={() => setQty(String(Math.round(((parseQuantity(qty) ?? 0) + step) * 1000) / 1000))}>
       +{step}{unitCode ? ` ${unitCode.toLowerCase()}` : ""}
@@ -720,7 +720,7 @@ export function CatalogProductCard({
     return <ShoppingMobileCard id={entry.key} name={name} open={mobileOpen} onToggle={onToggleMobile}
       locked={false} recheck={false} busy={adding || confirming}
       header={<div className="flex min-w-0 items-start gap-2">{show.photo ? image : null}<div className="min-w-0 flex-1"><p className="break-words font-display text-base font-bold uppercase leading-tight">{name}</p>{meta ? <p className="truncate text-xs text-muted-foreground">{meta}</p> : null}{nonPurchase || saving ? <Badge variant="outline" className="mt-0.5 text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}</div>{star}{menu()}</div>}
-      summary={<span className="block">{inventorySummary}<span className="text-base font-bold">{nonPurchase ? "Non acquistare" : `Da acquistare ${quantity !== null ? `${quantity} ${unitCode ?? ""}` : saving ? `${saving.quantity} ${saving.unitCode ?? ""}` : "—"}`}</span></span>}
+      summary={<span className="flex items-center gap-2"><span className="min-w-0 flex-1">{inventorySummary}</span><span data-card-quantity className="shrink-0 text-base font-bold">{nonPurchase ? "Non acquistare" : quantity !== null ? `${quantity} ${unitCode ?? ""}` : saving ? `${saving.quantity} ${saving.unitCode ?? ""}` : "—"}</span></span>}
       supplier={null} suggested={null} warnings={null}
       extras={!mobileOpen && show.quick && canAdd && !nonPurchase ? quickRow : null}>
       <SupplierNoteLine notes={entry.supplierNotes} />{controls()}{!suppliersOpen ? addSupplier : null}

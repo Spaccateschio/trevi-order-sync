@@ -47,3 +47,4 @@
 
 - Name/code search bypasses only the favorites restriction in shared shopping filters, including current print selection; clearing search restores the selected favorites filter without preference writes. Favorite actions show a filled star only for favorites and Plus for adding other products, preserving the existing toggle command.
 - Display menu entries come from menuDisplayFields(view, context): list-only fields and «Da acquistare» are offered only when cards on screen can actually change, so no checkbox is ever a no-op; menus scroll inside themselves (touch included) and never exceed the viewport.
+- List commands are one `listCommands` definition rendered in the top toolbar and, once that scrolls away (<lg), behind the sticky bar's «Mostra comandi» toggle; scrollable strips/menus use dragScrollX/Y (src/lib/drag-scroll.ts) so they scroll by finger and mouse drag without scrollbars or accidental clicks.

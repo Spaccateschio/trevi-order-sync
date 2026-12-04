@@ -41,15 +41,15 @@ export function ShoppingMobileCard({ id, name, open, onToggle, header, summary, 
     };
   }, [open]);
 
-  return <article ref={ref} id={`item-${id}`} data-mobile-card data-open={open} className={cn("min-w-0 scroll-mt-20 rounded-md border-2 border-border bg-card p-2.5", locked && "border-primary/60 bg-primary/15", recheck && "border-warning bg-warning/10", open && "border-primary")}>
+  return <article ref={ref} id={`item-${id}`} data-mobile-card data-open={open} className={cn("min-w-0 scroll-mt-20 rounded-md border-2 border-border bg-card p-2", locked && "border-primary/60 bg-primary/15", recheck && "border-warning bg-warning/10", open && "border-primary")}>
     {header}
     {warnings}
     <Button type="button" variant="ghost" disabled={busy} onClick={onToggle} aria-expanded={open} aria-controls={`mobile-details-${id}`} aria-label={`${open ? "Chiudi" : "Apri"} quantità di ${name}`}
-      className="mt-1.5 h-auto min-h-9 w-full justify-between gap-2 rounded-sm bg-muted px-2 py-1.5 text-left whitespace-normal">
+      className="mt-1 h-auto min-h-8 w-full justify-between gap-2 rounded-sm bg-muted px-2 py-1 text-left whitespace-normal">
       <span className="min-w-0 flex-1">{summary}</span>
       {open ? <ChevronUp className="size-4 shrink-0 text-muted-foreground" /> : <Pencil className="size-4 shrink-0 text-muted-foreground" />}
     </Button>
-    {extras ? <div className="mt-1.5 space-y-1 empty:hidden">{extras}</div> : null}
+    {extras ? <div className="mt-1 space-y-1 empty:hidden">{extras}</div> : null}
     <div className="mt-1 flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-xs text-muted-foreground empty:hidden">{supplier}{suggested}</div>
     {open ? <div id={`mobile-details-${id}`} className="mt-2 space-y-2">{children}</div> : null}
   </article>;

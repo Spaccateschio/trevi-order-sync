@@ -792,16 +792,18 @@ export function ShoppingListCard({
         {warning ? <p role="alert" className="mt-1.5 flex items-start gap-1 rounded-sm bg-warning/15 px-2 py-1 text-xs text-warning-foreground"><TriangleAlert className="mt-0.5 size-3 shrink-0" />{warning}</p> : null}
         {recheck ? <div className="mt-1">{recheckNote}</div> : null}
       </>}
-      summary={<span className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-        {show.lastCount ? <span className="w-full text-xs font-normal text-muted-foreground">Totale inventario {inventoryTotalText}</span> : null}
-        {show.price ? <span className="w-full text-xs font-medium text-foreground">Prezzo {rowPrice.data ?? (rowPrice.isLoading ? "…" : "su richiesta")}</span> : null}
-        {(false as boolean) && show.stock ? <span className="text-xs font-normal text-muted-foreground">Giacenza {stock?.stock != null ? `${qty(stock.stock)} ${stock.stockUnit ?? unit}` : "—"}{show.toBuy ? " ·" : ""}</span> : null}
-        {showQuantity ? <span className="text-base font-bold text-foreground">{excluded ? "Non acquistare" : `Da acquistare ${displayedQuantity === null ? "—" : `${qty(displayedQuantity)} ${decidedCode}`}`}</span> : null}
+      // Una sola riga: prezzo a sinistra, quantità con U.M. e matita a destra. Un numero è già «da acquistare».
+      summary={<span className="flex items-center gap-2">
+        <span className="min-w-0 flex-1">
+          {show.lastCount ? <span className="block text-xs font-normal text-muted-foreground">Totale inventario {inventoryTotalText}</span> : null}
+          {show.price ? <span className="block text-xs font-medium text-foreground">Prezzo {rowPrice.data ?? (rowPrice.isLoading ? "…" : "su richiesta")}</span> : null}
+        </span>
+        {showQuantity ? <span data-card-quantity className="shrink-0 text-base font-bold text-foreground">{excluded ? "Non acquistare" : displayedQuantity === null ? "—" : `${qty(displayedQuantity)} ${decidedCode}`}</span> : null}
       </span>}
       supplier={null}
       suggested={show.suggested && suggested != null && suggested > 0 ? <span>Suggerita {qty(suggested)} {unit}</span> : null}
       extras={<>
-        {!mobileOpen && show.quick && showQuantity && !excluded ? quickButtons("h-8") : null}
+        {!mobileOpen && show.quick && showQuantity && !excluded ? quickButtons("h-7 text-[11px]") : null}
         {show.lockDate ? lockNote : null}
         {show.splits && !excluded ? totals : null}
       </>}>

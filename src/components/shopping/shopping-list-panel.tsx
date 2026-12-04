@@ -9,7 +9,7 @@ import { NEXT_PURCHASE, purchaseSelectionKey, restorePurchaseSelection, selectSh
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
-import {
+import { Grip,
   AlarmClock,
   AlertTriangle,
   ArrowDownAZ,
@@ -39,6 +39,7 @@ import { CatalogProductCard, useCatalogActions, useCatalogEntries, useCatalogIma
 import { CYCLE_QUERY_KEY, EvaluationDecision, InventoryEvaluation, useEvaluationRows, useInventoryCountedRows, useSaveEvaluation, type CountedRow } from "./inventory-to-evaluate";
 import { statusFromQuantity, type EvaluationStatus } from "@/lib/inventory-evaluation";
 import { menuDisplayFields, useCardDisplay } from "./card-display";
+import { dragScrollX, dragScrollY } from "@/lib/drag-scroll";
 import { ShoppingListCard, type StockInfo } from "./shopping-list-card";
 import { MemoCatalogProductCard, MemoShoppingListCard } from "./memo-cards";
 import { useStableCallbacks } from "@/lib/stable-props";
@@ -280,6 +281,23 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
   // Quantità scritte sui prodotti «Da valutare», non ancora aggiunte alla Lista.
   const [evalValues, setEvalValues] = useState<Record<string, string>>({});
   const [onlyMissing, setOnlyMissing] = useState(false);
+  // Scorrendo, le icone in alto escono dallo schermo: la barra fissa offre un tasto per riaverle.
+  const commandsRef = useRef<HTMLDivElement>(null);
+  const [commandsOffScreen, setCommandsOffScreen] = useState(false);
+  const [commandsOpen, setCommandsOpen] = useState(false);
+  useEffect(() => {
+    const node = commandsRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      // display:none (schermi grandi) non conta come «uscito dallo schermo».
+      const hidden = node.offsetParent === null;
+      const inView = entry?.isIntersecting ?? true;
+      setCommandsOffScreen(!hidden && !inView);
+      if (hidden || inView) setCommandsOpen(false);
+    }, { rootMargin: "-60px 0px 0px 0px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  });
   const [cartErrors, setCartErrors] = useState<Record<string, string>>({});
   const [cartSaving, setCartSaving] = useState(false);
   const [cartProgress, setCartProgress] = useState<EntryCartProgress>(null);
@@ -1937,25 +1955,9 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
     </AlertDialog>
   ) : null;
 
-  return (
-    <div className="space-y-4 pb-32 max-md:-mt-2 max-md:space-y-2 lg:pb-24">
-      <ShoppingListPrintPreview open={printOpen} onOpenChange={setPrintOpen} rows={printRows} quantityRows={quantityPrintRows} filters={printFilterLabels} title={list?.number ? `Lista della Spesa · ${list.number}` : "Lista della Spesa"} />
-      <section aria-label="Stato della Lista" data-list-status className="rounded-lg border border-primary/25 bg-primary/5 px-3 py-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0 space-y-0.5">
-            {list ? <ListDeliveryDate companyId={companyId} list={list} editable={editable} /> : null}
-            <p className="text-sm font-semibold">{statusMessage}</p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <Button asChild type="button" size="sm" variant="outline">
-              <Link to="/acquisti/lista-spesa/storico">Tutte le liste</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-      {/* Schermi piccoli: un'unica riga scorrevole, con gli stessi comandi. */}
-      <div className="space-y-1.5">
-        <div role="toolbar" aria-label="Comandi della Lista" className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto py-1 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">
+  // Stessi comandi in alto e, scorrendo, nella barra fissa: una sola definizione.
+  const listCommands = (
+    <>
           {clearQuantitiesControl}
           <div className="grid grid-cols-2 rounded-md border border-border p-0.5" role="group" aria-label="Visualizzazione prodotti">
             <ShoppingToolbarButton label="Card" icon={LayoutGrid} variant={viewMode === "card" ? "default" : "ghost"} aria-pressed={viewMode === "card"} onClick={() => changeViewMode("card")} />
@@ -1992,6 +1994,29 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
           {editable ? (
             <ShoppingToolbarButton label="Annulla lista" icon={FileX2} variant="destructive" disabled={listMutation.isPending} onClick={() => listMutation.mutate("cancel")} />
           ) : null}
+    </>
+  );
+
+  return (
+    <div className="space-y-4 pb-32 max-md:-mt-2 max-md:space-y-2 lg:pb-24">
+      <ShoppingListPrintPreview open={printOpen} onOpenChange={setPrintOpen} rows={printRows} quantityRows={quantityPrintRows} filters={printFilterLabels} title={list?.number ? `Lista della Spesa · ${list.number}` : "Lista della Spesa"} />
+      <section aria-label="Stato della Lista" data-list-status className="rounded-lg border border-primary/25 bg-primary/5 px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0 space-y-0.5">
+            {list ? <ListDeliveryDate companyId={companyId} list={list} editable={editable} /> : null}
+            <p className="text-sm font-semibold">{statusMessage}</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button asChild type="button" size="sm" variant="outline">
+              <Link to="/acquisti/lista-spesa/storico">Tutte le liste</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+      {/* Schermi piccoli: un'unica riga scorrevole, con gli stessi comandi. */}
+      <div className="space-y-1.5">
+        <div ref={(node) => { commandsRef.current = node; dragScrollX(node); }} role="toolbar" aria-label="Comandi della Lista" className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto py-1 lg:hidden [&>*]:shrink-0">
+          {listCommands}
         </div>
       </div>
       <div className="hidden flex-wrap items-center justify-end gap-2 lg:flex">
@@ -2206,7 +2231,8 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
 
           {/* Barra operativa */}
           <div data-tour="spesa.barra" className="sticky top-14 z-10 min-w-0 space-y-1.5 rounded-md border border-border bg-card p-1.5 max-md:-mx-1 max-md:rounded-none max-md:border-0 max-md:bg-background max-md:px-1 max-md:py-1.5 lg:top-0">
-            <div data-tour="spesa.ricerca" className="relative min-w-0">
+            <div className="flex min-w-0 items-center gap-1.5">
+            <div data-tour="spesa.ricerca" className="relative min-w-0 flex-1">
               <Search className="absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <Input
                 className={`h-8 pl-7 pr-9 text-xs${search ? " border-primary bg-primary/10 font-medium text-primary" : ""}`}
@@ -2232,7 +2258,18 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                 </Button>
               ) : null}
             </div>
-            <div data-tour="spesa.filtri" aria-label="Filtri prodotti" className="flex min-w-0 items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible [&>*]:shrink-0">
+            {commandsOffScreen ? (
+              <Button type="button" size="icon" variant={commandsOpen ? "default" : "outline"} className="size-8 shrink-0 lg:hidden" aria-label={commandsOpen ? "Nascondi comandi" : "Mostra comandi"} aria-expanded={commandsOpen} onClick={() => setCommandsOpen((current) => !current)}>
+                <Grip aria-hidden="true" />
+              </Button>
+            ) : null}
+            </div>
+            {commandsOffScreen && commandsOpen ? (
+              <div ref={dragScrollX} role="toolbar" aria-label="Comandi rapidi della Lista" className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto lg:hidden [&>*]:shrink-0">
+                {listCommands}
+              </div>
+            ) : null}
+            <div ref={dragScrollX} data-tour="spesa.filtri" aria-label="Filtri prodotti" className="flex min-w-0 items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible [&>*]:shrink-0">
             <Button type="button" size="sm" variant="outline" className="hidden h-8 px-2 text-xs md:inline-flex" onClick={() => setPrintOpen(true)} disabled={catalog.loading}><Printer aria-hidden="true" />Stampa risultati</Button>
             {/* Il filtro Preferiti resta sempre visibile: un tocco lo accende, un altro lo spegne. */}
             <Button
@@ -2267,9 +2304,6 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
               <DialogTrigger asChild>
                 <Button type="button" size="icon" className="relative ml-auto h-8 w-8 bg-accent text-accent-foreground hover:bg-accent/90 md:hidden" aria-label="Tutti i filtri">
                   <MoreHorizontal className="size-5" aria-hidden="true" />
-                  {activeFilters - (flags.has("preferiti") ? 1 : 0) > 0 ? (
-                    <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] text-primary-foreground">{activeFilters - (flags.has("preferiti") ? 1 : 0)}</span>
-                  ) : null}
                 </Button>
               </DialogTrigger>
               <DialogContent aria-describedby={undefined} className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm flex-col gap-3 rounded-lg p-3">
@@ -2277,7 +2311,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                   <DialogTitle className="text-sm">Filtri e visualizzazione</DialogTitle>
                 </DialogHeader>
                 {/* Il dito scorre sempre l'elenco: il gesto resta qui e non viene fermato dal blocco pagina della finestra. */}
-                <div data-menu-scroll className="min-h-0 flex-1 touch-pan-y space-y-2 overflow-y-auto overscroll-contain pb-1" onTouchMove={(event) => event.stopPropagation()} onWheel={(event) => event.stopPropagation()}>
+                <div ref={dragScrollY} data-menu-scroll className="min-h-0 flex-1 touch-pan-y space-y-2 overflow-y-auto overscroll-contain pb-1" onTouchMove={(event) => event.stopPropagation()} onWheel={(event) => event.stopPropagation()}>
                 {ready.canPrepare || (!list && previewMode) ? (
                   <Button type="button" size="sm" className="h-8 w-full text-xs" onClick={() => setAddOpen(true)}>
                     <Plus aria-hidden="true" />Aggiungi prodotti
@@ -2379,7 +2413,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                 </div>
               </PopoverContent>
             </Popover>
-            {/* Solo i filtri cliccati si vedono: un'etichetta ciascuno, la ✕ lo toglie. */}
+            {/* Da tablet in su: un'etichetta per ogni filtro attivo. Sul telefono nessun numero né etichetta: i filtri si tolgono dal menu. */}
             {FILTER_GROUPS.flatMap(([, group]) => group)
               .filter(([flag]) => flag !== "preferiti" && flags.has(flag))
               .map(([flag, label]) => (
@@ -2387,7 +2421,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                   key={flag}
                   type="button"
                   onClick={() => toggleFlag(flag, false)}
-                  className="inline-flex h-8 items-center gap-1 rounded-full border border-primary bg-primary px-2.5 text-xs font-medium text-primary-foreground hover:bg-primary/85"
+                  className="hidden md:inline-flex h-8 items-center gap-1 rounded-full border border-primary bg-primary px-2.5 text-xs font-medium text-primary-foreground hover:bg-primary/85"
                   aria-label={`Togli il filtro ${label}`}
                 >
                   {label}

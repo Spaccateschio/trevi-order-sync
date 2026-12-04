@@ -1,4 +1,5 @@
 import { useMemo, type CSSProperties, type ReactNode } from "react";
+import { dragScrollX } from "@/lib/drag-scroll";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -85,7 +86,7 @@ export function SupplierTintFrame({ tones, children, className, showNames = true
 export function SupplierLegend({ tones, active, onToggle }: { tones: ProductSupplierTone[]; active: string | null; onToggle: (recordId: string | null) => void }) {
   if (!tones.length) return null;
   return (
-    <div aria-label="Colori fornitori" className="flex min-w-0 items-center gap-1 overflow-x-auto pb-1 [&>*]:shrink-0">
+    <div ref={dragScrollX} aria-label="Colori fornitori" className="flex w-full min-w-0 max-w-full items-center gap-1 overflow-x-auto overscroll-x-contain pb-1 [&>*]:shrink-0">
       {tones.map((t) => {
         const on = active === t.recordId;
         return (
