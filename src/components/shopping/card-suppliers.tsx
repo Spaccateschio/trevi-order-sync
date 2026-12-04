@@ -1020,7 +1020,7 @@ export function CardSuppliers({
         {pending ? <p className="text-[11px] text-muted-foreground">La ripartizione si salva dopo «Conferma».</p> : null}
       </section>
       <p className="text-xs">
-        Stato: <span className="font-semibold">{rowLabel(factsFromRow(row, Boolean(lockedAt)))}</span>
+        {rowLabel(factsFromRow(row, Boolean(lockedAt))) !== "Quantità non confermata" ? <span>Stato: <span className="font-semibold">{rowLabel(factsFromRow(row, Boolean(lockedAt)))}</span></span> : null}
         {row.status === "da_verificare" ? (
           row.remaining !== null && row.remaining < 0 ? (
             <span className="block text-[11px] text-muted-foreground">

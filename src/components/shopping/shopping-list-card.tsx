@@ -346,6 +346,7 @@ export function ShoppingListCard({
       </span>
     );
 
+  const assignmentLabel = rowLabel(factsFromRow(row, locked));
   const statusBadge = excluded ? <span className="text-xs font-semibold text-muted-foreground">Non acquistare</span> : !show.status && !show.assignStatus ? null : pending ? (
     show.status ? (
       <span
@@ -366,14 +367,14 @@ export function ShoppingListCard({
       {show.status ? (
         <span className="rounded-sm border border-border px-1.5 py-1 text-[9px] font-bold uppercase leading-none">In lista</span>
       ) : null}
-      {show.assignStatus ? (
+      {show.assignStatus && assignmentLabel !== "Quantità non confermata" ? (
         <span
           className={cn(
             "rounded-sm px-1.5 py-1 text-[9px] font-bold uppercase leading-none",
             row.status === "assegnata" && locked ? "bg-success/15 text-success" : "bg-muted text-muted-foreground",
           )}
         >
-          {rowLabel(factsFromRow(row, locked))}
+          {assignmentLabel}
         </span>
       ) : null}
     </span>
