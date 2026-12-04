@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/app-shell";
+import { HomeDaySummaryMockup } from "@/components/home-mockup/home-day-summary-mockup";
 import { HomeVariantsMockup } from "@/components/home-mockup/home-variants-mockup";
 
 const TITLE = "Proposte visive home — Trevi Fruit";
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/_authenticated/home-anteprima")({
 function HomePreviewPage() {
   return (
     <AppShell title="Proposte per la home" description="Confronta le tre alternative: solo grafica, dati finti e nessuna funzione collegata.">
+      <HomeDaySummaryMockup />
       <HomeVariantsMockup />
     </AppShell>
   );
