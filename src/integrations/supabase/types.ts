@@ -9204,6 +9204,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      home_day_summary: { Args: { _member_id: string }; Returns: Json }
       hopper_key_revoke: {
         Args: { _actor: string; _company_id: string; _station_id?: string }
         Returns: string

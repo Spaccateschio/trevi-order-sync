@@ -6,6 +6,8 @@ import { orderedKeys, useNavigationPreferences } from "@/hooks/use-navigation-pr
 import { authorizedNavItems, type ModuleKey, type NavGroupKey, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
+import { HomeDaySummary } from "./home-day-summary";
+
 const HOME_SHORTCUTS: ModuleKey[] = [
   "vendite.preparazione",
   "acquisti.lista-spesa",
@@ -92,6 +94,8 @@ export function DashboardGrid({ dashboard }: { dashboard: "main" | NavGroupKey }
             </span>
           </div>
         </section>
+
+        {company?.capabilities.sells ? <HomeDaySummary memberId={company.memberId} /> : null}
 
         {shortcuts.length ? (
           <section aria-labelledby="home-activities">
