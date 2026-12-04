@@ -2228,12 +2228,28 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
             <div data-tour="spesa.ricerca" className="relative min-w-0">
               <Search className="absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <Input
-                className={`h-8 pl-7 text-xs${search ? " border-primary bg-primary/10 font-medium text-primary" : ""}`}
+                className={`h-8 pl-7 pr-9 text-xs${search ? " border-primary bg-primary/10 font-medium text-primary" : ""}`}
                 value={search}
                 placeholder="Cerca prodotto"
                 aria-label="Cerca prodotto in lista"
                 onChange={(event) => setSearch(event.target.value)}
               />
+              {search ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-0.5 top-1/2 size-7 -translate-y-1/2 text-muted-foreground"
+                  aria-label="Cancella ricerca prodotto"
+                  title="Cancella ricerca"
+                  onClick={(event) => {
+                    setSearch("");
+                    event.currentTarget.parentElement?.querySelector("input")?.focus();
+                  }}
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </Button>
+              ) : null}
             </div>
             <div data-tour="spesa.filtri" aria-label="Filtri prodotti" className="flex min-w-0 items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible [&>*]:shrink-0">
             <Button type="button" size="sm" variant="outline" className="hidden h-8 px-2 text-xs md:inline-flex" onClick={() => setPrintOpen(true)} disabled={catalog.loading}><Printer aria-hidden="true" />Stampa risultati</Button>
