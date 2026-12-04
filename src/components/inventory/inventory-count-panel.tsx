@@ -33,6 +33,7 @@ import {
   MoreVertical,
   Package,
   PackageSearch,
+  Plus,
   Printer,
   RotateCcw,
   Search,
@@ -863,7 +864,7 @@ export function InventoryCountPanel({
     const term = search.trim().toLowerCase();
     return catalogPreview
       .filter((product) => {
-        if (effectiveProductView === "favorites" && !previewFavoriteQuery.data?.has(product.id)) return false;
+        if (!term && effectiveProductView === "favorites" && !previewFavoriteQuery.data?.has(product.id)) return false;
         if (category && (product.category ?? NO_CATEGORY) !== category) return false;
         if (subcategory && (product.subcategory ?? NO_SUBCATEGORY) !== subcategory) return false;
         return !term || `${product.code} ${product.description ?? ""}`.toLowerCase().includes(term);
@@ -3943,7 +3944,7 @@ const ProductCard = memo(function ProductCard({
               onClick={onToggleFavorite}
               disabled={locked}
             >
-              <Star className={cn("size-3.5", row.is_favorite && "fill-current")} />
+              {row.is_favorite ? <Star className="size-3.5 fill-current" aria-hidden="true" /> : <Plus className="size-3.5" aria-hidden="true" />}
             </Button>
           ) : null}
           <DropdownMenu>
@@ -4238,7 +4239,7 @@ function CatalogProductCard({
             aria-label={candidate.isFavorite ? `Rimuovi ${name} dai preferiti` : `Aggiungi ${name} ai preferiti`}
             title={candidate.isFavorite ? "Rimuovi dai preferiti" : "Aggiungi ai preferiti"}
             onClick={onToggleFavorite} disabled={disabled}>
-            <Star className={cn("size-3.5", candidate.isFavorite && "fill-current")} />
+            {candidate.isFavorite ? <Star className="size-3.5 fill-current" aria-hidden="true" /> : <Plus className="size-3.5" aria-hidden="true" />}
           </Button>
           <span className="rounded-sm bg-muted px-1.5 py-1 text-[9px] font-bold uppercase leading-none text-muted-foreground">
             Mai contato

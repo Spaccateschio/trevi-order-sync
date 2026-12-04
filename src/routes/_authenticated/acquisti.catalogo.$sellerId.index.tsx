@@ -189,7 +189,7 @@ function SellerCatalogue() {
     return (productsQuery.data ?? [])
       .filter((product) => {
         if (category !== "tutte" && product.category !== category) return false;
-        if (onlyFavorites && !favorites.has(product.id)) return false;
+        if (!term && onlyFavorites && !favorites.has(product.id)) return false;
         if (!term) return true;
         return (
           product.code.toLowerCase().includes(term) ||

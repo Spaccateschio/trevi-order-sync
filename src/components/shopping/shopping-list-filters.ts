@@ -21,7 +21,8 @@ export function failedShoppingFilters(p: ProductFilterFacts, f: ProductFilters):
     const selected = options.filter(([flag]) => f.flags.has(flag));
     return selected.length === 0 || selected.some(([, match]) => match);
   };
-  const flagsFailed = (f.flags.has("preferiti") && !p.favorite)
+  // La ricerca per nome/codice include anche i non preferiti, senza cambiare il filtro scelto.
+  const flagsFailed = (!term && f.flags.has("preferiti") && !p.favorite)
     || (f.flags.has("con_quantita") && (p.nonPurchase || p.quantity == null || !Number.isFinite(p.quantity) || p.quantity <= 0))
     || (f.flags.has("senza_fornitore") && p.supplierIds.length > 0)
     || !group([["b2b", p.b2b], ["non_b2b", p.nonB2b]])

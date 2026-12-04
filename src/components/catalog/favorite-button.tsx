@@ -1,7 +1,6 @@
-import { Star } from "lucide-react";
+import { Plus, Star } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 export function FavoriteButton({
   active,
@@ -26,7 +25,7 @@ export function FavoriteButton({
         onToggle();
       }}
     >
-      <Star className={cn("h-4 w-4", active && "fill-current text-accent")} aria-hidden="true" />
+      {active ? <Star className="h-4 w-4 fill-current text-accent" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
       {label ? <span>{label}</span> : null}
     </Button>
   );

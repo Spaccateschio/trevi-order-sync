@@ -396,7 +396,7 @@ export function ShoppingListCard({
         disabled={favoritePending}
         onClick={onToggleFavorite}
       >
-        <Star className={cn("size-3.5", isFavorite && "fill-current")} />
+        {isFavorite ? <Star className="size-3.5 fill-current" aria-hidden="true" /> : <Plus className="size-3.5" aria-hidden="true" />}
       </Button>
       {pending ? null : (
       <>

@@ -583,7 +583,7 @@ export function CatalogProductCard({
       aria-label={isFavorite ? `Togli ${entry.code} dai preferiti` : `Metti ${entry.code} nei preferiti`}
       onClick={onToggleFavorite}
     >
-      <Star className={cn("size-4", isFavorite && "fill-current")} aria-hidden="true" />
+      {isFavorite ? <Star className="size-4 fill-current" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
     </Button>
   );
   const image = imageUrl ? (

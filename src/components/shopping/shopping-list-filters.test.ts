@@ -29,6 +29,29 @@ describe("filtri prodotti Lista", () => {
     assert.equal(matchesShoppingFilters(p, { ...f, search: "pera" }), false);
   });
   it("nessun filtro include catalogo e stati sconosciuti", () => assert.equal(match([]), true));
+  it("la ricerca per descrizione trova anche i non preferiti con Preferiti attivo", () => {
+    const filters = { search: "  ANANAS  ", category: "all", supplier: "all", flags: new Set<FilterFlag>(["preferiti"]) };
+    assert.equal(matchesShoppingFilters({ ...p, favorite: false }, filters), true);
+    assert.equal(matchesShoppingFilters({ ...p, favorite: false, description: "Pera" }, filters), false);
+    assert.equal(filters.flags.has("preferiti"), true);
+  });
+  it("la ricerca per codice trova anche i non preferiti con Preferiti attivo", () => {
+    const filters = { search: "00-001", category: "all", supplier: "all", flags: new Set<FilterFlag>(["preferiti"]) };
+    assert.equal(matchesShoppingFilters({ ...p, favorite: false }, filters), true);
+    assert.equal(matchesShoppingFilters({ ...p, favorite: false, code: "00-002" }, filters), false);
+  });
+  it("svuotando la ricerca torna a mostrare solo i preferiti", () => {
+    const filters = { search: "   ", category: "all", supplier: "all", flags: new Set<FilterFlag>(["preferiti"]) };
+    assert.equal(matchesShoppingFilters({ ...p, favorite: false }, filters), false);
+    assert.equal(matchesShoppingFilters(p, filters), true);
+  });
+  it("la ricerca ignora solo Preferiti e conserva gli altri filtri", () => {
+    const filters = { search: "Ananas", category: "Frutta", supplier: "trevi", flags: new Set<FilterFlag>(["preferiti", "confermati"]) };
+    assert.equal(matchesShoppingFilters({ ...p, favorite: false, confirmed: true }, filters), true);
+    assert.equal(matchesShoppingFilters({ ...p, favorite: false }, filters), false);
+    assert.equal(matchesShoppingFilters({ ...p, favorite: false, confirmed: true, category: "Verdura" }, filters), false);
+    assert.equal(matchesShoppingFilters({ ...p, favorite: false, confirmed: true, supplierIds: [] }, filters), false);
+  });
   it("quantità positiva include la bozza e la quantità confermata", () => {
     assert.equal(match(["con_quantita"], { quantity: 3, confirmed: false }), true);
     assert.equal(match(["con_quantita"], { quantity: 0.5, confirmed: true }), true);

@@ -252,7 +252,7 @@ export function SupplierCatalogView({ embedded = false }: { embedded?: boolean }
       if (sellerFilter !== "tutti" && entry.sellerId !== sellerFilter) continue;
       for (const product of entry.products) {
         if (category !== "tutte" && product.category !== category) continue;
-        if (onlyFavorites && !favorites.has(product.id)) continue;
+        if (!term && onlyFavorites && !favorites.has(product.id)) continue;
         const price = pricesQuery.data?.get(product.id) ?? null;
         if (onlyWithPrice && price === null) continue;
         if (
