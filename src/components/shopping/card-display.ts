@@ -53,7 +53,15 @@ const MENU_HIDDEN: Record<DisplayView, readonly DisplayField[]> = {
   card: ["stock", "b2b", "purchaseUnit", "conversion"],
   row: ["stock", "b2b", "purchaseUnit", "conversion", "toBuy"],
 };
-export const menuDisplayFields = (view: DisplayView) => DISPLAY_FIELDS.filter(([field]) => !MENU_HIDDEN[view].includes(field));
+/** Voci che descrivono solo prodotti già in una Lista: sui prodotti non ancora in Lista non c'è nulla da mostrare o nascondere. */
+const LIST_ONLY: readonly DisplayField[] = ["suggested", "lockDate", "status", "splits", "assignStatus"];
+export type DisplayMenuContext = { listCards: boolean; readOnlyCards: boolean };
+/** Il menu propone solo voci che cambiano davvero ciò che è a schermo: mai una casella senza effetto. */
+export const menuDisplayFields = (view: DisplayView, context: DisplayMenuContext = { listCards: true, readOnlyCards: true }) =>
+  DISPLAY_FIELDS.filter(([field]) => !MENU_HIDDEN[view].includes(field)
+    && (context.listCards || !LIST_ONLY.includes(field))
+    // «Da acquistare» si può nascondere solo dove non è il campo da compilare.
+    && (field !== "toBuy" || (context.listCards && context.readOnlyCards)));
 /** Compatibilità: voci del menu delle card. */
 export const MENU_DISPLAY_FIELDS = menuDisplayFields("card");
 

@@ -290,7 +290,6 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
   // Card / Righe: scelta solo visuale, ricordata sul dispositivo.
   const [viewMode, setViewMode] = useState<"card" | "row">("card");
   const display = useCardDisplay(viewMode);
-  const displayFields = menuDisplayFields(viewMode);
   const displayTarget = viewMode === "row" ? "righe" : "card";
   useEffect(() => {
     if (window.localStorage.getItem("shopping-list-view-mode") === "row") setViewMode("row");
@@ -978,6 +977,8 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
   const categories = [...new Set([...extras.values()].map((r) => r.category).concat(pendingEntries.map((p) => p.extra?.category ?? null), catalog.entries.map((p) => p.category)).filter((c): c is string => Boolean(c)))].sort((a, b) => a.localeCompare(b, "it"));
   const allEntries: Entry[] = [...allRows.map((row) => ({ kind: "list" as const, row, extra: extras.get(row.item_id), stock: stockQuery.data?.get(row.product_id) })), ...pendingEntries];
   const shown = new Set([...allRows.map((r) => r.product_id), ...pendingEntries.map((p) => p.row.product_id)]);
+  // Menu «cosa vedere»: solo voci che hanno effetto sui prodotti a schermo.
+  const displayFields = menuDisplayFields(viewMode, { listCards: allEntries.length > 0, readOnlyCards: !(editable || previewMode) });
   const availableCatalog = showCatalog ? catalog.entries.filter((p) => !p.ownProductId || !shown.has(p.ownProductId)) : [];
   const isEntryMissing = (entry: Entry) => {
     if (entry.kind === "list" && (excludedQuery.data?.has(entry.row.item_id) || entry.row.decided_quantity !== null)) return false;
@@ -2275,7 +2276,8 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                 <DialogHeader className="shrink-0 pr-8 text-left">
                   <DialogTitle className="text-sm">Filtri e visualizzazione</DialogTitle>
                 </DialogHeader>
-                <div className="min-h-0 space-y-2 overflow-y-auto overscroll-contain">
+                {/* Il dito scorre sempre l'elenco: il gesto resta qui e non viene fermato dal blocco pagina della finestra. */}
+                <div data-menu-scroll className="min-h-0 flex-1 touch-pan-y space-y-2 overflow-y-auto overscroll-contain pb-1" onTouchMove={(event) => event.stopPropagation()} onWheel={(event) => event.stopPropagation()}>
                 {ready.canPrepare || (!list && previewMode) ? (
                   <Button type="button" size="sm" className="h-8 w-full text-xs" onClick={() => setAddOpen(true)}>
                     <Plus aria-hidden="true" />Aggiungi prodotti
@@ -2360,7 +2362,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                   Filtra card{flags.size ? ` (${flags.size})` : ""}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="w-64 p-2">
+              <PopoverContent align="end" collisionPadding={8} className="max-h-(--radix-popover-content-available-height) w-64 touch-pan-y overflow-y-auto overscroll-contain p-2">
                 <p className="px-1 pb-1 text-[11px] text-muted-foreground">Quali prodotti voglio vedere?</p>
                 <div className="grid gap-2">
                   {FILTER_GROUPS.map(([title, group]) => (
@@ -2407,7 +2409,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                   Visualizza dati{hiddenFields ? ` (${hiddenFields} modificati)` : ""}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="w-64 p-2">
+              <PopoverContent align="end" collisionPadding={8} className="max-h-(--radix-popover-content-available-height) w-64 touch-pan-y overflow-y-auto overscroll-contain p-2">
                 <p className="px-1 pb-1 text-[11px] text-muted-foreground">
                   Cosa vedere nelle {displayTarget}: la scelta resta salvata. Non nasconde prodotti e non modifica dati.
                 </p>

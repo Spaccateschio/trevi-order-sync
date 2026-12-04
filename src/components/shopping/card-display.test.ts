@@ -28,3 +28,23 @@ describe("visualizza dati", () => {
     expect(newerDisplayChoice(local, null)).toEqual({ quick: false });
   });
 });
+
+describe("menu «cosa vedere»: solo voci che hanno effetto", () => {
+  const names = (view: "card" | "row", listCards: boolean, readOnlyCards: boolean) =>
+    menuDisplayFields(view, { listCards, readOnlyCards }).map(([field]) => field);
+
+  it("prodotti non ancora in Lista: niente voci che riguardano solo le righe di Lista", () => {
+    for (const view of ["card", "row"] as const) {
+      const fields = names(view, false, false);
+      for (const hidden of ["suggested", "lockDate", "status", "splits", "assignStatus", "toBuy"]) expect(fields).not.toContain(hidden);
+      for (const kept of ["photo", "code", "category", "lastCount", "quick", "suppliers", "price"]) expect(fields).toContain(kept);
+    }
+  });
+
+  it("prodotti in Lista: tornano le voci di Lista; «Da acquistare» solo dove non è il campo da compilare", () => {
+    expect(names("card", true, false)).toEqual(expect.arrayContaining(["suggested", "lockDate", "status", "splits", "assignStatus"]));
+    expect(names("card", true, false)).not.toContain("toBuy");
+    expect(names("card", true, true)).toContain("toBuy");
+    expect(names("row", true, true)).not.toContain("toBuy");
+  });
+});
