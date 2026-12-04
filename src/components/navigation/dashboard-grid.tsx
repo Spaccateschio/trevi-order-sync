@@ -65,28 +65,28 @@ export function DashboardGrid({ dashboard }: { dashboard: "main" | NavGroupKey }
     const firstName = identity?.profile?.firstName?.trim();
 
     return (
-      <div className="mx-auto w-full max-w-4xl space-y-5 sm:space-y-6">
-        <section className="relative overflow-hidden rounded-2xl border border-border/80 bg-secondary/60 p-5 shadow-sm sm:p-7" aria-labelledby="home-welcome">
-          <div className="absolute -right-14 -top-20 h-56 w-56 rounded-full bg-accent/15" aria-hidden="true" />
-          <div className="absolute -bottom-24 right-20 h-48 w-48 rounded-full bg-stage-working/5" aria-hidden="true" />
-          <div className="relative flex items-center justify-between gap-5">
+      <div className="mx-auto w-full max-w-4xl space-y-3 sm:space-y-5">
+        <section className="relative overflow-hidden rounded-xl border border-border/80 bg-secondary/60 p-4 shadow-sm sm:rounded-2xl sm:p-5" aria-labelledby="home-welcome">
+          <div className="absolute -right-14 -top-20 h-48 w-48 rounded-full bg-accent/15" aria-hidden="true" />
+          <div className="absolute -bottom-24 right-20 h-40 w-40 rounded-full bg-stage-working/5" aria-hidden="true" />
+          <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <p className="truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:text-xs">
                 {company?.companyName ?? "Il tuo spazio di lavoro"}
               </p>
-              <h2 id="home-welcome" className="mt-2 text-2xl font-semibold capitalize tracking-tight sm:text-3xl">
+              <h1 id="home-welcome" className="mt-1 text-xl font-semibold capitalize tracking-tight sm:text-2xl">
                 Bentornato{firstName ? `, ${firstName}` : ""}
-              </h2>
-              <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">
-                Le tue attività e le aree di lavoro, sempre a portata di mano.
+              </h1>
+              <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+                Attività e aree di lavoro, a portata di mano.
               </p>
-              <Badge variant="secondary" className="mt-4 gap-1.5 bg-stage-ready/10 px-2.5 py-1 text-xs text-foreground hover:bg-stage-ready/10">
+              <Badge variant="secondary" className="mt-2.5 gap-1.5 bg-stage-ready/10 px-2 py-0.5 text-[11px] text-foreground hover:bg-stage-ready/10 sm:text-xs">
                 <Check className="h-3.5 w-3.5 text-stage-ready" aria-hidden="true" />
                 Spazio di lavoro pronto
               </Badge>
             </div>
-            <span className="hidden h-24 w-24 shrink-0 items-center justify-center rounded-3xl border border-background/70 bg-background/70 text-primary shadow-sm min-[420px]:flex sm:h-28 sm:w-28" aria-hidden="true">
-              <LayoutGrid className="h-12 w-12 text-accent" strokeWidth={1.5} />
+            <span className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-background/70 bg-background/70 text-primary shadow-sm min-[420px]:flex sm:h-20 sm:w-20" aria-hidden="true">
+              <LayoutGrid className="home-icon-animated h-8 w-8 text-accent sm:h-10 sm:w-10" strokeWidth={1.5} />
             </span>
           </div>
         </section>
@@ -94,7 +94,7 @@ export function DashboardGrid({ dashboard }: { dashboard: "main" | NavGroupKey }
         {shortcuts.length ? (
           <section aria-labelledby="home-activities">
             <HomeHeading id="home-activities" title="Le tue attività" description="Accedi rapidamente al lavoro quotidiano." />
-            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-4">
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:gap-3">
               {shortcuts.map((item, index) => (
                 <HomeShortcut key={item.key} item={item} tone={SHORTCUT_TONES[index % SHORTCUT_TONES.length] ?? SHORTCUT_TONES[0]} />
               ))}
@@ -104,7 +104,7 @@ export function DashboardGrid({ dashboard }: { dashboard: "main" | NavGroupKey }
 
         <section aria-labelledby="home-areas">
           <HomeHeading id="home-areas" title="Vai a" description="Tutte le aree del tuo spazio di lavoro." />
-          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+          <div className="mt-2 grid grid-cols-4 gap-2 sm:gap-3">
             {items.map((item) => (
               <HomeArea key={item.key} item={item} />
             ))}
@@ -150,11 +150,11 @@ export function DashboardGrid({ dashboard }: { dashboard: "main" | NavGroupKey }
 function HomeHeading({ id, title, description }: { id: string; title: string; description: string }) {
   return (
     <div>
-      <h2 id={id} className="flex items-center gap-2 text-lg font-semibold tracking-tight sm:text-xl">
-        <span className="h-5 w-1 rounded-full bg-accent" aria-hidden="true" />
+      <h2 id={id} className="flex items-center gap-2 text-base font-semibold tracking-tight sm:text-lg">
+        <span className="h-4 w-1 rounded-full bg-accent" aria-hidden="true" />
         {title}
       </h2>
-      <p className="ml-3 mt-1 text-xs text-muted-foreground sm:text-sm">{description}</p>
+      <p className="ml-3 mt-1 hidden text-xs text-muted-foreground sm:block">{description}</p>
     </div>
   );
 }
@@ -166,19 +166,19 @@ function HomeShortcut({ item, tone }: { item: NavItem; tone: (typeof SHORTCUT_TO
     <Link
       to={item.to}
       className={cn(
-        "group relative flex min-h-40 min-w-0 flex-col overflow-hidden rounded-2xl border p-3.5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-44 sm:p-5",
+        "group relative flex h-28 min-w-0 flex-col overflow-hidden rounded-xl border p-2.5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-[359px]:h-24 sm:h-32 sm:rounded-2xl sm:p-4",
         tone.card,
       )}
     >
-      <span className={cn("absolute -bottom-10 -right-10 h-28 w-28 rounded-full", tone.decoration)} aria-hidden="true" />
+      <span className={cn("absolute -bottom-10 -right-10 h-24 w-24 rounded-full", tone.decoration)} aria-hidden="true" />
       <span className="relative flex items-start justify-between gap-2">
-        <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11", tone.icon)}>
-          <item.icon className="h-5 w-5" aria-hidden="true" />
+        <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl", tone.icon)}>
+          <item.icon className="home-icon-animated h-4 w-4 sm:h-5 sm:w-5" style={{ animationDelay: `${HOME_SHORTCUTS.indexOf(item.key) * 180}ms` }} aria-hidden="true" />
         </span>
-        <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:h-4 sm:w-4" aria-hidden="true" />
       </span>
-      <span className="relative mt-4 font-display text-base font-semibold leading-tight sm:text-lg">{item.label}</span>
-      <span className="relative mt-1.5 text-xs leading-5 text-muted-foreground sm:text-sm">{item.description}</span>
+      <span className="relative mt-2 font-display text-[13px] font-semibold leading-tight sm:text-base">{item.label}</span>
+      <span className="relative mt-1 line-clamp-2 text-[10px] leading-3.5 text-muted-foreground max-[359px]:hidden sm:line-clamp-1 sm:text-xs">{item.description}</span>
     </Link>
   );
 }
@@ -186,13 +186,13 @@ function HomeShortcut({ item, tone }: { item: NavItem; tone: (typeof SHORTCUT_TO
 function HomeArea({ item }: { item: NavItem }) {
   const content = (
     <>
-      <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-muted text-primary transition-colors group-hover:bg-accent/15">
-        <item.icon className="h-5 w-5" aria-hidden="true" />
+      <span className="mx-auto flex h-7 w-7 items-center justify-center rounded-lg bg-muted text-primary transition-colors group-hover:bg-accent/15 sm:h-8 sm:w-8">
+        <item.icon className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-6" aria-hidden="true" />
       </span>
-      <span className="mt-2.5 text-center font-display text-xs font-semibold leading-4 sm:text-sm">{item.label}</span>
+      <span className="mt-1.5 text-center font-display text-[10px] font-semibold leading-3 sm:text-xs">{item.label}</span>
     </>
   );
-  const className = "group flex min-h-24 min-w-0 flex-col items-center justify-center rounded-xl border border-border/80 bg-card p-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  const className = "group flex h-16 min-w-0 flex-col items-center justify-center rounded-lg border border-border/80 bg-card p-1.5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:rounded-xl";
 
   if (!item.to) return <section className={cn(className, "border-dashed opacity-75")}>{content}</section>;
   return item.search
