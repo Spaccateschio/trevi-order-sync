@@ -349,7 +349,7 @@ export function ShoppingListCard({
     );
 
   // Prezzo nella riga: letto solo in vista Righe e solo se la voce è accesa.
-  const rowPrice = useRowPrice({ companyId, itemId: pending ? null : row.item_id, productId: row.product_id, assignedLinkIds: suppliers.map((s) => s.linkId), enabled: isRow && show.price });
+  const rowPrice = useRowPrice({ companyId, itemId: pending ? null : row.item_id, productId: row.product_id, assignedLinkIds: suppliers.map((s) => s.linkId), enabled: show.price });
   const assignmentLabel = rowLabel(factsFromRow(row, locked));
   const statusBadge = excluded ? <span className="text-xs font-semibold text-muted-foreground">Non acquistare</span> : !show.status && !show.assignStatus ? null : pending ? (
     show.status ? (
@@ -783,6 +783,7 @@ export function ShoppingListCard({
         {show.photo ? image("size-11") : null}
         <div className="min-w-0 flex-1">
           <p className="font-display text-base font-bold uppercase leading-tight break-words">{name}</p>
+          {show.code || (show.category && extra?.category) ? <p className="truncate text-xs text-muted-foreground">{[show.code ? row.code : null, show.category ? extra?.category : null].filter(Boolean).join(" · ")}</p> : null}
           <div className="mt-0.5">{statusBadge}</div>
         </div>
         <div className="shrink-0">{actions}</div>
@@ -793,19 +794,23 @@ export function ShoppingListCard({
       </>}
       summary={<span className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
         {show.lastCount ? <span className="w-full text-xs font-normal text-muted-foreground">Totale inventario {inventoryTotalText}</span> : null}
+        {show.price ? <span className="w-full text-xs font-medium text-foreground">Prezzo {rowPrice.data ?? (rowPrice.isLoading ? "…" : "su richiesta")}</span> : null}
         {(false as boolean) && show.stock ? <span className="text-xs font-normal text-muted-foreground">Giacenza {stock?.stock != null ? `${qty(stock.stock)} ${stock.stockUnit ?? unit}` : "—"}{show.toBuy ? " ·" : ""}</span> : null}
         {showQuantity ? <span className="text-base font-bold text-foreground">{excluded ? "Non acquistare" : `Da acquistare ${displayedQuantity === null ? "—" : `${qty(displayedQuantity)} ${decidedCode}`}`}</span> : null}
       </span>}
       supplier={null}
-      suggested={show.suggested && suggested != null && suggested > 0 ? <span>Suggerita {qty(suggested)} {unit}</span> : null}>
-      {show.code || show.category ? <p className="max-md:text-[10px] text-xs text-muted-foreground">{[show.code ? row.code : null, show.category ? extra?.category : null].filter(Boolean).join(" · ")}</p> : null}
+      suggested={show.suggested && suggested != null && suggested > 0 ? <span>Suggerita {qty(suggested)} {unit}</span> : null}
+      extras={<>
+        {!mobileOpen && show.quick && showQuantity && !excluded ? quickButtons("h-8") : null}
+        {show.lockDate ? lockNote : null}
+        {show.splits && !excluded ? totals : null}
+      </>}>
       {excluded ? excludedBlock : showQuantity ? <ShoppingQuantityEditor input={quantityBlock} details={<>{unitFixBlock}{equivalentNote}</>}
         editable={editable} locked={locked} busy={lockPending || saving} ready={confirmTarget !== null && confirmTarget >= 0}
         name={name} onConfirm={onToggleLock} hideConfirm={deferred} quick={show.quick ? quickButtons("h-8 max-md:h-7") : null} /> : null}
-      {show.lockDate ? lockNote : null}
       {memoryLine}
       {noteLine}
-      {show.suppliers && !excluded ? <div className="space-y-1 border-t border-border pt-1.5 max-md:pt-1"><div className="hidden">{supplierSectionOpen ? splitSummary : null}</div>{show.splits ? totals : null}{orderState}</div> : null}
+      {show.suppliers && !excluded ? <div className="space-y-1 border-t border-border pt-1.5 max-md:pt-1 empty:hidden"><div className="hidden">{supplierSectionOpen ? splitSummary : null}</div>{orderState}</div> : null}
     </ShoppingMobileCard>;
   }
 
@@ -897,6 +902,7 @@ export function ShoppingListCard({
         </dl>
       ) : null}
 
+      {show.price ? <p className="text-xs font-medium">Prezzo {rowPrice.data ?? (rowPrice.isLoading ? "…" : "su richiesta")}</p> : null}
       {showQuantity || show.quick || (show.lockDate && lockNote) ? (
         <div className="space-y-1">
           {excluded ? excludedBlock : showQuantity ? <ShoppingQuantityEditor input={quantityBlock} details={<>{unitFixBlock}{equivalentNote}</>}

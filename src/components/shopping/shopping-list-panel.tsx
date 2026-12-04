@@ -2275,7 +2275,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                   ) : null}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="max-h-[70vh] w-72 space-y-2 overflow-y-auto p-2">
+              <PopoverContent align="end" collisionPadding={{ top: 8, bottom: 150 }} className="max-h-[min(70vh,var(--radix-popover-content-available-height))] w-72 space-y-2 overflow-y-auto p-2">
                 {ready.canPrepare || (!list && previewMode) ? (
                   <Button type="button" size="sm" className="h-8 w-full text-xs" onClick={() => setAddOpen(true)}>
                     <Plus aria-hidden="true" />Aggiungi prodotti

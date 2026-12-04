@@ -62,13 +62,27 @@ const localKey = (view: DisplayView) => `shopping-list-display:${view}`;
 const gridKey = (view: DisplayView) => `lista-spesa-${view}`;
 const deviceClassOf = () => (typeof window !== "undefined" && window.innerWidth < 640 ? "smartphone" : "desktop");
 
-function readLocal(view: DisplayView): unknown {
+/** Copia sul dispositivo: { visibility, at } (formato vecchio = sole scelte, at 0). */
+function readLocal(view: DisplayView): { visibility: unknown; at: number } {
   try {
     const saved = window.localStorage.getItem(localKey(view)) ?? (view === "card" ? window.localStorage.getItem(LEGACY_KEY) : null);
-    return saved ? JSON.parse(saved) : null;
+    const parsed: unknown = saved ? JSON.parse(saved) : null;
+    if (parsed && typeof parsed === "object" && "visibility" in parsed) {
+      const at = Number((parsed as { at?: unknown }).at);
+      return { visibility: (parsed as { visibility: unknown }).visibility, at: Number.isFinite(at) ? at : 0 };
+    }
+    return { visibility: parsed, at: 0 };
   } catch {
-    return null;
+    return { visibility: null, at: 0 };
   }
+}
+
+/** Vince la scelta più recente tra dispositivo e account: un salvataggio lento non riporta indietro le scelte. */
+export function newerDisplayChoice(local: { visibility: unknown; at: number }, stored: { visibility?: unknown; at?: unknown } | null | undefined): unknown {
+  if (!stored?.visibility) return local.visibility;
+  const storedAt = Number(stored.at);
+  if (local.visibility && local.at >= (Number.isFinite(storedAt) ? storedAt : 0)) return local.visibility;
+  return stored.visibility;
 }
 
 /**
@@ -79,10 +93,12 @@ export function useCardDisplay(view: DisplayView) {
   const [all, setAll] = useState<Record<DisplayView, DisplayPrefs>>({ card: ALL_VISIBLE, row: ROW_DEFAULT });
   const touched = useRef<Record<DisplayView, boolean>>({ card: false, row: false });
   const account = useRef<{ userId: string; device: string } | null>(null);
+  // Salvataggi in fila: l'ultimo scelto è sempre l'ultimo scritto.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   useEffect(() => {
     let active = true;
-    setAll({ card: resolveDisplayPrefs("card", readLocal("card")), row: resolveDisplayPrefs("row", readLocal("row")) });
+    setAll({ card: resolveDisplayPrefs("card", readLocal("card").visibility), row: resolveDisplayPrefs("row", readLocal("row").visibility) });
     void (async () => {
       const { data: auth } = await supabase.auth.getUser();
       const userId = auth.user?.id;
@@ -95,8 +111,8 @@ export function useCardDisplay(view: DisplayView) {
       setAll((current) => {
         const next = { ...current };
         for (const v of ["card", "row"] as const) {
-          const stored = data?.find((r) => r.grid_key === gridKey(v))?.columns as { visibility?: unknown } | null | undefined;
-          if (stored?.visibility && !touched.current[v]) next[v] = resolveDisplayPrefs(v, stored.visibility);
+          const stored = data?.find((r) => r.grid_key === gridKey(v))?.columns as { visibility?: unknown; at?: unknown } | null | undefined;
+          if (!touched.current[v]) next[v] = resolveDisplayPrefs(v, newerDisplayChoice(readLocal(v), stored));
         }
         return next;
       });
@@ -107,17 +123,18 @@ export function useCardDisplay(view: DisplayView) {
   const update = (next: DisplayPrefs) => {
     touched.current[view] = true;
     setAll((current) => ({ ...current, [view]: next }));
+    const at = Date.now();
     try {
-      window.localStorage.setItem(localKey(view), JSON.stringify(next));
+      window.localStorage.setItem(localKey(view), JSON.stringify({ visibility: next, at }));
     } catch {
       /* ignora */
     }
     const who = account.current;
     if (!who) return;
-    void supabase.from("user_grid_preferences")
-      .upsert({ user_id: who.userId, grid_key: gridKey(view), device_class: who.device, columns: { visibility: next } as unknown as NonNullable<Json> },
+    queue.current = queue.current.then(() => supabase.from("user_grid_preferences")
+      .upsert({ user_id: who.userId, grid_key: gridKey(view), device_class: who.device, columns: { visibility: next, at } as unknown as NonNullable<Json> },
         { onConflict: "user_id,grid_key,device_class" })
-      .then(({ error }) => { if (error) console.error(error.message); });
+      .then(({ error }) => { if (error) console.error(error.message); }));
   };
   const prefs = all[view];
   const defaults = displayDefaults(view);

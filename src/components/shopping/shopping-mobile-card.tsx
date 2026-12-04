@@ -5,8 +5,10 @@ import { cn } from "@/lib/utils";
 import { openedCardScrollDelta } from "@/lib/opened-card-scroll";
 
 /** One mounted set of existing controls. Opening/closing never invokes a persistence callback. */
-export function ShoppingMobileCard({ id, name, open, onToggle, header, summary, supplier, suggested, warnings, children, locked, recheck, busy }: {
+export function ShoppingMobileCard({ id, name, open, onToggle, header, summary, supplier, suggested, warnings, children, locked, recheck, busy, extras }: {
   id: string; name: string; open: boolean; onToggle: () => void;
+  /** Voci scelte nel menu «Cosa vedere» visibili anche a card chiusa (es. tasti rapidi): solo bozza locale, nessun salvataggio. */
+  extras?: ReactNode;
   header: ReactNode; summary: ReactNode; supplier: ReactNode; suggested: ReactNode;
   warnings: ReactNode; children: ReactNode; locked: boolean; recheck: boolean; busy: boolean;
 }) {
@@ -47,7 +49,8 @@ export function ShoppingMobileCard({ id, name, open, onToggle, header, summary, 
       <span className="min-w-0 flex-1">{summary}</span>
       {open ? <ChevronUp className="size-4 shrink-0 text-muted-foreground" /> : <Pencil className="size-4 shrink-0 text-muted-foreground" />}
     </Button>
-    <div className="mt-1 flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-xs text-muted-foreground">{supplier}{suggested}</div>
+    {extras ? <div className="mt-1.5 space-y-1 empty:hidden">{extras}</div> : null}
+    <div className="mt-1 flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-xs text-muted-foreground empty:hidden">{supplier}{suggested}</div>
     {open ? <div id={`mobile-details-${id}`} className="mt-2 space-y-2">{children}</div> : null}
   </article>;
 }

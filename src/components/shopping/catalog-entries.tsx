@@ -599,6 +599,12 @@ export function CatalogProductCard({
       {onRestoreNonPurchase ? <Button size="sm" variant="outline" onClick={onRestoreNonPurchase}>Ripristina</Button> : null}
     </div>
   ) : null;
+  const quickRow = <div className="grid grid-cols-4 gap-1">{[1, 3, 5, 10].map((step) =>
+    <Button key={step} type="button" variant="outline" size="sm" className="h-8 min-w-0 px-0 text-xs font-bold"
+      disabled={confirming || adding} aria-label={`Aggiungi ${step} ${unitCode ?? ""} alla quantità da acquistare di ${name}`}
+      onClick={() => setQty(String(Math.round(((parseQuantity(qty) ?? 0) + step) * 1000) / 1000))}>
+      +{step}{unitCode ? ` ${unitCode.toLowerCase()}` : ""}
+    </Button>)}</div>;
   const controls = (compact = false) => nonPurchase ? nonPurchaseBlock : canAdd ? (
     <ShoppingQuantityEditor compact={compact} editable hideConfirm={deferred} ready={ready || quantity === 0} busy={adding || confirming} name={name} onConfirm={() => void confirm()} input={<div className="flex min-w-0 items-center gap-1">
       <Input className="h-9 min-w-0 flex-1 text-right text-base font-bold" inputMode="decimal" placeholder="Q.tà" value={qty} aria-label={`Quantità ${entry.code}`} onChange={(e) => setQty(e.target.value)} disabled={confirming} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); if (!deferred) void confirm(); } }} />
@@ -616,12 +622,7 @@ export function CatalogProductCard({
       {unit === MANUAL ? (
         <Input className="h-8 w-20 text-xs uppercase" placeholder="U.M." value={manual} aria-label={`Altra U.M. ${entry.code}`} onChange={(e) => setManual(e.target.value)} />
       ) : null}
-    </div>} quick={!show.quick ? null : <div className="grid grid-cols-4 gap-1">{[1, 3, 5, 10].map((step) =>
-      <Button key={step} type="button" variant="outline" size="sm" className="h-8 min-w-0 px-0 text-xs font-bold"
-        disabled={confirming || adding} aria-label={`Aggiungi ${step} ${unitCode ?? ""} alla quantità da acquistare di ${name}`}
-        onClick={() => setQty(String(Math.round(((parseQuantity(qty) ?? 0) + step) * 1000) / 1000))}>
-        +{step}{unitCode ? ` ${unitCode.toLowerCase()}` : ""}
-      </Button>)}</div>} />
+    </div>} quick={!show.quick ? null : quickRow} />
   ) : null;
   const meta = [show.code ? entry.code : null, ...(show.category ? [entry.category, entry.subcategory, entry.baseUm] : [])].filter(Boolean).join(" · ");
   const metaLine = meta ? <p className="truncate text-muted-foreground">{meta}</p> : null;
@@ -718,10 +719,11 @@ export function CatalogProductCard({
   if (isMobile && layout === "card" && onToggleMobile) {
     return <ShoppingMobileCard id={entry.key} name={name} open={mobileOpen} onToggle={onToggleMobile}
       locked={false} recheck={false} busy={adding || confirming}
-      header={<div className="flex min-w-0 items-start gap-2">{show.photo ? image : null}<div className="min-w-0 flex-1"><p className="break-words font-display text-base font-bold uppercase leading-tight">{name}</p>{nonPurchase || saving ? <Badge variant="outline" className="mt-0.5 text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}</div>{star}{menu()}</div>}
+      header={<div className="flex min-w-0 items-start gap-2">{show.photo ? image : null}<div className="min-w-0 flex-1"><p className="break-words font-display text-base font-bold uppercase leading-tight">{name}</p>{meta ? <p className="truncate text-xs text-muted-foreground">{meta}</p> : null}{nonPurchase || saving ? <Badge variant="outline" className="mt-0.5 text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}</div>{star}{menu()}</div>}
       summary={<span className="block">{inventorySummary}<span className="text-base font-bold">{nonPurchase ? "Non acquistare" : `Da acquistare ${quantity !== null ? `${quantity} ${unitCode ?? ""}` : saving ? `${saving.quantity} ${saving.unitCode ?? ""}` : "—"}`}</span></span>}
-      supplier={null} suggested={null} warnings={null}>
-      {meta ? <p className="text-xs text-muted-foreground">{meta}</p> : null}<SupplierNoteLine notes={entry.supplierNotes} />{controls()}{!suppliersOpen ? addSupplier : null}
+      supplier={null} suggested={null} warnings={null}
+      extras={!mobileOpen && show.quick && canAdd && !nonPurchase ? quickRow : null}>
+      <SupplierNoteLine notes={entry.supplierNotes} />{controls()}{!suppliersOpen ? addSupplier : null}
     </ShoppingMobileCard>;
   }
 

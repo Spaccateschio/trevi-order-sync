@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALL_VISIBLE, menuDisplayFields, resolveDisplayPrefs } from "./card-display";
+import { ALL_VISIBLE, menuDisplayFields, newerDisplayChoice, resolveDisplayPrefs } from "./card-display";
 
 describe("visualizza dati", () => {
   it("le righe partono essenziali: fornitore in alto, prezzo, quantità e U.M.", () => {
@@ -19,5 +19,12 @@ describe("visualizza dati", () => {
     expect(fields).not.toContain("toBuy");
     expect(fields).not.toContain("purchaseUnit");
     expect(fields).toContain("price");
+  });
+  it("vince la scelta più recente tra telefono e account", () => {
+    const local = { visibility: { quick: false }, at: 200 };
+    expect(newerDisplayChoice(local, { visibility: { quick: true }, at: 100 })).toEqual({ quick: false });
+    expect(newerDisplayChoice(local, { visibility: { quick: true }, at: 300 })).toEqual({ quick: true });
+    expect(newerDisplayChoice({ visibility: null, at: 0 }, { visibility: { quick: true } })).toEqual({ quick: true });
+    expect(newerDisplayChoice(local, null)).toEqual({ quick: false });
   });
 });
