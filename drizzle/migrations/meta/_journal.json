@@ -1030,6 +1030,13 @@
       "when": 1796408715370,
       "tag": "0146_home_day_summary",
       "breakpoints": true
+    },
+    {
+      "idx": 147,
+      "version": "7",
+      "when": 1796418396876,
+      "tag": "0147_home_day_detail_and_amounts_rule",
+      "breakpoints": true
     }
   ]
 }

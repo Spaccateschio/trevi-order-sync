@@ -8288,6 +8288,10 @@ export type Database = {
         Args: { _product_id: string }
         Returns: boolean
       }
+      _home_customer_name: {
+        Args: { _code: string; _company_id: string }
+        Returns: string
+      }
       _hopper_actor_is_admin: {
         Args: { _actor: string; _company_id: string }
         Returns: boolean
@@ -8656,6 +8660,7 @@ export type Database = {
         Args: { _company_id: string; _visible: boolean }
         Returns: boolean
       }
+      can_see_amounts: { Args: { _company_id: string }; Returns: boolean }
       can_view_seller_catalogue: {
         Args: { _seller_company_id: string }
         Returns: boolean
@@ -9203,6 +9208,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
         }
         Returns: boolean
+      }
+      home_day_detail: {
+        Args: { _member_id: string; _panel: string }
+        Returns: Json
       }
       home_day_summary: { Args: { _member_id: string }; Returns: Json }
       hopper_key_revoke: {

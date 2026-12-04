@@ -1,0 +1,129 @@
+/** Pannelli dei riquadri della home: sola lettura da home_day_detail, qui solo mappatura e testi. */
+export const HOME_PANELS = {
+  toPrepare: { title: "Da preparare", empty: "Nessun ordine da preparare.", page: "/operativo" },
+  inProgress: { title: "In lavorazione", empty: "Nessun ordine in lavorazione.", page: "/operativo" },
+  readyToday: { title: "Pronti oggi", empty: "Nessun ordine pronto oggi.", page: "/operativo" },
+  deliveriesToday: { title: "Consegne di oggi", empty: "Nessun DDT con la data di oggi.", page: "/consegne" },
+  deliveredToday: { title: "Consegnati oggi", empty: "Nessun DDT consegnato oggi.", page: "/consegne" },
+  collectedToday: { title: "Incassato oggi", empty: "Nessun pagamento registrato oggi.", page: null },
+  invoicedToday: { title: "Fatturato oggi", empty: "Nessun DDT con la data di oggi.", page: null },
+  topProducts: { title: "Più venduti oggi", empty: "Nessun prodotto nei DDT di oggi.", page: null },
+  pendingDdt: { title: "DDT da abbinare", empty: "Nessun DDT da abbinare.", page: "/vendite/ordini-clienti" },
+  autoCloseIssues: { title: "Ordini da controllare", empty: "Nessun ordine da controllare.", page: "/vendite/ordini-clienti" },
+  changeRequests: { title: "Richieste di modifica", empty: "Nessuna richiesta di modifica.", page: "/vendite/ordini-clienti" },
+} as const satisfies Record<string, { title: string; empty: string; page: "/operativo" | "/consegne" | "/vendite/ordini-clienti" | null }>;
+
+export type HomePanelKey = keyof typeof HOME_PANELS;
+
+/** Riga pronta da mostrare; orderId presente solo quando la riga apre un ordine in «Ordini clienti». */
+export type HomeDetailRow = { key: string; title: string; subtitle: string | null; trailing: string | null; orderId: string | null };
+export type HomeDayDetail = { canSeeAmounts: boolean; rows: HomeDetailRow[] };
+
+const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
+const numberOrNull = (value: unknown) => {
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
+const qty = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 3 });
+const clock = new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" });
+const dayMonth = new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", day: "2-digit", month: "2-digit" });
+
+/** Importo di una riga: «—» quando il database non lo ha consegnato. */
+export function formatDetailAmount(value: number | null) {
+  return value === null ? "—" : euro.format(value);
+}
+
+const instant = (value: unknown) => {
+  const raw = text(value);
+  if (!raw) return null;
+  const date = new Date(raw);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+const timeOf = (value: unknown) => {
+  const date = instant(value);
+  return date ? clock.format(date) : null;
+};
+const dayTimeOf = (value: unknown) => {
+  const date = instant(value);
+  return date ? `${dayMonth.format(date)} ${clock.format(date)}` : null;
+};
+/** Data senza orario (AAAA-MM-GG): nessun fuso da applicare. */
+const plainDay = (value: unknown) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(text(value) ?? "");
+  return match ? `${match[3]}/${match[2]}` : null;
+};
+const join = (parts: (string | null)[]) => parts.filter((part): part is string => Boolean(part)).join(" · ") || null;
+
+const customerOf = (row: Record<string, unknown>) => {
+  const code = text(row["customerCode"]);
+  return text(row["customer"]) ?? (code ? `Cliente ${code}` : "Cliente");
+};
+
+const METHODS: Record<string, string> = { contanti: "Contanti", assegno: "Assegno", bonifico: "Bonifico", carta: "Carta" };
+
+/** Stato di consegna: solo ciò che Trevi Incassi ha comunicato, mai uno stato dedotto. */
+export function deliveryStateLabel(state: unknown, at: unknown) {
+  if (state === "consegnato") return join(["Consegnato", timeOf(at)]) ?? "Consegnato";
+  if (state === "in_carico") return join(["In carico", timeOf(at)]) ?? "In carico";
+  return "Stato non disponibile";
+}
+
+function mapRow(panel: HomePanelKey, row: Record<string, unknown>, canSeeAmounts: boolean, index: number): HomeDetailRow {
+  const amount = (value: unknown) => formatDetailAmount(canSeeAmounts ? numberOrNull(value) : null);
+  const orderId = text(row["orderId"]);
+  const number = text(row["number"]);
+  const base = { key: `${panel}-${index}`, orderId };
+  switch (panel) {
+    case "toPrepare":
+    case "inProgress": {
+      const from = text(row["deliveryFrom"])?.slice(0, 5) ?? null;
+      const delivery = plainDay(row["deliveryDate"]);
+      return { ...base, title: customerOf(row), subtitle: join([number, (() => { const sent = dayTimeOf(row["sentAt"]); return sent ? `inviato ${sent}` : null; })()]), trailing: delivery ? `Consegna ${[delivery, from].filter(Boolean).join(" ")}` : null };
+    }
+    case "readyToday":
+      return { ...base, title: customerOf(row), subtitle: number, trailing: timeOf(row["readyAt"]) };
+    case "deliveriesToday":
+      return { ...base, title: customerOf(row), subtitle: number ? `DDT ${number}` : null, trailing: deliveryStateLabel(row["state"], row["at"]) };
+    case "deliveredToday":
+      return { ...base, title: customerOf(row), subtitle: number ? `DDT ${number}` : null, trailing: timeOf(row["at"]) };
+    case "collectedToday": {
+      const method = text(row["method"]);
+      const doc = text(row["docNumber"]);
+      return { ...base, title: customerOf(row), subtitle: join([method ? (METHODS[method] ?? method) : null, doc ? `doc. ${doc}` : null, timeOf(row["at"])]), trailing: amount(row["amount"]) };
+    }
+    case "invoicedToday":
+      return { ...base, title: customerOf(row), subtitle: number ? `DDT ${number}` : null, trailing: amount(row["total"]) };
+    case "topProducts": {
+      // Una quantità per unità di misura: unità diverse non si sommano mai.
+      const quantities = Array.isArray(row["quantities"]) ? row["quantities"] : [];
+      const parts = quantities.flatMap((entry) => {
+        if (!entry || typeof entry !== "object") return [];
+        const item = entry as Record<string, unknown>;
+        const value = numberOrNull(item["qty"]);
+        return value === null ? [] : [[qty.format(value), text(item["um"])].filter(Boolean).join(" ")];
+      });
+      return { ...base, title: text(row["name"]) ?? "Prodotto", subtitle: parts.join(" · ") || null, trailing: amount(row["value"]) };
+    }
+    case "pendingDdt":
+      return { ...base, title: customerOf(row), subtitle: number ? `DDT ${number}` : null, trailing: plainDay(row["date"]) };
+    case "autoCloseIssues":
+      return { ...base, title: join([number, customerOf(row)]) ?? "Ordine", subtitle: text(row["reason"]), trailing: dayTimeOf(row["at"]) };
+    case "changeRequests":
+      return { ...base, title: join([number, customerOf(row)]) ?? "Ordine", subtitle: text(row["note"]) ?? "Senza nota", trailing: dayTimeOf(row["at"]) };
+  }
+}
+
+/** null quando la risposta non è leggibile. Senza un sì esplicito del database gli importi restano «—». */
+export function parseHomeDayDetail(panel: HomePanelKey, raw: unknown): HomeDayDetail | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const data = raw as Record<string, unknown>;
+  const canSeeAmounts = data["canSeeAmounts"] === true;
+  const rows = Array.isArray(data["rows"]) ? data["rows"] : [];
+  return {
+    canSeeAmounts,
+    rows: rows.flatMap((row, index) => (row && typeof row === "object" && !Array.isArray(row) ? [mapRow(panel, row as Record<string, unknown>, canSeeAmounts, index)] : [])),
+  };
+}

@@ -1,0 +1,6 @@
+Esito del 04/12 dopo la migrazione 0147 (transazione annullata, nulla salvato; solo 3 EMME ROMA SRL).
+01 amministratore: can_see_amounts true; incassato 40.25, fatturato 100.50, importo della riga 40.25
+02 solo trasportatore: can_see_amounts false; incassato NULL, fatturato NULL, importo pagamento NULL, totale DDT NULL;
+   restano visibili conteggio DDT (1), numero DDT, metodo di pagamento, stato «non_disponibile»; il pannello dichiara canSeeAmounts false
+03 trasportatore + operatore: can_see_amounts true; incassato 40.25, totale DDT 100.50
+04 utente di un'altra azienda: can_see_amounts false; riepilogo NULL, pannello NULL
