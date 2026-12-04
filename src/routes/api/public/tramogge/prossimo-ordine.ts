@@ -29,9 +29,21 @@ export const Route = createFileRoute("/api/public/tramogge/prossimo-ordine")({
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { buildStationPortResponse } = await import("@/lib/hoppers");
           // La chiave appartiene a una postazione: si legge solo l'ordine aperto da chi la tiene.
-          const { data, error } = await supabaseAdmin.rpc("hopper_station_order", { _key_id: auth.keyId });
+          // In parallelo la situazione di attesa (conteggi, ultimo ordine ricevuto, ora): sola lettura anche questa.
+          const [{ data, error }, overview] = await Promise.all([
+            supabaseAdmin.rpc("hopper_station_order", { _key_id: auth.keyId }),
+            supabaseAdmin.rpc("hopper_station_overview", { _key_id: auth.keyId }),
+          ]);
           if (error) throw new Error(error.message);
-          return json(buildStationPortResponse((data as Parameters<typeof buildStationPortResponse>[0]) ?? null), 200);
+          // Se la situazione non si legge, l'ordine e le lampadine arrivano comunque: «situazione» resta null.
+          if (overview.error) console.error("[Tramogge] situazione di attesa:", overview.error.message);
+          return json(
+            buildStationPortResponse(
+              (data as Parameters<typeof buildStationPortResponse>[0]) ?? null,
+              overview.error ? null : ((overview.data as Parameters<typeof buildStationPortResponse>[1]) ?? null),
+            ),
+            200,
+          );
         } catch (error) {
           console.error("[Tramogge] lettura ordine:", error);
           return json({ errore: "Errore temporaneo: riprova" }, 500);

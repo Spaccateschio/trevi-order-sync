@@ -153,6 +153,38 @@ describe("tramogge: risposta della porta per postazione", () => {
     expect(buildStationPortResponse(null)).toMatchObject({ postazione: null, ordine: null, tramogge: [] });
   });
 
+  const overview = {
+    toPrepare: 3, inProgress: 1, preparedToday: 5,
+    lastOrder: { id: "o9", number: "ORD-2026-00031", legalName: "RIPOSATI GIOVANNI SRL", displayName: null, receivedAt: "2026-12-04T07:20:11Z", receivedLocal: "2026-12-04T08:20:11" },
+    serverNow: "2026-12-04T07:28:00Z", serverLocal: "2026-12-04T08:28:00",
+  };
+
+  it("in attesa: conteggi, ultimo ordine ricevuto e ora del server, lampadine spente", () => {
+    const r = buildStationPortResponse({ station, order: null, hoppers: hoppers(true) }, overview);
+    expect(r.ordine).toBeNull();
+    expect(r.tramogge.every((t) => !t.accesa)).toBe(true);
+    expect(r.ora_server).toBe("2026-12-04T07:28:00Z");
+    expect(r.ora_locale).toBe("2026-12-04T08:28:00");
+    expect(r.situazione).toEqual({
+      ordini_da_preparare: 3, ordini_in_lavorazione: 1, ordini_preparati_oggi: 5,
+      ultimo_ordine: { id: "o9", numero: "ORD-2026-00031", cliente: "RIPOSATI GIOVANNI SRL", cliente_breve: shortCustomerName("RIPOSATI GIOVANNI SRL", null), ricevuto_alle: "2026-12-04T07:20:11Z", ricevuto_locale: "2026-12-04T08:20:11" },
+    });
+  });
+
+  it("con ordine aperto: la situazione si aggiunge senza cambiare nessun campo di prima", () => {
+    const data = { station, order: order(true), hoppers: hoppers(true) };
+    const { ora_server: _a, ora_locale: _b, situazione, ...rest } = buildStationPortResponse(data, overview);
+    const { ora_server: _c, ora_locale: _d, situazione: none, ...before } = buildStationPortResponse(data);
+    expect(rest).toEqual(before);
+    expect(none).toBeNull();
+    expect(situazione?.ordini_da_preparare).toBe(3);
+  });
+
+  it("nessun ordine mai ricevuto: ultimo_ordine null", () => {
+    const r = buildStationPortResponse({ station, order: null, hoppers: [] }, { ...overview, toPrepare: 0, lastOrder: null });
+    expect(r.situazione).toMatchObject({ ordini_da_preparare: 0, ultimo_ordine: null });
+  });
+
   it("scheda collegata solo con una lettura recente", () => {
     const now = Date.parse("2026-12-04T07:00:00Z");
     expect(boardConnection(null, now).online).toBe(false);

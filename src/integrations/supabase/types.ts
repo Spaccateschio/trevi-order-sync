@@ -9239,6 +9239,7 @@ export type Database = {
         }[]
       }
       hopper_station_order: { Args: { _key_id: string }; Returns: Json }
+      hopper_station_overview: { Args: { _key_id: string }; Returns: Json }
       hopper_station_signal: {
         Args: { _order_id?: string; _station_id: string }
         Returns: string

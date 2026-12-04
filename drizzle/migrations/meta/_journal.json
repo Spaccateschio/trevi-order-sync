@@ -1016,6 +1016,13 @@
       "when": 1796368585637,
       "tag": "0144_hopper_stations_tighten_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 145,
+      "version": "7",
+      "when": 1796369432096,
+      "tag": "0145_hopper_station_overview",
+      "breakpoints": true
     }
   ]
 }

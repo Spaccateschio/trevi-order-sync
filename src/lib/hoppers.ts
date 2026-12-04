@@ -118,12 +118,62 @@ export type StationPortData = {
   hoppers: { boardCode: string; name: string; lit: boolean }[];
 };
 
+/** Situazione di attesa come la restituisce il database (hopper_station_overview). */
+export type StationOverviewData = {
+  toPrepare: number;
+  inProgress: number;
+  preparedToday: number;
+  lastOrder: { id: string; number: string | null; legalName: string; displayName: string | null; receivedAt: string; receivedLocal: string } | null;
+  serverNow: string;
+  serverLocal: string;
+};
+
+/**
+ * Campi aggiunti per la schermata di attesa: sempre presenti, con o senza ordine aperto.
+ * La scheda suona una volta quando «ultimo_ordine.ricevuto_alle» supera quello che ricorda; le lampadine non dipendono da qui.
+ */
+export type StationOverviewFields = {
+  ora_server: string | null;
+  ora_locale: string | null;
+  situazione: {
+    ordini_da_preparare: number;
+    ordini_in_lavorazione: number;
+    ordini_preparati_oggi: number;
+    ultimo_ordine: { id: string; numero: string | null; cliente: string; cliente_breve: string; ricevuto_alle: string; ricevuto_locale: string } | null;
+  } | null;
+};
+
+export function buildStationOverview(overview: StationOverviewData | null | undefined): StationOverviewFields {
+  if (!overview) return { ora_server: null, ora_locale: null, situazione: null };
+  const last = overview.lastOrder;
+  return {
+    ora_server: overview.serverNow,
+    ora_locale: overview.serverLocal,
+    situazione: {
+      ordini_da_preparare: overview.toPrepare,
+      ordini_in_lavorazione: overview.inProgress,
+      ordini_preparati_oggi: overview.preparedToday,
+      ultimo_ordine: last
+        ? {
+            id: last.id,
+            numero: last.number,
+            cliente: last.legalName,
+            cliente_breve: shortCustomerName(last.legalName, last.displayName),
+            ricevuto_alle: last.receivedAt,
+            ricevuto_locale: last.receivedLocal,
+          }
+        : null,
+    },
+  };
+}
+
 /**
  * Risposta della porta per postazione: i campi di buildHopperResponse restano identici,
  * in più postazione, ordine.assegnazione / aperto_alle, righe[].da_preparare, tramogge[] e riepilogo.
  * Elenco fisso: mai prezzi né dati interni. «accesa» arriva già calcolata dal database.
  */
-export function buildStationPortResponse(data: StationPortData | null) {
+export function buildStationPortResponse(data: StationPortData | null, overview?: StationOverviewData | null) {
+  const attesa = buildStationOverview(overview);
   const postazione = data ? { id: data.station.id, nome: data.station.name, preparatore: data.station.holder } : null;
   const tramogge = (data?.hoppers ?? []).map((h) => ({ codice_scheda: h.boardCode, nome: h.name, accesa: Boolean(data?.order) && h.lit === true }));
   if (!data || !data.order) {
@@ -135,6 +185,9 @@ export function buildStationPortResponse(data: StationPortData | null) {
       righe: [],
       tramogge,
       riepilogo: { tramogge_da_preparare: 0, manuali_da_preparare: 0 },
+      ora_server: attesa.ora_server,
+      ora_locale: attesa.ora_locale,
+      situazione: attesa.situazione,
     };
   }
   const base = buildHopperResponse(data.order);
@@ -151,6 +204,9 @@ export function buildStationPortResponse(data: StationPortData | null) {
       tramogge_da_preparare: righe.filter((r) => r.tramoggia && r.da_preparare).length,
       manuali_da_preparare: righe.filter((r) => !r.tramoggia && r.da_preparare).length,
     },
+    ora_server: attesa.ora_server,
+    ora_locale: attesa.ora_locale,
+    situazione: attesa.situazione,
   };
 }
 
