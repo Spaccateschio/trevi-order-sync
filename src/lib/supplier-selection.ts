@@ -22,7 +22,12 @@ export function quickUnitFor(s: PickSupplier, decidedUnitId: string | null, deci
   if (s.isB2B && (!s.sourceLinked || !s.purchasable)) return null;
   if (decidedUnitId) {
     const hit = s.units.find((u) => u.unitId === decidedUnitId);
-    return hit ? { unitId: hit.unitId, manual: null } : null;
+    if (hit) return { unitId: hit.unitId, manual: null };
+    // B2B: cliente e venditore hanno ID aziendali distinti per lo stesso codice.
+    // Si usa soltanto una U.M. pubblicata e univoca del venditore, senza conversioni.
+    if (!s.isB2B) return null;
+    const sellerUnitId = configuredUnitForManual(s.units, decidedCode);
+    return sellerUnitId ? { unitId: sellerUnitId, manual: null } : null;
   }
   const code = norm(decidedCode);
   if (!code) return null;

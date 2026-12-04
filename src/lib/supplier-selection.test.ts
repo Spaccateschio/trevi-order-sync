@@ -5,6 +5,7 @@ import {
   friendlyAssignError,
   issueReason,
   quickUnitFor,
+  quotaFor,
   configuredUnitForManual,
   rebalanceShares,
   rowLabel,
@@ -20,6 +21,18 @@ const sup = (linkId: string, p: Partial<PickSupplier> = {}): PickSupplier => ({
 });
 
 describe("proposta automatica del fornitore", () => {
+  it("3 EMME: 1 kg di aglio va al preferito B2B con il suo ID kg, senza conversione", () => {
+    const trevi = sup("trevi", { isB2B: true, sourceLinked: true, isPreferred: true, units: [{ unitId: "trevi-kg", code: "kg" }, cs] });
+    assert.deepEqual(autoPickSupplier([sup("cartoleria"), trevi], "3-emme-kg", "kg", []), { kind: "pick", linkId: "trevi", reason: "preferito" });
+    assert.deepEqual(quotaFor(trevi, "3-emme-kg", "kg", 1, "3-emme-kg", []), { unitId: "trevi-kg", manual: null, quantity: 1 });
+  });
+  it("ID kg diverso non autorizza casse, codici ambigui o articoli B2B non acquistabili", () => {
+    const trevi = sup("trevi", { isB2B: true, sourceLinked: true });
+    assert.equal(quickUnitFor(trevi, "3-emme-kg", "cs"), null);
+    assert.equal(quickUnitFor({ ...trevi, units: [kg, { unitId: "altro-kg", code: "KG" }] }, "3-emme-kg", "kg"), null);
+    assert.equal(quickUnitFor({ ...trevi, purchasable: false }, "3-emme-kg", "kg"), null);
+    assert.equal(quickUnitFor(sup("manuale"), "3-emme-kg", "kg"), null);
+  });
   it("KG configurato usa l'ID del fornitore, non testo manuale", () => {
     assert.deepEqual(quickUnitFor(sup("cartoleria", { allowManual: true, units: [kg, cs] }), null, "KG"), { unitId: "u-kg", manual: null });
     assert.equal(configuredUnitForManual([kg, cs], " KG "), "u-kg");
