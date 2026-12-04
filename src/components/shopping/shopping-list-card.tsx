@@ -362,7 +362,7 @@ export function ShoppingListCard({
       </span>
     ) : null
   ) : (
-    <span className="flex items-center gap-1">
+    <span className="flex flex-wrap items-center gap-1">
       {show.status ? (
         <span className="rounded-sm border border-border px-1.5 py-1 text-[9px] font-bold uppercase leading-none">In lista</span>
       ) : null}
@@ -810,14 +810,15 @@ export function ShoppingListCard({
         >
           {show.photo ? image("size-9") : null}
           <div className="min-w-0">
-            <p className="truncate font-display text-sm font-bold uppercase leading-tight" title={name}>
+            <p className="break-words font-display text-sm font-bold uppercase leading-tight" title={name}>
               {show.code ? <span className="text-muted-foreground">{row.code} · </span> : null}
               {name}
             </p>
+            <div className="mt-1 @min-[860px]:hidden">{statusBadge}</div>
             {rowMeta.length ? <p className="truncate text-[11px] leading-tight text-muted-foreground">{rowMeta.join(" · ")}</p> : null}
           </div>
           <div className="flex items-center justify-end gap-0.5 @min-[860px]:order-2">
-            {statusBadge}
+            <div className="hidden @min-[860px]:block">{statusBadge}</div>
             {actions}
           </div>
           <div className={cn("grid min-w-0 gap-1 @min-[860px]:col-span-1", show.photo ? "col-span-3" : "col-span-2")}>

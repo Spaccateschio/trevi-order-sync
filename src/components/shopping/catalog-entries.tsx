@@ -670,7 +670,7 @@ export function CatalogProductCard({
       <article className="flex min-w-0 flex-wrap items-center gap-2 rounded-md border-2 border-border bg-card px-2 py-1.5">
         {image}
         <div className="min-w-0 flex-1 text-xs">
-          <p className="truncate text-sm font-semibold">{name}</p>
+          <p className="break-words text-sm font-semibold">{name}</p>
           <p className="truncate text-muted-foreground">{meta}</p>
           <p className="truncate text-muted-foreground">{supplier}{entry.isB2b ? " · catalogo B2B" : ""}</p>
           {inventorySummary}
