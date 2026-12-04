@@ -1952,17 +1952,15 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
           </div>
         </div>
       </section>
-      {/* Cellulare (<768 px): testata compatta con gli stessi comandi. */}
+      {/* Schermi piccoli: un'unica riga scorrevole, con gli stessi comandi. */}
       <div className="space-y-1.5">
-        <div className="flex flex-wrap items-center justify-end gap-1.5 md:hidden">
+        <div role="toolbar" aria-label="Comandi della Lista" className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto py-1 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">
           {clearQuantitiesControl}
           <div className="grid grid-cols-2 rounded-md border border-border p-0.5" role="group" aria-label="Visualizzazione prodotti">
             <ShoppingToolbarButton label="Card" icon={LayoutGrid} variant={viewMode === "card" ? "default" : "ghost"} aria-pressed={viewMode === "card"} onClick={() => changeViewMode("card")} />
             <ShoppingToolbarButton label="Righe" icon={Rows3} variant={viewMode === "row" ? "default" : "ghost"} aria-pressed={viewMode === "row"} onClick={() => changeViewMode("row")} />
           </div>
           <Button type="button" size="icon" variant="outline" className="size-9" aria-label="Stampa risultati" onClick={() => setPrintOpen(true)}><Printer aria-hidden="true" /></Button>
-        </div>
-        <div className="-mx-1 flex gap-1.5 overflow-x-auto md:hidden px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0">
           {editable ? (
             <ShoppingToolbarButton label="Bozze" icon={FilePenLine} variant="outline" disabled={listMutation.isPending} onClick={() => { setGenMounted(list?.id ?? null); setGenOpen("bozze"); }} />
           ) : null}
@@ -1995,7 +1993,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
           ) : null}
         </div>
       </div>
-      <div className="hidden flex-wrap items-center justify-end gap-2 md:flex">
+      <div className="hidden flex-wrap items-center justify-end gap-2 lg:flex">
         <div className="flex flex-wrap gap-2">
           {editable ? (
             <>
@@ -2146,7 +2144,7 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
 
       {/* Unica scelta Card/Righe: vale sia per «Da inventario» sia per la Lista. */}
       {(evaluating && cycle) || ready.showProducts ? (
-        <div className="hidden items-center justify-end gap-2 md:flex">
+        <div className="hidden items-center justify-end gap-2 lg:flex">
         {(listOrdersQuery.data ?? []).some((order) => order.sent_at) ? <span className="mr-auto flex-1 text-center text-sm font-bold uppercase text-destructive" role="status">Ordine inviato</span> : null}
         <span className="text-xs text-muted-foreground">Vista prodotti</span>
           <div className="grid grid-cols-2 rounded-md border border-border p-0.5" role="group" aria-label="Visualizzazione prodotti">
