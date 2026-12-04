@@ -85,7 +85,7 @@ import {
 import { describeOperationalSchedule, hasTodayOverride, type OperationalScheduleRow } from "@/lib/operational-schedule";
 import { TimeWheelPicker } from "@/components/company/time-wheel";
 import { hasRole, useIdentity } from "@/hooks/use-identity";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   addShoppingListItems,
   assignShoppingListSupplier,
@@ -2262,16 +2262,20 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
             >
               Tutti
             </Button>
-            <Popover>
-              <PopoverTrigger asChild>
+            <Dialog>
+              <DialogTrigger asChild>
                 <Button type="button" size="icon" className="relative ml-auto h-8 w-8 bg-accent text-accent-foreground hover:bg-accent/90 md:hidden" aria-label="Tutti i filtri">
                   <MoreHorizontal className="size-5" aria-hidden="true" />
                   {activeFilters - (flags.has("preferiti") ? 1 : 0) > 0 ? (
                     <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] text-primary-foreground">{activeFilters - (flags.has("preferiti") ? 1 : 0)}</span>
                   ) : null}
                 </Button>
-              </PopoverTrigger>
-              <PopoverContent align="end" collisionPadding={{ top: 8, bottom: 150 }} className="max-h-[min(70vh,var(--radix-popover-content-available-height))] w-72 space-y-2 overflow-y-auto p-2">
+              </DialogTrigger>
+              <DialogContent aria-describedby={undefined} className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm flex-col gap-3 rounded-lg p-3">
+                <DialogHeader className="shrink-0 pr-8 text-left">
+                  <DialogTitle className="text-sm">Filtri e visualizzazione</DialogTitle>
+                </DialogHeader>
+                <div className="min-h-0 space-y-2 overflow-y-auto overscroll-contain">
                 {ready.canPrepare || (!list && previewMode) ? (
                   <Button type="button" size="sm" className="h-8 w-full text-xs" onClick={() => setAddOpen(true)}>
                     <Plus aria-hidden="true" />Aggiungi prodotti
@@ -2324,8 +2328,9 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                 {activeFilters || search ? (
                   <Button type="button" size="sm" variant="ghost" className="h-7 w-full text-xs" onClick={resetFilters}>Azzera filtri</Button>
                 ) : null}
-              </PopoverContent>
-            </Popover>
+                </div>
+              </DialogContent>
+            </Dialog>
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger className={`hidden h-8 w-36 text-xs md:flex${category !== "all" ? " border-primary bg-primary font-medium text-primary-foreground" : ""}`} aria-label="Categoria">
                 <SelectValue />
