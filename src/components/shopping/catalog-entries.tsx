@@ -8,7 +8,7 @@ import { catalogConfirmAction, createConfirmationGuard } from "./shopping-quanti
 import { defaultUnitCode } from "@/lib/supplier-selection";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronDown, ChevronUp, ImageOff, MoreVertical, Plus, Star } from "lucide-react";
+import { ChevronDown, ChevronUp, ImageOff, MoreVertical, Plus, Star, Truck } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AddSupplierInline } from "./add-supplier-inline";
 import { CatalogDestinationPicker } from "./catalog-destination-picker";
@@ -17,6 +17,7 @@ import type { CatalogDestination } from "@/lib/catalog-destination";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -532,7 +533,9 @@ export function CatalogProductCard({
       </AlertDialogContent>
     </AlertDialog>
   ) : null;
-  const menu = entry.isB2b && companyId ? (
+  const menu = () => <>
+    {supplierPanel}
+    {entry.isB2b && companyId ? (
     <>
     {b2bDialog}
     <DropdownMenu>
@@ -542,6 +545,7 @@ export function CatalogProductCard({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={() => setSuppliersOpen(true)}><Truck aria-hidden="true" />Fornitori e ripartizione</DropdownMenuItem>
         <DropdownMenuItem onClick={() => setB2bAction("save")}>
           <Plus aria-hidden="true" />
           Salva l'articolo nella pagina Prodotti
@@ -557,13 +561,15 @@ export function CatalogProductCard({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={() => setSuppliersOpen(true)}><Truck aria-hidden="true" />Fornitori e ripartizione</DropdownMenuItem>
         <DropdownMenuItem onClick={() => { setSuppliersOpen(true); setAddingSupplier(true); }}>
           <Plus aria-hidden="true" />
           Aggiungi fornitore
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  ) : null;
+  ) : null}
+  </>;
 
   const star = (
     <Button
@@ -655,51 +661,10 @@ export function CatalogProductCard({
     {show.price ? <p className="font-medium text-foreground">{priceText}</p> : null}
   </div>;
 
-  if (isMobile && layout === "card" && onToggleMobile) {
-    return <ShoppingMobileCard id={entry.key} name={name} open={mobileOpen} onToggle={onToggleMobile}
-      locked={false} recheck={false} busy={adding || confirming}
-      header={<div className="flex min-w-0 items-start gap-2">{image}<div className="min-w-0 flex-1"><p className="break-words font-display text-base font-bold uppercase leading-tight">{name}</p>{nonPurchase || saving ? <Badge variant="outline" className="mt-0.5 text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}</div>{star}{menu}</div>}
-      summary={<span className="block">{inventorySummary}<span className="text-base font-bold">{nonPurchase ? "Non acquistare" : `Da acquistare ${quantity !== null ? `${quantity} ${unitCode ?? ""}` : saving ? `${saving.quantity} ${saving.unitCode ?? ""}` : "—"}`}</span></span>}
-      supplier={show.suppliers ? <span>Fornitore: {supplier}</span> : null} suggested={null} warnings={null}>
-      <p className="text-xs text-muted-foreground">{meta}</p><SupplierNoteLine notes={entry.supplierNotes} />{controls}{addSupplier}
-    </ShoppingMobileCard>;
-  }
-
-  if (layout === "row") {
-    return (
-      <article className="flex min-w-0 flex-wrap items-center gap-2 rounded-md border-2 border-border bg-card px-2 py-1.5">
-        {image}
-        <div className="min-w-0 flex-1 text-xs">
-          <p className="break-words text-sm font-semibold">{name}</p>
-          <p className="truncate text-muted-foreground">{meta}</p>
-          <p className="truncate text-muted-foreground">{supplier}{entry.isB2b ? " · catalogo B2B" : ""}</p>
-          {inventorySummary}
-          <SupplierNoteLine notes={entry.supplierNotes} />
-        </div>
-        {nonPurchase || saving ? <Badge variant="outline" className="text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}
-        {star}
-        {menu}
-        {controls}
-        {addSupplier ? <div className="w-full">{addSupplier}</div> : null}
-      </article>
-    );
-  }
-  return (
-    <article className="flex min-w-0 flex-col gap-1.5 rounded-md border-2 border-border bg-card p-2">
-      <div className="flex items-start gap-2">
-        {image}
-        <div className="min-w-0 flex-1 text-xs">
-          <p className="line-clamp-2 font-display text-sm font-bold uppercase leading-tight">{name}</p>
-          <p className="truncate text-muted-foreground">{meta}</p>
-        </div>
-        {star}
-        {menu}
-      </div>
-      {nonPurchase ? <Badge variant="outline" className="w-fit text-[10px]">Non acquistare</Badge> : null}
-      {inventorySummary}
-      <SupplierNoteLine notes={entry.supplierNotes} />
-      {controls}
-      {show.suppliers ? <div className="space-y-1 border-t border-border pt-1.5">
+  const supplierPanel = <Dialog open={suppliersOpen} onOpenChange={setSuppliersOpen}>
+    <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogHeader><DialogTitle>Fornitori e ripartizione · {name}</DialogTitle><DialogDescription>{entry.code}</DialogDescription></DialogHeader>
+      {suppliersOpen ? <div className="space-y-1 border-t border-border pt-1.5">
         <p className="text-[10px] font-semibold uppercase text-muted-foreground">Fornitori</p>
         {entry.isB2b && companyId && onDestinationChange ? (
           <>
@@ -742,6 +707,55 @@ export function CatalogProductCard({
           </>
         )}
       </div> : null}
+      <DialogFooter><Button type="button" variant="outline" onClick={() => setSuppliersOpen(false)}>Chiudi</Button></DialogFooter>
+    </DialogContent>
+  </Dialog>;
+
+  if (isMobile && layout === "card" && onToggleMobile) {
+    return <ShoppingMobileCard id={entry.key} name={name} open={mobileOpen} onToggle={onToggleMobile}
+      locked={false} recheck={false} busy={adding || confirming}
+      header={<div className="flex min-w-0 items-start gap-2">{image}<div className="min-w-0 flex-1"><p className="break-words font-display text-base font-bold uppercase leading-tight">{name}</p>{nonPurchase || saving ? <Badge variant="outline" className="mt-0.5 text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}</div>{star}{menu()}</div>}
+      summary={<span className="block">{inventorySummary}<span className="text-base font-bold">{nonPurchase ? "Non acquistare" : `Da acquistare ${quantity !== null ? `${quantity} ${unitCode ?? ""}` : saving ? `${saving.quantity} ${saving.unitCode ?? ""}` : "—"}`}</span></span>}
+      supplier={null} suggested={null} warnings={null}>
+      <p className="text-xs text-muted-foreground">{meta}</p><SupplierNoteLine notes={entry.supplierNotes} />{controls}{!suppliersOpen ? addSupplier : null}
+    </ShoppingMobileCard>;
+  }
+
+  if (layout === "row") {
+    return (
+      <article className="flex min-w-0 flex-wrap items-center gap-2 rounded-md border-2 border-border bg-card px-2 py-1.5">
+        {image}
+        <div className="min-w-0 flex-1 text-xs">
+          <p className="break-words text-sm font-semibold">{name}</p>
+          <p className="truncate text-muted-foreground">{meta}</p>
+          {!deferred ? <p className="truncate text-muted-foreground">{supplier}{entry.isB2b ? " · catalogo B2B" : ""}</p> : null}
+          {inventorySummary}
+          <SupplierNoteLine notes={entry.supplierNotes} />
+        </div>
+        {nonPurchase || saving ? <Badge variant="outline" className="text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}
+        {star}
+        {menu()}
+        {controls}
+        {addSupplier && !suppliersOpen ? <div className="w-full">{addSupplier}</div> : null}
+      </article>
+    );
+  }
+  return (
+    <article className="flex min-w-0 flex-col gap-1.5 rounded-md border-2 border-border bg-card p-2">
+      <div className="flex items-start gap-2">
+        {image}
+        <div className="min-w-0 flex-1 text-xs">
+          <p className="line-clamp-2 font-display text-sm font-bold uppercase leading-tight">{name}</p>
+          <p className="truncate text-muted-foreground">{meta}</p>
+        </div>
+        {star}
+        {menu()}
+      </div>
+      {nonPurchase ? <Badge variant="outline" className="w-fit text-[10px]">Non acquistare</Badge> : null}
+      {inventorySummary}
+      <SupplierNoteLine notes={entry.supplierNotes} />
+      {controls}
+
     </article>
   );
 }

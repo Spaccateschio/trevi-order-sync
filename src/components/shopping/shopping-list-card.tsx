@@ -227,6 +227,7 @@ export function ShoppingListCard({
   const [suppliersOpen, setSuppliersOpen] = useState(false);
   // Sezione «Fornitori» apribile: chiusa di default, stato solo locale (nessun salvataggio).
   const [supplierSectionOpen, setSupplierSectionOpen] = useState(false);
+  const [supplierDialogOpen, setSupplierDialogOpen] = useState(false);
   const ownUnitsQuery = useQuery(companyProductPurchaseUnitsOptions(companyId));
   const ownUnits = (ownUnitsQuery.data ?? []).filter((u) => u.product_id === row.product_id);
   const decided = useDecidedUnitOptions(
@@ -403,7 +404,7 @@ export function ShoppingListCard({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={onOpenSuppliers}>
+          <DropdownMenuItem onClick={() => { if (deferred) setSupplierDialogOpen(true); else onOpenSuppliers(); }}>
             <Truck aria-hidden="true" />
             Fornitori e ripartizione
           </DropdownMenuItem>
@@ -414,7 +415,7 @@ export function ShoppingListCard({
             </DropdownMenuItem>
           ) : null}
           {editable && (row.suppliers_available > 0 || suppliers.length) ? (
-            <DropdownMenuItem onClick={onOpenSuppliers}>
+            <DropdownMenuItem onClick={() => { if (deferred) setSupplierDialogOpen(true); else onOpenSuppliers(); }}>
               <Plus aria-hidden="true" />
               Aggiungi fornitore
             </DropdownMenuItem>
@@ -488,6 +489,19 @@ export function ShoppingListCard({
           </DialogContent>
         </Dialog>
       ) : null}
+      <Dialog open={supplierDialogOpen} onOpenChange={setSupplierDialogOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Fornitori e ripartizione · {name}</DialogTitle>
+            <DialogDescription>{row.code}</DialogDescription>
+          </DialogHeader>
+          {supplierDialogOpen ? <CardSuppliers companyId={companyId} row={row} pending={pending} editable={editable}
+            assignments={suppliers} show={show} target={confirmedQuantityForSupplier(target, extra?.lockedAt ?? null)}
+            decidedUnitId={otherUnit ? (extra?.decidedUnitId ?? null) : null} decidedCode={decidedCode}
+            lockedAt={extra?.lockedAt ?? null} listConfirmed={listConfirmed} deselectedLinks={extra?.deselectedLinks ?? []} memory={memory} /> : null}
+          <DialogFooter><Button type="button" variant="outline" onClick={() => setSupplierDialogOpen(false)}>Chiudi</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
       </>
       )}
     </>
@@ -779,7 +793,7 @@ export function ShoppingListCard({
         {(false as boolean) && show.stock ? <span className="text-xs font-normal text-muted-foreground">Giacenza {stock?.stock != null ? `${qty(stock.stock)} ${stock.stockUnit ?? unit}` : "—"}{show.toBuy ? " ·" : ""}</span> : null}
         {showQuantity ? <span className="text-base font-bold text-foreground">{excluded ? "Non acquistare" : `Da acquistare ${displayedQuantity === null ? "—" : `${qty(displayedQuantity)} ${decidedCode}`}`}</span> : null}
       </span>}
-      supplier={show.suppliers && !excluded ? <span className="min-w-0 break-words">Fornitore: <span className="font-medium text-foreground">{suppliers[0]?.name ?? "—"}{suppliers.length > 1 ? ` + ${suppliers.length - 1}` : ""}</span></span> : null}
+      supplier={null}
       suggested={show.suggested && suggested != null && suggested > 0 ? <span>Suggerita {qty(suggested)} {unit}</span> : null}>
       {show.code || show.category ? <p className="max-md:text-[10px] text-xs text-muted-foreground">{[show.code ? row.code : null, show.category ? extra?.category : null].filter(Boolean).join(" · ")}</p> : null}
       {excluded ? excludedBlock : showQuantity ? <ShoppingQuantityEditor input={quantityBlock} details={<>{unitFixBlock}{equivalentNote}</>}
@@ -788,7 +802,7 @@ export function ShoppingListCard({
       {show.lockDate ? lockNote : null}
       {memoryLine}
       {noteLine}
-      {show.suppliers && !excluded ? <div className="space-y-1 border-t border-border pt-1.5 max-md:pt-1">{splitSummary}{show.splits ? totals : null}{orderState}</div> : null}
+      {show.suppliers && !excluded ? <div className="space-y-1 border-t border-border pt-1.5 max-md:pt-1"><div className="hidden">{supplierSectionOpen ? splitSummary : null}</div>{show.splits ? totals : null}{orderState}</div> : null}
     </ShoppingMobileCard>;
   }
 
@@ -832,7 +846,7 @@ export function ShoppingListCard({
           <div className={cn("min-w-0 space-y-0.5 @min-[860px]:order-1 @min-[860px]:col-span-1", show.photo ? "col-span-3" : "col-span-2")}>
             {show.suppliers && !excluded ? (
               <>
-                {splitSummary}
+                <div className="hidden">{supplierSectionOpen ? splitSummary : null}</div>
                 {show.splits ? totals : null}
                 {orderState}
               </>
@@ -901,7 +915,7 @@ export function ShoppingListCard({
       ) : null}
 
       {show.suppliers && !excluded ? (
-        <div className="space-y-1 border-t border-border pt-1.5">
+        <div className="hidden space-y-1 border-t border-border pt-1.5">
           <button type="button" onClick={() => setSupplierSectionOpen((o) => !o)} aria-expanded={supplierSectionOpen}
             className="flex w-full items-center gap-1 text-left">
             <span className="text-[10px] font-semibold uppercase text-muted-foreground">Fornitori</span>
