@@ -3,7 +3,7 @@ import { inventorySnapshotQuantity, type InventoryQuantitySnapshot } from "@/lib
 import { afterInventoryDraftWrites, confirmAllSummary, inventoryBulkReview, inventoryDraftQuantity, type ConfirmAllResult, type InventoryBulkReview, type InventoryReviewCard } from "@/lib/inventory-confirm-all";
 import { InventoryConfirmAllDialog } from "./inventory-confirm-all-dialog";
 import { inventoryAcceptsDrafts, inventoryResetAction, inventoryReopenQueryKeys } from "@/lib/inventory-reset";
-import { inventoryCompactBar } from "@/lib/inventory-scroll";
+import { inventoryCompactBar, inventoryHeaderSpacer } from "@/lib/inventory-scroll";
 import { createRefreshBatcher } from "@/lib/shopping-optimistic";
 import { trackPlatformUsageClick } from "@/lib/platform-usage-tracking";
 import { EntryCartDock } from "@/components/entry-cart/entry-cart-dock";
@@ -51,7 +51,7 @@ import { FullInventoryStartButton, InventoryExtraCards } from "./inventory-add-c
 import { HabitualZoneControl, HabitualZonesProvider, useHabitualMap } from "./habitual-zone-control";
 import { pickCardMinWidth } from "@/lib/inventory-card-size";
 import { habitualFirst, matchesHabitual, NO_HABITUAL, type HabitualFilter } from "@/lib/habitual-locations";
-import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { PriceTrendIcon } from "@/components/pricing/price-trend-icon";
@@ -2269,6 +2269,8 @@ export function InventoryCountPanel({
             catalogImages={catalogImages}
             catalogDrafts={catalogDrafts}
             loading={sessionId ? allRowsQuery.isLoading : catalogPreviewQuery.isLoading}
+            loadError={sessionId ? allRowsQuery.isError : catalogPreviewQuery.isError}
+            onRetryLoad={() => { void (sessionId ? allRowsQuery.refetch() : catalogPreviewQuery.refetch()); }}
             imageUrls={sessionId ? imageUrls : previewImages}
             drafts={sessionId ? drafts : draftFirst}
             productView={effectiveProductView}
@@ -3051,6 +3053,8 @@ function PhysicalCount({
   catalogImages,
   catalogDrafts,
   loading,
+  loadError,
+  onRetryLoad,
   imageUrls,
   drafts,
   productView,
@@ -3125,6 +3129,8 @@ function PhysicalCount({
   catalogImages: Map<string, string>;
   catalogDrafts: Record<string, string>;
   loading: boolean;
+  loadError: boolean;
+  onRetryLoad: () => void;
   imageUrls: Map<string, string>;
   drafts: Record<string, string>;
   productView: ProductView;
@@ -3266,8 +3272,20 @@ function PhysicalCount({
   const topFiltersRef = useRef<HTMLDivElement>(null);
   const [compactBar, setCompactBar] = useState(false);
   const stickyHeaderRef = useRef<HTMLDivElement>(null);
-  // Measure a document-space marker against the CSS sticky inset, never the changing
-  // header rectangle. Separate entry/exit margins prevent scroll anchoring feedback.
+  // L'intestazione estesa scorre via con la pagina; quella compatta resta in alto. Uno spazio prende il posto
+  // della parte richiusa, così l'altezza della pagina non cambia e lo scorrimento non rimbalza (inventory-scroll.ts).
+  const compactRef = useRef(false);
+  const expandedHeight = useRef(0);
+  const compactHeight = useRef(0);
+  const [headerSpacer, setHeaderSpacer] = useState(0);
+  useLayoutEffect(() => {
+    compactRef.current = compactBar;
+    const header = stickyHeaderRef.current;
+    if (!header) return;
+    if (compactBar) compactHeight.current = header.offsetHeight;
+    else expandedHeight.current = header.offsetHeight;
+    setHeaderSpacer(inventoryHeaderSpacer(compactBar, expandedHeight.current, header.offsetHeight));
+  }, [compactBar]);
   useEffect(() => {
     let frame = 0;
     const check = () => {
@@ -3277,8 +3295,11 @@ function PhysicalCount({
       if (!search || !header) return;
       const scrollY = Math.max(0, window.scrollY);
       const markerY = search.getBoundingClientRect().top + window.scrollY;
-      const stickyInset = Number.parseFloat(window.getComputedStyle(header).top) || 0;
-      setCompactBar((current) => inventoryCompactBar(current, scrollY, markerY, stickyInset));
+      // Stesso margine delle classi top-14 / lg:top-0: l'altezza della testata mobile.
+      const stickyInset = window.matchMedia("(min-width: 1024px)").matches ? 0 : 56;
+      if (compactRef.current) setHeaderSpacer(inventoryHeaderSpacer(true, expandedHeight.current, header.offsetHeight));
+      else expandedHeight.current = header.offsetHeight;
+      setCompactBar((current) => inventoryCompactBar(current, scrollY, markerY, stickyInset, expandedHeight.current, compactHeight.current));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(check); };
     window.addEventListener("scroll", schedule, { passive: true, capture: true });
@@ -3420,8 +3441,9 @@ function PhysicalCount({
       <div
         ref={stickyHeaderRef}
         className={cn(
-          // Sotto la testata mobile (sticky top-0, h-14) e sempre con sfondo pieno.
-          "sticky top-14 z-10 rounded-md border bg-card px-3 py-2 shadow-sm lg:top-0",
+          // Compatta: fissa sotto la testata mobile (sticky top-0, h-14) con sfondo pieno; estesa: scorre con la pagina.
+          "z-10 rounded-md border bg-card px-3 py-2 shadow-sm",
+          compactBar && "sticky top-14 lg:top-0",
           completed ? "border-success/60" : "border-primary/20",
         )}
       >
@@ -3508,6 +3530,8 @@ function PhysicalCount({
         </div>
         {filterControls}
       </div>
+      {/* Sempre presente (anche a 0) così i margini non cambiano: tiene il posto della parte richiusa dell'intestazione. */}
+      <div style={{ height: headerSpacer }} aria-hidden="true" />
 
       <div className="overflow-hidden rounded-md border border-border bg-card">
         <div className="overflow-hidden rounded-md border border-border bg-card">
@@ -3622,7 +3646,17 @@ function PhysicalCount({
           ) : null}
 
 
-          {!visibleRows.length && !catalogCandidates.length ? (
+          {loadError ? (
+            // Lettura non riuscita: non è una vista vuota, i prodotti dell'inventario restano dove sono.
+            <div className="p-8 text-center" role="alert">
+              <TriangleAlert className="mx-auto size-8 text-destructive" />
+              <p className="mt-2 text-sm font-medium">Non riesco a leggere i prodotti dell'inventario</p>
+              <p className="mt-1 text-xs text-muted-foreground">I prodotti e le quantità già inserite non sono stati toccati.</p>
+              <Button size="sm" variant="outline" className="mt-3 h-9 text-xs" onClick={onRetryLoad}>Riprova</Button>
+            </div>
+          ) : null}
+
+          {!loadError && !visibleRows.length && !catalogCandidates.length ? (
             <div className="p-8 text-center">
               <PackageSearch className="mx-auto size-8 text-muted-foreground" />
               <p className="mt-2 text-sm font-medium">

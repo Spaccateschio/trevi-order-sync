@@ -1037,6 +1037,13 @@
       "when": 1796418396876,
       "tag": "0147_home_day_detail_and_amounts_rule",
       "breakpoints": true
+    },
+    {
+      "idx": 148,
+      "version": "7",
+      "when": 1796458574908,
+      "tag": "0148_inventory_session_rows_definer",
+      "breakpoints": true
     }
   ]
 }
