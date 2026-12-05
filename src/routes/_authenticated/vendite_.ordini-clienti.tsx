@@ -1,6 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useCanGoBack, useRouter } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
+import { Button } from "@/components/ui/button";
 import { ReceivedOrdersPanel, SupplierOrderConsultation } from "@/components/sales/received-orders-panel";
 import { AutoCloseIssuesPanel } from "@/components/sales/auto-close-issues-panel";
 import { PendingDdtPanel } from "@/components/sales/pending-ddt-panel";
@@ -27,8 +29,26 @@ export const Route = createFileRoute("/_authenticated/vendite_/ordini-clienti")(
 function OrdiniClienti() {
   const { ordine } = Route.useSearch();
   const { user } = Route.useRouteContext();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
   // A shared consultation must not depend on the currently selected company's navigation capabilities.
-  return ordine ? <main className="mx-auto min-h-screen w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6"><h1 className="font-display text-2xl font-semibold">Trevi Fruit — Consultazione ordine</h1><SupplierOrderConsultation orderId={ordine} userId={user.id} /></main> : <OrdiniClientiOperativi />;
+  return ordine ? (
+    <main className="mx-auto min-h-screen w-full max-w-3xl space-y-6 px-4 py-6 sm:px-6">
+      <header className="flex items-start gap-2">
+        {canGoBack ? (
+          <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-primary" aria-label="Torna alla pagina precedente" title="Torna alla pagina precedente" onClick={() => router.history.back()}>
+            <ArrowLeft aria-hidden="true" />
+          </Button>
+        ) : (
+          <Button asChild variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-primary">
+            <Link to="/dashboard" aria-label="Torna alla Home" title="Torna alla Home"><ArrowLeft aria-hidden="true" /></Link>
+          </Button>
+        )}
+        <h1 className="min-w-0 pt-1 font-display text-2xl font-semibold">Trevi Fruit — Consultazione ordine</h1>
+      </header>
+      <SupplierOrderConsultation orderId={ordine} userId={user.id} />
+    </main>
+  ) : <OrdiniClientiOperativi />;
 }
 
 function OrdiniClientiOperativi() {
