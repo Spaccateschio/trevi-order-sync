@@ -194,7 +194,7 @@ function HomeShortcut({ item, tone }: { item: NavItem; tone: (typeof SHORTCUT_TO
 function HomeArea({ item }: { item: NavItem }) {
   const content = (
     <>
-      <span className="mx-auto flex h-7 w-7 items-center justify-center rounded-lg bg-sidebar text-sidebar-primary shadow-sm sm:h-8 sm:w-8">
+      <span className="mx-auto flex h-7 w-7 items-center justify-center rounded-lg bg-accent/25 text-primary shadow-sm sm:h-8 sm:w-8">
         <item.icon className="home-icon-animated h-4 w-4" aria-hidden="true" />
       </span>
       <span className="mt-1.5 text-center font-display text-[10px] font-semibold leading-3 sm:text-xs">{item.label}</span>
