@@ -264,7 +264,7 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
             if (!item.to) return null;
             const stat = activityStat(item.key, activityData);
             // Le quattro attività con un dato proprio: card colorata con numero grande. Le altre restano come sempre.
-            if (stat) return <HomeActivityCard key={item.key} item={item} stat={stat} loading={activityLoading[item.key] ?? false} />;
+            if (stat) return <HomeActivityCard key={item.key} item={item} stat={stat} loading={activityLoading[item.key] ?? false} delay={index * 200} />;
             const content = (
               <>
                 <item.icon className="home-icon-animated mt-0.5 h-5 w-5 shrink-0 text-primary" style={{ animationDelay: `${index * 160}ms` }} aria-hidden="true" />

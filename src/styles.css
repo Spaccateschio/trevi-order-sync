@@ -396,30 +396,18 @@ html, body {
   touch-action: pan-x pan-y pinch-zoom;
 }
 
-/* Home, card «Le tue attività»: camion che avanza, carrello che dondola, tramoggia che pulsa. Solo transform/opacity. */
-@keyframes home-icon-drive {
-  0%, 55%, 100% { transform: translateX(0); }
-  15% { transform: translateX(-2px); }
-  35% { transform: translateX(3px); }
-}
-@keyframes home-icon-sway {
-  0%, 60%, 100% { transform: rotate(0deg); }
-  15% { transform: rotate(-14deg); }
-  30% { transform: rotate(12deg); }
-  45% { transform: rotate(-6deg); }
-}
-@keyframes home-icon-beat {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.18); opacity: 0.75; }
+/* Home, card «Le tue attività»: l'icona si sposta di qualche pixel a destra e a sinistra. Solo transform. */
+@keyframes home-icon-slide {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
 }
 @keyframes home-chart-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.home-icon-drive { animation: home-icon-drive 2.8s ease-in-out infinite; }
-.home-icon-sway { animation: home-icon-sway 3s ease-in-out infinite; transform-origin: 50% 20%; }
-.home-icon-beat { animation: home-icon-beat 2.2s ease-in-out infinite; }
+.home-icon-slide { animation: home-icon-slide 2.4s ease-in-out infinite; }
 .home-chart-card { animation: home-chart-in 0.3s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
-  .home-icon-drive, .home-icon-sway, .home-icon-beat, .home-chart-card { animation: none; }
+  .home-icon-slide, .home-chart-card { animation: none; }
 }

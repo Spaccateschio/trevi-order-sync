@@ -27,6 +27,9 @@ export const HOME_INDICATORS: Record<HomeIndicatorKey, { label: string; block: H
   deliveries: { label: "Consegne di oggi", block: "deliveries" },
 };
 
+/** Riquadri in alto tolti dalla Home (richiesta del 7/12): al loro posto ci sono le card colorate di «Le tue attività». Le chiavi restano valide nelle preferenze già salvate. */
+export const RETIRED_INDICATORS: readonly HomeIndicatorKey[] = ["toPrepare", "inProgress", "ready"];
+
 /** shown: sezioni che partono nascoste e che l'utente ha acceso. */
 export type HomeLayout = { order: HomeSectionKey[]; hidden: HomeSectionKey[]; shown: HomeSectionKey[]; hiddenIndicators: HomeIndicatorKey[]; activities: ModuleKey[] | null };
 export const EMPTY_HOME_LAYOUT: HomeLayout = { order: [], hidden: [], shown: [], hiddenIndicators: [], activities: null };
@@ -54,8 +57,8 @@ export function parseHomeLayout(raw: unknown): HomeLayout | null {
 
 /** Ordine predefinito, diverso per chi vende, chi compra o entrambi. */
 export function defaultSectionOrder({ sells, buys }: HomeCapabilities): HomeSectionKey[] {
-  if (sells && buys) return ["operativa", "attenzione", "economico", "venduto", "attivita", "graficoVenduto", "graficoConsegne", "aree"];
-  if (sells) return ["operativa", "attenzione", "economico", "venduto", "aree", "attivita", "graficoVenduto", "graficoConsegne"];
+  if (sells && buys) return ["attivita", "operativa", "attenzione", "economico", "venduto", "graficoVenduto", "graficoConsegne", "aree"];
+  if (sells) return ["attivita", "operativa", "attenzione", "economico", "venduto", "aree", "graficoVenduto", "graficoConsegne"];
   return ["attivita", "aree"];
 }
 
@@ -99,7 +102,7 @@ export function resolveHome(layout: HomeLayout | null, blocks: readonly HomeBloc
   const startHidden = defaultHiddenSections(blocks).filter((key) => order.includes(key));
   const shown = (layout?.shown ?? []).filter((key) => startHidden.includes(key));
   const hidden = [...new Set([...(layout?.hidden ?? []).filter((key) => order.includes(key)), ...startHidden.filter((key) => !shown.includes(key))])];
-  const indicators = (Object.keys(HOME_INDICATORS) as HomeIndicatorKey[]).filter((key) => blocks.includes(HOME_INDICATORS[key].block));
+  const indicators = (Object.keys(HOME_INDICATORS) as HomeIndicatorKey[]).filter((key) => blocks.includes(HOME_INDICATORS[key].block) && !RETIRED_INDICATORS.includes(key));
   const hiddenIndicators = (layout?.hiddenIndicators ?? []).filter((key) => indicators.includes(key));
   return { order, visible: order.filter((key) => !hidden.includes(key)), hidden, shown, indicators, hiddenIndicators };
 }

@@ -5,17 +5,17 @@ import type { ActivityStat } from "@/lib/home-secondary";
 import type { ModuleKey, NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
-/** Tinta e movimento dell'icona per attività: blu Preparazione, ocra Lista della Spesa, verde Consegne, ardesia Tramogge. */
+/** Tinta dell'icona per attività (il movimento è uguale per tutte: qualche pixel a destra e a sinistra): blu Preparazione, ocra Lista della Spesa, verde Consegne, ardesia Tramogge. */
 const TONES: Partial<Record<ModuleKey, { card: string; icon: string; motion: string }>> = {
-  "vendite.preparazione": { card: "border-stage-working/40 bg-stage-working/15 hover:bg-stage-working/20", icon: "bg-stage-working text-background", motion: "home-icon-animated" },
-  "acquisti.lista-spesa": { card: "border-accent/50 bg-accent/20 hover:bg-accent/30", icon: "bg-accent text-accent-foreground", motion: "home-icon-sway" },
-  "vendite.consegne": { card: "border-stage-ready/40 bg-stage-ready/15 hover:bg-stage-ready/20", icon: "bg-stage-ready text-background", motion: "home-icon-drive" },
-  "impostazioni.tramogge": { card: "border-primary/30 bg-primary/10 hover:bg-primary/15", icon: "bg-sidebar text-sidebar-primary", motion: "home-icon-beat" },
+  "vendite.preparazione": { card: "border-stage-working/40 bg-stage-working/15 hover:bg-stage-working/20", icon: "bg-stage-working text-background", motion: "home-icon-slide" },
+  "acquisti.lista-spesa": { card: "border-accent/50 bg-accent/20 hover:bg-accent/30", icon: "bg-accent text-accent-foreground", motion: "home-icon-slide" },
+  "vendite.consegne": { card: "border-stage-ready/40 bg-stage-ready/15 hover:bg-stage-ready/20", icon: "bg-stage-ready text-background", motion: "home-icon-slide" },
+  "impostazioni.tramogge": { card: "border-primary/30 bg-primary/10 hover:bg-primary/15", icon: "bg-sidebar text-sidebar-primary", motion: "home-icon-slide" },
 };
-const FALLBACK = { card: "border-border/70 bg-card", icon: "bg-primary text-primary-foreground", motion: "home-icon-animated" };
+const FALLBACK = { card: "border-border/70 bg-card", icon: "bg-primary text-primary-foreground", motion: "home-icon-slide" };
 
 /** Card colorata di «Le tue attività»: icona, numero grande con etichetta, titolo e riga di descrizione. Solo presentazione. */
-export function HomeActivityCard({ item, stat, loading }: { item: NavItem; stat: ActivityStat; loading: boolean }) {
+export function HomeActivityCard({ item, stat, loading, delay = 0 }: { item: NavItem; stat: ActivityStat; loading: boolean; delay?: number }) {
   if (!item.to) return null;
   const tone = TONES[item.key] ?? FALLBACK;
   const spoken = loading ? item.label : [item.label, stat.value && stat.caption ? `${stat.value} ${stat.caption.toLowerCase()}` : stat.value, stat.line].filter(Boolean).join(": ");
@@ -23,7 +23,7 @@ export function HomeActivityCard({ item, stat, loading }: { item: NavItem; stat:
     <>
       <span className="flex items-start justify-between gap-2">
         <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", tone.icon)}>
-          <item.icon className={cn("h-4 w-4", tone.motion)} aria-hidden="true" />
+          <item.icon className={cn("h-4 w-4", tone.motion)} style={{ animationDelay: `${delay}ms` }} aria-hidden="true" />
         </span>
         {loading ? <Skeleton className="h-8 w-12 bg-foreground/10" /> : stat.value !== null ? (
           <span className="min-w-0 text-right">

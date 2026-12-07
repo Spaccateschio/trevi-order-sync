@@ -7,16 +7,17 @@ const CARRIER: HomeBlock[] = ["deliveries"];
 const BOTH = { sells: true, buys: true };
 
 it("amministratore: tutte le sezioni, nell'ordine predefinito", () => {
-  expect(resolveHome(null, ADMIN, BOTH).visible).toEqual(["operativa", "attenzione", "economico", "venduto", "attivita", "aree"]);
+  expect(resolveHome(null, ADMIN, BOTH).visible).toEqual(["attivita", "operativa", "attenzione", "economico", "venduto", "aree"]);
 });
 it("solo trasportatore: consegne sì; andamento economico, più venduto e attenzione mai", () => {
   const home = resolveHome(null, CARRIER, BOTH);
-  expect(home.visible).toEqual(["operativa", "attivita", "aree"]);
+  expect(home.visible).toEqual(["attivita", "operativa", "aree"]);
   expect(home.indicators).toEqual(["deliveries"]);
   expect(sectionAllowed("economico", CARRIER)).toBe(false);
 });
-it("operatore: ordini sì, indicatore delle consegne no", () => {
-  expect(resolveHome(null, OPERATOR, BOTH).indicators).toEqual(["toPrepare", "inProgress", "ready"]);
+it("operatore: nessun indicatore delle consegne; i tre riquadri in alto non si mostrano più a nessuno", () => {
+  expect(resolveHome(null, OPERATOR, BOTH).indicators).toEqual([]);
+  expect(resolveHome(null, ADMIN, BOTH).indicators).toEqual(["deliveries"]);
 });
 it("le preferenze non possono aggiungere blocchi non permessi dal ruolo", () => {
   const layout = parseHomeLayout({ order: ["economico", "venduto", "aree", "operativa"], hidden: ["economico"], hiddenIndicators: ["toPrepare"], activities: ["vendite.consegne"] });
@@ -26,17 +27,18 @@ it("le preferenze non possono aggiungere blocchi non permessi dal ruolo", () => 
   expect(home.hiddenIndicators).toEqual([]);
 });
 it("preferenze salvate: ordine scelto, sezioni e indicatori nascosti; le sezioni nuove finiscono in coda", () => {
-  const layout = parseHomeLayout({ order: ["aree", "operativa"], hidden: ["venduto"], hiddenIndicators: ["ready", "inesistente"] })!;
+  const layout = parseHomeLayout({ order: ["aree", "operativa"], hidden: ["venduto"], hiddenIndicators: ["deliveries", "ready", "inesistente"] })!;
   const home = resolveHome(layout, ADMIN, BOTH);
   expect(home.order.slice(0, 2)).toEqual(["aree", "operativa"]);
   expect(home.order).toHaveLength(6);
   expect(home.visible).not.toContain("venduto");
-  expect(home.hiddenIndicators).toEqual(["ready"]);
+  expect(home.hiddenIndicators).toEqual(["deliveries"]);
   expect(layout.activities).toBeNull();
 });
 it("predefiniti diversi per chi compra, chi vende ed entrambi", () => {
   expect(defaultSectionOrder({ sells: false, buys: true })).toEqual(["attivita", "aree"]);
-  expect(defaultSectionOrder({ sells: true, buys: false })[0]).toBe("operativa");
+  expect(defaultSectionOrder({ sells: true, buys: false }).slice(0, 2)).toEqual(["attivita", "operativa"]);
+  expect(defaultSectionOrder(BOTH).slice(0, 2)).toEqual(["attivita", "operativa"]);
   expect(defaultActivities({ sells: false, buys: true })[0]).toBe("acquisti.lista-spesa");
   expect(defaultActivities({ sells: true, buys: false })).not.toContain("acquisti.lista-spesa");
   expect(defaultActivities(BOTH).slice(0, 4)).toEqual(["vendite.preparazione", "acquisti.lista-spesa", "vendite.consegne", "impostazioni.tramogge"]);
@@ -53,7 +55,7 @@ it("ripristino, spostamenti e blocchi sconosciuti", () => {
 
 it("grafici: di serie visibili ad amministratore e operatore; per il solo trasportatore niente importi e consegne da accendere", () => {
   const admin = resolveHome(null, [...ADMIN, "salesChart", "deliveriesChart"], BOTH);
-  expect(admin.visible).toEqual(["operativa", "attenzione", "economico", "venduto", "attivita", "graficoVenduto", "graficoConsegne", "aree"]);
+  expect(admin.visible).toEqual(["attivita", "operativa", "attenzione", "economico", "venduto", "graficoVenduto", "graficoConsegne", "aree"]);
   expect(resolveHome(null, [...OPERATOR, "salesChart", "deliveriesChart"], BOTH).visible).toEqual(expect.arrayContaining(["graficoVenduto", "graficoConsegne"]));
   const blocks: HomeBlock[] = ["deliveries", "deliveriesChart"];
   const carrier = resolveHome(null, blocks, BOTH);
