@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { defaultActivities, defaultSectionOrder, moveSection, parseHomeBlocks, parseHomeLayout, resolveHome, sectionAllowed, toggleItem, type HomeBlock } from "./home-layout";
+import { defaultActivities, defaultSectionOrder, moveSection, parseHomeBlocks, toggleSection, parseHomeLayout, resolveHome, sectionAllowed, toggleItem, type HomeBlock } from "./home-layout";
 
 const ADMIN: HomeBlock[] = ["operations", "deliveries", "economy", "topProduct", "alerts", "hoppers", "shopping", "cash"];
 const OPERATOR: HomeBlock[] = ["operations", "economy", "topProduct", "alerts", "hoppers", "shopping"];
@@ -49,4 +49,26 @@ it("ripristino, spostamenti e blocchi sconosciuti", () => {
   expect(moveSection(["operativa", "aree"], "operativa", -1)).toEqual(["operativa", "aree"]);
   expect(toggleItem(["a"], "a")).toEqual([]);
   expect(toggleItem(["a"], "b")).toEqual(["a", "b"]);
+});
+
+it("grafici: di serie visibili ad amministratore e operatore; per il solo trasportatore niente importi e consegne da accendere", () => {
+  const admin = resolveHome(null, [...ADMIN, "salesChart", "deliveriesChart"], BOTH);
+  expect(admin.visible).toEqual(["operativa", "attenzione", "economico", "venduto", "attivita", "graficoVenduto", "graficoConsegne", "aree"]);
+  expect(resolveHome(null, [...OPERATOR, "salesChart", "deliveriesChart"], BOTH).visible).toEqual(expect.arrayContaining(["graficoVenduto", "graficoConsegne"]));
+  const blocks: HomeBlock[] = ["deliveries", "deliveriesChart"];
+  const carrier = resolveHome(null, blocks, BOTH);
+  expect(sectionAllowed("graficoVenduto", blocks)).toBe(false);
+  expect(carrier.order).toContain("graficoConsegne");
+  expect(carrier.order).not.toContain("graficoVenduto");
+  expect(carrier.visible).not.toContain("graficoConsegne");
+  // Lo accende da «Personalizza Home»: la scelta resta anche dopo altre modifiche, e si può rispegnere.
+  const on = toggleSection(carrier, "graficoConsegne", blocks);
+  expect(on).toEqual({ hidden: [], shown: ["graficoConsegne"] });
+  const layout = parseHomeLayout({ ...on, order: carrier.order, shown: ["graficoConsegne", "graficoVenduto"] })!;
+  const shown = resolveHome(layout, blocks, BOTH);
+  expect(shown.visible).toContain("graficoConsegne");
+  expect(shown.shown).toEqual(["graficoConsegne"]);
+  expect(toggleSection(shown, "graficoConsegne", blocks)).toEqual({ hidden: ["graficoConsegne"], shown: [] });
+  // Chi vede gli importi nasconde una sezione come sempre.
+  expect(toggleSection(admin, "graficoVenduto", [...ADMIN, "salesChart", "deliveriesChart"])).toEqual({ hidden: ["graficoVenduto"], shown: [] });
 });

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { deliveriesBarText, deliveriesInfo, deliveriesUnreportedText, hoppersInfo, parseHomeSecondary, preparationInfo, shoppingInfo, topProductCriterion, topProductQuantity } from "./home-secondary";
+import { activityStat, deliveriesBarText, deliveriesInfo, deliveriesUnreportedText, hoppersInfo, parseHomeSecondary, preparationInfo, shoppingInfo, topProductCriterion, topProductQuantity } from "./home-secondary";
 
 const base = { blocks: ["economy", "topProduct", "shopping", "hoppers"], canSeeAmounts: true, sells: true, buys: true, invoiced: 1500.5, collected: "320.25",
   topProduct: { name: " Pomodoro ciliegino ", qty: 184.5, um: "kg", value: 512.4 }, shopping: { items: 23 }, hoppers: { total: 3, occupied: 1, free: 2, online: 1, offline: 2 }, layout: null };
@@ -47,4 +47,21 @@ it("attività: testo reale quando il dato c'è, altrimenti resta la descrizione 
 });
 it("risposta assente: nessun dato", () => {
   expect(parseHomeSecondary(null)).toBeNull();
+});
+
+it("card «Le tue attività»: numero grande vero, mai «0» al posto di un dato assente", () => {
+  const data = { toPrepare: 5, shoppingItems: 23, pending: 3, unreported: 2, hoppers: { total: 3, occupied: 1, free: 2, online: 1, offline: 2 } };
+  expect(activityStat("vendite.preparazione", data)).toEqual({ value: "5", caption: "Da preparare", line: null });
+  expect(activityStat("acquisti.lista-spesa", data)).toEqual({ value: "23", caption: "Da acquistare", line: null });
+  expect(activityStat("vendite.consegne", data)).toEqual({ value: "3", caption: "Da consegnare", line: null });
+  expect(activityStat("impostazioni.tramogge", data)).toEqual({ value: "Online", caption: "Linea", line: "1 collegata · 2 libere, 1 occupata" });
+  // Consegne: solo «da consegnare»; con 0 e DDT senza stato parla la riga, senza numero.
+  expect(activityStat("vendite.consegne", { ...data, pending: 0, unreported: 73 })).toEqual({ value: null, caption: null, line: "Stato non comunicato per 73 DDT" });
+  expect(activityStat("vendite.consegne", { ...data, pending: 0, unreported: 0 })?.value).toBe("0");
+  expect(activityStat("impostazioni.tramogge", { ...data, hoppers: { total: 2, occupied: 0, free: 2, online: 0, offline: 2 } })?.value).toBe("Offline");
+  // Dato assente: «—».
+  const missing = { toPrepare: null, shoppingItems: null, pending: null, unreported: null, hoppers: null };
+  expect(["vendite.preparazione", "acquisti.lista-spesa", "vendite.consegne", "impostazioni.tramogge"].map((key) => activityStat(key, missing)?.value)).toEqual(["—", "—", "—", "—"]);
+  // Le altre attività non hanno un numero: restano con lo stile di sempre.
+  expect(activityStat("vendite.clienti", data)).toBeNull();
 });

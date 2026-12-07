@@ -9189,6 +9189,7 @@ export type Database = {
         Returns: Json
       }
       home_visible_blocks: { Args: { _company_id: string }; Returns: string[] }
+      home_week_charts: { Args: { _member_id: string }; Returns: Json }
       hopper_key_revoke: {
         Args: { _actor: string; _company_id: string; _station_id?: string }
         Returns: string

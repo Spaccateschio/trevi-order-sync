@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
@@ -20,12 +20,17 @@ import { defaultDeliveryTab, DELIVERY_TABS, groupDeliveries, HOME_PANELS, HOME_P
 import { formatHomeAmount, homeAlerts, homeAllClear, parseHomeDaySummary } from "@/lib/home-day-summary";
 import { defaultActivities, EMPTY_HOME_LAYOUT, HOME_SECTIONS, resolveHome, type HomeIndicatorKey, type HomeLayout, type HomeSectionKey } from "@/lib/home-layout";
 import {
-  deliveriesBarText, deliveriesInfo, deliveriesUnreportedText, HOME_PERIODS, hoppersInfo, parseHomeSecondary, preparationInfo, shoppingInfo, topProductCriterion, topProductQuantity, type HomePeriod,
+  activityStat, deliveriesBarText, deliveriesInfo, deliveriesUnreportedText, HOME_PERIODS, parseHomeSecondary, topProductCriterion, topProductQuantity, type HomePeriod,
 } from "@/lib/home-secondary";
 import type { ModuleKey, NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
+import { HomeActivityCard } from "./home-activity-card";
 import { HomeCustomize } from "./home-customize";
+
+// I grafici (e la libreria che li disegna) si caricano a parte, dopo i blocchi essenziali.
+const HomeWeekChart = lazy(() => import("./home-week-charts").then((module) => ({ default: module.HomeWeekChart })));
+const ChartPlaceholder = () => <Skeleton className="h-48 w-full rounded-xl" aria-label="Carico il grafico" />;
 
 type Target = { kind: "day"; key: HomePanelKey; tab?: DeliveryCategory } | { kind: "period"; key: HomePeriodPanelKey; period: HomePeriod };
 
@@ -112,12 +117,14 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
   const activities = (chosen
     ? chosen.flatMap((key) => activityOptions.find((item) => item.key === key) ?? [])
     : defaultActivities(capabilities).flatMap((key) => activityOptions.find((item) => item.key === key) ?? []).slice(0, 4));
-  const activityInfo: Partial<Record<ModuleKey, { text: string | null; loading: boolean }>> = {
-    "vendite.preparazione": { text: preparationInfo(summary?.toPrepare ?? null), loading: summaryLoading },
-    "vendite.consegne": { text: deliveriesInfo(summary?.deliveriesPending ?? null, summary?.deliveriesUnreported ?? null), loading: summaryLoading },
-    "acquisti.lista-spesa": { text: shoppingInfo(secondary?.shoppingItems ?? null), loading: secondaryLoading },
-    "impostazioni.tramogge": { text: hoppersInfo(secondary?.hoppers ?? null), loading: secondaryLoading },
+  const activityData = { toPrepare: summary?.toPrepare ?? null, shoppingItems: secondary?.shoppingItems ?? null, pending: summary?.deliveriesPending ?? null,
+    unreported: summary?.deliveriesUnreported ?? null, hoppers: secondary?.hoppers ?? null };
+  // Da quale lettura dipende il numero di ogni card: finché arriva si mostra un segnaposto, mai «0».
+  const activityLoading: Partial<Record<ModuleKey, boolean>> = {
+    "vendite.preparazione": summaryLoading, "vendite.consegne": summaryLoading, "acquisti.lista-spesa": secondaryLoading, "impostazioni.tramogge": secondaryLoading,
   };
+  // I grafici partono solo quando l'essenziale è arrivato.
+  const chartsReady = Boolean(memberId) && !summaryLoading && !secondaryLoading;
 
   const indicators = INDICATORS.filter((item) => resolved.indicators.includes(item.key) && !resolved.hiddenIndicators.includes(item.key));
   const showDeliveries = resolved.indicators.includes("deliveries") && !resolved.hiddenIndicators.includes("deliveries");
@@ -156,10 +163,10 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
             <div className={cn(CARD, "flex min-h-16 min-w-0 flex-col justify-center gap-1.5 px-3 py-2")}>
               <button type="button" aria-haspopup="dialog" onClick={(event) => open({ kind: "day", key: "deliveriesToday" }, event.currentTarget)}
                 className={cn(FOCUS, "flex min-h-11 w-full cursor-pointer flex-col justify-center gap-1.5 rounded-lg text-left")}>
-                <span className="flex items-center justify-between gap-2 text-xs font-medium text-foreground/75 sm:text-sm">
-                  <span className="flex items-center gap-1.5"><Truck className="home-icon-animated h-5 w-5 text-success" aria-hidden="true" />Consegne di oggi</span>
+                <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-medium text-foreground/75 sm:text-sm">
+                  <span className="flex items-center gap-1.5 whitespace-nowrap"><Truck className="home-icon-animated h-5 w-5 text-success" aria-hidden="true" />Consegne di oggi</span>
                   {summaryLoading ? <Skeleton className="h-4 w-24" /> : done === null || total === null ? <span>—</span> : (
-                    <span className="text-right text-foreground tabular-nums">{deliveriesBarText(done, total)}</span>
+                    <span className="whitespace-nowrap text-foreground tabular-nums">{deliveriesBarText(done, total)}</span>
                   )}
                 </span>
                 <Progress value={done !== null && total ? Math.round((done / total) * 100) : 0} className="h-1.5 bg-success/15 [&>div]:bg-success" aria-hidden="true" />
@@ -252,13 +259,15 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
           {activities.map((item, index) => {
             if (!item.to) return null;
-            const info = activityInfo[item.key];
+            const stat = activityStat(item.key, activityData);
+            // Le quattro attività con un dato proprio: card colorata con numero grande. Le altre restano come sempre.
+            if (stat) return <HomeActivityCard key={item.key} item={item} stat={stat} loading={activityLoading[item.key] ?? false} />;
             const content = (
               <>
                 <item.icon className="home-icon-animated mt-0.5 h-5 w-5 shrink-0 text-primary" style={{ animationDelay: `${index * 160}ms` }} aria-hidden="true" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold leading-5">{item.label}</span>
-                  {info?.loading ? <Skeleton className="mt-1 h-3.5 w-24" /> : <span className="block text-xs leading-4 text-foreground/75">{info?.text ?? item.description}</span>}
+                  <span className="block text-xs leading-4 text-foreground/75">{item.description}</span>
                 </span>
               </>
             );
@@ -268,6 +277,16 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
               : <Link key={item.key} to={item.to} className={className}>{content}</Link>;
           })}
         </div>
+      </Section>
+    ) : null,
+    graficoVenduto: memberId ? (
+      <Section title={HOME_SECTIONS.graficoVenduto.label}>
+        {chartsReady ? <Suspense fallback={<ChartPlaceholder />}><HomeWeekChart memberId={memberId} kind="sales" /></Suspense> : <ChartPlaceholder />}
+      </Section>
+    ) : null,
+    graficoConsegne: memberId ? (
+      <Section title={HOME_SECTIONS.graficoConsegne.label}>
+        {chartsReady ? <Suspense fallback={<ChartPlaceholder />}><HomeWeekChart memberId={memberId} kind="deliveries" /></Suspense> : <ChartPlaceholder />}
       </Section>
     ) : null,
     aree: areas.length ? (
@@ -317,7 +336,7 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
       </div>
 
       {memberId ? <HomePanel memberId={memberId} target={target} onClose={() => setTarget(null)} onClosed={() => opener.current?.focus()} /> : null}
-      <HomeCustomize open={customizing} onOpenChange={setCustomizing} resolved={resolved} activityOptions={activityOptions}
+      <HomeCustomize open={customizing} onOpenChange={setCustomizing} resolved={resolved} blocks={blocks} activityOptions={activityOptions}
         activities={activities.map((item) => item.key)} onChange={change} onReset={() => change(EMPTY_HOME_LAYOUT)} />
     </div>
   );

@@ -4,20 +4,21 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { HOME_INDICATORS, HOME_SECTIONS, moveSection, toggleItem, type HomeLayout, type ResolvedHome } from "@/lib/home-layout";
+import { HOME_INDICATORS, HOME_SECTIONS, moveSection, toggleItem, toggleSection, type HomeBlock, type HomeLayout, type ResolvedHome } from "@/lib/home-layout";
 import type { ModuleKey, NavItem } from "@/lib/navigation";
 
 /** «Personalizza Home»: propone solo sezioni e indicatori permessi dal ruolo; il database scarta comunque il resto al salvataggio. */
-export function HomeCustomize({ open, onOpenChange, resolved, activityOptions, activities, onChange, onReset }: {
+export function HomeCustomize({ open, onOpenChange, resolved, blocks, activityOptions, activities, onChange, onReset }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   resolved: ResolvedHome;
+  blocks: readonly HomeBlock[];
   activityOptions: NavItem[];
   activities: ModuleKey[];
   onChange: (layout: HomeLayout) => void;
   onReset: () => void;
 }) {
-  const current: HomeLayout = { order: resolved.order, hidden: resolved.hidden, hiddenIndicators: resolved.hiddenIndicators, activities };
+  const current: HomeLayout = { order: resolved.order, hidden: resolved.hidden, shown: resolved.shown, hiddenIndicators: resolved.hiddenIndicators, activities };
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="mx-auto flex max-h-[85dvh] w-full max-w-xl flex-col gap-0 rounded-t-2xl p-0 data-[state=closed]:duration-150 data-[state=open]:duration-200 motion-reduce:animate-none! motion-reduce:transition-none!">
@@ -32,7 +33,7 @@ export function HomeCustomize({ open, onOpenChange, resolved, activityOptions, a
                 <span className="min-w-0 flex-1 text-sm">{HOME_SECTIONS[key].label}</span>
                 <Button type="button" size="icon" variant="ghost" className="h-11 w-11" disabled={index === 0} aria-label={`Sposta su ${HOME_SECTIONS[key].label}`} onClick={() => onChange({ ...current, order: moveSection(resolved.order, key, -1) })}><ArrowUp className="h-4 w-4" /></Button>
                 <Button type="button" size="icon" variant="ghost" className="h-11 w-11" disabled={index === resolved.order.length - 1} aria-label={`Sposta giù ${HOME_SECTIONS[key].label}`} onClick={() => onChange({ ...current, order: moveSection(resolved.order, key, 1) })}><ArrowDown className="h-4 w-4" /></Button>
-                <Switch checked={!resolved.hidden.includes(key)} aria-label={`Mostra ${HOME_SECTIONS[key].label}`} onCheckedChange={() => onChange({ ...current, hidden: toggleItem(resolved.hidden, key) })} />
+                <Switch checked={!resolved.hidden.includes(key)} aria-label={`Mostra ${HOME_SECTIONS[key].label}`} onCheckedChange={() => onChange({ ...current, ...toggleSection(resolved, key, blocks) })} />
               </li>
             ))}
           </Group>

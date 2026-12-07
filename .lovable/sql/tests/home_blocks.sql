@@ -32,6 +32,7 @@ BEGIN
   PERFORM set_config('request.jwt.claims', json_build_object('sub', u_o, 'role', 'authenticated')::text, true);
   j := public.home_day_summary(m_o); s := public.home_secondary(m_o, 'oggi');
   res := res || jsonb_build_object('01_amministratore', jsonb_build_object('blocchi', public.home_visible_blocks(c),
+    'grafici', coalesce((SELECT jsonb_build_object('importi', jsonb_typeof(w->'days'->0->'amount'), 'consegne', jsonb_typeof(w->'days'->0->'delivered'), 'giorni', jsonb_array_length(w->'days')) FROM public.home_week_charts(m_o) w WHERE w IS NOT NULL), 'null'::jsonb),
     'fatturato', jsonb_typeof(s->'invoiced'), 'incassato', jsonb_typeof(s->'collected'), 'consegne_rimaste', jsonb_typeof(j->'deliveriesRemaining'),
     'ddt_urgenti', jsonb_typeof(j->'pendingDdtLinked'), 'piu_venduto_valore', jsonb_typeof(s->'topProduct'->'value'),
     'classifica_um_distinte', (SELECT count(DISTINCT x->>'um') >= 2 FROM jsonb_array_elements(public.home_period_detail(m_o, 'topProducts', 'oggi')->'rows') x),
@@ -43,6 +44,7 @@ BEGIN
   PERFORM set_config('request.jwt.claims', json_build_object('sub', u_2, 'role', 'authenticated')::text, true);
   j := public.home_day_summary(m_2);
   res := res || jsonb_build_object('02_solo_operatore', jsonb_build_object('blocchi', public.home_visible_blocks(c),
+    'grafici', coalesce((SELECT jsonb_build_object('importi', jsonb_typeof(w->'days'->0->'amount'), 'consegne', jsonb_typeof(w->'days'->0->'delivered'), 'giorni', jsonb_array_length(w->'days')) FROM public.home_week_charts(m_2) w WHERE w IS NOT NULL), 'null'::jsonb),
     'consegne_oggi', jsonb_typeof(j->'deliveriesToday'), 'da_preparare', jsonb_typeof(j->'toPrepare'),
     'elenco_consegne', coalesce(jsonb_typeof(public.home_day_detail(m_2, 'deliveriesToday')), kind),
     'fatturato', jsonb_typeof(public.home_secondary(m_2, 'oggi')->'invoiced')));
@@ -55,6 +57,7 @@ BEGIN
   bad := public.save_home_preferences(m_2, '{"order":["economico","operativa","venduto","attenzione","aree"],"hidden":["economico"],"hiddenIndicators":["toPrepare","deliveries"],"activities":["vendite.consegne","<script>"]}');
   SELECT count(*) INTO n FROM public.user_home_preferences;
   res := res || jsonb_build_object('03_solo_trasportatore', jsonb_build_object('blocchi', public.home_visible_blocks(c),
+    'grafici', coalesce((SELECT jsonb_build_object('importi', jsonb_typeof(w->'days'->0->'amount'), 'consegne', jsonb_typeof(w->'days'->0->'delivered'), 'giorni', jsonb_array_length(w->'days')) FROM public.home_week_charts(m_2) w WHERE w IS NOT NULL), 'null'::jsonb),
     'consegne_rimaste', jsonb_typeof(j->'deliveriesRemaining'), 'consegne_oggi', jsonb_typeof(j->'deliveriesToday'),
     'da_preparare', jsonb_typeof(j->'toPrepare'), 'incassato', jsonb_typeof(j->'collectedToday'), 'fatturato', jsonb_typeof(j->'invoicedToday'),
     'piu_venduto', jsonb_typeof(j->'topProduct'), 'ddt_da_abbinare', jsonb_typeof(j->'pendingDdt'), 'richieste', jsonb_typeof(j->'changeRequests'),
@@ -81,6 +84,7 @@ BEGIN
   BEGIN PERFORM public.save_home_preferences(m_2, '{}'); v_err := 'salvato'; EXCEPTION WHEN OTHERS THEN v_err := SQLERRM; END;
   SELECT count(*) INTO n FROM public.user_home_preferences WHERE company_id = c;
   res := res || jsonb_build_object('05_estraneo', jsonb_build_object('blocchi', public.home_visible_blocks(c),
+    'grafici', coalesce((SELECT jsonb_build_object('importi', jsonb_typeof(w->'days'->0->'amount'), 'consegne', jsonb_typeof(w->'days'->0->'delivered'), 'giorni', jsonb_array_length(w->'days')) FROM public.home_week_charts(m_2) w WHERE w IS NOT NULL), 'null'::jsonb),
     'riepilogo', coalesce(jsonb_typeof(public.home_day_summary(m_2)), kind), 'secondari', coalesce(jsonb_typeof(public.home_secondary(m_2, 'oggi')), kind),
     'elenco', coalesce(jsonb_typeof(public.home_day_detail(m_2, 'deliveriesToday')), kind), 'salvataggio', v_err, 'preferenze_altrui_visibili', n));
   RESET ROLE;

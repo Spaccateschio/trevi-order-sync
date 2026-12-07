@@ -100,3 +100,29 @@ export function topProductQuantity(top: HomeTopProduct) {
 export function topProductCriterion(top: HomeTopProduct, period: HomePeriod) {
   return `Primo per quantità tra i prodotti venduti ${top.um ? `a ${top.um}` : "senza unità"} nei DDT ${HOME_PERIOD_TEXT[period]} arrivati in app`;
 }
+
+/** Numero grande di una card di «Le tue attività». value null = nessun numero (parla la riga); «—» = dato assente, mai «0» al suo posto. */
+export type ActivityStat = { value: string | null; caption: string | null; line: string | null };
+export type ActivityData = { toPrepare: number | null; shoppingItems: number | null; pending: number | null; unreported: number | null; hoppers: HomeHoppers | null };
+
+/** null per le attività senza un dato proprio: restano con lo stile di sempre. */
+export function activityStat(key: string, data: ActivityData): ActivityStat | null {
+  const count = (value: number | null) => (value === null ? "—" : String(value));
+  switch (key) {
+    case "vendite.preparazione":
+      return { value: count(data.toPrepare), caption: "Da preparare", line: null };
+    case "acquisti.lista-spesa":
+      return { value: count(data.shoppingItems), caption: "Da acquistare", line: null };
+    case "vendite.consegne":
+      // I DDT senza stato da Incassi non sono «da consegnare»: se non c'è altro, lo dice la riga.
+      if (data.pending === 0 && data.unreported !== null && data.unreported > 0) return { value: null, caption: null, line: `Stato non comunicato per ${data.unreported} DDT` };
+      return { value: count(data.pending), caption: "Da consegnare", line: null };
+    case "impostazioni.tramogge": {
+      const h = data.hoppers;
+      if (!h || h.total === 0) return { value: "—", caption: "Linea", line: null };
+      return { value: h.online > 0 ? "Online" : "Offline", caption: "Linea", line: `${plural(h.online, "collegata", "collegate")} · ${plural(h.free, "libera", "libere")}, ${plural(h.occupied, "occupata", "occupate")}` };
+    }
+    default:
+      return null;
+  }
+}
