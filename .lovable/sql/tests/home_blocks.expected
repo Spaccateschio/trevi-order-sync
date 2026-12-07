@@ -14,7 +14,7 @@ Esito del 07/12 dopo la migrazione 0149, nella bozza con l'azienda di esempio (t
    preferenze altrui visibili 0
 Da rieseguire su 3 EMME ROMA SRL dopo l'accettazione della bozza (stesso file: sceglie da solo 3 EMME se presente).
 
-Dal 07/12 (migrazione 0153, grafici degli ultimi 7 giorni), da rieseguire su 3 EMME dopo l'accettazione della bozza. Atteso in più:
+Dal 07/12 (migrazioni 0153 e 0154, grafici degli ultimi 7 giorni; importi = totale dei DDT del giorno da hub_contab_documenti), da rieseguire su 3 EMME dopo l'accettazione della bozza. Atteso in più:
 01 amministratore: blocchi anche salesChart, deliveriesChart; grafici {importi: number, consegne: number, giorni: 7}
 02 solo operatore: blocchi anche salesChart, deliveriesChart; grafici {importi: number, consegne: number, giorni: 7}
 03 solo trasportatore: blocchi deliveries, deliveriesChart; grafici {importi: null, consegne: number, giorni: 7} (l'importo non esce dal database)

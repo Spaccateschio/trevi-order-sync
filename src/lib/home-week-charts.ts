@@ -35,8 +35,8 @@ export function weekChartBars(charts: HomeWeekCharts | null, kind: HomeWeekChart
 
 export const weekChartEmpty = (bars: { value: number }[]) => !bars.some((bar) => bar.value !== 0);
 
-/** Testi dei due grafici. «Senza IVA» non compare finché Trevi Incassi non conferma che il totale di riga è al netto. */
+/** Testi dei due grafici. Importi = totale dei DDT del giorno, stessa fonte di «Andamento economico»; mai la dicitura «senza IVA». */
 export const WEEK_CHARTS = {
-  sales: { subtitle: "Ultimi 7 giorni", note: "Dalle righe dei DDT arrivati in app e consegnati.", label: "Importo" },
-  deliveries: { subtitle: "Ultimi 7 giorni", note: "Solo i DDT di cui Incassi ha comunicato la consegna.", label: "Consegne" },
+  sales: { title: "Importi venduti · ultimi 7 giorni", note: "Totale DDT, come in Andamento economico.", label: "Importo" },
+  deliveries: { title: "Consegne fatte · ultimi 7 giorni", note: "Conta solo i DDT di cui Incassi invia lo stato.", label: "Consegne" },
 } as const;

@@ -1079,6 +1079,13 @@
       "when": 1796665823263,
       "tag": "0153_home_week_charts_blocks",
       "breakpoints": true
+    },
+    {
+      "idx": 154,
+      "version": "7",
+      "when": 1796666065231,
+      "tag": "0154_home_week_charts_amounts_from_ddt_total",
+      "breakpoints": true
     }
   ]
 }

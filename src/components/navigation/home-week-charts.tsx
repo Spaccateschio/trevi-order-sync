@@ -45,8 +45,7 @@ export function HomeWeekChart({ memberId, kind }: { memberId: string; kind: Home
 
   return (
     <article className="home-chart-card min-w-0 rounded-xl border border-border/70 bg-card p-3">
-      <p className="text-xs font-medium text-foreground/75">{meta.subtitle}</p>
-      <div className="mt-1.5 h-36">
+      <div className="h-36">
         {isPending ? (
           <Skeleton className="h-full w-full rounded-lg" aria-label="Carico il grafico" />
         ) : isError || !bars ? (

@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 
 import { HomeActivityCard } from "./home-activity-card";
 import { HomeCustomize } from "./home-customize";
+import { WEEK_CHARTS } from "@/lib/home-week-charts";
 
 // I grafici (e la libreria che li disegna) si caricano a parte, dopo i blocchi essenziali.
 const HomeWeekChart = lazy(() => import("./home-week-charts").then((module) => ({ default: module.HomeWeekChart })));
@@ -280,12 +281,12 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
       </Section>
     ) : null,
     graficoVenduto: memberId ? (
-      <Section title={HOME_SECTIONS.graficoVenduto.label}>
+      <Section title={WEEK_CHARTS.sales.title}>
         {chartsReady ? <Suspense fallback={<ChartPlaceholder />}><HomeWeekChart memberId={memberId} kind="sales" /></Suspense> : <ChartPlaceholder />}
       </Section>
     ) : null,
     graficoConsegne: memberId ? (
-      <Section title={HOME_SECTIONS.graficoConsegne.label}>
+      <Section title={WEEK_CHARTS.deliveries.title}>
         {chartsReady ? <Suspense fallback={<ChartPlaceholder />}><HomeWeekChart memberId={memberId} kind="deliveries" /></Suspense> : <ChartPlaceholder />}
       </Section>
     ) : null,
