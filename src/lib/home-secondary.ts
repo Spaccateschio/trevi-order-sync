@@ -67,8 +67,20 @@ export function preparationInfo(toPrepare: number | null) {
 export function shoppingInfo(items: number | null) {
   return items === null ? null : items === 0 ? "Nessun articolo da acquistare" : plural(items, "articolo da acquistare", "articoli da acquistare");
 }
-export function deliveriesInfo(remaining: number | null) {
-  return remaining === null ? null : remaining === 0 ? "Nessuna consegna da fare" : plural(remaining, "consegna da fare", "consegne da fare");
+/** Card Consegne: «da consegnare» conta solo i DDT con stato comunicato e non consegnati; i DDT senza stato non sono mai «da fare». */
+export function deliveriesInfo(pending: number | null, unreported: number | null = null) {
+  if (pending === null) return null;
+  if (pending > 0) return `${pending} da consegnare`;
+  if (unreported !== null && unreported > 0) return `Stato non comunicato per ${unreported} DDT`;
+  return "Nessuna consegna da fare";
+}
+/** Barra delle consegne: «4 consegnate · 77 DDT di oggi». */
+export function deliveriesBarText(delivered: number, total: number) {
+  return `${plural(delivered, "consegnata", "consegnate")} · ${total} DDT di oggi`;
+}
+/** Riga grigia sotto la barra: null quando Incassi ha comunicato lo stato di tutti i DDT. */
+export function deliveriesUnreportedText(unreported: number | null) {
+  return unreported !== null && unreported > 0 ? `${unreported} senza stato da Incassi` : null;
 }
 export function hoppersInfo(hoppers: HomeHoppers | null) {
   if (!hoppers || hoppers.total === 0) return null;

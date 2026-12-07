@@ -9,24 +9,25 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { activeCompany, useIdentity } from "@/hooks/use-identity";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
-import { HOME_PANELS, HOME_PERIOD_PANELS, parseHomeDayDetail, parseHomePeriodDetail, type HomeDetailRow, type HomePanelKey, type HomePeriodPanelKey } from "@/lib/home-day-detail";
+import { defaultDeliveryTab, DELIVERY_TABS, groupDeliveries, HOME_PANELS, HOME_PERIOD_PANELS, parseHomeDayDetail, parseHomePeriodDetail, type DeliveryCategory, type HomeDetailRow, type HomePanelKey, type HomePeriodPanelKey } from "@/lib/home-day-detail";
 import { formatHomeAmount, homeAlerts, homeAllClear, parseHomeDaySummary } from "@/lib/home-day-summary";
 import { defaultActivities, EMPTY_HOME_LAYOUT, HOME_SECTIONS, resolveHome, type HomeIndicatorKey, type HomeLayout, type HomeSectionKey } from "@/lib/home-layout";
 import {
-  deliveriesInfo, HOME_PERIODS, hoppersInfo, parseHomeSecondary, preparationInfo, shoppingInfo, topProductCriterion, topProductQuantity, type HomePeriod,
+  deliveriesBarText, deliveriesInfo, deliveriesUnreportedText, HOME_PERIODS, hoppersInfo, parseHomeSecondary, preparationInfo, shoppingInfo, topProductCriterion, topProductQuantity, type HomePeriod,
 } from "@/lib/home-secondary";
 import type { ModuleKey, NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 import { HomeCustomize } from "./home-customize";
 
-type Target = { kind: "day"; key: HomePanelKey } | { kind: "period"; key: HomePeriodPanelKey; period: HomePeriod };
+type Target = { kind: "day"; key: HomePanelKey; tab?: DeliveryCategory } | { kind: "period"; key: HomePeriodPanelKey; period: HomePeriod };
 
 const FOCUS = "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 const CARD = "rounded-xl border border-border/70 bg-card";
@@ -113,7 +114,7 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
     : defaultActivities(capabilities).flatMap((key) => activityOptions.find((item) => item.key === key) ?? []).slice(0, 4));
   const activityInfo: Partial<Record<ModuleKey, { text: string | null; loading: boolean }>> = {
     "vendite.preparazione": { text: preparationInfo(summary?.toPrepare ?? null), loading: summaryLoading },
-    "vendite.consegne": { text: deliveriesInfo(summary?.deliveriesRemaining ?? null), loading: summaryLoading },
+    "vendite.consegne": { text: deliveriesInfo(summary?.deliveriesPending ?? null, summary?.deliveriesUnreported ?? null), loading: summaryLoading },
     "acquisti.lista-spesa": { text: shoppingInfo(secondary?.shoppingItems ?? null), loading: secondaryLoading },
     "impostazioni.tramogge": { text: hoppersInfo(secondary?.hoppers ?? null), loading: secondaryLoading },
   };
@@ -121,8 +122,10 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
   const indicators = INDICATORS.filter((item) => resolved.indicators.includes(item.key) && !resolved.hiddenIndicators.includes(item.key));
   const showDeliveries = resolved.indicators.includes("deliveries") && !resolved.hiddenIndicators.includes("deliveries");
   const total = summary?.deliveriesToday ?? null;
-  const remaining = summary?.deliveriesRemaining ?? null;
-  const done = total !== null && remaining !== null ? Math.max(0, total - remaining) : null;
+  // Tre categorie dal database: i DDT senza stato da Incassi non entrano mai in «da consegnare».
+  const done = summary?.deliveriesDelivered ?? null;
+  const pending = summary?.deliveriesPending ?? null;
+  const unreported = deliveriesUnreportedText(summary?.deliveriesUnreported ?? null);
   const alerts = summary && has("alerts") ? homeAlerts(summary) : [];
   const top = secondary?.topProduct ?? null;
   const firstName = identity?.profile?.firstName?.trim();
@@ -156,18 +159,19 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
                 <span className="flex items-center justify-between gap-2 text-xs font-medium text-foreground/75 sm:text-sm">
                   <span className="flex items-center gap-1.5"><Truck className="home-icon-animated h-5 w-5 text-success" aria-hidden="true" />Consegne di oggi</span>
                   {summaryLoading ? <Skeleton className="h-4 w-24" /> : done === null || total === null ? <span>—</span> : (
-                    <span><strong className="font-display text-lg font-bold text-foreground tabular-nums">{done}</strong> di {total} effettuate</span>
+                    <span className="text-right text-foreground tabular-nums">{deliveriesBarText(done, total)}</span>
                   )}
                 </span>
                 <Progress value={done !== null && total ? Math.round((done / total) * 100) : 0} className="h-1.5 bg-success/15 [&>div]:bg-success" aria-hidden="true" />
+                {!summaryLoading && unreported ? <span className="text-xs text-muted-foreground">{unreported}</span> : null}
               </button>
-              {remaining !== null && remaining > 0 ? (
-                <button type="button" aria-haspopup="dialog" onClick={(event) => open({ kind: "day", key: "deliveriesRemaining" }, event.currentTarget)}
+              {pending !== null && pending > 0 ? (
+                <button type="button" aria-haspopup="dialog" onClick={(event) => open({ kind: "day", key: "deliveriesToday", tab: "da_consegnare" }, event.currentTarget)}
                   className={cn(FOCUS, "-my-1 flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg text-left text-xs font-medium sm:text-sm")}>
-                  <span>{deliveriesInfo(remaining)}</span>
+                  <span>{deliveriesInfo(pending)}</span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-foreground/55" aria-hidden="true" />
                 </button>
-              ) : remaining === 0 && total ? <span className="text-xs text-success">Tutte effettuate</span> : null}
+              ) : total && done === total ? <span className="text-xs text-success">Tutte consegnate</span> : null}
             </div>
           ) : null}
         </div>
@@ -372,7 +376,9 @@ function HomePanel({ memberId, target, onClose, onClosed }: { memberId: string; 
   const isMobile = useIsMobile();
   // L'ultimo pannello resta montato durante la chiusura, così l'animazione non mostra un pannello vuoto.
   const [last, setLast] = useState<Target>({ kind: "day", key: "toPrepare" });
-  if (target && target !== last) setLast(target);
+  // Scheda scelta a mano nel pannello consegne; null = quella proposta (richiesta dal pulsante o la prima non vuota).
+  const [tab, setTab] = useState<DeliveryCategory | null>(null);
+  if (target && target !== last) { setLast(target); setTab(null); }
   const shown = target ?? last;
   const title = shown.kind === "day" ? HOME_PANELS[shown.key].title : `${HOME_PERIOD_PANELS[shown.key].title} · ${HOME_PERIODS[shown.period]}`;
   const empty = shown.kind === "day" ? HOME_PANELS[shown.key].empty : HOME_PERIOD_PANELS[shown.key].empty;
@@ -393,6 +399,12 @@ function HomePanel({ memberId, target, onClose, onClosed }: { memberId: string; 
     staleTime: 30_000,
   });
 
+  // Consegne di oggi: le righe arrivano già classificate dal database, qui si dividono solo nelle tre schede.
+  const groups = shown.kind === "day" && shown.key === "deliveriesToday" && data ? groupDeliveries(data.rows) : null;
+  const activeTab = groups ? (tab ?? (shown.kind === "day" ? shown.tab : undefined) ?? defaultDeliveryTab(groups)) : null;
+  const rows = groups && activeTab ? groups[activeTab] : (data?.rows ?? []);
+  const emptyText = activeTab && data && data.rows.length > 0 ? (DELIVERY_TABS.find((item) => item.key === activeTab)?.empty ?? empty) : empty;
+
   return (
     <Sheet open={target !== null} onOpenChange={(next) => { if (!next) onClose(); }}>
       <SheetContent
@@ -406,10 +418,23 @@ function HomePanel({ memberId, target, onClose, onClosed }: { memberId: string; 
           <div className="min-w-0">
             <SheetTitle className="font-display text-base">{title}</SheetTitle>
             <SheetDescription className="text-xs text-foreground/75">
-              {data ? (data.rows.length === 1 ? "1 voce" : `${data.rows.length} voci`) : "Elenco di sola lettura"}
+              {data ? (groups ? `${data.rows.length} DDT di oggi` : data.rows.length === 1 ? "1 voce" : `${data.rows.length} voci`) : "Elenco di sola lettura"}
             </SheetDescription>
           </div>
         </SheetHeader>
+
+        {groups && activeTab && data && data.rows.length > 0 ? (
+          <Tabs value={activeTab} onValueChange={(value) => setTab(DELIVERY_TABS.find((item) => item.key === value)?.key ?? null)} className="shrink-0 border-b px-2 py-1.5">
+            <TabsList aria-label="Stato delle consegne" className="grid h-auto w-full grid-cols-3 gap-1">
+              {DELIVERY_TABS.map((item) => (
+                <TabsTrigger key={item.key} value={item.key} className="min-h-11 flex-col gap-0 px-1 py-1 text-xs leading-4 whitespace-normal motion-reduce:transition-none">
+                  <span>{item.label}</span>
+                  <span className="font-display text-sm font-bold tabular-nums">{groups[item.key].length}</span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        ) : null}
 
         <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain" aria-live="polite">
           {isPending ? (
@@ -419,13 +444,13 @@ function HomePanel({ memberId, target, onClose, onClosed }: { memberId: string; 
               <p>Non riesco a leggere l'elenco.</p>
               <Button type="button" variant="outline" className="min-h-11" onClick={() => void refetch()}>Riprova</Button>
             </div>
-          ) : data.rows.length === 0 ? (
-            <p className="px-4 py-6 text-sm text-foreground/75">{empty}</p>
+          ) : rows.length === 0 ? (
+            <p className="px-4 py-6 text-sm text-foreground/75">{emptyText}</p>
           ) : (
             <ul className="divide-y">
-              {data.rows.map((row, index) => (
+              {rows.map((row, index) => (
                 <li key={row.key}>
-                  {row.group && row.group !== data.rows[index - 1]?.group ? <p className="bg-muted/60 px-4 py-1.5 text-xs font-semibold text-foreground/80">{row.group}</p> : null}
+                  {row.group && row.group !== rows[index - 1]?.group ? <p className="bg-muted/60 px-4 py-1.5 text-xs font-semibold text-foreground/80">{row.group}</p> : null}
                   {row.orderId ? (
                     <Link to="/vendite/ordini-clienti" search={{ ordine: row.orderId }} className={cn("flex min-h-11 items-center gap-2 px-4 py-2", FOCUS, "focus-visible:ring-inset focus-visible:ring-offset-0")}>
                       <PanelRow row={row} />
@@ -457,7 +482,7 @@ function PanelRow({ row }: { row: HomeDetailRow }) {
         <span className="block text-sm font-medium break-words">{row.title}</span>
         {row.subtitle ? <span className="block text-xs break-words text-foreground/75">{row.subtitle}</span> : null}
       </span>
-      {row.trailing ? <span className="shrink-0 text-right text-xs font-semibold tabular-nums">{row.trailing}</span> : null}
+      {row.trailing ? <span className={cn("shrink-0 text-right text-xs tabular-nums", row.muted ? "max-w-[45%] font-normal text-muted-foreground" : "font-semibold")}>{row.trailing}</span> : null}
     </>
   );
 }

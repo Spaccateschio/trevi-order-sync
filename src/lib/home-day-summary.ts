@@ -8,8 +8,14 @@ export type HomeDaySummary = {
   readyToday: number | null;
   deliveriesToday: number | null;
   deliveredToday: number | null;
-  /** DDT di oggi non ancora consegnati (compresi quelli senza stato da Trevi Incassi). */
+  /** Come deliveriesPending: i DDT senza stato da Incassi non sono «rimasti». */
   deliveriesRemaining: number | null;
+  /** DDT di oggi in tre categorie distinte (regola nel database: _home_delivery_rows). */
+  deliveriesDelivered: number | null;
+  /** Stato comunicato da Incassi ma non ancora consegnato. */
+  deliveriesPending: number | null;
+  /** Nessuno stato comunicato da Incassi: né consegnati né da consegnare. */
+  deliveriesUnreported: number | null;
   /** null = l'utente non può vedere gli importi (regola nel database: can_see_amounts). */
   collectedToday: number | null;
   invoicedToday: number | null;
@@ -50,6 +56,9 @@ export function parseHomeDaySummary(raw: unknown): HomeDaySummary | null {
     deliveriesToday: count(row["deliveriesToday"]),
     deliveredToday: count(row["deliveredToday"]),
     deliveriesRemaining: count(row["deliveriesRemaining"]),
+    deliveriesDelivered: count(row["deliveriesDelivered"]),
+    deliveriesPending: count(row["deliveriesPending"]),
+    deliveriesUnreported: count(row["deliveriesUnreported"]),
     collectedToday: amount(row["collectedToday"]),
     invoicedToday: amount(row["invoicedToday"]),
     canSeeAmounts,

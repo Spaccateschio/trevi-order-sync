@@ -4,7 +4,7 @@ export const HOME_PANELS = {
   inProgress: { title: "In lavorazione", empty: "Nessun ordine in lavorazione.", page: "/operativo" },
   readyToday: { title: "Pronti oggi", empty: "Nessun ordine pronto oggi.", page: "/operativo" },
   deliveriesToday: { title: "Consegne di oggi", empty: "Nessun DDT con la data di oggi.", page: "/consegne" },
-  deliveriesRemaining: { title: "Consegne ancora da fare", empty: "Nessuna consegna rimasta per oggi.", page: "/consegne" },
+  deliveriesRemaining: { title: "Da consegnare", empty: "Nessun DDT da consegnare.", page: "/consegne" },
   deliveredToday: { title: "Consegnati oggi", empty: "Nessun DDT consegnato oggi.", page: "/consegne" },
   collectedToday: { title: "Incassato oggi", empty: "Nessun pagamento registrato oggi.", page: null },
   invoicedToday: { title: "Fatturato oggi", empty: "Nessun DDT con la data di oggi.", page: null },
@@ -20,7 +20,33 @@ export type HomePanelKey = keyof typeof HOME_PANELS;
 
 /** Riga pronta da mostrare; orderId presente solo quando la riga apre un ordine in «Ordini clienti». */
 /** group: intestazione mostrata quando cambia (classifica separata per unità di misura). */
-export type HomeDetailRow = { key: string; title: string; subtitle: string | null; trailing: string | null; orderId: string | null; group?: string | null };
+export type HomeDetailRow = { key: string; title: string; subtitle: string | null; trailing: string | null; orderId: string | null; group?: string | null;
+  /** Solo consegne: categoria decisa dal database. */ category?: DeliveryCategory; /** Testo a destra in grigio (informazione, non errore). */ muted?: boolean };
+
+/** Le tre categorie dei DDT di oggi, nell'ordine delle schede. */
+export const DELIVERY_TABS = [
+  { key: "da_consegnare", label: "Da consegnare", empty: "Nessun DDT da consegnare." },
+  { key: "consegnato", label: "Consegnate", empty: "Nessun DDT consegnato." },
+  { key: "non_comunicato", label: "Stato non comunicato", empty: "Incassi ha comunicato lo stato di tutti i DDT." },
+] as const;
+export type DeliveryCategory = (typeof DELIVERY_TABS)[number]["key"];
+
+/** Categoria della riga: senza un valore riconosciuto dal database resta «non comunicato», mai «da consegnare». */
+export function deliveryCategory(value: unknown): DeliveryCategory {
+  return value === "consegnato" || value === "da_consegnare" ? value : "non_comunicato";
+}
+
+/** Righe divise nelle tre schede, ordine conservato. */
+export function groupDeliveries(rows: HomeDetailRow[]): Record<DeliveryCategory, HomeDetailRow[]> {
+  const groups: Record<DeliveryCategory, HomeDetailRow[]> = { da_consegnare: [], consegnato: [], non_comunicato: [] };
+  for (const row of rows) groups[row.category ?? "non_comunicato"].push(row);
+  return groups;
+}
+
+/** Scheda da aprire: la prima con qualcosa dentro, nell'ordine delle schede. */
+export function defaultDeliveryTab(groups: Record<DeliveryCategory, HomeDetailRow[]>): DeliveryCategory {
+  return DELIVERY_TABS.find((tab) => groups[tab.key].length > 0)?.key ?? "da_consegnare";
+}
 export type HomeDayDetail = { canSeeAmounts: boolean; rows: HomeDetailRow[] };
 
 const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
@@ -72,7 +98,9 @@ const METHODS: Record<string, string> = { contanti: "Contanti", assegno: "Assegn
 export function deliveryStateLabel(state: unknown, at: unknown) {
   if (state === "consegnato") return join(["Consegnato", timeOf(at)]) ?? "Consegnato";
   if (state === "in_carico") return join(["In carico", timeOf(at)]) ?? "In carico";
-  return "Stato non disponibile";
+  if (state === "non_consegnato") return join(["Non consegnato", timeOf(at)]) ?? "Non consegnato";
+  if (state === "da_prendere_in_carico") return "Da prendere in carico";
+  return "Stato non comunicato da Incassi";
 }
 
 function mapRow(panel: HomePanelKey, row: Record<string, unknown>, canSeeAmounts: boolean, index: number): HomeDetailRow {
@@ -90,8 +118,11 @@ function mapRow(panel: HomePanelKey, row: Record<string, unknown>, canSeeAmounts
     case "readyToday":
       return { ...base, title: customerOf(row), subtitle: number, trailing: timeOf(row["readyAt"]) };
     case "deliveriesToday":
-    case "deliveriesRemaining":
-      return { ...base, title: customerOf(row), subtitle: number ? `DDT ${number}` : null, trailing: deliveryStateLabel(row["state"], row["at"]) };
+    case "deliveriesRemaining": {
+      const category = deliveryCategory(row["category"]);
+      return { ...base, title: customerOf(row), subtitle: number ? `DDT ${number}` : null, category, muted: category === "non_comunicato",
+        trailing: deliveryStateLabel(category === "non_comunicato" ? null : row["state"], row["at"]) };
+    }
     case "deliveredToday":
       return { ...base, title: customerOf(row), subtitle: number ? `DDT ${number}` : null, trailing: timeOf(row["at"]) };
     case "collectedToday": {

@@ -55,3 +55,11 @@ it("senza il sì del database gli importi restano nascosti anche se presenti", (
 it("amministratore o operatore: importi visibili", () => {
   expect(formatHomeAmount(parseHomeDaySummary(base)!.collectedToday)).toBe("3.480 €");
 });
+
+it("consegne: tre conteggi distinti, i DDT senza stato non sono «rimasti»", () => {
+  const s = parseHomeDaySummary({ ...base, deliveriesToday: 77, deliveriesDelivered: 4, deliveriesPending: 0, deliveriesUnreported: 73, deliveriesRemaining: 0 })!;
+  expect([s.deliveriesDelivered, s.deliveriesPending, s.deliveriesUnreported, s.deliveriesRemaining]).toEqual([4, 0, 73, 0]);
+  // Blocco non visibile: il database consegna NULL, la home non mostra «0».
+  const hidden = parseHomeDaySummary({ ...base, deliveriesDelivered: null, deliveriesPending: null, deliveriesUnreported: null })!;
+  expect([hidden.deliveriesDelivered, hidden.deliveriesPending, hidden.deliveriesUnreported]).toEqual([null, null, null]);
+});

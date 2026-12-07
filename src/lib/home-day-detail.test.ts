@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { deliveryStateLabel, formatDetailAmount, HOME_PANELS, parseHomeDayDetail, parseHomePeriodDetail } from "./home-day-detail";
+import { defaultDeliveryTab, deliveryStateLabel, groupDeliveries, formatDetailAmount, HOME_PANELS, parseHomeDayDetail, parseHomePeriodDetail } from "./home-day-detail";
 
 it("solo trasportatore: nomi e conteggi sì, importi «—» in tutti i pannelli", () => {
   const paid = parseHomeDayDetail("collectedToday", { canSeeAmounts: false, rows: [{ amount: null, customer: "Bar Roma", method: "contanti", at: "2026-12-04T09:15:00Z" }] })!;
@@ -24,9 +24,11 @@ it("amministratore o operatore: importi visibili", () => {
   expect(paid.rows[0]?.trailing).toContain("40,25");
   expect(paid.rows[0]?.subtitle).toBe("Bonifico");
 });
-it("stato consegna: senza comunicazione di Trevi Incassi è «Stato non disponibile», mai «da assegnare»", () => {
-  expect(deliveryStateLabel(null, null)).toBe("Stato non disponibile");
-  expect(deliveryStateLabel("non_disponibile", null)).toBe("Stato non disponibile");
+it("stato consegna: senza comunicazione di Trevi Incassi è «Stato non comunicato da Incassi», mai uno stato dedotto", () => {
+  expect(deliveryStateLabel(null, null)).toBe("Stato non comunicato da Incassi");
+  expect(deliveryStateLabel("non_comunicato", null)).toBe("Stato non comunicato da Incassi");
+  expect(deliveryStateLabel("da_prendere_in_carico", null)).toBe("Da prendere in carico");
+  expect(deliveryStateLabel("non_consegnato", null)).toBe("Non consegnato");
   expect(deliveryStateLabel("consegnato", "2026-12-04T09:15:00Z")).toBe("Consegnato · 10:15");
   expect(deliveryStateLabel("in_carico", null)).toBe("In carico");
 });
@@ -62,7 +64,25 @@ it("fatturato e incassato su più giorni: una riga per giorno; senza permesso ne
   expect(parseHomePeriodDetail("invoiced", null)).toBeNull();
 });
 it("nuovi elenchi: consegne rimaste e DDT divisi tra clienti collegati e non", () => {
-  expect(parseHomeDayDetail("deliveriesRemaining", { rows: [{ number: "17069", customer: "Bar Roma", state: "non_disponibile" }] })!.rows[0]?.trailing).toBe("Stato non disponibile");
+  expect(parseHomeDayDetail("deliveriesRemaining", { rows: [{ number: "17069", customer: "Bar Roma", category: "da_consegnare", state: "in_carico" }] })!.rows[0]).toMatchObject({ trailing: "In carico", category: "da_consegnare", muted: false });
   expect(HOME_PANELS.deliveriesRemaining.page).toBe("/consegne");
   expect(HOME_PANELS.pendingDdtOther.page).toBe("/vendite/ordini-clienti");
+});
+
+it("consegne di oggi: tre categorie distinte (consegnato, in carico, senza riga di stato)", () => {
+  const detail = parseHomeDayDetail("deliveriesToday", { canSeeAmounts: false, rows: [
+    { number: "17164", customer: "Bar Roma", category: "consegnato", state: "consegnato", at: "2026-12-07T09:15:00Z" },
+    { number: "17165", customer: "Zia Betta", category: "da_consegnare", state: "in_carico", at: "2026-12-07T07:00:00Z" },
+    { number: "17158", customerCode: "0039", category: "non_comunicato", state: "non_comunicato", at: null },
+    { number: "17159", customer: "Senza categoria" },
+  ] })!;
+  const groups = groupDeliveries(detail.rows);
+  expect(groups.consegnato.map((row) => row.trailing)).toEqual(["Consegnato · 10:15"]);
+  expect(groups.da_consegnare.map((row) => row.trailing)).toEqual(["In carico · 08:00"]);
+  // Senza riga di stato (o senza categoria riconosciuta): mai tra i «da consegnare», testo grigio e senza importi.
+  expect(groups.non_comunicato.map((row) => row.subtitle)).toEqual(["DDT 17158", "DDT 17159"]);
+  expect(groups.non_comunicato.every((row) => row.muted && row.trailing === "Stato non comunicato da Incassi")).toBe(true);
+  expect(groups.non_comunicato[0]?.title).toBe("Cliente 0039");
+  expect(defaultDeliveryTab(groups)).toBe("da_consegnare");
+  expect(defaultDeliveryTab({ da_consegnare: [], consegnato: [], non_comunicato: groups.non_comunicato })).toBe("non_comunicato");
 });

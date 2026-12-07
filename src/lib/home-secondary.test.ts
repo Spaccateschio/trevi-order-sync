@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { deliveriesInfo, hoppersInfo, parseHomeSecondary, preparationInfo, shoppingInfo, topProductCriterion, topProductQuantity } from "./home-secondary";
+import { deliveriesBarText, deliveriesInfo, deliveriesUnreportedText, hoppersInfo, parseHomeSecondary, preparationInfo, shoppingInfo, topProductCriterion, topProductQuantity } from "./home-secondary";
 
 const base = { blocks: ["economy", "topProduct", "shopping", "hoppers"], canSeeAmounts: true, sells: true, buys: true, invoiced: 1500.5, collected: "320.25",
   topProduct: { name: " Pomodoro ciliegino ", qty: 184.5, um: "kg", value: 512.4 }, shopping: { items: 23 }, hoppers: { total: 3, occupied: 1, free: 2, online: 1, offline: 2 }, layout: null };
@@ -32,7 +32,15 @@ it("attività: testo reale quando il dato c'è, altrimenti resta la descrizione 
   expect(preparationInfo(null)).toBeNull();
   expect(shoppingInfo(23)).toBe("23 articoli da acquistare");
   expect(shoppingInfo(null)).toBeNull();
-  expect(deliveriesInfo(6)).toBe("6 consegne da fare");
+  expect(deliveriesInfo(6, 73)).toBe("6 da consegnare");
+  // I DDT senza stato da Incassi non sono mai «da fare».
+  expect(deliveriesInfo(0, 73)).toBe("Stato non comunicato per 73 DDT");
+  expect(deliveriesInfo(0, 0)).toBe("Nessuna consegna da fare");
+  expect(deliveriesInfo(null, 73)).toBeNull();
+  expect(deliveriesBarText(4, 77)).toBe("4 consegnate · 77 DDT di oggi");
+  expect(deliveriesBarText(1, 1)).toBe("1 consegnata · 1 DDT di oggi");
+  expect(deliveriesUnreportedText(73)).toBe("73 senza stato da Incassi");
+  expect(deliveriesUnreportedText(0)).toBeNull();
   expect(hoppersInfo(parseHomeSecondary(base)!.hoppers)).toBe("3 postazioni · 1 collegata · 2 libere, 1 occupata · 2 offline");
   expect(hoppersInfo({ total: 0, occupied: 0, free: 0, online: 0, offline: 0 })).toBeNull();
   expect(hoppersInfo(null)).toBeNull();

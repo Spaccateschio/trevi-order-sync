@@ -13,7 +13,13 @@ BEGIN
   PERFORM set_config('app.sell_approval', 'approved', true);
   UPDATE public.companies SET can_sell = true WHERE id = c;
   INSERT INTO public.hub_contab_documenti (seller_company_id, documento_id, customer_code, tipo, sottotipo, numero, anno, data, totale, annullato)
-  VALUES (c, 'prova-home-doc', 'PROVA', 'D', 'ddt', '1', extract(year FROM v_day)::int, v_day, 100.50, false);
+  VALUES (c, 'prova-home-doc', 'PROVA', 'D', 'ddt', '1', extract(year FROM v_day)::int, v_day, 100.50, false),
+         (c, 'prova-home-doc-2', 'PROVA', 'D', 'ddt', '2', extract(year FROM v_day)::int, v_day, 0, false),
+         (c, 'prova-home-doc-3', 'PROVA', 'D', 'ddt', '3', extract(year FROM v_day)::int, v_day, 0, false);
+  -- Tre casi di consegna: DDT 1 senza riga di stato, DDT 2 consegnato, DDT 3 in carico.
+  INSERT INTO public.supplier_delivery_documents (source, external_id, seller_company_id, doc_type, doc_number, doc_date, customer_code, in_carico_at, consegna_stato, consegna_at)
+  VALUES ('trevi_incassi', 'prova-home-doc-2', c, 'ddt', '2', v_day, 'PROVA', now(), 'consegnato', now()),
+         ('trevi_incassi', 'prova-home-doc-3', c, 'ddt', '3', v_day, 'PROVA', now(), NULL, NULL);
   INSERT INTO public.hub_contab_pagamenti (seller_company_id, pagamento_id, customer_code, data, importo, metodo)
   VALUES (c, 'prova-home-pag', 'PROVA', now(), 40.25, 'contanti');
 
@@ -35,6 +41,11 @@ BEGIN
     'totale_ddt', public.home_day_detail(m_2, 'invoicedToday')->'rows'->0->'total',
     'numero_ddt', public.home_day_detail(m_2, 'invoicedToday')->'rows'->0->'number',
     'stato_ddt', public.home_day_detail(m_2, 'deliveriesToday')->'rows'->0->'state',
+    'consegnati', j->'deliveriesDelivered', 'da_consegnare', j->'deliveriesPending', 'non_comunicati', j->'deliveriesUnreported', 'rimasti', j->'deliveriesRemaining',
+    'categorie_ddt', (SELECT jsonb_object_agg(x->>'number', x->>'category') FROM jsonb_array_elements(public.home_day_detail(m_2, 'deliveriesToday')->'rows') x),
+    'stati_ddt', (SELECT jsonb_object_agg(x->>'number', x->>'state') FROM jsonb_array_elements(public.home_day_detail(m_2, 'deliveriesToday')->'rows') x),
+    'solo_da_consegnare', (SELECT jsonb_agg(x->>'number') FROM jsonb_array_elements(public.home_day_detail(m_2, 'deliveriesRemaining')->'rows') x),
+    'chiavi_riga', (SELECT jsonb_agg(k ORDER BY k) FROM jsonb_object_keys(public.home_day_detail(m_2, 'deliveriesToday')->'rows'->0) k),
     'pannello_dichiara', public.home_day_detail(m_2, 'topProducts')->'canSeeAmounts'));
 
   -- 03 trasportatore + operatore: li vede.

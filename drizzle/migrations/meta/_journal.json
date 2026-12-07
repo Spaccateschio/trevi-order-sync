@@ -1065,6 +1065,13 @@
       "when": 1796629035402,
       "tag": "0151_home_blocks_rule_comment",
       "breakpoints": true
+    },
+    {
+      "idx": 152,
+      "version": "7",
+      "when": 1796664649963,
+      "tag": "0152_home_delivery_three_categories",
+      "breakpoints": true
     }
   ]
 }

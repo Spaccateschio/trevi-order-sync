@@ -8,3 +8,11 @@ Esito del 04/12 dopo la migrazione 0147 (transazione annullata, nulla salvato; s
 Dal 07/12 (migrazione 0149, blocchi per ruolo), da rieseguire su 3 EMME dopo l'accettazione della bozza. Atteso diverso solo al punto 02:
 02 solo trasportatore: i pannelli Fatturato e Più venduto non rispondono più (NULL intero: numero DDT e «pannello dichiara» diventano NULL);
    restano conteggio DDT, stato «non_disponibile» e incassato/fatturato NULL. Il dettaglio per ruolo è in home_blocks.sql.
+
+Dal 07/12 (migrazione 0152, consegne in tre categorie), da rieseguire su 3 EMME dopo l'accettazione della bozza. La prova crea tre DDT del giorno:
+DDT 1 senza riga di stato, DDT 2 consegnato, DDT 3 in carico. Atteso al punto 02 (solo trasportatore):
+   ddt_oggi 3; consegnati 1, da_consegnare 1, non_comunicati 1, rimasti 1 (i non comunicati non sono «rimasti»);
+   categorie_ddt {"1": "non_comunicato", "2": "consegnato", "3": "da_consegnare"}; stati_ddt {"1": "non_comunicato", "2": "consegnato", "3": "in_carico"};
+   solo_da_consegnare ["3"]; stato_ddt (prima riga) «non_comunicato»;
+   chiavi_riga ["at", "category", "customer", "customerCode", "number", "state"]: nessun importo nelle righe; incassato/fatturato restano NULL.
+Il 07/12 la prova SQL non è stata eseguita (in bozza 3 EMME non esiste). Gli stessi tre casi sono stati verificati nella bozza dall'app, con utenti di esempio reali (amministratore e solo trasportatore): 12 DDT = 7 consegnati, 3 da consegnare, 2 non comunicati; nessun importo al trasportatore.
