@@ -2,12 +2,13 @@ import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
-  ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, CircleAlert, ClipboardList, Info, LayoutGrid,
+  ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, CircleAlert, ClipboardList, Info, LayoutGrid, MoreVertical,
   RefreshCw, Star, Truck, Wallet, type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -187,6 +188,7 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
     ) : null,
     economico: (
       <Section title={HOME_SECTIONS.economico.label} aside={has("economy") ? <PeriodPicker period={period} onChange={setPeriod} /> : null}
+        menu={has("economy") ? <PeriodMenu period={period} onChange={setPeriod} /> : null} expandedSummary={has("economy") ? HOME_PERIODS[period] : null}
         summary={has("economy") ? (periodLoading ? "…" : `${HOME_PERIODS[period]} · ${formatHomeAmount(secondary?.invoiced ?? null)} · ${formatHomeAmount(secondary?.collected ?? null)}`) : "Cassa in arrivo"}>
         <div className={cn(CARD, "grid divide-x divide-border/70", has("economy") && has("cash") ? "grid-cols-3" : has("economy") ? "grid-cols-2" : "grid-cols-1")}>
           {has("economy") ? ([["invoiced", "Fatturato", secondary?.invoiced ?? null], ["collected", "Incassato", secondary?.collected ?? null]] as const).map(([key, label, value]) => (
@@ -363,23 +365,47 @@ function PeriodPicker({ period, onChange }: { period: HomePeriod; onChange: (per
   );
 }
 
+/** Su cellulare il periodo si sceglie dai tre puntini accanto alla freccia della barra; cambia solo ciò che si legge. */
+function PeriodMenu({ period, onChange }: { period: HomePeriod; onChange: (period: HomePeriod) => void }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" aria-label={`Scegli il periodo: ${HOME_PERIODS[period]}`}
+          className={cn(FOCUS, "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-foreground/75 hover:bg-muted")}>
+          <MoreVertical className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-40">
+        <DropdownMenuRadioGroup value={period} onValueChange={(value) => { if (value in HOME_PERIODS) onChange(value as HomePeriod); }}>
+          {(Object.keys(HOME_PERIODS) as HomePeriod[]).map((key) => (
+            <DropdownMenuRadioItem key={key} value={key} className="min-h-11">{HOME_PERIODS[key]}</DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 /** summary: su cellulare la sezione parte chiusa su una riga (titolo e sintesi) e si apre al tocco; da tablet in su è sempre aperta. */
-function Section({ title, aside, summary, children }: { title: string; aside?: ReactNode; summary?: ReactNode; children: ReactNode }) {
+function Section({ title, aside, summary, menu, expandedSummary, children }: { title: string; aside?: ReactNode; summary?: ReactNode; menu?: ReactNode; expandedSummary?: ReactNode; children: ReactNode }) {
   const [expanded, setExpanded] = useState(false);
   const collapsible = summary !== undefined;
   return (
     <section aria-label={title}>
       {collapsible ? (
-        <button type="button" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}
-          className={cn(CARD, FOCUS, "flex min-h-11 w-full cursor-pointer items-center gap-2 px-3 py-2 text-left sm:hidden", expanded ? "mb-1.5" : "")}>
-          <span className="h-3.5 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-          <span className="shrink-0 text-sm font-semibold tracking-tight">{title}</span>
-          <span className="min-w-0 flex-1 truncate text-right text-xs font-medium text-foreground/75 tabular-nums">{expanded ? null : summary}</span>
-          <ChevronDown className={cn("h-4 w-4 shrink-0 text-foreground/55 transition-transform motion-reduce:transition-none", expanded ? "rotate-180" : "")} aria-hidden="true" />
-        </button>
+        <div className={cn(CARD, "flex min-h-11 w-full items-center sm:hidden", expanded ? "mb-1.5" : "")}>
+          <button type="button" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}
+            className={cn(FOCUS, "flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[inherit] py-2 pl-3 text-left", menu ? "pr-1" : "pr-3")}>
+            <span className="h-3.5 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+            <span className="shrink-0 text-sm font-semibold tracking-tight">{title}</span>
+            <span className="min-w-0 flex-1 truncate text-right text-xs font-medium text-foreground/75 tabular-nums">{expanded ? expandedSummary : summary}</span>
+            <ChevronDown className={cn("h-4 w-4 shrink-0 text-foreground/55 transition-transform motion-reduce:transition-none", expanded ? "rotate-180" : "")} aria-hidden="true" />
+          </button>
+          {menu}
+        </div>
       ) : null}
       <div className={collapsible && !expanded ? "hidden sm:block" : ""}>
-        <div className={cn("mb-1.5 min-h-8 items-center justify-between gap-2", collapsible ? (aside ? "flex justify-end sm:justify-between" : "hidden sm:flex") : "flex")}>
+        <div className={cn("mb-1.5 min-h-8 items-center justify-between gap-2", collapsible ? (aside && !menu ? "flex justify-end sm:justify-between" : "hidden sm:flex") : "flex")}>
           <h2 className={cn("items-center gap-2 text-sm font-semibold tracking-tight whitespace-nowrap sm:text-base", collapsible ? "hidden sm:flex" : "flex")}>
             <span className="h-3.5 w-1 rounded-full bg-accent" aria-hidden="true" />{title}
           </h2>
