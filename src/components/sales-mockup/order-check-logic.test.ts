@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { planOrderCheck, proposeChoices, type CheckDdtLine, type CheckOrderLine } from "./order-check-logic";
+import { planOrderCheck, proposeChoices, type CheckChoices, type CheckDdtLine, type CheckOrderLine } from "./order-check-logic";
 
 const order: CheckOrderLine[] = [
   { id: "o1", code: "0964", name: "POMODORI RISO", qty: 2, um: "cassa" },
@@ -32,7 +32,7 @@ describe("Ordine da controllare: «Chiudi il resto»", () => {
 
   it("un codice diverso si abbina a mano; la stessa riga dell'ordine non si usa due volte", () => {
     const renamed = ddt.map((l) => (l.id === "d3" ? { ...l, code: "0965" } : l));
-    const base = { ...proposeChoices(renamed, order), d4: { kind: "extra" as const } };
+    const base: CheckChoices = { ...proposeChoices(renamed, order), d4: { kind: "extra" } };
     expect(base["d3"]).toBeNull();
     expect(planOrderCheck(renamed, order, { ...base, d3: { kind: "match", orderLineId: "o1" } }).canClose).toBe(true);
     const twice = planOrderCheck(renamed, order, { ...base, d3: { kind: "match", orderLineId: "o2" } });

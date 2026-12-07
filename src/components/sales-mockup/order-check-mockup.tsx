@@ -107,7 +107,7 @@ export function OrderCheckMockup() {
                           : <Badge className="shrink-0 bg-warning text-warning-foreground">Da decidere</Badge>}
                       </div>
                       {automatic ? null : (
-                        <Select value={value} onValueChange={(next) => choose(line.id, next)}>
+                        <Select value={value ?? ""} onValueChange={(next) => choose(line.id, next)}>
                           <SelectTrigger className="min-h-11 w-full" aria-label={`A cosa corrisponde ${line.name}`}>
                             <SelectValue placeholder="A cosa corrisponde?" />
                           </SelectTrigger>
