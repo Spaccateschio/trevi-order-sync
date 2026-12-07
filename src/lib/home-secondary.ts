@@ -1,0 +1,90 @@
+/** Blocchi secondari della home (home_secondary): andamento del periodo, più venduto, lista della spesa, tramogge e preferenze. Solo mappatura e testi. */
+import { parseHomeBlocks, parseHomeLayout, type HomeBlock, type HomeLayout } from "./home-layout";
+
+export const HOME_PERIODS = { oggi: "Oggi", ieri: "Ieri", settimana: "Settimana", mese: "Mese" } as const;
+export type HomePeriod = keyof typeof HOME_PERIODS;
+/** Come si legge il periodo dentro una frase. */
+export const HOME_PERIOD_TEXT: Record<HomePeriod, string> = { oggi: "di oggi", ieri: "di ieri", settimana: "da lunedì", mese: "dal giorno 1 del mese" };
+
+export type HomeTopProduct = { name: string; qty: number; um: string | null; value: number | null };
+export type HomeHoppers = { total: number; occupied: number; free: number; online: number; offline: number };
+export type HomeSecondary = {
+  blocks: HomeBlock[];
+  canSeeAmounts: boolean;
+  sells: boolean;
+  buys: boolean;
+  /** null = non consegnato dal database (ruolo senza permesso). */
+  invoiced: number | null;
+  collected: number | null;
+  topProduct: HomeTopProduct | null;
+  /** null = nessuna lista aperta o blocco non visibile. */
+  shoppingItems: number | null;
+  hoppers: HomeHoppers | null;
+  layout: HomeLayout | null;
+};
+
+const numberOrNull = (value: unknown) => {
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  return Number.isFinite(parsed) ? parsed : null;
+};
+const record = (value: unknown) => (value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null);
+
+export function parseHomeSecondary(raw: unknown): HomeSecondary | null {
+  const row = record(raw);
+  if (!row) return null;
+  const canSeeAmounts = row["canSeeAmounts"] === true;
+  const blocks = parseHomeBlocks(row["blocks"]);
+  // Senza un sì esplicito del database gli importi restano nascosti.
+  const amount = (value: unknown) => (canSeeAmounts && blocks.includes("economy") ? numberOrNull(value) : null);
+  const top = record(row["topProduct"]);
+  const topName = top && typeof top["name"] === "string" ? top["name"].trim() : "";
+  const topQty = top ? numberOrNull(top["qty"]) : null;
+  const hop = record(row["hoppers"]);
+  const shop = record(row["shopping"]);
+  return {
+    blocks,
+    canSeeAmounts,
+    sells: row["sells"] === true,
+    buys: row["buys"] === true,
+    invoiced: amount(row["invoiced"]),
+    collected: amount(row["collected"]),
+    topProduct: top && topName && topQty !== null
+      ? { name: topName, qty: topQty, um: typeof top["um"] === "string" && top["um"].trim() ? top["um"].trim() : null, value: canSeeAmounts ? numberOrNull(top["value"]) : null }
+      : null,
+    shoppingItems: shop ? numberOrNull(shop["items"]) : null,
+    hoppers: hop ? { total: numberOrNull(hop["total"]) ?? 0, occupied: numberOrNull(hop["occupied"]) ?? 0, free: numberOrNull(hop["free"]) ?? 0, online: numberOrNull(hop["online"]) ?? 0, offline: numberOrNull(hop["offline"]) ?? 0 } : null,
+    layout: parseHomeLayout(row["layout"]),
+  };
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** Testi reali delle attività: null quando il dato non c'è, così resta la descrizione di sempre. */
+export function preparationInfo(toPrepare: number | null) {
+  return toPrepare === null ? null : toPrepare === 0 ? "Nessun ordine da preparare" : plural(toPrepare, "ordine da preparare", "ordini da preparare");
+}
+export function shoppingInfo(items: number | null) {
+  return items === null ? null : items === 0 ? "Nessun articolo da acquistare" : plural(items, "articolo da acquistare", "articoli da acquistare");
+}
+export function deliveriesInfo(remaining: number | null) {
+  return remaining === null ? null : remaining === 0 ? "Nessuna consegna da fare" : plural(remaining, "consegna da fare", "consegne da fare");
+}
+export function hoppersInfo(hoppers: HomeHoppers | null) {
+  if (!hoppers || hoppers.total === 0) return null;
+  return [
+    plural(hoppers.total, "postazione", "postazioni"),
+    plural(hoppers.online, "collegata", "collegate"),
+    `${plural(hoppers.free, "libera", "libere")}, ${plural(hoppers.occupied, "occupata", "occupate")}`,
+    hoppers.offline > 0 ? `${hoppers.offline} offline` : null,
+  ].filter(Boolean).join(" · ");
+}
+
+const quantity = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
+export function topProductQuantity(top: HomeTopProduct) {
+  return [quantity.format(top.qty), top.um].filter(Boolean).join(" ");
+}
+/** Criterio dichiarato accanto al prodotto: per quantità, dentro una sola unità di misura. */
+export function topProductCriterion(top: HomeTopProduct, period: HomePeriod) {
+  return `Primo per quantità tra i prodotti venduti ${top.um ? `a ${top.um}` : "senza unità"} nei DDT ${HOME_PERIOD_TEXT[period]} arrivati in app`;
+}

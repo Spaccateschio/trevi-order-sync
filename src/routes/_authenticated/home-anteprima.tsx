@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/home-anteprima")({
 
 function HomePreviewPage() {
   return (
-    <AppShell title="Anteprima Home" description="Confronto tra la Home attuale e quella migliorata: la nuova versione usa solo dati finti.">
+    <AppShell title="Anteprima Home" description="Confronto tra la Home di prima e quella nuova, entrambe con i dati veri.">
       <HomeRefinedMockup />
       <details className="mx-auto mt-6 w-full max-w-4xl">
         <summary className="cursor-pointer text-sm font-medium text-muted-foreground">Proposte precedenti</summary>

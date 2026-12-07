@@ -1,18 +1,33 @@
 /** Riepilogo del giorno della home: sola lettura da home_day_summary, qui solo mappatura e testi. */
+import { parseHomeBlocks, type HomeBlock } from "./home-layout";
+
+/** Un numero è null quando il database non lo consegna (blocco non visibile per il ruolo) o non è leggibile: la home mostra «—», mai «0». */
 export type HomeDaySummary = {
-  toPrepare: number;
-  inProgress: number;
-  readyToday: number;
-  deliveriesToday: number;
-  deliveredToday: number;
+  toPrepare: number | null;
+  inProgress: number | null;
+  readyToday: number | null;
+  deliveriesToday: number | null;
+  deliveredToday: number | null;
+  /** DDT di oggi non ancora consegnati (compresi quelli senza stato da Trevi Incassi). */
+  deliveriesRemaining: number | null;
   /** null = l'utente non può vedere gli importi (regola nel database: can_see_amounts). */
   collectedToday: number | null;
   invoicedToday: number | null;
   canSeeAmounts: boolean;
   topProduct: string | null;
-  pendingDdt: number;
-  changeRequests: number;
-  autoCloseIssues: number;
+  pendingDdt: number | null;
+  /** DDT senza ordine di clienti collegati all'app: gli unici DDT urgenti. */
+  pendingDdtLinked: number | null;
+  changeRequests: number | null;
+  autoCloseIssues: number | null;
+  /** Blocchi visibili per il ruolo, decisi dal database (home_visible_blocks). */
+  blocks: HomeBlock[];
+};
+
+const count = (value: unknown) => {
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  return Number.isFinite(parsed) ? parsed : null;
 };
 
 const num = (value: unknown) => {
@@ -29,18 +44,21 @@ export function parseHomeDaySummary(raw: unknown): HomeDaySummary | null {
   const canSeeAmounts = row["canSeeAmounts"] === true;
   const amount = (value: unknown) => (canSeeAmounts && value !== null && value !== undefined ? num(value) : null);
   return {
-    toPrepare: num(row["toPrepare"]),
-    inProgress: num(row["inProgress"]),
-    readyToday: num(row["readyToday"]),
-    deliveriesToday: num(row["deliveriesToday"]),
-    deliveredToday: num(row["deliveredToday"]),
+    toPrepare: count(row["toPrepare"]),
+    inProgress: count(row["inProgress"]),
+    readyToday: count(row["readyToday"]),
+    deliveriesToday: count(row["deliveriesToday"]),
+    deliveredToday: count(row["deliveredToday"]),
+    deliveriesRemaining: count(row["deliveriesRemaining"]),
     collectedToday: amount(row["collectedToday"]),
     invoicedToday: amount(row["invoicedToday"]),
     canSeeAmounts,
     topProduct: typeof top === "string" && top.trim() ? top.trim() : null,
-    pendingDdt: num(row["pendingDdt"]),
-    changeRequests: num(row["changeRequests"]),
-    autoCloseIssues: num(row["autoCloseIssues"]),
+    pendingDdt: count(row["pendingDdt"]),
+    pendingDdtLinked: count(row["pendingDdtLinked"]),
+    changeRequests: count(row["changeRequests"]),
+    autoCloseIssues: count(row["autoCloseIssues"]),
+    blocks: parseHomeBlocks(row["blocks"]),
   };
 }
 
@@ -56,13 +74,23 @@ export function formatHomeAmount(value: number | null) {
   return value === null ? "—" : formatHomeEuro(value);
 }
 
-export type HomeAlert = { key: "pendingDdt" | "changeRequests" | "autoCloseIssues"; title: string };
+export type HomeAlert = { key: "pendingDdt" | "changeRequests" | "autoCloseIssues"; title: string; hint: string; urgent: boolean };
 
-/** Solo le voci con qualcosa da fare: nessun avviso a zero. */
+const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
+
+/** Solo le voci con qualcosa da fare. Urgenti: richieste di modifica e ordini da controllare; i DDT da abbinare sono sempre informativi (scelta di Andrea del 07/12). */
 export function homeAlerts(summary: HomeDaySummary): HomeAlert[] {
   const alerts: HomeAlert[] = [];
-  if (summary.changeRequests > 0) alerts.push({ key: "changeRequests", title: summary.changeRequests === 1 ? "1 richiesta di modifica ordine" : `${summary.changeRequests} richieste di modifica ordine` });
-  if (summary.autoCloseIssues > 0) alerts.push({ key: "autoCloseIssues", title: summary.autoCloseIssues === 1 ? "1 ordine da controllare" : `${summary.autoCloseIssues} ordini da controllare` });
-  if (summary.pendingDdt > 0) alerts.push({ key: "pendingDdt", title: `${summary.pendingDdt} DDT da abbinare` });
+  const changes = summary.changeRequests ?? 0;
+  const issues = summary.autoCloseIssues ?? 0;
+  const pending = summary.pendingDdt ?? 0;
+  if (changes > 0) alerts.push({ key: "changeRequests", urgent: true, hint: "Da decidere", title: plural(changes, "richiesta di modifica in attesa", "richieste di modifica in attesa") });
+  if (issues > 0) alerts.push({ key: "autoCloseIssues", urgent: true, hint: "Chiusura automatica non riuscita", title: plural(issues, "ordine da controllare", "ordini da controllare") });
+  if (pending > 0) alerts.push({ key: "pendingDdt", urgent: false, hint: "DDT senza ordine in app", title: plural(pending, "DDT da abbinare", "DDT da abbinare") });
   return alerts;
+}
+
+/** «Tutto in ordine» quando non resta alcun avviso urgente. */
+export function homeAllClear(alerts: HomeAlert[]) {
+  return !alerts.some((alert) => alert.urgent);
 }

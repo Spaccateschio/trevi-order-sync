@@ -18,10 +18,11 @@ const TONES = {
 } as const;
 
 const ALERT_ICONS: Record<HomeAlert["key"], LucideIcon> = { pendingDdt: FileText, changeRequests: ClipboardList, autoCloseIssues: ClipboardList };
+const show = (value: number | null) => (value === null ? "—" : String(value));
 const AMOUNT_PANELS: ReadonlySet<HomePanelKey> = new Set(["collectedToday", "invoicedToday", "topProducts"]);
 const FOCUS = "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-/** Riepilogo del giorno per le aziende che vendono: solo letture; ogni riquadro apre il proprio elenco. */
+/** Home precedente (solo per il confronto in /home-anteprima). Riepilogo del giorno per le aziende che vendono: solo letture; ogni riquadro apre il proprio elenco. */
 export function HomeDaySummary({ memberId }: { memberId: string }) {
   const [panel, setPanel] = useState<HomePanelKey | null>(null);
   // Alla chiusura il focus torna al riquadro da cui si è partiti.
@@ -43,11 +44,11 @@ export function HomeDaySummary({ memberId }: { memberId: string }) {
   if (!summary) return null;
 
   const stats: { panel: HomePanelKey; label: string; value: string; icon: LucideIcon; tone: keyof typeof TONES }[] = [
-    { panel: "toPrepare", label: "Da preparare", value: String(summary.toPrepare), icon: ClipboardList, tone: "working" },
-    { panel: "inProgress", label: "In lavorazione", value: String(summary.inProgress), icon: RefreshCw, tone: "accent" },
-    { panel: "readyToday", label: "Pronti", value: String(summary.readyToday), icon: BadgeCheck, tone: "ready" },
-    { panel: "deliveriesToday", label: "Consegne oggi", value: String(summary.deliveriesToday), icon: Truck, tone: "working" },
-    { panel: "deliveredToday", label: "Consegnati", value: String(summary.deliveredToday), icon: PackageCheck, tone: "ready" },
+    { panel: "toPrepare", label: "Da preparare", value: show(summary.toPrepare), icon: ClipboardList, tone: "working" },
+    { panel: "inProgress", label: "In lavorazione", value: show(summary.inProgress), icon: RefreshCw, tone: "accent" },
+    { panel: "readyToday", label: "Pronti", value: show(summary.readyToday), icon: BadgeCheck, tone: "ready" },
+    { panel: "deliveriesToday", label: "Consegne oggi", value: show(summary.deliveriesToday), icon: Truck, tone: "working" },
+    { panel: "deliveredToday", label: "Consegnati", value: show(summary.deliveredToday), icon: PackageCheck, tone: "ready" },
     { panel: "collectedToday", label: "Incassato oggi", value: formatHomeAmount(summary.collectedToday), icon: Wallet, tone: "accent" },
     { panel: "invoicedToday", label: "Fatturato oggi", value: formatHomeAmount(summary.invoicedToday), icon: Receipt, tone: "working" },
     { panel: "topProducts", label: "Più venduto", value: summary.topProduct ?? "—", icon: Star, tone: "accent" },

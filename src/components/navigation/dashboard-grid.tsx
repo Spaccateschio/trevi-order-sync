@@ -6,6 +6,7 @@ import { orderedKeys, useNavigationPreferences } from "@/hooks/use-navigation-pr
 import { authorizedNavItems, type ModuleKey, type NavGroupKey, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
+import { HomeDashboard } from "./home-dashboard";
 import { HomeDaySummary } from "./home-day-summary";
 
 const HOME_SHORTCUTS: ModuleKey[] = [
@@ -53,7 +54,8 @@ const SHORTCUT_TONES = [
 
 const TODAY_FORMAT = new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Rome" });
 
-export function DashboardGrid({ dashboard }: { dashboard: "main" | NavGroupKey }) {
+/** legacy: la Home precedente, tenuta solo per il confronto in /home-anteprima. */
+export function DashboardGrid({ dashboard, legacy = false }: { dashboard: "main" | NavGroupKey; legacy?: boolean }) {
   const { data: identity } = useIdentity();
   const company = activeCompany(identity);
   const { preferences } = useNavigationPreferences(identity?.userId, company?.companyId);
@@ -63,6 +65,8 @@ export function DashboardGrid({ dashboard }: { dashboard: "main" | NavGroupKey }
   const items = orderedKeys(candidates.map((item) => item.key), preferences.dashboard)
     .filter((key) => !preferences.dashboard.hidden.includes(key) || byKey.get(key)?.alwaysVisible)
     .flatMap((key) => byKey.get(key) ?? []);
+
+  if (dashboard === "main" && !legacy) return <HomeDashboard areas={items} authorized={authorized} />;
 
   if (dashboard === "main") {
     const shortcuts = HOME_SHORTCUTS.flatMap((key) => {

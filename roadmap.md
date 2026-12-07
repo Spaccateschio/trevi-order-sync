@@ -6,6 +6,12 @@
 - [x] Andrea ha deciso «Chiudi il resto» per gli articoli non ordinati. Anteprima con dati finti in /ordine-da-controllare-anteprima (abbinamento a mano + articolo in più), 4 test sulle regole.
 - [ ] Collegare l'anteprima ai dati reali (tocca chiusura automatica e carico): solo dopo l'approvazione di Andrea.
 
+## 07/12 — Home per ruolo e personalizzabile (in bozza, non pubblicata)
+- [x] Regola unica dei blocchi nel database, andamento economico per periodo, più venduto per U.M. con primi 10, attività con dati reali, Attenzione urgente/informativa, Cassa «In arrivo», «Personalizza Home», confronto in /home-anteprima; controlli sui permessi e prove a schermo con i tre ruoli sui dati di esempio.
+- [ ] Rieseguire home_blocks.sql e home_amounts.sql su 3 EMME dopo l'accettazione della bozza.
+- [ ] Cassa (dato e permesso «vede la cassa») e consegne del singolo trasportatore: servono dati che oggi non esistono.
+- [ ] Togliere la Home precedente (tenuta solo per il confronto) quando Andrea approva quella nuova.
+
 ## 03/12 — Postazioni e coda delle tramogge
 - [x] Mockup con dati finti in /tramogge-postazioni (link dalla pagina Tramogge): postazioni, pulsante «Invia alle tramogge», coda, display e nuova risposta della porta; 10 test sulle regole. Nessuna tabella, funzione o porta reale toccata; non pubblicato.
 - [x] Mockup aggiornato alle decisioni di Andrea: postazione scelta dal dispositivo (temporanea), ordine sulla scheda solo mentre è aperto, nessuna coda, «Libera postazione» dell'amministratore, segnale ogni 15 s e liberazione dopo 2 minuti, lampadina per tramoggia; 12 test.

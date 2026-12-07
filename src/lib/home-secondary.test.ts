@@ -1,0 +1,42 @@
+import { expect, it } from "vitest";
+import { deliveriesInfo, hoppersInfo, parseHomeSecondary, preparationInfo, shoppingInfo, topProductCriterion, topProductQuantity } from "./home-secondary";
+
+const base = { blocks: ["economy", "topProduct", "shopping", "hoppers"], canSeeAmounts: true, sells: true, buys: true, invoiced: 1500.5, collected: "320.25",
+  topProduct: { name: " Pomodoro ciliegino ", qty: 184.5, um: "kg", value: 512.4 }, shopping: { items: 23 }, hoppers: { total: 3, occupied: 1, free: 2, online: 1, offline: 2 }, layout: null };
+
+it("amministratore: importi, più venduto, lista e tramogge", () => {
+  const s = parseHomeSecondary(base)!;
+  expect(s.invoiced).toBe(1500.5);
+  expect(s.collected).toBe(320.25);
+  expect(topProductQuantity(s.topProduct!)).toBe("184,5 kg");
+  expect(s.topProduct?.value).toBe(512.4);
+  expect(topProductCriterion(s.topProduct!, "settimana")).toBe("Primo per quantità tra i prodotti venduti a kg nei DDT da lunedì arrivati in app");
+  expect(s.layout).toBeNull();
+});
+it("senza permesso sugli importi: fatturato, incassato e valore del prodotto non compaiono nemmeno se arrivassero per errore", () => {
+  const s = parseHomeSecondary({ ...base, canSeeAmounts: false })!;
+  expect(s.invoiced).toBeNull();
+  expect(s.collected).toBeNull();
+  expect(s.topProduct?.value).toBeNull();
+  expect(s.topProduct?.name).toBe("Pomodoro ciliegino");
+  expect(parseHomeSecondary({ ...base, blocks: ["topProduct"] })!.invoiced).toBeNull();
+});
+it("solo trasportatore: il database non consegna nulla dei blocchi secondari", () => {
+  const s = parseHomeSecondary({ blocks: ["deliveries"], canSeeAmounts: false, sells: true, buys: true, invoiced: null, collected: null, topProduct: null, shopping: null, hoppers: null, layout: null })!;
+  expect([s.invoiced, s.collected, s.topProduct, s.shoppingItems, s.hoppers]).toEqual([null, null, null, null, null]);
+});
+it("attività: testo reale quando il dato c'è, altrimenti resta la descrizione di sempre (null)", () => {
+  expect(preparationInfo(7)).toBe("7 ordini da preparare");
+  expect(preparationInfo(1)).toBe("1 ordine da preparare");
+  expect(preparationInfo(0)).toBe("Nessun ordine da preparare");
+  expect(preparationInfo(null)).toBeNull();
+  expect(shoppingInfo(23)).toBe("23 articoli da acquistare");
+  expect(shoppingInfo(null)).toBeNull();
+  expect(deliveriesInfo(6)).toBe("6 consegne da fare");
+  expect(hoppersInfo(parseHomeSecondary(base)!.hoppers)).toBe("3 postazioni · 1 collegata · 2 libere, 1 occupata · 2 offline");
+  expect(hoppersInfo({ total: 0, occupied: 0, free: 0, online: 0, offline: 0 })).toBeNull();
+  expect(hoppersInfo(null)).toBeNull();
+});
+it("risposta assente: nessun dato", () => {
+  expect(parseHomeSecondary(null)).toBeNull();
+});

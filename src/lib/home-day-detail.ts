@@ -4,11 +4,14 @@ export const HOME_PANELS = {
   inProgress: { title: "In lavorazione", empty: "Nessun ordine in lavorazione.", page: "/operativo" },
   readyToday: { title: "Pronti oggi", empty: "Nessun ordine pronto oggi.", page: "/operativo" },
   deliveriesToday: { title: "Consegne di oggi", empty: "Nessun DDT con la data di oggi.", page: "/consegne" },
+  deliveriesRemaining: { title: "Consegne ancora da fare", empty: "Nessuna consegna rimasta per oggi.", page: "/consegne" },
   deliveredToday: { title: "Consegnati oggi", empty: "Nessun DDT consegnato oggi.", page: "/consegne" },
   collectedToday: { title: "Incassato oggi", empty: "Nessun pagamento registrato oggi.", page: null },
   invoicedToday: { title: "Fatturato oggi", empty: "Nessun DDT con la data di oggi.", page: null },
   topProducts: { title: "Più venduti oggi", empty: "Nessun prodotto nei DDT di oggi.", page: null },
   pendingDdt: { title: "DDT da abbinare", empty: "Nessun DDT da abbinare.", page: "/vendite/ordini-clienti" },
+  pendingDdtLinked: { title: "DDT da abbinare", empty: "Nessun DDT da abbinare.", page: "/vendite/ordini-clienti" },
+  pendingDdtOther: { title: "DDT di clienti non collegati", empty: "Nessun DDT di clienti non collegati.", page: "/vendite/ordini-clienti" },
   autoCloseIssues: { title: "Ordini da controllare", empty: "Nessun ordine da controllare.", page: "/vendite/ordini-clienti" },
   changeRequests: { title: "Richieste di modifica", empty: "Nessuna richiesta di modifica.", page: "/vendite/ordini-clienti" },
 } as const satisfies Record<string, { title: string; empty: string; page: "/operativo" | "/consegne" | "/vendite/ordini-clienti" | null }>;
@@ -16,7 +19,8 @@ export const HOME_PANELS = {
 export type HomePanelKey = keyof typeof HOME_PANELS;
 
 /** Riga pronta da mostrare; orderId presente solo quando la riga apre un ordine in «Ordini clienti». */
-export type HomeDetailRow = { key: string; title: string; subtitle: string | null; trailing: string | null; orderId: string | null };
+/** group: intestazione mostrata quando cambia (classifica separata per unità di misura). */
+export type HomeDetailRow = { key: string; title: string; subtitle: string | null; trailing: string | null; orderId: string | null; group?: string | null };
 export type HomeDayDetail = { canSeeAmounts: boolean; rows: HomeDetailRow[] };
 
 const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
@@ -86,6 +90,7 @@ function mapRow(panel: HomePanelKey, row: Record<string, unknown>, canSeeAmounts
     case "readyToday":
       return { ...base, title: customerOf(row), subtitle: number, trailing: timeOf(row["readyAt"]) };
     case "deliveriesToday":
+    case "deliveriesRemaining":
       return { ...base, title: customerOf(row), subtitle: number ? `DDT ${number}` : null, trailing: deliveryStateLabel(row["state"], row["at"]) };
     case "deliveredToday":
       return { ...base, title: customerOf(row), subtitle: number ? `DDT ${number}` : null, trailing: timeOf(row["at"]) };
@@ -108,6 +113,8 @@ function mapRow(panel: HomePanelKey, row: Record<string, unknown>, canSeeAmounts
       return { ...base, title: text(row["name"]) ?? "Prodotto", subtitle: parts.join(" · ") || null, trailing: amount(row["value"]) };
     }
     case "pendingDdt":
+    case "pendingDdtLinked":
+    case "pendingDdtOther":
       return { ...base, title: customerOf(row), subtitle: number ? `DDT ${number}` : null, trailing: plainDay(row["date"]) };
     case "autoCloseIssues":
       return { ...base, title: join([number, customerOf(row)]) ?? "Ordine", subtitle: text(row["reason"]), trailing: dayTimeOf(row["at"]) };
@@ -126,4 +133,52 @@ export function parseHomeDayDetail(panel: HomePanelKey, raw: unknown): HomeDayDe
     canSeeAmounts,
     rows: rows.flatMap((row, index) => (row && typeof row === "object" && !Array.isArray(row) ? [mapRow(panel, row as Record<string, unknown>, canSeeAmounts, index)] : [])),
   };
+}
+
+/** Elenchi per periodo (home_period_detail): fatturato, incassato e primi 10 prodotti. */
+export const HOME_PERIOD_PANELS = {
+  invoiced: { title: "Fatturato", empty: "Nessun DDT nel periodo." },
+  collected: { title: "Incassato", empty: "Nessun pagamento registrato nel periodo." },
+  topProducts: { title: "Primi 10 prodotti", empty: "Nessun prodotto nei DDT arrivati in app nel periodo." },
+} as const;
+export type HomePeriodPanelKey = keyof typeof HOME_PERIOD_PANELS;
+
+const weekDay = new Intl.DateTimeFormat("it-IT", { timeZone: "UTC", weekday: "short", day: "2-digit", month: "2-digit" });
+const longDay = (value: unknown) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(text(value) ?? "");
+  return match ? weekDay.format(new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])))) : null;
+};
+
+/** null quando il database non risponde (blocco non visibile o periodo sconosciuto). Il valore in euro dei prodotti compare solo se consegnato. */
+export function parseHomePeriodDetail(panel: HomePeriodPanelKey, raw: unknown): HomeDayDetail | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const data = raw as Record<string, unknown>;
+  const canSeeAmounts = data["canSeeAmounts"] === true;
+  const byDay = data["byDay"] === true;
+  const amount = (value: unknown) => formatDetailAmount(canSeeAmounts ? numberOrNull(value) : null);
+  const rows = (Array.isArray(data["rows"]) ? data["rows"] : []).flatMap((entry, index): HomeDetailRow[] => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return [];
+    const row = entry as Record<string, unknown>;
+    const base = { key: `${panel}-${index}`, orderId: null };
+    if (panel === "topProducts") {
+      const um = text(row["um"]);
+      const quantity = numberOrNull(row["qty"]);
+      const value = canSeeAmounts ? numberOrNull(row["value"]) : null;
+      return [{ ...base, group: um ? `Venduti a ${um}` : "Senza unità di misura", title: `${numberOrNull(row["pos"]) ?? index + 1}. ${text(row["name"]) ?? "Prodotto"}`,
+        subtitle: quantity === null ? null : [qty.format(quantity), um].filter(Boolean).join(" "), trailing: value === null ? null : formatDetailAmount(value) }];
+    }
+    if (byDay) {
+      const n = numberOrNull(row["count"]) ?? 0;
+      const unit = panel === "invoiced" ? "DDT" : n === 1 ? "pagamento" : "pagamenti";
+      return [{ ...base, title: longDay(row["day"]) ?? "Giorno", subtitle: `${n} ${unit}`, trailing: amount(row["total"]) }];
+    }
+    if (panel === "invoiced") {
+      const number = text(row["number"]);
+      return [{ ...base, title: customerOf(row), subtitle: number ? `DDT ${number}` : null, trailing: amount(row["total"]) }];
+    }
+    const method = text(row["method"]);
+    const doc = text(row["docNumber"]);
+    return [{ ...base, title: customerOf(row), subtitle: join([method ? (METHODS[method] ?? method) : null, doc ? `doc. ${doc}` : null, timeOf(row["at"])]), trailing: amount(row["amount"]) }];
+  });
+  return { canSeeAmounts, rows };
 }

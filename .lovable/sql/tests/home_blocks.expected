@@ -1,0 +1,15 @@
+Esito del 07/12 dopo la migrazione 0149, nella bozza con l'azienda di esempio (transazione annullata, nulla salvato).
+01 amministratore: blocchi operations, deliveries, economy, topProduct, alerts, hoppers, shopping, cash; fatturato, incassato,
+   consegne rimaste, DDT urgenti e valore del più venduto presenti (number); classifica con almeno 2 U.M. distinte; elenco del mese per giorno;
+   periodo sconosciuto → nessuna risposta (null)
+02 solo operatore: blocchi operations, economy, topProduct, alerts, hoppers, shopping (niente deliveries, niente cash);
+   da preparare e fatturato presenti; consegne di oggi null; elenco consegne null
+03 solo trasportatore: blocchi solo deliveries; consegne di oggi e rimaste presenti; elenco rimaste senza DDT consegnati;
+   null dal database: da preparare, incassato, fatturato, più venduto, DDT da abbinare, richieste, fatturato/incassato/più venduto del periodo,
+   tramogge, lista della spesa, elenchi fatturato / incassato / primi 10 / ordini / DDT da abbinare;
+   preferenze inviate con blocchi non permessi → salvate solo order [operativa, aree], hidden [], hiddenIndicators [deliveries],
+   activities [vendite.consegne]; rilette identiche; visibile solo la propria riga (1)
+04 trasportatore + operatore: blocchi operations, deliveries, economy, topProduct, alerts, hoppers, shopping; fatturato presente
+05 utente di un'altra azienda: nessun blocco; riepilogo, secondari ed elenco null; salvataggio rifiutato «Permessi insufficienti»;
+   preferenze altrui visibili 0
+Da rieseguire su 3 EMME ROMA SRL dopo l'accettazione della bozza (stesso file: sceglie da solo 3 EMME se presente).

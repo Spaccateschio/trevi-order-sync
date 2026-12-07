@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { deliveryStateLabel, formatDetailAmount, HOME_PANELS, parseHomeDayDetail } from "./home-day-detail";
+import { deliveryStateLabel, formatDetailAmount, HOME_PANELS, parseHomeDayDetail, parseHomePeriodDetail } from "./home-day-detail";
 
 it("solo trasportatore: nomi e conteggi sì, importi «—» in tutti i pannelli", () => {
   const paid = parseHomeDayDetail("collectedToday", { canSeeAmounts: false, rows: [{ amount: null, customer: "Bar Roma", method: "contanti", at: "2026-12-04T09:15:00Z" }] })!;
@@ -41,4 +41,28 @@ it("le righe ordine aprono l'ordine; Incassato, Fatturato e Più venduti non han
   expect(HOME_PANELS.collectedToday.page).toBeNull();
   expect(HOME_PANELS.invoicedToday.page).toBeNull();
   expect(HOME_PANELS.pendingDdt.page).toBe("/vendite/ordini-clienti");
+});
+
+it("primi 10: classifica separata per unità di misura, valore solo se il database lo consegna", () => {
+  const rows = [{ um: "kg", pos: 1, name: "Pomodoro ciliegino di Pachino IGP — cassetta da 3 kg", qty: 184.5, value: 512.4 }, { um: "pz", pos: 1, name: "Insalata", qty: 40, value: 36 }];
+  const admin = parseHomePeriodDetail("topProducts", { canSeeAmounts: true, rows })!;
+  expect(admin.rows.map((r) => r.group)).toEqual(["Venduti a kg", "Venduti a pz"]);
+  expect(admin.rows[0]).toMatchObject({ title: "1. Pomodoro ciliegino di Pachino IGP — cassetta da 3 kg", subtitle: "184,5 kg" });
+  expect(admin.rows[0]?.trailing).toContain("512,40");
+  const operator = parseHomePeriodDetail("topProducts", { canSeeAmounts: false, rows })!;
+  expect(operator.rows[0]?.trailing).toBeNull();
+  expect(operator.rows[0]?.subtitle).toBe("184,5 kg");
+});
+it("fatturato e incassato su più giorni: una riga per giorno; senza permesso nessun importo", () => {
+  const month = parseHomePeriodDetail("invoiced", { canSeeAmounts: true, byDay: true, rows: [{ day: "2026-12-07", count: 12, total: 11500.5 }] })!;
+  expect(month.rows[0]?.subtitle).toBe("12 DDT");
+  expect(month.rows[0]?.title).toContain("07/12");
+  expect(month.rows[0]?.trailing).toContain("11.500,50");
+  expect(parseHomePeriodDetail("collected", { canSeeAmounts: false, byDay: true, rows: [{ day: "2026-12-07", count: 1, total: 40 }] })!.rows[0]).toMatchObject({ subtitle: "1 pagamento", trailing: "—" });
+  expect(parseHomePeriodDetail("invoiced", null)).toBeNull();
+});
+it("nuovi elenchi: consegne rimaste e DDT divisi tra clienti collegati e non", () => {
+  expect(parseHomeDayDetail("deliveriesRemaining", { rows: [{ number: "17069", customer: "Bar Roma", state: "non_disponibile" }] })!.rows[0]?.trailing).toBe("Stato non disponibile");
+  expect(HOME_PANELS.deliveriesRemaining.page).toBe("/consegne");
+  expect(HOME_PANELS.pendingDdtOther.page).toBe("/vendite/ordini-clienti");
 });

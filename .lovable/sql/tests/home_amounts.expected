@@ -4,3 +4,7 @@ Esito del 04/12 dopo la migrazione 0147 (transazione annullata, nulla salvato; s
    restano visibili conteggio DDT (1), numero DDT, metodo di pagamento, stato «non_disponibile»; il pannello dichiara canSeeAmounts false
 03 trasportatore + operatore: can_see_amounts true; incassato 40.25, totale DDT 100.50
 04 utente di un'altra azienda: can_see_amounts false; riepilogo NULL, pannello NULL
+
+Dal 07/12 (migrazione 0149, blocchi per ruolo), da rieseguire su 3 EMME dopo l'accettazione della bozza. Atteso diverso solo al punto 02:
+02 solo trasportatore: i pannelli Fatturato e Più venduto non rispondono più (NULL intero: numero DDT e «pannello dichiara» diventano NULL);
+   restano conteggio DDT, stato «non_disponibile» e incassato/fatturato NULL. Il dettaglio per ruolo è in home_blocks.sql.
