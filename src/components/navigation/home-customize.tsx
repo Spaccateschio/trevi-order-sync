@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { HOME_INDICATORS, HOME_SECTIONS, moveSection, toggleItem, toggleSection, type HomeBlock, type HomeLayout, type ResolvedHome } from "@/lib/home-layout";
+import { DEFAULT_HIDDEN_INDICATORS, HOME_INDICATORS, HOME_SECTIONS, moveSection, toggleIndicator, toggleItem, toggleSection, type HomeBlock, type HomeLayout, type ResolvedHome } from "@/lib/home-layout";
 import type { ModuleKey, NavItem } from "@/lib/navigation";
 
 /** «Personalizza Home»: propone solo sezioni e indicatori permessi dal ruolo; il database scarta comunque il resto al salvataggio. */
@@ -18,7 +18,10 @@ export function HomeCustomize({ open, onOpenChange, resolved, blocks, activityOp
   onChange: (layout: HomeLayout) => void;
   onReset: () => void;
 }) {
-  const current: HomeLayout = { order: resolved.order, hidden: resolved.hidden, shown: resolved.shown, hiddenIndicators: resolved.hiddenIndicators, activities };
+  const current: HomeLayout = { order: resolved.order, hidden: resolved.hidden, shown: resolved.shown, hiddenIndicators: resolved.hiddenIndicators.filter((key) => !DEFAULT_HIDDEN_INDICATORS.includes(key)), shownIndicators: resolved.shownIndicators, activities };
+  // Prima le attività accese, nell'ordine scelto (è l'ordine delle card nella Home); poi le altre.
+  const chosen = activities.flatMap((key) => activityOptions.find((item) => item.key === key) ?? []);
+  const activityRows = [...chosen, ...activityOptions.filter((item) => !activities.includes(item.key))];
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="mx-auto flex max-h-[85dvh] w-full max-w-xl flex-col gap-0 rounded-t-2xl p-0 data-[state=closed]:duration-150 data-[state=open]:duration-200 motion-reduce:animate-none! motion-reduce:transition-none!">
@@ -42,19 +45,28 @@ export function HomeCustomize({ open, onOpenChange, resolved, blocks, activityOp
               {resolved.indicators.map((key) => (
                 <li key={key} className="flex min-h-11 items-center justify-between gap-2 text-sm">
                   {HOME_INDICATORS[key].label}
-                  <Switch checked={!resolved.hiddenIndicators.includes(key)} aria-label={`Mostra ${HOME_INDICATORS[key].label}`} onCheckedChange={() => onChange({ ...current, hiddenIndicators: toggleItem(resolved.hiddenIndicators, key) })} />
+                  <Switch checked={!resolved.hiddenIndicators.includes(key)} aria-label={`Mostra ${HOME_INDICATORS[key].label}`} onCheckedChange={() => onChange({ ...current, ...toggleIndicator(resolved, key) })} />
                 </li>
               ))}
             </Group>
           ) : null}
           {activityOptions.length ? (
             <Group title="Attività preferite">
-              {activityOptions.map((item) => (
-                <li key={item.key} className="flex min-h-11 items-center justify-between gap-2 text-sm">
-                  {item.label}
+              {activityRows.map((item) => {
+                const index = activities.indexOf(item.key);
+                return (
+                <li key={item.key} className="flex min-h-11 items-center gap-1.5 text-sm">
+                  <span className="min-w-0 flex-1">{item.label}</span>
+                  {index >= 0 ? (
+                    <>
+                      <Button type="button" size="icon" variant="ghost" className="h-11 w-11" disabled={index === 0} aria-label={`Sposta su ${item.label}`} onClick={() => onChange({ ...current, activities: moveSection(activities, item.key, -1) })}><ArrowUp className="h-4 w-4" /></Button>
+                      <Button type="button" size="icon" variant="ghost" className="h-11 w-11" disabled={index === activities.length - 1} aria-label={`Sposta giù ${item.label}`} onClick={() => onChange({ ...current, activities: moveSection(activities, item.key, 1) })}><ArrowDown className="h-4 w-4" /></Button>
+                    </>
+                  ) : null}
                   <Switch checked={activities.includes(item.key)} aria-label={`Mostra ${item.label}`} onCheckedChange={() => onChange({ ...current, activities: toggleItem(activities, item.key) })} />
                 </li>
-              ))}
+                );
+              })}
             </Group>
           ) : null}
         </div>

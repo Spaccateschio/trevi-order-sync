@@ -27,12 +27,12 @@ export const HOME_INDICATORS: Record<HomeIndicatorKey, { label: string; block: H
   deliveries: { label: "Consegne di oggi", block: "deliveries" },
 };
 
-/** Riquadri in alto tolti dalla Home (richiesta del 7/12): al loro posto ci sono le card colorate di «Le tue attività». Le chiavi restano valide nelle preferenze già salvate. */
-export const RETIRED_INDICATORS: readonly HomeIndicatorKey[] = ["toPrepare", "inProgress", "ready"];
+/** Riquadri in alto che partono spenti (richiesta del 7/12): in cima ci sono le card colorate di «Le tue attività»; chi li vuole li accende da «Personalizza Home». */
+export const DEFAULT_HIDDEN_INDICATORS: readonly HomeIndicatorKey[] = ["toPrepare", "inProgress", "ready"];
 
-/** shown: sezioni che partono nascoste e che l'utente ha acceso. */
-export type HomeLayout = { order: HomeSectionKey[]; hidden: HomeSectionKey[]; shown: HomeSectionKey[]; hiddenIndicators: HomeIndicatorKey[]; activities: ModuleKey[] | null };
-export const EMPTY_HOME_LAYOUT: HomeLayout = { order: [], hidden: [], shown: [], hiddenIndicators: [], activities: null };
+/** shown / shownIndicators: sezioni e riquadri che partono nascosti e che l'utente ha acceso. */
+export type HomeLayout = { order: HomeSectionKey[]; hidden: HomeSectionKey[]; shown: HomeSectionKey[]; hiddenIndicators: HomeIndicatorKey[]; shownIndicators: HomeIndicatorKey[]; activities: ModuleKey[] | null };
+export const EMPTY_HOME_LAYOUT: HomeLayout = { order: [], hidden: [], shown: [], hiddenIndicators: [], shownIndicators: [], activities: null };
 
 const strings = (value: unknown) => (Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
 const isSection = (key: string): key is HomeSectionKey => key in HOME_SECTIONS;
@@ -51,6 +51,7 @@ export function parseHomeLayout(raw: unknown): HomeLayout | null {
     hidden: strings(row["hidden"]).filter(isSection),
     shown: strings(row["shown"]).filter(isSection),
     hiddenIndicators: strings(row["hiddenIndicators"]).filter(isIndicator),
+    shownIndicators: strings(row["shownIndicators"]).filter(isIndicator),
     activities: Array.isArray(row["activities"]) ? (strings(row["activities"]) as ModuleKey[]) : null,
   };
 }
@@ -90,6 +91,8 @@ export type ResolvedHome = {
   shown: HomeSectionKey[];
   indicators: HomeIndicatorKey[];
   hiddenIndicators: HomeIndicatorKey[];
+  /** Riquadri che partono spenti e sono accesi. */
+  shownIndicators: HomeIndicatorKey[];
 };
 
 /** Un blocco non permesso dal ruolo non entra mai nella home, nemmeno se le preferenze lo citano. */
@@ -102,9 +105,10 @@ export function resolveHome(layout: HomeLayout | null, blocks: readonly HomeBloc
   const startHidden = defaultHiddenSections(blocks).filter((key) => order.includes(key));
   const shown = (layout?.shown ?? []).filter((key) => startHidden.includes(key));
   const hidden = [...new Set([...(layout?.hidden ?? []).filter((key) => order.includes(key)), ...startHidden.filter((key) => !shown.includes(key))])];
-  const indicators = (Object.keys(HOME_INDICATORS) as HomeIndicatorKey[]).filter((key) => blocks.includes(HOME_INDICATORS[key].block) && !RETIRED_INDICATORS.includes(key));
-  const hiddenIndicators = (layout?.hiddenIndicators ?? []).filter((key) => indicators.includes(key));
-  return { order, visible: order.filter((key) => !hidden.includes(key)), hidden, shown, indicators, hiddenIndicators };
+  const indicators = (Object.keys(HOME_INDICATORS) as HomeIndicatorKey[]).filter((key) => blocks.includes(HOME_INDICATORS[key].block));
+  const shownIndicators = (layout?.shownIndicators ?? []).filter((key) => indicators.includes(key) && DEFAULT_HIDDEN_INDICATORS.includes(key));
+  const hiddenIndicators = indicators.filter((key) => DEFAULT_HIDDEN_INDICATORS.includes(key) ? !shownIndicators.includes(key) : (layout?.hiddenIndicators ?? []).includes(key));
+  return { order, visible: order.filter((key) => !hidden.includes(key)), hidden, shown, indicators, hiddenIndicators, shownIndicators };
 }
 
 /** Mostra o nasconde una sezione: per quelle che partono nascoste la scelta di accenderle si salva in «shown». */
@@ -113,7 +117,17 @@ export function toggleSection(resolved: ResolvedHome, key: HomeSectionKey, block
   return { hidden, shown: defaultHiddenSections(blocks).filter((item) => resolved.order.includes(item) && !hidden.includes(item)) };
 }
 
-export function moveSection(order: HomeSectionKey[], key: HomeSectionKey, delta: -1 | 1) {
+/** Accende o spegne un riquadro: per quelli che partono spenti la scelta di accenderli si salva in «shownIndicators». */
+export function toggleIndicator(resolved: ResolvedHome, key: HomeIndicatorKey): Pick<HomeLayout, "hiddenIndicators" | "shownIndicators"> {
+  const hidden = toggleItem(resolved.hiddenIndicators, key);
+  return {
+    hiddenIndicators: hidden.filter((item) => !DEFAULT_HIDDEN_INDICATORS.includes(item)),
+    shownIndicators: resolved.indicators.filter((item) => DEFAULT_HIDDEN_INDICATORS.includes(item) && !hidden.includes(item)),
+  };
+}
+
+/** Sposta di un posto una voce dentro il proprio elenco (sezioni o attività scelte). */
+export function moveSection<T>(order: T[], key: T, delta: -1 | 1) {
   const from = order.indexOf(key);
   const to = from + delta;
   if (from < 0 || to < 0 || to >= order.length) return order;

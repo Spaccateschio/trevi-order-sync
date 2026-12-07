@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { defaultActivities, defaultSectionOrder, moveSection, parseHomeBlocks, toggleSection, parseHomeLayout, resolveHome, sectionAllowed, toggleItem, type HomeBlock } from "./home-layout";
+import { toggleIndicator, defaultActivities, defaultSectionOrder, moveSection, parseHomeBlocks, toggleSection, parseHomeLayout, resolveHome, sectionAllowed, toggleItem, type HomeBlock } from "./home-layout";
 
 const ADMIN: HomeBlock[] = ["operations", "deliveries", "economy", "topProduct", "alerts", "hoppers", "shopping", "cash"];
 const OPERATOR: HomeBlock[] = ["operations", "economy", "topProduct", "alerts", "hoppers", "shopping"];
@@ -15,9 +15,17 @@ it("solo trasportatore: consegne sì; andamento economico, più venduto e attenz
   expect(home.indicators).toEqual(["deliveries"]);
   expect(sectionAllowed("economico", CARRIER)).toBe(false);
 });
-it("operatore: nessun indicatore delle consegne; i tre riquadri in alto non si mostrano più a nessuno", () => {
-  expect(resolveHome(null, OPERATOR, BOTH).indicators).toEqual([]);
-  expect(resolveHome(null, ADMIN, BOTH).indicators).toEqual(["deliveries"]);
+it("operatore: nessun indicatore delle consegne; i tre riquadri in alto partono spenti e si accendono da Personalizza", () => {
+  expect(resolveHome(null, OPERATOR, BOTH).indicators).toEqual(["toPrepare", "inProgress", "ready"]);
+  const admin = resolveHome(null, ADMIN, BOTH);
+  expect(admin.hiddenIndicators).toEqual(["toPrepare", "inProgress", "ready"]);
+  const on = toggleIndicator(admin, "ready");
+  expect(on).toEqual({ hiddenIndicators: [], shownIndicators: ["ready"] });
+  const withReady = resolveHome({ ...parseHomeLayout({})!, ...on }, ADMIN, BOTH);
+  expect(withReady.hiddenIndicators).toEqual(["toPrepare", "inProgress"]);
+  expect(toggleIndicator(withReady, "ready")).toEqual({ hiddenIndicators: [], shownIndicators: [] });
+  expect(toggleIndicator(withReady, "deliveries")).toEqual({ hiddenIndicators: ["deliveries"], shownIndicators: ["ready"] });
+  expect(moveSection(["a", "b", "c"], "c", -1)).toEqual(["a", "c", "b"]);
 });
 it("le preferenze non possono aggiungere blocchi non permessi dal ruolo", () => {
   const layout = parseHomeLayout({ order: ["economico", "venduto", "aree", "operativa"], hidden: ["economico"], hiddenIndicators: ["toPrepare"], activities: ["vendite.consegne"] });
@@ -32,7 +40,7 @@ it("preferenze salvate: ordine scelto, sezioni e indicatori nascosti; le sezioni
   expect(home.order.slice(0, 2)).toEqual(["aree", "operativa"]);
   expect(home.order).toHaveLength(6);
   expect(home.visible).not.toContain("venduto");
-  expect(home.hiddenIndicators).toEqual(["deliveries"]);
+  expect(home.hiddenIndicators).toEqual(["toPrepare", "inProgress", "ready", "deliveries"]);
   expect(layout.activities).toBeNull();
 });
 it("predefiniti diversi per chi compra, chi vende ed entrambi", () => {
