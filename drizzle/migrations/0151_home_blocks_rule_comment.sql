@@ -1,0 +1,1 @@
+COMMENT ON FUNCTION public.home_visible_blocks(uuid) IS 'Regola unica dei blocchi della Home per ruolo; punto unico per una futura configurazione per persona.';
