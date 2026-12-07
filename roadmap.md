@@ -3,7 +3,8 @@
 ## 07/12 — Ordini da controllare: come sistemarli
 - [x] L'avviso sparisce da solo quando il cliente registra l'arrivo o l'ordine non è più aperto (prima restava per sempre); regola unica per elenco Ordini clienti e home.
 - [x] Pulsante «Segna come controllato» per il fornitore, con conferma: toglie solo l'avviso, registra chi e quando; ordine, DDT e merce invariati.
-- [ ] Abbinamento a mano della riga del DDT: prima un'anteprima con dati finti; da decidere con Andrea cosa fare quando l'articolo del DDT non era stato ordinato (caso ORD-2026-00009: fragole in più).
+- [x] Andrea ha deciso «Chiudi il resto» per gli articoli non ordinati. Anteprima con dati finti in /ordine-da-controllare-anteprima (abbinamento a mano + articolo in più), 4 test sulle regole.
+- [ ] Collegare l'anteprima ai dati reali (tocca chiusura automatica e carico): solo dopo l'approvazione di Andrea.
 
 ## 03/12 — Postazioni e coda delle tramogge
 - [x] Mockup con dati finti in /tramogge-postazioni (link dalla pagina Tramogge): postazioni, pulsante «Invia alle tramogge», coda, display e nuova risposta della porta; 10 test sulle regole. Nessuna tabella, funzione o porta reale toccata; non pubblicato.

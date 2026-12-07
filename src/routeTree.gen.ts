@@ -26,6 +26,7 @@ import { Route as AuthenticatedHomeAnteprimaRouteImport } from './routes/_authen
 import { Route as AuthenticatedImpostazioniRouteImport } from './routes/_authenticated/impostazioni'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedOperativoRouteImport } from './routes/_authenticated/operativo'
+import { Route as AuthenticatedOrdineDaControllareAnteprimaRouteImport } from './routes/_authenticated/ordine-da-controllare-anteprima'
 import { Route as AuthenticatedTramoggeRouteImport } from './routes/_authenticated/tramogge'
 import { Route as AuthenticatedTramoggePostazioniRouteImport } from './routes/_authenticated/tramogge-postazioni'
 import { Route as AuthenticatedVenditeRouteImport } from './routes/_authenticated/vendite'
@@ -161,6 +162,12 @@ const AuthenticatedOperativoRoute = AuthenticatedOperativoRouteImport.update({
   path: '/operativo',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedOrdineDaControllareAnteprimaRoute =
+  AuthenticatedOrdineDaControllareAnteprimaRouteImport.update({
+    id: '/ordine-da-controllare-anteprima',
+    path: '/ordine-da-controllare-anteprima',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTramoggeRoute = AuthenticatedTramoggeRouteImport.update({
   id: '/tramogge',
   path: '/tramogge',
@@ -440,6 +447,7 @@ export interface FileRoutesByFullPath {
   '/impostazioni': typeof AuthenticatedImpostazioniRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/operativo': typeof AuthenticatedOperativoRoute
+  '/ordine-da-controllare-anteprima': typeof AuthenticatedOrdineDaControllareAnteprimaRoute
   '/tramogge': typeof AuthenticatedTramoggeRoute
   '/tramogge-postazioni': typeof AuthenticatedTramoggePostazioniRoute
   '/vendite': typeof AuthenticatedVenditeRoute
@@ -503,6 +511,7 @@ export interface FileRoutesByTo {
   '/impostazioni': typeof AuthenticatedImpostazioniRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/operativo': typeof AuthenticatedOperativoRoute
+  '/ordine-da-controllare-anteprima': typeof AuthenticatedOrdineDaControllareAnteprimaRoute
   '/tramogge': typeof AuthenticatedTramoggeRoute
   '/tramogge-postazioni': typeof AuthenticatedTramoggePostazioniRoute
   '/vendite': typeof AuthenticatedVenditeRoute
@@ -569,6 +578,7 @@ export interface FileRoutesById {
   '/_authenticated/impostazioni': typeof AuthenticatedImpostazioniRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/operativo': typeof AuthenticatedOperativoRoute
+  '/_authenticated/ordine-da-controllare-anteprima': typeof AuthenticatedOrdineDaControllareAnteprimaRoute
   '/_authenticated/tramogge': typeof AuthenticatedTramoggeRoute
   '/_authenticated/tramogge-postazioni': typeof AuthenticatedTramoggePostazioniRoute
   '/_authenticated/vendite': typeof AuthenticatedVenditeRoute
@@ -635,6 +645,7 @@ export interface FileRouteTypes {
     | '/impostazioni'
     | '/onboarding'
     | '/operativo'
+    | '/ordine-da-controllare-anteprima'
     | '/tramogge'
     | '/tramogge-postazioni'
     | '/vendite'
@@ -698,6 +709,7 @@ export interface FileRouteTypes {
     | '/impostazioni'
     | '/onboarding'
     | '/operativo'
+    | '/ordine-da-controllare-anteprima'
     | '/tramogge'
     | '/tramogge-postazioni'
     | '/vendite'
@@ -763,6 +775,7 @@ export interface FileRouteTypes {
     | '/_authenticated/impostazioni'
     | '/_authenticated/onboarding'
     | '/_authenticated/operativo'
+    | '/_authenticated/ordine-da-controllare-anteprima'
     | '/_authenticated/tramogge'
     | '/_authenticated/tramogge-postazioni'
     | '/_authenticated/vendite'
@@ -948,6 +961,13 @@ declare module '@tanstack/react-router' {
       path: '/operativo'
       fullPath: '/operativo'
       preLoaderRoute: typeof AuthenticatedOperativoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ordine-da-controllare-anteprima': {
+      id: '/_authenticated/ordine-da-controllare-anteprima'
+      path: '/ordine-da-controllare-anteprima'
+      fullPath: '/ordine-da-controllare-anteprima'
+      preLoaderRoute: typeof AuthenticatedOrdineDaControllareAnteprimaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/tramogge': {
@@ -1287,6 +1307,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedImpostazioniRoute: typeof AuthenticatedImpostazioniRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedOperativoRoute: typeof AuthenticatedOperativoRoute
+  AuthenticatedOrdineDaControllareAnteprimaRoute: typeof AuthenticatedOrdineDaControllareAnteprimaRoute
   AuthenticatedTramoggeRoute: typeof AuthenticatedTramoggeRoute
   AuthenticatedTramoggePostazioniRoute: typeof AuthenticatedTramoggePostazioniRoute
   AuthenticatedVenditeRoute: typeof AuthenticatedVenditeRoute
@@ -1327,6 +1348,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedImpostazioniRoute: AuthenticatedImpostazioniRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedOperativoRoute: AuthenticatedOperativoRoute,
+  AuthenticatedOrdineDaControllareAnteprimaRoute:
+    AuthenticatedOrdineDaControllareAnteprimaRoute,
   AuthenticatedTramoggeRoute: AuthenticatedTramoggeRoute,
   AuthenticatedTramoggePostazioniRoute: AuthenticatedTramoggePostazioniRoute,
   AuthenticatedVenditeRoute: AuthenticatedVenditeRoute,
