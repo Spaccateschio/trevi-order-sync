@@ -5909,6 +5909,9 @@ export type Database = {
       purchase_order_auto_close_issues: {
         Row: {
           buyer_company_id: string
+          dismissed_at: string | null
+          dismissed_by: string | null
+          dismissed_reason: string | null
           first_detected_at: string
           last_checked_at: string
           order_id: string
@@ -5919,6 +5922,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           buyer_company_id: string
+          dismissed_at?: string | null
+          dismissed_by?: string | null
+          dismissed_reason?: string | null
           first_detected_at?: string
           last_checked_at?: string
           order_id: string
@@ -5928,6 +5934,9 @@ export type Database = {
         }
         Update: {
           buyer_company_id?: string
+          dismissed_at?: string | null
+          dismissed_by?: string | null
+          dismissed_reason?: string | null
           first_detected_at?: string
           last_checked_at?: string
           order_id?: string
@@ -8171,6 +8180,7 @@ export type Database = {
         Args: { _assignment_id: string; _exclude_line_id?: string }
         Returns: number
       }
+      _auto_close_issue_open: { Args: { _order_id: string }; Returns: boolean }
       _auto_close_receive_lines: { Args: { _order_id: string }; Returns: Json }
       _collaboration_lock: { Args: { _company_id: string }; Returns: undefined }
       _collaborator_invite_context_ok: {
@@ -9057,6 +9067,10 @@ export type Database = {
           _reason_text: string
         }
         Returns: undefined
+      }
+      dismiss_auto_close_issue: {
+        Args: { _order_id: string }
+        Returns: boolean
       }
       dismiss_notifications: { Args: { _ids?: string[] }; Returns: number }
       dispute_purchase_delivery_item: {

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { AutoCloseIssueDismissButton } from "@/components/sales/auto-close-issue-dismiss";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, BadgeCheck, ChevronRight, CircleAlert, ClipboardList, FileText, PackageCheck, Receipt, RefreshCw, Star, Truck, Wallet, type LucideIcon } from "lucide-react";
@@ -102,7 +103,7 @@ export function HomeDaySummary({ memberId }: { memberId: string }) {
   );
 }
 
-/** Pannello dal basso in sola lettura: l'elenco dietro il numero del riquadro. */
+/** Pannello dal basso: l'elenco dietro il numero del riquadro, in sola lettura tranne «Segna come controllato». */
 function HomeDayPanel({ memberId, panel, onClose, onClosed }: { memberId: string; panel: HomePanelKey | null; onClose: () => void; onClosed: () => void }) {
   // L'ultimo pannello resta montato durante la chiusura, così l'animazione non mostra un pannello vuoto.
   const [last, setLast] = useState<HomePanelKey>("toPrepare");
@@ -152,7 +153,14 @@ function HomeDayPanel({ memberId, panel, onClose, onClosed }: { memberId: string
             <ul className="divide-y">
               {data.rows.map((row) => (
                 <li key={row.key}>
-                  {row.orderId ? (
+                  {row.orderId && shown === "autoCloseIssues" ? (
+                    <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 py-1 pr-4">
+                      <Link to="/vendite/ordini-clienti" search={{ ordine: row.orderId }} className={cn("flex min-h-11 min-w-0 flex-1 basis-56 items-center gap-2 px-4 py-1", FOCUS, "focus-visible:ring-inset focus-visible:ring-offset-0")}>
+                        <PanelRow row={row} />
+                      </Link>
+                      <AutoCloseIssueDismissButton orderId={row.orderId} label={row.title} />
+                    </div>
+                  ) : row.orderId ? (
                     <Link to="/vendite/ordini-clienti" search={{ ordine: row.orderId }} className={cn("flex min-h-11 items-center gap-2 px-4 py-2", FOCUS, "focus-visible:ring-inset focus-visible:ring-offset-0")}>
                       <PanelRow row={row} />
                       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />

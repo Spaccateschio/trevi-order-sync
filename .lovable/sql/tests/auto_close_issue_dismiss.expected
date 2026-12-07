@@ -1,0 +1,8 @@
+Esito del 07/12 dopo la migrazione 0149 (transazione annullata, nulla salvato; solo 3 EMME ROMA SRL).
+01 avviso aperto su ordine inviato: elenco 1, home 1, pannello 1
+02 utente di un'altra azienda: «Avviso non trovato»
+03 collaboratore del fornitore segna come controllato: risposta true; elenco 0, home 0, pannello 0;
+   stato dell'ordine invariato, autore registrato, 1 voce di audit
+04 il motivo cambia: l'avviso torna (elenco 1, home 1)
+05 il cliente registra l'arrivo (carico confermato): elenco 0, home 0, pannello 0
+06 nessun avviso aperto: il comando risponde false e non scrive

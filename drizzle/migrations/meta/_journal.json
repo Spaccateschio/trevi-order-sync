@@ -1044,6 +1044,13 @@
       "when": 1796458574908,
       "tag": "0148_inventory_session_rows_definer",
       "breakpoints": true
+    },
+    {
+      "idx": 149,
+      "version": "7",
+      "when": 1796626503112,
+      "tag": "0149_auto_close_issue_dismiss_and_open_rule",
+      "breakpoints": true
     }
   ]
 }
