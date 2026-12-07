@@ -39,7 +39,10 @@ type Target = { kind: "day"; key: HomePanelKey; tab?: DeliveryCategory } | { kin
 const FOCUS = "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 const CARD = "rounded-xl border border-border/70 bg-card";
 const TAP = "cursor-pointer transition-colors hover:border-primary/40 active:bg-muted/60 motion-reduce:transition-none";
-const WIDE: readonly HomeSectionKey[] = ["operativa", "attenzione", "attivita", "aree"];
+const WIDE: readonly HomeSectionKey[] = ["attenzione", "attivita", "aree"];
+/** Riquadri piccoli: se in «Personalizza Home» sono uno dopo l'altro stanno sulla stessa riga. */
+const SMALL: readonly HomeSectionKey[] = ["toPrepare", "inProgress", "ready"];
+const SMALL_COLS = ["", "grid-cols-1", "grid-cols-2", "grid-cols-3"];
 const TODAY_FORMAT = new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Rome" });
 const INDICATORS: { key: Exclude<HomeIndicatorKey, "deliveries">; panel: HomePanelKey; label: string; icon: LucideIcon; color: string }[] = [
   { key: "toPrepare", panel: "toPrepare", label: "Da preparare", icon: ClipboardList, color: "text-stage-working" },
@@ -128,8 +131,6 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
   // I grafici partono solo quando l'essenziale è arrivato.
   const chartsReady = Boolean(memberId) && !summaryLoading && !secondaryLoading;
 
-  const indicators = INDICATORS.filter((item) => resolved.indicators.includes(item.key) && !resolved.hiddenIndicators.includes(item.key));
-  const showDeliveries = resolved.indicators.includes("deliveries") && !resolved.hiddenIndicators.includes("deliveries");
   const total = summary?.deliveriesToday ?? null;
   // Tre categorie dal database: i DDT senza stato da Incassi non entrano mai in «da consegnare».
   const done = summary?.deliveriesDelivered ?? null;
@@ -140,28 +141,21 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
   const firstName = identity?.profile?.firstName?.trim();
 
   const sections: Record<HomeSectionKey, ReactNode> = {
-    operativa: indicators.length || showDeliveries ? (
-      <Section title={HOME_SECTIONS.operativa.label}>
-        <div className={cn("grid gap-2", indicators.length && showDeliveries ? "lg:grid-cols-[3fr_2fr]" : "")}>
-          {indicators.length ? (
-            <div className="grid grid-cols-3 gap-2">
-              {indicators.map((item) => {
-                const value = item.key === "toPrepare" ? summary?.toPrepare : item.key === "inProgress" ? summary?.inProgress : summary?.readyToday;
-                return (
-                  <button key={item.key} type="button" aria-haspopup="dialog" aria-label={`${item.label}: ${value ?? "dato non disponibile"}. Apri l'elenco`}
+    ...Object.fromEntries(INDICATORS.map((item) => {
+      const value = item.key === "toPrepare" ? summary?.toPrepare : item.key === "inProgress" ? summary?.inProgress : summary?.readyToday;
+      return [item.key, (
+                  <button type="button" aria-haspopup="dialog" aria-label={`${item.label}: ${value ?? "dato non disponibile"}. Apri l'elenco`}
                     onClick={(event) => open({ kind: "day", key: item.panel }, event.currentTarget)}
-                    className={cn(CARD, FOCUS, TAP, "flex min-h-16 min-w-0 flex-col justify-between px-2.5 py-2 text-left")}>
+                    className={cn(CARD, FOCUS, TAP, "flex min-h-16 w-full min-w-0 flex-col justify-between px-2.5 py-2 text-left")}>
                     <span className="flex items-center justify-between gap-1">
                       <Value loading={summaryLoading} value={value ?? null} className="text-2xl leading-7 sm:text-3xl sm:leading-8" />
                       <item.icon className={cn("home-icon-animated h-5 w-5 shrink-0", item.color)} aria-hidden="true" />
                     </span>
                     <span className="text-xs font-medium leading-4 text-foreground/75 sm:text-sm">{item.label}</span>
                   </button>
-                );
-              })}
-            </div>
-          ) : null}
-          {showDeliveries ? (
+      )];
+    })) as Record<(typeof INDICATORS)[number]["key"], ReactNode>,
+    deliveries: (
             <div className={cn(CARD, "flex min-h-16 min-w-0 flex-col justify-center gap-1.5 px-3 py-2")}>
               <button type="button" aria-haspopup="dialog" onClick={(event) => open({ kind: "day", key: "deliveriesToday" }, event.currentTarget)}
                 className={cn(FOCUS, "flex min-h-11 w-full cursor-pointer flex-col justify-center gap-1.5 rounded-lg text-left")}>
@@ -182,10 +176,7 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
                 </button>
               ) : total && done === total ? <span className="text-xs text-success">Tutte consegnate</span> : null}
             </div>
-          ) : null}
-        </div>
-      </Section>
-    ) : null,
+    ),
     economico: (
       <Section title={HOME_SECTIONS.economico.label} aside={has("economy") ? <PeriodPicker period={period} onChange={setPeriod} /> : null}
         menu={has("economy") ? <PeriodMenu period={period} onChange={setPeriod} /> : null} expandedSummary={has("economy") ? HOME_PERIODS[period] : null}
@@ -313,6 +304,14 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
     ) : null,
   };
 
+  // Riquadri piccoli consecutivi sulla stessa riga; ogni altro blocco ha la sua.
+  const rows = resolved.visible.filter((key) => sections[key]).reduce<HomeSectionKey[][]>((list, key) => {
+    const last = list[list.length - 1];
+    if (SMALL.includes(key) && last && SMALL.includes(last[0]!)) last.push(key);
+    else list.push([key]);
+    return list;
+  }, []);
+
   return (
     <div className="mx-auto w-full max-w-4xl space-y-3">
       <section className="rounded-xl bg-sidebar px-4 py-3 text-sidebar-foreground sm:px-5 sm:py-4" aria-labelledby="home-welcome">
@@ -335,7 +334,9 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
       {blocks.length === 0 && (summaryLoading || secondaryLoading) ? <Skeleton className="h-16 w-full rounded-xl" aria-label="Carico i dati di oggi" /> : null}
 
       <div className="grid gap-3 lg:grid-cols-2">
-        {resolved.visible.map((key) => (sections[key] ? <div key={key} className={cn("min-w-0", WIDE.includes(key) ? "lg:col-span-2" : "")}>{sections[key]}</div> : null))}
+        {rows.map((row) => row.length > 1 || SMALL.includes(row[0]!)
+          ? <div key={row[0]} className={cn("grid min-w-0 gap-2", SMALL_COLS[row.length])}>{row.map((key) => <div key={key} className="min-w-0">{sections[key]}</div>)}</div>
+          : <div key={row[0]} className={cn("min-w-0", WIDE.includes(row[0]!) ? "lg:col-span-2" : "")}>{sections[row[0]!]}</div>)}
       </div>
 
       {memberId ? <HomePanel memberId={memberId} target={target} onClose={() => setTarget(null)} onClosed={() => opener.current?.focus()} /> : null}

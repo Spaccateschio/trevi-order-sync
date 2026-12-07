@@ -4,13 +4,17 @@ import type { ModuleKey } from "./navigation";
 export const HOME_BLOCKS = ["operations", "deliveries", "economy", "topProduct", "alerts", "hoppers", "shopping", "cash", "salesChart", "deliveriesChart"] as const;
 export type HomeBlock = (typeof HOME_BLOCKS)[number];
 
-export type HomeSectionKey = "operativa" | "economico" | "venduto" | "attenzione" | "attivita" | "aree" | "graficoVenduto" | "graficoConsegne";
 export type HomeIndicatorKey = "toPrepare" | "inProgress" | "ready" | "deliveries";
+/** I quattro riquadri operativi sono blocchi a sé (richiesta del 7/12): si spostano come le altre sezioni, si accendono come indicatori. */
+export type HomeSectionKey = HomeIndicatorKey | "economico" | "venduto" | "attenzione" | "attivita" | "aree" | "graficoVenduto" | "graficoConsegne";
 export type HomeCapabilities = { sells: boolean; buys: boolean };
 
 /** blocks: basta uno dei blocchi elencati; null = sezione di sola navigazione, sempre disponibile. */
 export const HOME_SECTIONS: Record<HomeSectionKey, { label: string; blocks: HomeBlock[] | null }> = {
-  operativa: { label: "Situazione operativa", blocks: ["operations", "deliveries"] },
+  toPrepare: { label: "Da preparare", blocks: ["operations"] },
+  inProgress: { label: "In lavorazione", blocks: ["operations"] },
+  ready: { label: "Pronti", blocks: ["operations"] },
+  deliveries: { label: "Consegne di oggi", blocks: ["deliveries"] },
   attenzione: { label: "Attenzione", blocks: ["alerts"] },
   economico: { label: "Andamento economico", blocks: ["economy", "cash"] },
   venduto: { label: "Prodotto più venduto", blocks: ["topProduct"] },
@@ -36,7 +40,10 @@ export const EMPTY_HOME_LAYOUT: HomeLayout = { order: [], hidden: [], shown: [],
 
 const strings = (value: unknown) => (Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
 const isSection = (key: string): key is HomeSectionKey => key in HOME_SECTIONS;
-const isIndicator = (key: string): key is HomeIndicatorKey => key in HOME_INDICATORS;
+export const isIndicator = (key: string): key is HomeIndicatorKey => key in HOME_INDICATORS;
+const INDICATOR_KEYS = Object.keys(HOME_INDICATORS) as HomeIndicatorKey[];
+/** Preferenze salvate prima del 7/12: la sezione unica «operativa» vale come i quattro riquadri, nello stesso punto. */
+const LEGACY_OPERATIVA = "operativa";
 
 export function parseHomeBlocks(raw: unknown): HomeBlock[] {
   return strings(raw).filter((key): key is HomeBlock => (HOME_BLOCKS as readonly string[]).includes(key));
@@ -46,20 +53,22 @@ export function parseHomeBlocks(raw: unknown): HomeBlock[] {
 export function parseHomeLayout(raw: unknown): HomeLayout | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const row = raw as Record<string, unknown>;
+  // Se la vecchia sezione unica era nascosta, restano nascosti tutti e quattro i riquadri.
+  const legacyHidden = strings(row["hidden"]).includes(LEGACY_OPERATIVA);
   return {
-    order: strings(row["order"]).filter(isSection),
-    hidden: strings(row["hidden"]).filter(isSection),
+    order: [...new Set(strings(row["order"]).flatMap((key) => (key === LEGACY_OPERATIVA ? INDICATOR_KEYS : [key])).filter(isSection))],
+    hidden: strings(row["hidden"]).filter((key): key is HomeSectionKey => isSection(key) && !isIndicator(key)),
     shown: strings(row["shown"]).filter(isSection),
-    hiddenIndicators: strings(row["hiddenIndicators"]).filter(isIndicator),
-    shownIndicators: strings(row["shownIndicators"]).filter(isIndicator),
+    hiddenIndicators: legacyHidden ? INDICATOR_KEYS : strings(row["hiddenIndicators"]).filter(isIndicator),
+    shownIndicators: legacyHidden ? [] : strings(row["shownIndicators"]).filter(isIndicator),
     activities: Array.isArray(row["activities"]) ? (strings(row["activities"]) as ModuleKey[]) : null,
   };
 }
 
 /** Ordine predefinito, diverso per chi vende, chi compra o entrambi. */
 export function defaultSectionOrder({ sells, buys }: HomeCapabilities): HomeSectionKey[] {
-  if (sells && buys) return ["attivita", "operativa", "attenzione", "economico", "venduto", "graficoVenduto", "graficoConsegne", "aree"];
-  if (sells) return ["attivita", "operativa", "attenzione", "economico", "venduto", "aree", "graficoVenduto", "graficoConsegne"];
+  if (sells && buys) return ["attivita", ...INDICATOR_KEYS, "attenzione", "economico", "venduto", "graficoVenduto", "graficoConsegne", "aree"];
+  if (sells) return ["attivita", ...INDICATOR_KEYS, "attenzione", "economico", "venduto", "aree", "graficoVenduto", "graficoConsegne"];
   return ["attivita", "aree"];
 }
 
@@ -84,7 +93,7 @@ export function defaultHiddenSections(blocks: readonly HomeBlock[]): HomeSection
 export type ResolvedHome = {
   /** Tutte le sezioni permesse, nell'ordine scelto: è l'elenco di «Personalizza Home». */
   order: HomeSectionKey[];
-  /** Le sezioni da mostrare: permesse e non nascoste. */
+  /** I blocchi da mostrare: permessi e non nascosti (per i riquadri decide l'interruttore dell'indicatore). */
   visible: HomeSectionKey[];
   hidden: HomeSectionKey[];
   /** Sezioni che partono nascoste e sono accese. */
@@ -104,11 +113,11 @@ export function resolveHome(layout: HomeLayout | null, blocks: readonly HomeBloc
   const order = [...new Set([...chosen, ...rest])];
   const startHidden = defaultHiddenSections(blocks).filter((key) => order.includes(key));
   const shown = (layout?.shown ?? []).filter((key) => startHidden.includes(key));
-  const hidden = [...new Set([...(layout?.hidden ?? []).filter((key) => order.includes(key)), ...startHidden.filter((key) => !shown.includes(key))])];
+  const hidden = [...new Set([...(layout?.hidden ?? []).filter((key) => order.includes(key) && !isIndicator(key)), ...startHidden.filter((key) => !shown.includes(key))])];
   const indicators = (Object.keys(HOME_INDICATORS) as HomeIndicatorKey[]).filter((key) => blocks.includes(HOME_INDICATORS[key].block));
   const shownIndicators = (layout?.shownIndicators ?? []).filter((key) => indicators.includes(key) && DEFAULT_HIDDEN_INDICATORS.includes(key));
   const hiddenIndicators = indicators.filter((key) => DEFAULT_HIDDEN_INDICATORS.includes(key) ? !shownIndicators.includes(key) : (layout?.hiddenIndicators ?? []).includes(key));
-  return { order, visible: order.filter((key) => !hidden.includes(key)), hidden, shown, indicators, hiddenIndicators, shownIndicators };
+  return { order, visible: order.filter((key) => (isIndicator(key) ? !hiddenIndicators.includes(key) : !hidden.includes(key))), hidden, shown, indicators, hiddenIndicators, shownIndicators };
 }
 
 /** Mostra o nasconde una sezione: per quelle che partono nascoste la scelta di accenderle si salva in «shown». */

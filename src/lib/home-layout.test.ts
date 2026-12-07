@@ -7,11 +7,11 @@ const CARRIER: HomeBlock[] = ["deliveries"];
 const BOTH = { sells: true, buys: true };
 
 it("amministratore: tutte le sezioni, nell'ordine predefinito", () => {
-  expect(resolveHome(null, ADMIN, BOTH).visible).toEqual(["attivita", "operativa", "attenzione", "economico", "venduto", "aree"]);
+  expect(resolveHome(null, ADMIN, BOTH).visible).toEqual(["attivita", "deliveries", "attenzione", "economico", "venduto", "aree"]);
 });
 it("solo trasportatore: consegne sì; andamento economico, più venduto e attenzione mai", () => {
   const home = resolveHome(null, CARRIER, BOTH);
-  expect(home.visible).toEqual(["attivita", "operativa", "aree"]);
+  expect(home.visible).toEqual(["attivita", "deliveries", "aree"]);
   expect(home.indicators).toEqual(["deliveries"]);
   expect(sectionAllowed("economico", CARRIER)).toBe(false);
 });
@@ -30,23 +30,24 @@ it("operatore: nessun indicatore delle consegne; i tre riquadri in alto partono 
 it("le preferenze non possono aggiungere blocchi non permessi dal ruolo", () => {
   const layout = parseHomeLayout({ order: ["economico", "venduto", "aree", "operativa"], hidden: ["economico"], hiddenIndicators: ["toPrepare"], activities: ["vendite.consegne"] });
   const home = resolveHome(layout, CARRIER, BOTH);
-  expect(home.order).toEqual(["aree", "operativa", "attivita"]);
+  expect(home.order).toEqual(["aree", "deliveries", "attivita"]);
   expect(home.hidden).toEqual([]);
   expect(home.hiddenIndicators).toEqual([]);
 });
 it("preferenze salvate: ordine scelto, sezioni e indicatori nascosti; le sezioni nuove finiscono in coda", () => {
   const layout = parseHomeLayout({ order: ["aree", "operativa"], hidden: ["venduto"], hiddenIndicators: ["deliveries", "ready", "inesistente"] })!;
   const home = resolveHome(layout, ADMIN, BOTH);
-  expect(home.order.slice(0, 2)).toEqual(["aree", "operativa"]);
-  expect(home.order).toHaveLength(6);
+  // La vecchia sezione unica diventa i quattro riquadri, nello stesso punto.
+  expect(home.order.slice(0, 5)).toEqual(["aree", "toPrepare", "inProgress", "ready", "deliveries"]);
+  expect(home.order).toHaveLength(9);
   expect(home.visible).not.toContain("venduto");
   expect(home.hiddenIndicators).toEqual(["toPrepare", "inProgress", "ready", "deliveries"]);
   expect(layout.activities).toBeNull();
 });
 it("predefiniti diversi per chi compra, chi vende ed entrambi", () => {
   expect(defaultSectionOrder({ sells: false, buys: true })).toEqual(["attivita", "aree"]);
-  expect(defaultSectionOrder({ sells: true, buys: false }).slice(0, 2)).toEqual(["attivita", "operativa"]);
-  expect(defaultSectionOrder(BOTH).slice(0, 2)).toEqual(["attivita", "operativa"]);
+  expect(defaultSectionOrder({ sells: true, buys: false }).slice(0, 2)).toEqual(["attivita", "toPrepare"]);
+  expect(defaultSectionOrder(BOTH).slice(0, 2)).toEqual(["attivita", "toPrepare"]);
   expect(defaultActivities({ sells: false, buys: true })[0]).toBe("acquisti.lista-spesa");
   expect(defaultActivities({ sells: true, buys: false })).not.toContain("acquisti.lista-spesa");
   expect(defaultActivities(BOTH).slice(0, 4)).toEqual(["vendite.preparazione", "acquisti.lista-spesa", "vendite.consegne", "impostazioni.tramogge"]);
@@ -63,7 +64,7 @@ it("ripristino, spostamenti e blocchi sconosciuti", () => {
 
 it("grafici: di serie visibili ad amministratore e operatore; per il solo trasportatore niente importi e consegne da accendere", () => {
   const admin = resolveHome(null, [...ADMIN, "salesChart", "deliveriesChart"], BOTH);
-  expect(admin.visible).toEqual(["attivita", "operativa", "attenzione", "economico", "venduto", "graficoVenduto", "graficoConsegne", "aree"]);
+  expect(admin.visible).toEqual(["attivita", "deliveries", "attenzione", "economico", "venduto", "graficoVenduto", "graficoConsegne", "aree"]);
   expect(resolveHome(null, [...OPERATOR, "salesChart", "deliveriesChart"], BOTH).visible).toEqual(expect.arrayContaining(["graficoVenduto", "graficoConsegne"]));
   const blocks: HomeBlock[] = ["deliveries", "deliveriesChart"];
   const carrier = resolveHome(null, blocks, BOTH);
@@ -81,4 +82,18 @@ it("grafici: di serie visibili ad amministratore e operatore; per il solo traspo
   expect(toggleSection(shown, "graficoConsegne", blocks)).toEqual({ hidden: ["graficoConsegne"], shown: [] });
   // Chi vede gli importi nasconde una sezione come sempre.
   expect(toggleSection(admin, "graficoVenduto", [...ADMIN, "salesChart", "deliveriesChart"])).toEqual({ hidden: ["graficoVenduto"], shown: [] });
+});
+
+it("ogni riquadro operativo è un blocco a sé: si sposta dove si vuole e si vede solo se acceso", () => {
+  const layout = parseHomeLayout({ order: ["ready", "attivita", "economico", "deliveries", "toPrepare"], shownIndicators: ["ready", "toPrepare"] })!;
+  const home = resolveHome(layout, ADMIN, BOTH);
+  expect(home.order.slice(0, 5)).toEqual(["ready", "attivita", "economico", "deliveries", "toPrepare"]);
+  expect(home.visible.slice(0, 5)).toEqual(["ready", "attivita", "economico", "deliveries", "toPrepare"]);
+  expect(home.visible).not.toContain("inProgress");
+  expect(home.hidden).toEqual([]);
+  // Il solo trasportatore non può portare nella Home i riquadri degli ordini, nemmeno se le preferenze li citano.
+  expect(resolveHome(layout, CARRIER, BOTH).order).toEqual(["attivita", "deliveries", "aree"]);
+  // Preferenze vecchie con la sezione unica nascosta: restano nascosti tutti e quattro.
+  const old = resolveHome(parseHomeLayout({ order: ["operativa", "aree"], hidden: ["operativa"], shownIndicators: ["ready"] }), ADMIN, BOTH);
+  expect(old.visible).toEqual(["aree", "attivita", "attenzione", "economico", "venduto"]);
 });
