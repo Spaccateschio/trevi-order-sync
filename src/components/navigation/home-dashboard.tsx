@@ -209,7 +209,7 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
     ),
     venduto: (
       <Section title={HOME_SECTIONS.venduto.label} aside={<span className="text-xs text-foreground/75">{HOME_PERIODS[period]}</span>}
-        summary={periodLoading ? "…" : top ? topProductQuantity(top) : "—"}>
+        menu={<PeriodMenu period={period} onChange={setPeriod} />} expandedSummary={HOME_PERIODS[period]} summary="">
         <button type="button" aria-haspopup="dialog" onClick={(event) => open({ kind: "period", key: "topProducts", period }, event.currentTarget)}
           className={cn(CARD, FOCUS, TAP, "flex min-h-16 w-full min-w-0 items-start gap-2.5 px-3 py-2 text-left")}>
           <Star className="home-icon-animated mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
