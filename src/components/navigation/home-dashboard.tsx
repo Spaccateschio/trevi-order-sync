@@ -189,7 +189,7 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
     economico: (
       <Section title={HOME_SECTIONS.economico.label} aside={has("economy") ? <PeriodPicker period={period} onChange={setPeriod} /> : null}
         menu={has("economy") ? <PeriodMenu period={period} onChange={setPeriod} /> : null} expandedSummary={has("economy") ? HOME_PERIODS[period] : null}
-        summary={has("economy") ? (periodLoading ? "…" : `${HOME_PERIODS[period]} · ${formatHomeAmount(secondary?.invoiced ?? null)} · ${formatHomeAmount(secondary?.collected ?? null)}`) : "Cassa in arrivo"}>
+        summary="">
         <div className={cn(CARD, "grid divide-x divide-border/70", has("economy") && has("cash") ? "grid-cols-3" : has("economy") ? "grid-cols-2" : "grid-cols-1")}>
           {has("economy") ? ([["invoiced", "Fatturato", secondary?.invoiced ?? null], ["collected", "Incassato", secondary?.collected ?? null]] as const).map(([key, label, value]) => (
             <button key={key} type="button" aria-haspopup="dialog" onClick={(event) => open({ kind: "period", key, period }, event.currentTarget)}
