@@ -30,16 +30,6 @@ export function HomeCustomize({ open, onOpenChange, resolved, blocks, activityOp
           <SheetDescription className="text-xs text-foreground/75">Scegli cosa vedere e in che ordine. Vale solo per te, in questa azienda, su tutti i tuoi dispositivi.</SheetDescription>
         </SheetHeader>
         <div className="min-h-0 flex-1 touch-pan-y space-y-4 overflow-y-auto overscroll-contain px-4 py-3">
-          <Group title="Sezioni e ordine">
-            {resolved.order.map((key, index) => (
-              <li key={key} className="flex min-h-11 items-center gap-1.5">
-                <span className="min-w-0 flex-1 text-sm">{HOME_SECTIONS[key].label}</span>
-                <Button type="button" size="icon" variant="ghost" className="h-11 w-11" disabled={index === 0} aria-label={`Sposta su ${HOME_SECTIONS[key].label}`} onClick={() => onChange({ ...current, order: moveSection(resolved.order, key, -1) })}><ArrowUp className="h-4 w-4" /></Button>
-                <Button type="button" size="icon" variant="ghost" className="h-11 w-11" disabled={index === resolved.order.length - 1} aria-label={`Sposta giù ${HOME_SECTIONS[key].label}`} onClick={() => onChange({ ...current, order: moveSection(resolved.order, key, 1) })}><ArrowDown className="h-4 w-4" /></Button>
-                <Switch checked={!resolved.hidden.includes(key)} aria-label={`Mostra ${HOME_SECTIONS[key].label}`} onCheckedChange={() => onChange({ ...current, ...toggleSection(resolved, key, blocks) })} />
-              </li>
-            ))}
-          </Group>
           {resolved.indicators.length ? (
             <Group title="Indicatori operativi">
               {resolved.indicators.map((key) => (
@@ -50,6 +40,16 @@ export function HomeCustomize({ open, onOpenChange, resolved, blocks, activityOp
               ))}
             </Group>
           ) : null}
+          <Group title="Sezioni e ordine">
+            {resolved.order.map((key, index) => (
+              <li key={key} className="flex min-h-11 items-center gap-1.5">
+                <span className="min-w-0 flex-1 text-sm">{HOME_SECTIONS[key].label}</span>
+                <Button type="button" size="icon" variant="ghost" className="h-11 w-11" disabled={index === 0} aria-label={`Sposta su ${HOME_SECTIONS[key].label}`} onClick={() => onChange({ ...current, order: moveSection(resolved.order, key, -1) })}><ArrowUp className="h-4 w-4" /></Button>
+                <Button type="button" size="icon" variant="ghost" className="h-11 w-11" disabled={index === resolved.order.length - 1} aria-label={`Sposta giù ${HOME_SECTIONS[key].label}`} onClick={() => onChange({ ...current, order: moveSection(resolved.order, key, 1) })}><ArrowDown className="h-4 w-4" /></Button>
+                <Switch checked={!resolved.hidden.includes(key)} aria-label={`Mostra ${HOME_SECTIONS[key].label}`} onCheckedChange={() => onChange({ ...current, ...toggleSection(resolved, key, blocks) })} />
+              </li>
+            ))}
+          </Group>
           {activityOptions.length ? (
             <Group title="Attività preferite">
               {activityRows.map((item) => {
