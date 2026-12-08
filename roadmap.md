@@ -1,5 +1,8 @@
 # Roadmap
 
+## 08/12 — Attività della Home personalizzabili singolarmente
+- [ ] Confermare se ogni attività deve poter uscire dal gruppo «Le tue attività» e finire in qualsiasi punto della Home; accensione, spegnimento e ordine interno sono già disponibili in «Personalizza Home».
+
 ## 07/12 — Grafici Home e accessi duplicati
 - [x] Quattro grafici apribili con grafico ingrandito e dettagli già letti; «Vai a» rimosso su telefono e computer. Verificati apertura/chiusura, valori giornalieri e stato vuoto a 390/1803 px con account dimostrativo; 7 test superati, nessuna scrittura operativa o pubblicazione.
 
