@@ -250,14 +250,11 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
       if (stat) return [activityKey(item.key), <HomeActivityCard key={item.key} item={item} stat={stat} loading={activityLoading[item.key] ?? false} delay={index * 200} />];
       const content = (
         <>
-          <item.icon className="home-icon-animated mt-0.5 h-5 w-5 shrink-0 text-primary" style={{ animationDelay: `${index * 160}ms` }} aria-hidden="true" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold leading-5">{item.label}</span>
-            <span className="block text-xs leading-4 text-foreground/75">{item.description}</span>
-          </span>
+          <item.icon className="home-icon-animated h-5 w-5 shrink-0 text-primary" style={{ animationDelay: `${index * 160}ms` }} aria-hidden="true" />
+          <span className="min-w-0 flex-1 text-sm font-semibold leading-5">{item.label}</span>
         </>
       );
-      const className = cn(CARD, FOCUS, TAP, "flex min-h-16 min-w-0 items-start gap-2 px-2.5 py-2 text-left");
+      const className = cn(CARD, FOCUS, TAP, "flex min-h-14 min-w-0 items-center gap-2 px-2.5 py-2 text-left");
       return [activityKey(item.key), item.search
         ? <Link key={item.key} to={item.to} search={item.search} className={className}>{content}</Link>
         : <Link key={item.key} to={item.to} className={className}>{content}</Link>];

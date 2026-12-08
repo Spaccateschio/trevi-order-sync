@@ -14,7 +14,7 @@ const TONES: Partial<Record<ModuleKey, { card: string; icon: string; motion: str
 };
 const FALLBACK = { card: "border-border/70 bg-card", icon: "bg-primary text-primary-foreground", motion: "home-icon-slide" };
 
-/** Card colorata di «Le tue attività»: icona, numero grande con etichetta, titolo e riga di descrizione. Solo presentazione. */
+/** Card colorata e compatta: icona, numero grande e titolo; il significato del numero resta nell'etichetta per chi legge da schermo. */
 export function HomeActivityCard({ item, stat, loading, delay = 0 }: { item: NavItem; stat: ActivityStat; loading: boolean; delay?: number }) {
   if (!item.to) return null;
   const tone = TONES[item.key] ?? FALLBACK;
@@ -26,19 +26,13 @@ export function HomeActivityCard({ item, stat, loading, delay = 0 }: { item: Nav
           <item.icon className={cn("h-4 w-4", tone.motion)} style={{ animationDelay: `${delay}ms` }} aria-hidden="true" />
         </span>
         {loading ? <Skeleton className="h-8 w-12 bg-foreground/10" /> : stat.value !== null ? (
-          <span className="min-w-0 text-right">
-            <span className="block font-display text-2xl font-bold leading-7 text-foreground tabular-nums">{stat.value}</span>
-            {stat.caption ? <span className="block text-[10px] font-semibold uppercase leading-3 tracking-wide text-foreground/75">{stat.caption}</span> : null}
-          </span>
+          <span className="min-w-0 text-right font-display text-2xl font-bold leading-7 text-foreground tabular-nums">{stat.value}</span>
         ) : null}
       </span>
-      <span className="min-w-0">
-        <span className="block text-sm font-semibold leading-5 text-foreground">{item.label}</span>
-        <span className="block text-xs leading-4 text-foreground/80">{loading ? item.description : (stat.line ?? item.description)}</span>
-      </span>
+      <span className="min-w-0 text-sm font-semibold leading-5 text-foreground">{item.label}</span>
     </>
   );
-  const className = cn("flex min-h-24 min-w-0 cursor-pointer flex-col justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-left transition-colors motion-reduce:transition-none",
+  const className = cn("flex min-h-20 min-w-0 cursor-pointer flex-col justify-between gap-1 rounded-xl border px-2.5 py-2 text-left transition-colors motion-reduce:transition-none",
     "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background", tone.card);
   return item.search
     ? <Link to={item.to} search={item.search} className={className} aria-label={spoken}>{content}</Link>
