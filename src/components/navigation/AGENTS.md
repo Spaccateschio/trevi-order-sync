@@ -1,0 +1,3 @@
+- Home summary: one read-only getHomeSummary (user session, RLS/DB functions decide visibility; euro amounts leave the server only for company admins; a failed read returns null → «—»); day buckets and rankings are pure Europe/Rome helpers in src/lib/home-summary.ts, so the Home never writes or invents numbers. Seller sections render only when the company sells.
+
+- Home chart dialogs reuse the loaded summary only: chart enlargement and exact day/product rows are local presentation, with no extra requests or writes.

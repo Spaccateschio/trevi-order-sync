@@ -1,5 +1,8 @@
 # Roadmap
 
+## 07/12 — Grafici Home e accessi duplicati
+- [x] Quattro grafici apribili con grafico ingrandito e dettagli già letti; «Vai a» rimosso su telefono e computer. Verificati apertura/chiusura, valori giornalieri e stato vuoto a 390/1803 px con account dimostrativo; 7 test superati, nessuna scrittura operativa o pubblicazione.
+
 ## 07/12 — Ordini da controllare: come sistemarli
 - [x] L'avviso sparisce da solo quando il cliente registra l'arrivo o l'ordine non è più aperto (prima restava per sempre); regola unica per elenco Ordini clienti e home.
 - [x] Pulsante «Segna come controllato» per il fornitore, con conferma: toglie solo l'avviso, registra chi e quando; ordine, DDT e merce invariati.

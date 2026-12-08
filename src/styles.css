@@ -296,10 +296,9 @@
 /* Home e pagine delle aree: icone vive e sfalsate, senza spostare il layout delle card. */
 @keyframes home-icon-dance {
   0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
-  18% { transform: translateY(-4px) rotate(-12deg) scale(1.14); }
-  36% { transform: translateY(0) rotate(10deg) scale(1.06); }
-  54% { transform: translateY(-2px) rotate(-5deg) scale(1.08); }
-  72% { transform: translateY(0) rotate(0deg) scale(1); }
+  25% { transform: translateY(-4px) rotate(-12deg) scale(1.1); }
+  50% { transform: translateY(0) rotate(10deg) scale(1.04); }
+  75% { transform: translateY(-3px) rotate(-6deg) scale(1.08); }
 }
 
 @keyframes home-icon-pulse {
@@ -313,10 +312,47 @@
   will-change: transform;
 }
 
-/* Con «riduci movimento» attivo resta solo un respiro lento, senza rotazioni. */
+/* Movimenti dedicati: camion che avanza, carrello che dondola, tramoggia che pulsa. Solo transform/opacity. */
+@keyframes home-icon-drive {
+  0%, 100% { transform: translateX(-3px) rotate(-3deg); }
+  50% { transform: translateX(6px) rotate(3deg); }
+}
+
+@keyframes home-icon-sway {
+  0%, 100% { transform: rotate(-12deg) translateY(0); }
+  50% { transform: rotate(12deg) translateY(-3px); }
+}
+
+@keyframes home-icon-beat {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.18); opacity: 0.75; }
+}
+
+@keyframes home-status-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes home-chart-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.home-icon-drive { animation: home-icon-drive 2.8s ease-in-out infinite; will-change: transform; }
+.home-icon-sway { animation: home-icon-sway 3s ease-in-out infinite; transform-origin: 50% 20%; will-change: transform; }
+.home-icon-beat { animation: home-icon-beat 2.2s ease-in-out infinite; will-change: transform, opacity; }
+.home-status-dot { animation: home-status-blink 2.4s ease-in-out infinite; }
+.home-chart-card { animation: home-chart-in 0.35s ease-out both; }
+
+/* Con «riduci movimento» attivo nessuna animazione. */
 @media (prefers-reduced-motion: reduce) {
-  .home-icon-animated {
-    animation: home-icon-pulse 3s ease-in-out infinite;
+  .home-icon-animated,
+  .home-icon-drive,
+  .home-icon-sway,
+  .home-icon-beat,
+  .home-status-dot,
+  .home-chart-card {
+    animation: none;
   }
 }
 
