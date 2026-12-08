@@ -1,7 +1,7 @@
 # Roadmap
 
 ## 08/12 — Attività della Home personalizzabili singolarmente
-- [ ] Confermare se ogni attività deve poter uscire dal gruppo «Le tue attività» e finire in qualsiasi punto della Home; accensione, spegnimento e ordine interno sono già disponibili in «Personalizza Home».
+- [x] Ogni attività è un riquadro separato: interruttore proprio e spostamento in qualsiasi punto della Home, solo tra le pagine già autorizzate; vecchie preferenze conservate, migrazione 0157, 38 test e prove SQL annullate su 3 EMME. Percorso mobile verificato con dati simulati: spostamento e spegnimento di Consegne, rilettura e nessun errore. Non pubblicato.
 
 ## 07/12 — Grafici Home e accessi duplicati
 - [x] Quattro grafici apribili con grafico ingrandito e dettagli già letti; «Vai a» rimosso su telefono e computer. Verificati apertura/chiusura, valori giornalieri e stato vuoto a 390/1803 px con account dimostrativo; 7 test superati, nessuna scrittura operativa o pubblicazione.
@@ -14,7 +14,7 @@
 
 ## 07/12 — Home per ruolo e personalizzabile (in bozza, non pubblicata)
 - [x] Regola unica dei blocchi nel database, andamento economico per periodo, più venduto per U.M. con primi 10, attività con dati reali, Attenzione urgente/informativa, Cassa «In arrivo», «Personalizza Home», confronto in /home-anteprima; controlli sui permessi e prove a schermo con i tre ruoli sui dati di esempio.
-- [ ] Rieseguire home_blocks.sql e home_amounts.sql su 3 EMME dopo l'accettazione della bozza.
+- [x] Rieseguiti home_blocks.sql e home_amounts.sql su 3 EMME l'08/12: esiti attesi e annullamento completo.
 - [ ] Cassa (dato e permesso «vede la cassa») e consegne del singolo trasportatore: servono dati che oggi non esistono.
 - [ ] Togliere la Home precedente (tenuta solo per il confronto) quando Andrea approva quella nuova.
 

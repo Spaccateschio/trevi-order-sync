@@ -21,3 +21,7 @@ Dal 07/12 (migrazioni 0153 e 0154, grafici degli ultimi 7 giorni; importi = tota
 04 trasportatore + operatore: blocchi anche salesChart, deliveriesChart
 05 estraneo: grafici null
 Il 07/12 la prova SQL non è stata eseguita; gli stessi casi sono stati verificati nella bozza dall'app con gli utenti di esempio (amministratore e solo trasportatore).
+
+L'08/12 (migrazione 0157) la preferenza di prova include anche la singola attività: order [activity:vendite.consegne, operativa, aree],
+hidden [activity:vendite.consegne]; la chiave fittizia activity:<script> viene scartata. Le chiavi ammesse sono solo presentazione:
+la schermata conserva unicamente le attività per cui il ruolo ha già accesso. Prova eseguita su 3 EMME l'08/12 con esito atteso e annullamento completo.

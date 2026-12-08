@@ -54,7 +54,7 @@ BEGIN
   PERFORM public.manage_company_collaborator(m_2, 'set_roles', ARRAY['trasportatore']::public.app_role[]);
   PERFORM set_config('request.jwt.claims', json_build_object('sub', u_2, 'role', 'authenticated')::text, true);
   j := public.home_day_summary(m_2); s := public.home_secondary(m_2, 'mese');
-  bad := public.save_home_preferences(m_2, '{"order":["economico","operativa","venduto","attenzione","aree"],"hidden":["economico"],"hiddenIndicators":["toPrepare","deliveries"],"activities":["vendite.consegne","<script>"]}');
+  bad := public.save_home_preferences(m_2, '{"order":["economico","activity:vendite.consegne","operativa","activity:<script>","venduto","attenzione","aree"],"hidden":["economico","activity:vendite.consegne"],"hiddenIndicators":["toPrepare","deliveries"],"activities":["vendite.consegne","<script>"]}');
   SELECT count(*) INTO n FROM public.user_home_preferences;
   res := res || jsonb_build_object('03_solo_trasportatore', jsonb_build_object('blocchi', public.home_visible_blocks(c),
     'grafici', coalesce((SELECT jsonb_build_object('importi', jsonb_typeof(w->'days'->0->'amount'), 'consegne', jsonb_typeof(w->'days'->0->'delivered'), 'giorni', jsonb_array_length(w->'days')) FROM public.home_week_charts(m_2) w WHERE w IS NOT NULL), 'null'::jsonb),

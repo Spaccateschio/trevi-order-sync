@@ -19,7 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { defaultDeliveryTab, DELIVERY_TABS, groupDeliveries, HOME_PANELS, HOME_PERIOD_PANELS, parseHomeDayDetail, parseHomePeriodDetail, type DeliveryCategory, type HomeDetailRow, type HomePanelKey, type HomePeriodPanelKey } from "@/lib/home-day-detail";
 import { formatHomeAmount, homeAlerts, homeAllClear, parseHomeDaySummary } from "@/lib/home-day-summary";
-import { defaultActivities, EMPTY_HOME_LAYOUT, HOME_SECTIONS, resolveHome, type HomeIndicatorKey, type HomeLayout, type HomeSectionKey } from "@/lib/home-layout";
+import { activityKey, defaultActivities, EMPTY_HOME_LAYOUT, HOME_SECTIONS, isActivityKey, resolveHome, type HomeIndicatorKey, type HomeLayout, type HomeLayoutKey } from "@/lib/home-layout";
 import {
   activityStat, deliveriesBarText, deliveriesInfo, deliveriesUnreportedText, HOME_PERIODS, parseHomeSecondary, topProductCriterion, topProductQuantity, type HomePeriod,
 } from "@/lib/home-secondary";
@@ -39,9 +39,9 @@ type Target = { kind: "day"; key: HomePanelKey; tab?: DeliveryCategory } | { kin
 const FOCUS = "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 const CARD = "rounded-xl border border-border/70 bg-card";
 const TAP = "cursor-pointer transition-colors hover:border-primary/40 active:bg-muted/60 motion-reduce:transition-none";
-const WIDE: readonly HomeSectionKey[] = ["attenzione", "attivita", "aree"];
+const WIDE: readonly HomeLayoutKey[] = ["attenzione", "aree"];
 /** Riquadri piccoli: se in «Personalizza Home» sono uno dopo l'altro stanno sulla stessa riga. */
-const SMALL: readonly HomeSectionKey[] = ["toPrepare", "inProgress", "ready"];
+const SMALL: readonly HomeLayoutKey[] = ["toPrepare", "inProgress", "ready"];
 const SMALL_COLS = ["", "grid-cols-1", "grid-cols-2", "grid-cols-3"];
 const TODAY_FORMAT = new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Rome" });
 const INDICATORS: { key: Exclude<HomeIndicatorKey, "deliveries">; panel: HomePanelKey; label: string; icon: LucideIcon; color: string }[] = [
@@ -115,13 +115,8 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
   const blocks = secondary?.blocks ?? summary?.blocks ?? [];
   const has = (block: (typeof blocks)[number]) => blocks.includes(block);
   const layout = draft ?? secondary?.layout ?? null;
-  const resolved = resolveHome(layout, blocks, capabilities);
-
   const activityOptions = defaultActivities({ sells: true, buys: true }).flatMap((key) => authorized.find((item) => item.key === key && item.to) ?? []);
-  const chosen = layout?.activities ?? null;
-  const activities = (chosen
-    ? chosen.flatMap((key) => activityOptions.find((item) => item.key === key) ?? [])
-    : defaultActivities(capabilities).flatMap((key) => activityOptions.find((item) => item.key === key) ?? []).slice(0, 4));
+  const resolved = resolveHome(layout, blocks, capabilities, activityOptions.map((item) => item.key));
   const activityData = { toPrepare: summary?.toPrepare ?? null, shoppingItems: secondary?.shoppingItems ?? null, pending: summary?.deliveriesPending ?? null,
     unreported: summary?.deliveriesUnreported ?? null, hoppers: secondary?.hoppers ?? null };
   // Da quale lettura dipende il numero di ogni card: finché arriva si mostra un segnaposto, mai «0».
@@ -140,7 +135,7 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
   const top = secondary?.topProduct ?? null;
   const firstName = identity?.profile?.firstName?.trim();
 
-  const sections: Record<HomeSectionKey, ReactNode> = {
+  const sections: Record<string, ReactNode> = {
     ...Object.fromEntries(INDICATORS.map((item) => {
       const value = item.key === "toPrepare" ? summary?.toPrepare : item.key === "inProgress" ? summary?.inProgress : summary?.readyToday;
       return [item.key, (
@@ -248,31 +243,25 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
         ) : null}
       </Section>
     ),
-    attivita: activities.length ? (
-      <Section title={HOME_SECTIONS.attivita.label}>
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-          {activities.map((item, index) => {
-            if (!item.to) return null;
-            const stat = activityStat(item.key, activityData);
-            // Le quattro attività con un dato proprio: card colorata con numero grande. Le altre restano come sempre.
-            if (stat) return <HomeActivityCard key={item.key} item={item} stat={stat} loading={activityLoading[item.key] ?? false} delay={index * 200} />;
-            const content = (
-              <>
-                <item.icon className="home-icon-animated mt-0.5 h-5 w-5 shrink-0 text-primary" style={{ animationDelay: `${index * 160}ms` }} aria-hidden="true" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold leading-5">{item.label}</span>
-                  <span className="block text-xs leading-4 text-foreground/75">{item.description}</span>
-                </span>
-              </>
-            );
-            const className = cn(CARD, FOCUS, TAP, "flex min-h-16 min-w-0 items-start gap-2 px-2.5 py-2 text-left");
-            return item.search
-              ? <Link key={item.key} to={item.to} search={item.search} className={className}>{content}</Link>
-              : <Link key={item.key} to={item.to} className={className}>{content}</Link>;
-          })}
-        </div>
-      </Section>
-    ) : null,
+    ...Object.fromEntries(activityOptions.map((item, index) => {
+      if (!item.to) return [activityKey(item.key), null];
+      const stat = activityStat(item.key, activityData);
+      // Ogni attività è un blocco autonomo; quelle consecutive conservano la griglia a due/quattro colonne.
+      if (stat) return [activityKey(item.key), <HomeActivityCard key={item.key} item={item} stat={stat} loading={activityLoading[item.key] ?? false} delay={index * 200} />];
+      const content = (
+        <>
+          <item.icon className="home-icon-animated mt-0.5 h-5 w-5 shrink-0 text-primary" style={{ animationDelay: `${index * 160}ms` }} aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold leading-5">{item.label}</span>
+            <span className="block text-xs leading-4 text-foreground/75">{item.description}</span>
+          </span>
+        </>
+      );
+      const className = cn(CARD, FOCUS, TAP, "flex min-h-16 min-w-0 items-start gap-2 px-2.5 py-2 text-left");
+      return [activityKey(item.key), item.search
+        ? <Link key={item.key} to={item.to} search={item.search} className={className}>{content}</Link>
+        : <Link key={item.key} to={item.to} className={className}>{content}</Link>];
+    })),
     graficoVenduto: memberId ? (
       <Section title={WEEK_CHARTS.sales.title}>
         {chartsReady ? <Suspense fallback={<ChartPlaceholder />}><HomeWeekChart memberId={memberId} kind="sales" /></Suspense> : <ChartPlaceholder />}
@@ -304,10 +293,11 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
     ) : null,
   };
 
-  // Riquadri piccoli consecutivi sulla stessa riga; ogni altro blocco ha la sua.
-  const rows = resolved.visible.filter((key) => sections[key]).reduce<HomeSectionKey[][]>((list, key) => {
+  // Indicatori e attività consecutive stanno sulla stessa griglia; spostando una singola attività altrove si stacca dal gruppo.
+  const rows = resolved.visible.filter((key) => sections[key]).reduce<HomeLayoutKey[][]>((list, key) => {
     const last = list[list.length - 1];
     if (SMALL.includes(key) && last && SMALL.includes(last[0]!)) last.push(key);
+    else if (isActivityKey(key) && last && isActivityKey(last[0]!)) last.push(key);
     else list.push([key]);
     return list;
   }, []);
@@ -334,14 +324,14 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
       {blocks.length === 0 && (summaryLoading || secondaryLoading) ? <Skeleton className="h-16 w-full rounded-xl" aria-label="Carico i dati di oggi" /> : null}
 
       <div className="grid gap-3 lg:grid-cols-2">
-        {rows.map((row) => row.length > 1 || SMALL.includes(row[0]!)
-          ? <div key={row[0]} className={cn("grid min-w-0 gap-2", SMALL_COLS[row.length])}>{row.map((key) => <div key={key} className="min-w-0">{sections[key]}</div>)}</div>
-          : <div key={row[0]} className={cn("min-w-0", WIDE.includes(row[0]!) ? "lg:col-span-2" : "")}>{sections[row[0]!]}</div>)}
+        {rows.map((row) => row.length > 1 || SMALL.includes(row[0]!) || isActivityKey(row[0]!)
+          ? <div key={row[0]} className={cn("grid min-w-0 gap-2", isActivityKey(row[0]!) ? "grid-cols-2 lg:col-span-2 lg:grid-cols-4" : SMALL_COLS[row.length])}>{row.map((key) => <div key={key} className="min-w-0">{sections[key]}</div>)}</div>
+          : <div key={row[0]} className={cn("min-w-0", WIDE.includes(row[0]!) ? "lg:col-span-2" : "")}>{sections[row[0]!]}</div>) }
       </div>
 
       {memberId ? <HomePanel memberId={memberId} target={target} onClose={() => setTarget(null)} onClosed={() => opener.current?.focus()} /> : null}
       <HomeCustomize open={customizing} onOpenChange={setCustomizing} resolved={resolved} blocks={blocks} activityOptions={activityOptions}
-        activities={activities.map((item) => item.key)} onChange={change} onReset={() => change(EMPTY_HOME_LAYOUT)} />
+        onChange={change} onReset={() => change(EMPTY_HOME_LAYOUT)} />
     </div>
   );
 }

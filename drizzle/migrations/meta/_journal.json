@@ -1100,6 +1100,13 @@
       "when": 1796667774405,
       "tag": "0156_home_layout_indicator_blocks",
       "breakpoints": true
+    },
+    {
+      "idx": 157,
+      "version": "7",
+      "when": 1796767425516,
+      "tag": "0157_home_single_activity_blocks",
+      "breakpoints": true
     }
   ]
 }
