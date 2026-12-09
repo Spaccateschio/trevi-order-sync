@@ -26,6 +26,7 @@ import { Route as AuthenticatedConsegneRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDaneaRouteImport } from './routes/_authenticated/danea'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedHomeAnteprimaRouteImport } from './routes/_authenticated/home-anteprima'
+import { Route as AuthenticatedHomeAttivitaAnteprimaRouteImport } from './routes/_authenticated/home-attivita-anteprima'
 import { Route as AuthenticatedIconaAppAnteprimaRouteImport } from './routes/_authenticated/icona-app-anteprima'
 import { Route as AuthenticatedImpostazioniRouteImport } from './routes/_authenticated/impostazioni'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
@@ -168,6 +169,12 @@ const AuthenticatedHomeAnteprimaRoute =
   AuthenticatedHomeAnteprimaRouteImport.update({
     id: '/home-anteprima',
     path: '/home-anteprima',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedHomeAttivitaAnteprimaRoute =
+  AuthenticatedHomeAttivitaAnteprimaRouteImport.update({
+    id: '/home-attivita-anteprima',
+    path: '/home-attivita-anteprima',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedIconaAppAnteprimaRoute =
@@ -493,6 +500,7 @@ export interface FileRoutesByFullPath {
   '/danea': typeof AuthenticatedDaneaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/home-anteprima': typeof AuthenticatedHomeAnteprimaRoute
+  '/home-attivita-anteprima': typeof AuthenticatedHomeAttivitaAnteprimaRoute
   '/icona-app-anteprima': typeof AuthenticatedIconaAppAnteprimaRoute
   '/impostazioni': typeof AuthenticatedImpostazioniRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -564,6 +572,7 @@ export interface FileRoutesByTo {
   '/danea': typeof AuthenticatedDaneaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/home-anteprima': typeof AuthenticatedHomeAnteprimaRoute
+  '/home-attivita-anteprima': typeof AuthenticatedHomeAttivitaAnteprimaRoute
   '/icona-app-anteprima': typeof AuthenticatedIconaAppAnteprimaRoute
   '/impostazioni': typeof AuthenticatedImpostazioniRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
@@ -638,6 +647,7 @@ export interface FileRoutesById {
   '/_authenticated/danea': typeof AuthenticatedDaneaRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/home-anteprima': typeof AuthenticatedHomeAnteprimaRoute
+  '/_authenticated/home-attivita-anteprima': typeof AuthenticatedHomeAttivitaAnteprimaRoute
   '/_authenticated/icona-app-anteprima': typeof AuthenticatedIconaAppAnteprimaRoute
   '/_authenticated/impostazioni': typeof AuthenticatedImpostazioniRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
@@ -712,6 +722,7 @@ export interface FileRouteTypes {
     | '/danea'
     | '/dashboard'
     | '/home-anteprima'
+    | '/home-attivita-anteprima'
     | '/icona-app-anteprima'
     | '/impostazioni'
     | '/onboarding'
@@ -783,6 +794,7 @@ export interface FileRouteTypes {
     | '/danea'
     | '/dashboard'
     | '/home-anteprima'
+    | '/home-attivita-anteprima'
     | '/icona-app-anteprima'
     | '/impostazioni'
     | '/onboarding'
@@ -856,6 +868,7 @@ export interface FileRouteTypes {
     | '/_authenticated/danea'
     | '/_authenticated/dashboard'
     | '/_authenticated/home-anteprima'
+    | '/_authenticated/home-attivita-anteprima'
     | '/_authenticated/icona-app-anteprima'
     | '/_authenticated/impostazioni'
     | '/_authenticated/onboarding'
@@ -1052,6 +1065,13 @@ declare module '@tanstack/react-router' {
       path: '/home-anteprima'
       fullPath: '/home-anteprima'
       preLoaderRoute: typeof AuthenticatedHomeAnteprimaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/home-attivita-anteprima': {
+      id: '/_authenticated/home-attivita-anteprima'
+      path: '/home-attivita-anteprima'
+      fullPath: '/home-attivita-anteprima'
+      preLoaderRoute: typeof AuthenticatedHomeAttivitaAnteprimaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/icona-app-anteprima': {
@@ -1445,6 +1465,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDaneaRoute: typeof AuthenticatedDaneaRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedHomeAnteprimaRoute: typeof AuthenticatedHomeAnteprimaRoute
+  AuthenticatedHomeAttivitaAnteprimaRoute: typeof AuthenticatedHomeAttivitaAnteprimaRoute
   AuthenticatedIconaAppAnteprimaRoute: typeof AuthenticatedIconaAppAnteprimaRoute
   AuthenticatedImpostazioniRoute: typeof AuthenticatedImpostazioniRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
@@ -1490,6 +1511,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDaneaRoute: AuthenticatedDaneaRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedHomeAnteprimaRoute: AuthenticatedHomeAnteprimaRoute,
+  AuthenticatedHomeAttivitaAnteprimaRoute:
+    AuthenticatedHomeAttivitaAnteprimaRoute,
   AuthenticatedIconaAppAnteprimaRoute: AuthenticatedIconaAppAnteprimaRoute,
   AuthenticatedImpostazioniRoute: AuthenticatedImpostazioniRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,

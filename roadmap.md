@@ -1,5 +1,9 @@
 # Roadmap
 
+## 09/12 — Card attività della Home: numero e descrizione (solo anteprima)
+- [x] Anteprima con dati finti in /home-attivita-anteprima: Lista della Spesa conta solo la lista con consegna oggi o futura, avviso «Lista di ieri da chiudere» al posto del numero, descrizione sempre visibile; stesso criterio per Preparazione e Consegne. Regole pure in src/lib/home-activity-preview.ts, 6 test, verificata a 390 e 1280 px. Home vera e database invariati.
+- [ ] Collegamento vero: attende l'ok di Andrea (richiede di cambiare la lettura della Home e di reintrodurre la descrizione tolta l'8/12).
+
 ## 09/12 — Notifiche push, Fase 2 (in bozza, non pubblicata)
 - [x] Anteprima con dati finti in /impostazioni/notifiche-anteprima: interruttore per azienda, stati del telefono, tipi di avviso per ruolo (amministratore, operatore, trasportatore), dispositivi con «Scollega», notifica di prova finta, guida iPhone/Android riusata; 10 test sulle regole, verificata a 390 px. Nessuna tabella, funzione, Firebase o invio reale.
 - [x] 09/12: anteprima aggiornata ai sei tipi; separati In consegna e Consegnato, default approvati, sorgenti simulate e test di deduplicazione/autore. Verifica campi Incassi e piano tecnico aggiornato, nessun collegamento reale.
