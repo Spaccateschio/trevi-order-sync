@@ -7,3 +7,4 @@
 - /piattaforma-anteprima is the mockup of the new platform Pannello and reduced menu: fake data and pure rules only in platform-home-demo-data.ts, same access check as the shell, the real Pannello stays untouched until Andrea approves wiring real reads.
 - PlatformShell menu is grouped (NAV_GROUPS): a group with several visible pages opens a submenu, one visible page becomes a direct link; visibility still comes only from getPlatformAccess, so grouping never grants access and no bar needs horizontal scrolling.
 - Platform pages keep explanations collapsed (Hint) and long lists in accordions with a two-level section menu; motion uses tw-animate-css classes with motion-reduce fallbacks.
+- Paths starting with /piattaforma get their own manifest, name and icons from the root head() (manifest-admin.webmanifest, scope /piattaforma), so the admin area installs as a separate home-screen app; declarations only, no service worker.

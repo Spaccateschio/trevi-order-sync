@@ -149,7 +149,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  // Area piattaforma: icona e nome propri, così sul telefono si installa come app separata.
+  head: ({ matches }) => { const admin = matches.some((m) => m.pathname.startsWith("/piattaforma")); return {
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -171,7 +172,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#131e37" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Suitefficio" },
+      { name: "apple-mobile-web-app-title", content: admin ? "Amministrazione" : "Suitefficio" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
     ],
     links: [
@@ -183,10 +184,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
-      { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: admin ? "/manifest-admin.webmanifest" : "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: admin ? "/apple-touch-icon-admin.png" : "/apple-touch-icon.png" },
     ],
-  }),
+  }; },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
