@@ -44,13 +44,13 @@ Primo inserimento già in carico/consegnato: prima acquisizione del fatto, esclu
 2. **Pronto da preventivo:** `_order_preparation_stage` considera qualsiasi documento collegato, senza filtro `doc_type`. Il nuovo avviso considera solo DDT, come richiesto; non cambia la regola esistente. Un preventivo può rendere Pronto la schermata senza questo avviso.
 3. **Errori assorbiti:** evento+destinatari in sub-blocco con rollback delle sole scritture push e restituzione NEW. Intercettare anche cancellazione query/assertion failure, non solo `WHEN OTHERS`; nessuna chiamata esterna. Questo isola gli errori intercettabili delle notifiche, non protegge da guasto DB, timeout dell’intera transazione o connessione interrotta. Possibile avviso perso: diagnosi minimali e recupero leggendo le sorgenti, scrivendo solo la coda push.
 4. **Storico:** punto di attivazione e baseline nelle sole nuove tabelle, nessun invio retroattivo o aggiornamento operativo. Il telefonico davvero nuovo avvisa sempre, anche con DDT vecchio già in carico.
-5. **Rete:** UNIQUE evita doppioni nella coda, ma FCM può accettare un invio e perdere la risposta. `event_id` per deduplicazione sul dispositivo, retry limitati e token scaduti disattivati; non promettere consegna esattamente una volta su ogni telefono.
-6. **Più DDT:** un avviso per ordine/tipo; il primo DDT collegato consegnato notifica, senza attestare carico magazzino o conclusione di tutte le consegne parziali. Chiusura automatica invariata.
-7. **Privacy:** cliente/numero possono apparire sul telefono bloccato. Mai importi/nota; non riusare i testi delle notifiche interne esistenti, che possono contenere la nota cliente.
+5. **Rete:** FCM può accettare l’invio e perdere la risposta: deduplica `event_id` sul dispositivo, retry limitati e revoca token scaduti; nessuna garanzia esattamente-una-volta.
+6. **Più DDT:** primo DDT collegato consegnato notifica una volta per ordine; non attesta carico o fine di tutte le consegne. Chiusura automatica invariata.
+7. **Privacy:** cliente/numero visibili sul telefono bloccato; mai importi/nota. Non riusare notifiche interne che contengono la nota.
 
 ### Collaudo e risultato attuale
 
-Prima dell’attivazione: ruoli multipli, autore, spegnimenti/revoche; `ready→DDT` e inverso concorrenti; telefonico con DDT già in carico; take/assign ripetuti; consegnato/non consegnato; storico/ritrasmissioni; richieste distinte; errore forzato della coda senza cambiare il risultato operativo. Prove reali solo autorizzate su dati di prova 3 EMME, mai altre aziende o invii reali non autorizzati.
+Collaudo futuro: permessi/autore, concorrenza ready/DDT, telefonici, transizioni, storico e guasti della coda. Solo prove autorizzate 3 EMME; nessun invio reale non autorizzato.
 
 **Questa fase:** 19 test passati; anteprima verificata a 390/1280 px con identità dimostrativa: sei tipi, default 6/2/1, spegnimento e prova finta; nessun allargamento/errore JavaScript.
 
