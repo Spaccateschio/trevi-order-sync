@@ -423,15 +423,15 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
                       {items.map((it) => (
                         <li
                           key={it.id}
-                          className={`flex items-center justify-between gap-3 px-3 py-2 text-sm ${
+                          className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 px-3 py-2 text-sm ${
                             it.previous_quantity != null && it.previous_quantity !== it.purchase_quantity ? "border-l-4 border-l-warning bg-warning/10" : ""
                           }`}
                         >
                           <div className="min-w-0">
-                            <p className="flex min-w-0 items-center gap-1.5 font-medium"><span className="truncate">{it.product_name ?? "Prodotto"}</span><HopperLight hopper={hopperLights.get(it.id)} /></p>
-                            {it.product_code ? <p className="text-xs text-muted-foreground">Cod. {it.product_code}</p> : null}
+                            <p className="flex min-w-0 items-start gap-1.5 font-medium"><span className="min-w-0 whitespace-normal break-words">{it.product_name ?? "Prodotto"}</span><HopperLight hopper={hopperLights.get(it.id)} /></p>
+                            {it.product_code ? <p className="break-words text-xs text-muted-foreground">Cod. {it.product_code}</p> : null}
                           </div>
-                          <div className="shrink-0 text-right">
+                          <div className="max-w-28 break-words text-right">
                             <p>
                               {it.purchase_quantity != null ? fmtQty.format(it.purchase_quantity) : "—"}{" "}
                               {it.purchase_unit_code ?? it.unit_code ?? ""}
@@ -442,7 +442,8 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
                                 {it.previous_quantity === 0 ? "Nuovo prodotto" : `prima ${fmtQty.format(it.previous_quantity)}, ora ${fmtQty.format(it.purchase_quantity ?? 0)}`}
                               </p>
                             ) : null}
-                            {(() => {
+                          </div>
+                          {(() => {
                               const note = orderPriceNote({
                                 unitCost: it.unit_cost,
                                 priceUnitCode: it.price_unit_code,
@@ -450,13 +451,12 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
                                 isB2b: true,
                               });
                               return note ? (
-                                <p className="text-xs text-muted-foreground">
+                                <p className="col-span-2 min-w-0 break-words text-xs text-muted-foreground">
                                   {note.price}
                                   {note.weigh ? <span className="block font-medium text-foreground">Da pesare al carico</span> : null}
                                 </p>
                               ) : null;
-                            })()}
-                          </div>
+                          })()}
                         </li>
                       ))}
                     </ul>
