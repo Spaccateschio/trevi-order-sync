@@ -12,13 +12,8 @@ Rischi e come li evito
 - Accesso: su iPhone l'app installata ha una memoria separata da Safari, quindi la prima volta bisogna rifare l'accesso; poi resta collegata come oggi.
 - Aspetto: uso la barra di stato standard, così l'intestazione non finisce sotto la tacca e l'impaginazione non cambia.
 - Chi ha già il collegamento: resta un segnalibro. Va eliminato e l'app va aggiunta di nuovo.
-- Dopo l'installazione, nome e icona restano quelli del momento: per cambiarli va reinstallata. Per questo li confermiamo prima.
 
 Verifica
 - In bozza controllo che nome, icone e colori siano dichiarati correttamente e che l'app nel browser sia identica a oggi.
 - La prova reale sull'iPhone richiede che la modifica sia online su suitefficio.com: la fai tu dopo aver accettato la bozza e pubblicato. Io non pubblico.
-
-File
-- Nuovi: file di installazione e icone nella cartella pubblica.
-- Modificato: solo l'intestazione generale dell'app (aggiunta di alcune righe di dichiarazione).
 - Nessuna tabella, nessuna funzione.

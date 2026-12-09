@@ -6,7 +6,6 @@ Solo piano: nessun codice finché non approvi, nessuna pubblicazione, solo aggiu
 
 Installazione
 - Non esistono: file di installazione dell'app (manifest), icona per iPhone, icone dedicate, meccanismo di ricezione in background, notifiche push. Esiste solo l'icona piccola della scheda del browser.
-- Conferma: il collegamento che hai oggi sulla schermata Home dell'iPhone è un segnalibro e non può ricevere notifiche.
 - Il nome mostrato oggi dall'app è «Trevi Fruit».
 
 Campanella
@@ -14,7 +13,6 @@ Campanella
 - Lo vedono tutti i collaboratori attivi di quell'azienda, senza distinzione di ruolo.
 - Per ogni persona si ricorda solo «letto» e «cancellato».
 - La campanella si aggiorna da sola quando nasce un avviso, ma solo ad app aperta.
-- Non esiste nessuna impostazione per scegliere quali avvisi ricevere.
 
 Da dove nasce il «nuovo ordine»
 - Quando un ordine di un cliente collegato passa a «inviato», un automatismo già esistente sugli ordini crea l'avviso «Nuovo ordine <numero> — Da <cliente>» per l'azienda fornitore, con apertura su Ordini clienti.
@@ -24,6 +22,3 @@ Da dove nasce il «nuovo ordine»
 
 Permessi
 - Esistono i ruoli amministratore, operatore, trasportatore. Non ho trovato un permesso separato «può vedere gli ordini» per persona: la regola «amministratori con permesso sugli ordini» oggi coincide con «amministratori dell'azienda fornitore».
-
-Servizio di invio
-- Nessun servizio di notifiche push è collegato al progetto.

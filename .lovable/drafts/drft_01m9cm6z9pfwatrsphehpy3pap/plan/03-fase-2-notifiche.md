@@ -40,7 +40,6 @@ invio ai telefoni di chi deve riceverla
 - Le chiavi del servizio di invio restano solo sul server, mai nel telefono o nel codice visibile.
 - Ogni dispositivo è legato alla persona che lo ha registrato: ognuno vede e scollega solo i propri. Registrazione e scollegamento passano da funzioni che ricavano utente e azienda dall'accesso, mai dal telefono.
 - Un dispositivo non più valido viene disattivato automaticamente al primo rifiuto. Disattivato, non cancellato.
-- Chi lascia l'azienda o perde il ruolo smette di ricevere: i destinatari si ricalcolano a ogni invio.
 
 ### Alternative gratuite (non costruite)
 - Email: funziona ovunque ma è più lenta e meno visibile. Telegram: immediato e gratuito, ma ogni persona deve collegare il proprio account.
