@@ -23,6 +23,7 @@ import { Route as AuthenticatedConsegneRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDaneaRouteImport } from './routes/_authenticated/danea'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedHomeAnteprimaRouteImport } from './routes/_authenticated/home-anteprima'
+import { Route as AuthenticatedIconaAppAnteprimaRouteImport } from './routes/_authenticated/icona-app-anteprima'
 import { Route as AuthenticatedImpostazioniRouteImport } from './routes/_authenticated/impostazioni'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedOperativoRouteImport } from './routes/_authenticated/operativo'
@@ -61,6 +62,7 @@ import { Route as AuthenticatedVenditeClientiRouteImport } from './routes/_authe
 import { Route as AuthenticatedVenditeDocumentiSaldoRouteImport } from './routes/_authenticated/vendite_.documenti-saldo'
 import { Route as AuthenticatedVenditeOrdiniClientiRouteImport } from './routes/_authenticated/vendite_.ordini-clienti'
 import { Route as AuthenticatedVenditeProdottiRouteImport } from './routes/_authenticated/vendite_.prodotti'
+import { Route as ApiPublicVersioneRouteImport } from './routes/api/public/versione'
 import { Route as PiattaformaAziendeAziendaIdRouteImport } from './routes/piattaforma.aziende.$aziendaId'
 import { Route as AuthenticatedAcquistiCatalogoIndexRouteImport } from './routes/_authenticated/acquisti.catalogo.index'
 import { Route as AuthenticatedAcquistiListaSpesaStoricoRouteImport } from './routes/_authenticated/acquisti.lista-spesa_.storico'
@@ -144,6 +146,12 @@ const AuthenticatedHomeAnteprimaRoute =
   AuthenticatedHomeAnteprimaRouteImport.update({
     id: '/home-anteprima',
     path: '/home-anteprima',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedIconaAppAnteprimaRoute =
+  AuthenticatedIconaAppAnteprimaRouteImport.update({
+    id: '/icona-app-anteprima',
+    path: '/icona-app-anteprima',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedImpostazioniRoute =
@@ -359,6 +367,11 @@ const AuthenticatedVenditeProdottiRoute =
     path: '/vendite/prodotti',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicVersioneRoute = ApiPublicVersioneRouteImport.update({
+  id: '/api/public/versione',
+  path: '/api/public/versione',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PiattaformaAziendeAziendaIdRoute =
   PiattaformaAziendeAziendaIdRouteImport.update({
     id: '/$aziendaId',
@@ -444,6 +457,7 @@ export interface FileRoutesByFullPath {
   '/danea': typeof AuthenticatedDaneaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/home-anteprima': typeof AuthenticatedHomeAnteprimaRoute
+  '/icona-app-anteprima': typeof AuthenticatedIconaAppAnteprimaRoute
   '/impostazioni': typeof AuthenticatedImpostazioniRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/operativo': typeof AuthenticatedOperativoRoute
@@ -481,6 +495,7 @@ export interface FileRoutesByFullPath {
   '/vendite/documenti-saldo': typeof AuthenticatedVenditeDocumentiSaldoRoute
   '/vendite/ordini-clienti': typeof AuthenticatedVenditeOrdiniClientiRoute
   '/vendite/prodotti': typeof AuthenticatedVenditeProdottiRoute
+  '/api/public/versione': typeof ApiPublicVersioneRoute
   '/piattaforma/aziende/$aziendaId': typeof PiattaformaAziendeAziendaIdRoute
   '/acquisti/': typeof AuthenticatedAcquistiIndexRoute
   '/acquisti/lista-spesa/storico': typeof AuthenticatedAcquistiListaSpesaStoricoRoute
@@ -508,6 +523,7 @@ export interface FileRoutesByTo {
   '/danea': typeof AuthenticatedDaneaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/home-anteprima': typeof AuthenticatedHomeAnteprimaRoute
+  '/icona-app-anteprima': typeof AuthenticatedIconaAppAnteprimaRoute
   '/impostazioni': typeof AuthenticatedImpostazioniRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/operativo': typeof AuthenticatedOperativoRoute
@@ -545,6 +561,7 @@ export interface FileRoutesByTo {
   '/vendite/documenti-saldo': typeof AuthenticatedVenditeDocumentiSaldoRoute
   '/vendite/ordini-clienti': typeof AuthenticatedVenditeOrdiniClientiRoute
   '/vendite/prodotti': typeof AuthenticatedVenditeProdottiRoute
+  '/api/public/versione': typeof ApiPublicVersioneRoute
   '/piattaforma/aziende/$aziendaId': typeof PiattaformaAziendeAziendaIdRoute
   '/acquisti': typeof AuthenticatedAcquistiIndexRoute
   '/acquisti/lista-spesa/storico': typeof AuthenticatedAcquistiListaSpesaStoricoRoute
@@ -575,6 +592,7 @@ export interface FileRoutesById {
   '/_authenticated/danea': typeof AuthenticatedDaneaRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/home-anteprima': typeof AuthenticatedHomeAnteprimaRoute
+  '/_authenticated/icona-app-anteprima': typeof AuthenticatedIconaAppAnteprimaRoute
   '/_authenticated/impostazioni': typeof AuthenticatedImpostazioniRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/operativo': typeof AuthenticatedOperativoRoute
@@ -612,6 +630,7 @@ export interface FileRoutesById {
   '/_authenticated/vendite_/documenti-saldo': typeof AuthenticatedVenditeDocumentiSaldoRoute
   '/_authenticated/vendite_/ordini-clienti': typeof AuthenticatedVenditeOrdiniClientiRoute
   '/_authenticated/vendite_/prodotti': typeof AuthenticatedVenditeProdottiRoute
+  '/api/public/versione': typeof ApiPublicVersioneRoute
   '/piattaforma/aziende/$aziendaId': typeof PiattaformaAziendeAziendaIdRoute
   '/_authenticated/acquisti/': typeof AuthenticatedAcquistiIndexRoute
   '/_authenticated/acquisti/lista-spesa_/storico': typeof AuthenticatedAcquistiListaSpesaStoricoRoute
@@ -642,6 +661,7 @@ export interface FileRouteTypes {
     | '/danea'
     | '/dashboard'
     | '/home-anteprima'
+    | '/icona-app-anteprima'
     | '/impostazioni'
     | '/onboarding'
     | '/operativo'
@@ -679,6 +699,7 @@ export interface FileRouteTypes {
     | '/vendite/documenti-saldo'
     | '/vendite/ordini-clienti'
     | '/vendite/prodotti'
+    | '/api/public/versione'
     | '/piattaforma/aziende/$aziendaId'
     | '/acquisti/'
     | '/acquisti/lista-spesa/storico'
@@ -706,6 +727,7 @@ export interface FileRouteTypes {
     | '/danea'
     | '/dashboard'
     | '/home-anteprima'
+    | '/icona-app-anteprima'
     | '/impostazioni'
     | '/onboarding'
     | '/operativo'
@@ -743,6 +765,7 @@ export interface FileRouteTypes {
     | '/vendite/documenti-saldo'
     | '/vendite/ordini-clienti'
     | '/vendite/prodotti'
+    | '/api/public/versione'
     | '/piattaforma/aziende/$aziendaId'
     | '/acquisti'
     | '/acquisti/lista-spesa/storico'
@@ -772,6 +795,7 @@ export interface FileRouteTypes {
     | '/_authenticated/danea'
     | '/_authenticated/dashboard'
     | '/_authenticated/home-anteprima'
+    | '/_authenticated/icona-app-anteprima'
     | '/_authenticated/impostazioni'
     | '/_authenticated/onboarding'
     | '/_authenticated/operativo'
@@ -809,6 +833,7 @@ export interface FileRouteTypes {
     | '/_authenticated/vendite_/documenti-saldo'
     | '/_authenticated/vendite_/ordini-clienti'
     | '/_authenticated/vendite_/prodotti'
+    | '/api/public/versione'
     | '/piattaforma/aziende/$aziendaId'
     | '/_authenticated/acquisti/'
     | '/_authenticated/acquisti/lista-spesa_/storico'
@@ -834,6 +859,7 @@ export interface RootRouteChildren {
   ConsegnaTokenRoute: typeof ConsegnaTokenRoute
   InvitoCollaboratoreTokenRoute: typeof InvitoCollaboratoreTokenRoute
   InvitoTokenRoute: typeof InvitoTokenRoute
+  ApiPublicVersioneRoute: typeof ApiPublicVersioneRoute
   ApiPublicDaneaOrdersRoute: typeof ApiPublicDaneaOrdersRoute
   ApiPublicDaneaProductsRoute: typeof ApiPublicDaneaProductsRoute
   ApiPublicJobsAutoCloseOrdersRoute: typeof ApiPublicJobsAutoCloseOrdersRoute
@@ -940,6 +966,13 @@ declare module '@tanstack/react-router' {
       path: '/home-anteprima'
       fullPath: '/home-anteprima'
       preLoaderRoute: typeof AuthenticatedHomeAnteprimaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/icona-app-anteprima': {
+      id: '/_authenticated/icona-app-anteprima'
+      path: '/icona-app-anteprima'
+      fullPath: '/icona-app-anteprima'
+      preLoaderRoute: typeof AuthenticatedIconaAppAnteprimaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/impostazioni': {
@@ -1208,6 +1241,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVenditeProdottiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/versione': {
+      id: '/api/public/versione'
+      path: '/api/public/versione'
+      fullPath: '/api/public/versione'
+      preLoaderRoute: typeof ApiPublicVersioneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/piattaforma/aziende/$aziendaId': {
       id: '/piattaforma/aziende/$aziendaId'
       path: '/$aziendaId'
@@ -1304,6 +1344,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDaneaRoute: typeof AuthenticatedDaneaRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedHomeAnteprimaRoute: typeof AuthenticatedHomeAnteprimaRoute
+  AuthenticatedIconaAppAnteprimaRoute: typeof AuthenticatedIconaAppAnteprimaRoute
   AuthenticatedImpostazioniRoute: typeof AuthenticatedImpostazioniRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedOperativoRoute: typeof AuthenticatedOperativoRoute
@@ -1345,6 +1386,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDaneaRoute: AuthenticatedDaneaRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedHomeAnteprimaRoute: AuthenticatedHomeAnteprimaRoute,
+  AuthenticatedIconaAppAnteprimaRoute: AuthenticatedIconaAppAnteprimaRoute,
   AuthenticatedImpostazioniRoute: AuthenticatedImpostazioniRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedOperativoRoute: AuthenticatedOperativoRoute,
@@ -1446,6 +1488,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConsegnaTokenRoute: ConsegnaTokenRoute,
   InvitoCollaboratoreTokenRoute: InvitoCollaboratoreTokenRoute,
   InvitoTokenRoute: InvitoTokenRoute,
+  ApiPublicVersioneRoute: ApiPublicVersioneRoute,
   ApiPublicDaneaOrdersRoute: ApiPublicDaneaOrdersRoute,
   ApiPublicDaneaProductsRoute: ApiPublicDaneaProductsRoute,
   ApiPublicJobsAutoCloseOrdersRoute: ApiPublicJobsAutoCloseOrdersRoute,
