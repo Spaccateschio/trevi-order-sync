@@ -4,4 +4,4 @@
 
 - Each Home activity is an independent `activity:<module>` key in layout.order/hidden; resolveHome keeps only authorized pages. Legacy `attivita`/`activities` preferences expand in place, and consecutive activity cards share only their visual grid, never position or visibility.
 
-- Counted and uncounted Home activities share homeActivityTone to keep icon and surface colors coordinated through semantic tokens.
+- Counted and uncounted Home activities use HomeActivityCard with identical grid tracks and homeActivityTone; a null stat leaves the number empty, so layout and semantic colors never diverge.
