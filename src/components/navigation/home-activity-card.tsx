@@ -5,19 +5,28 @@ import type { ActivityStat } from "@/lib/home-secondary";
 import type { ModuleKey, NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
-/** Tinta dell'icona per attività (il movimento è uguale per tutte: qualche pixel a destra e a sinistra): blu Preparazione, ocra Lista della Spesa, verde Consegne, ardesia Tramogge. */
+/** Tinte condivise da tutte le attività, con o senza conteggio. */
 const TONES: Partial<Record<ModuleKey, { card: string; icon: string; motion: string }>> = {
   "vendite.preparazione": { card: "border-stage-working/40 bg-stage-working/15 hover:bg-stage-working/20", icon: "bg-stage-working text-background", motion: "home-icon-slide" },
   "acquisti.lista-spesa": { card: "border-accent/50 bg-accent/20 hover:bg-accent/30", icon: "bg-accent text-accent-foreground", motion: "home-icon-slide" },
   "vendite.consegne": { card: "border-stage-ready/40 bg-stage-ready/15 hover:bg-stage-ready/20", icon: "bg-stage-ready text-background", motion: "home-icon-slide" },
   "impostazioni.tramogge": { card: "border-primary/30 bg-primary/10 hover:bg-primary/15", icon: "bg-sidebar text-sidebar-primary", motion: "home-icon-slide" },
+  "acquisti.ordini": { card: "border-stage-working/40 bg-stage-working/15 hover:bg-stage-working/20", icon: "bg-stage-working text-background", motion: "home-icon-slide" },
+  "acquisti.inventario": { card: "border-stage-ready/40 bg-stage-ready/15 hover:bg-stage-ready/20", icon: "bg-stage-ready text-background", motion: "home-icon-slide" },
+  "acquisti.fornitori": { card: "border-accent/50 bg-accent/20 hover:bg-accent/30", icon: "bg-accent text-accent-foreground", motion: "home-icon-slide" },
+  "acquisti.prodotti": { card: "border-stage-working/40 bg-stage-working/15 hover:bg-stage-working/20", icon: "bg-stage-working text-background", motion: "home-icon-slide" },
+  "vendite.prodotti": { card: "border-stage-working/40 bg-stage-working/15 hover:bg-stage-working/20", icon: "bg-stage-working text-background", motion: "home-icon-slide" },
 };
-const FALLBACK = { card: "border-border/70 bg-card", icon: "bg-primary text-primary-foreground", motion: "home-icon-slide" };
+const FALLBACK = { card: "border-accent/50 bg-accent/20 hover:bg-accent/30", icon: "bg-accent text-accent-foreground", motion: "home-icon-slide" };
+
+export function homeActivityTone(key: ModuleKey) {
+  return TONES[key] ?? FALLBACK;
+}
 
 /** Card colorata e compatta: icona, numero grande e titolo; il significato del numero resta nell'etichetta per chi legge da schermo. */
 export function HomeActivityCard({ item, stat, loading, delay = 0 }: { item: NavItem; stat: ActivityStat; loading: boolean; delay?: number }) {
   if (!item.to) return null;
-  const tone = TONES[item.key] ?? FALLBACK;
+  const tone = homeActivityTone(item.key);
   const spoken = loading ? item.label : [item.label, stat.value && stat.caption ? `${stat.value} ${stat.caption.toLowerCase()}` : stat.value, stat.line].filter(Boolean).join(": ");
   const content = (
     <>

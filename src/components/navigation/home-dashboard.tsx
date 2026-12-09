@@ -26,7 +26,7 @@ import {
 import type { ModuleKey, NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
-import { HomeActivityCard } from "./home-activity-card";
+import { HomeActivityCard, homeActivityTone } from "./home-activity-card";
 import { HomeCustomize } from "./home-customize";
 import { WEEK_CHARTS } from "@/lib/home-week-charts";
 
@@ -248,13 +248,16 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
       const stat = activityStat(item.key, activityData);
       // Ogni attività è un blocco autonomo; quelle consecutive conservano la griglia a due/quattro colonne.
       if (stat) return [activityKey(item.key), <HomeActivityCard key={item.key} item={item} stat={stat} loading={activityLoading[item.key] ?? false} delay={index * 200} />];
+      const tone = homeActivityTone(item.key);
       const content = (
         <>
-          <item.icon className="home-icon-animated h-5 w-5 shrink-0 text-primary" style={{ animationDelay: `${index * 160}ms` }} aria-hidden="true" />
+          <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", tone.icon)}>
+            <item.icon className={cn("h-4 w-4", tone.motion)} style={{ animationDelay: `${index * 160}ms` }} aria-hidden="true" />
+          </span>
           <span className="min-w-0 flex-1 text-sm font-semibold leading-5">{item.label}</span>
         </>
       );
-      const className = cn(CARD, FOCUS, TAP, "flex min-h-14 min-w-0 items-center gap-2 px-2.5 py-2 text-left");
+      const className = cn("rounded-xl border", FOCUS, TAP, tone.card, "flex min-h-14 min-w-0 items-center gap-2 px-2.5 py-2 text-left");
       return [activityKey(item.key), item.search
         ? <Link key={item.key} to={item.to} search={item.search} className={className}>{content}</Link>
         : <Link key={item.key} to={item.to} className={className}>{content}</Link>];
