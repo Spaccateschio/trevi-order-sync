@@ -1,0 +1,24 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Store, ArrowRight, ShieldCheck, Users, ClipboardCheck } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { DEMO_ONBOARDING_RULES, DEMO_PLANS, DEMO_RULES } from "@/components/subscription/subscription-demo-data";
+import { formatPlanAmount, monthlyEquivalent } from "@/lib/subscription";
+const description = "Anteprima del percorso Diventa fornitore: piani, prova gratuita e registrazione aziendale nella rete chiusa di Suitefficio.";
+export const Route = createFileRoute("/diventa-fornitore")({
+  head: () => ({ meta: [{ title: "Diventa fornitore — Suitefficio" }, { name: "description", content: description }, { property: "og:title", content: "Diventa fornitore — Suitefficio" }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
+  component: BecomeSupplier,
+});
+function BecomeSupplier() {
+  return <div className="min-h-dvh bg-background text-foreground">
+    <header className="border-b border-border"><div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4"><BrandMark /><Badge variant="secondary">Anteprima</Badge></div></header>
+    <main className="mx-auto max-w-5xl px-4 pb-12">
+      <section className="space-y-5 py-8 sm:py-12"><Store className="size-9 text-primary" aria-hidden /><h1 className="font-display text-3xl font-semibold">Diventa fornitore</h1><p className="max-w-2xl text-lg text-muted-foreground">Il tuo catalogo, i tuoi clienti, i tuoi ordini. Inizia a vendere con un abbonamento e una prova gratuita di {DEMO_RULES.trialDays} giorni.</p><p className="text-sm">Solo aziende con partita IVA. Nessuna approvazione preventiva con l'attivazione automatica.</p><Button asChild className="min-h-11"><Link to="/registrazione-fornitore-anteprima">Registrati come fornitore<ArrowRight className="size-4" aria-hidden /></Link></Button><p className="text-xs text-muted-foreground">Dati di esempio: nessuna registrazione, carta o pagamento reale.</p></section>
+      <section aria-labelledby="plans-title" className="space-y-4 border-t border-border py-7"><h2 id="plans-title" className="text-xl font-semibold">Scegli il tuo piano</h2><div className="grid gap-4 sm:grid-cols-2">{DEMO_PLANS.filter((p) => p.active).map((p) => <article key={p.id} className="space-y-3 rounded-md border border-border bg-card p-5"><h3 className="font-semibold">{p.name}</h3><p className="text-2xl font-semibold text-primary">{formatPlanAmount(p.amount, p.currency, p.period)}</p><p className="text-sm">{p.vatIncluded ? "IVA inclusa" : "IVA esclusa"} · {p.period === "annuale" ? "Un unico addebito annuale" : "Un addebito mensile"}</p>{p.period === "annuale" && <p className="text-sm text-muted-foreground">Equivalente mensile: {new Intl.NumberFormat("it-IT", { style: "currency", currency: p.currency }).format(monthlyEquivalent(p.amount, p.period) ?? 0)}. Totale annuale da confermare.</p>}<Button asChild variant="outline" className="min-h-11"><Link to="/registrazione-fornitore-anteprima">Inizia la prova<ArrowRight aria-hidden className="size-4" /></Link></Button></article>)}</div></section>
+      <section className="grid gap-6 border-t border-border py-7 sm:grid-cols-3">{[{ Icon: ShieldCheck, title: "Prova senza addebiti", text: `Carta solo su Stripe. ${DEMO_RULES.trialDays} giorni gratuiti, poi addebito e rinnovo automatici del piano scelto.` }, { Icon: ClipboardCheck, title: "Annulla quando vuoi", text: `In prova non paghi nulla. Rimborso entro ${DEMO_ONBOARDING_RULES.refundDays} giorni dall'ultimo pagamento; oltre, accesso fino a fine periodo pagato.` }, { Icon: Users, title: "Una rete su invito", text: "I fornitori non sono pubblicati automaticamente nella ricerca. Collega i tuoi clienti tramite invito." }].map(({ Icon, title, text }) => <div key={title} className="space-y-2"><Icon className="size-6 text-primary" aria-hidden /><h2 className="font-semibold">{title}</h2><p className="text-sm text-muted-foreground">{text}</p></div>)}</section>
+      <p className="border-t border-border pt-5 text-sm text-muted-foreground">Le aziende già attive e Trevi Fruit restano esenti. Compro resta gratuito. Fatture emesse in Danea, nessuna emissione nell'app.</p>
+      <p className="pt-3 text-sm text-muted-foreground">Le 11 domande restano aperte. Esempi da confermare: rimborso automatico solo al primo pagamento, deciso dalla piattaforma dai successivi; Vendo termina subito dopo il rimborso. Prova già usata o ritorno dopo mesi: pagamento immediato senza nuova prova. Controllo solo formale della partita IVA. Nuovi venditori nascosti alla ricerca finché il super amministratore non li rende visibili. Nessuna regola reale modificata.</p>
+    </main>
+  </div>;
+}

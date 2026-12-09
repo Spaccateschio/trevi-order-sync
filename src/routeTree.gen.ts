@@ -12,9 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DiventaFornitoreRouteImport } from './routes/diventa-fornitore'
 import { Route as PiattaformaRouteImport } from './routes/piattaforma'
 import { Route as PiattaformaAccessoRouteImport } from './routes/piattaforma-accesso'
+import { Route as RegistrazioneFornitoreAnteprimaRouteImport } from './routes/registrazione-fornitore-anteprima'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAbbonamentoAnteprimaRouteImport } from './routes/_authenticated/abbonamento-anteprima'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAmministrazioneRouteImport } from './routes/_authenticated/amministrazione'
 import { Route as AuthenticatedB2bRouteImport } from './routes/_authenticated/b2b'
@@ -35,6 +38,7 @@ import { Route as ConsegnaTokenRouteImport } from './routes/consegna.$token'
 import { Route as InvitoCollaboratoreTokenRouteImport } from './routes/invito-collaboratore.$token'
 import { Route as InvitoTokenRouteImport } from './routes/invito.$token'
 import { Route as PiattaformaIndexRouteImport } from './routes/piattaforma.index'
+import { Route as PiattaformaAbbonamentiRouteImport } from './routes/piattaforma.abbonamenti'
 import { Route as PiattaformaAnalisiRouteImport } from './routes/piattaforma.analisi'
 import { Route as PiattaformaAssistenzaRouteImport } from './routes/piattaforma.assistenza'
 import { Route as PiattaformaAziendeRouteImport } from './routes/piattaforma.aziende'
@@ -90,6 +94,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DiventaFornitoreRoute = DiventaFornitoreRouteImport.update({
+  id: '/diventa-fornitore',
+  path: '/diventa-fornitore',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PiattaformaRoute = PiattaformaRouteImport.update({
   id: '/piattaforma',
   path: '/piattaforma',
@@ -100,11 +109,23 @@ const PiattaformaAccessoRoute = PiattaformaAccessoRouteImport.update({
   path: '/piattaforma-accesso',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegistrazioneFornitoreAnteprimaRoute =
+  RegistrazioneFornitoreAnteprimaRouteImport.update({
+    id: '/registrazione-fornitore-anteprima',
+    path: '/registrazione-fornitore-anteprima',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAbbonamentoAnteprimaRoute =
+  AuthenticatedAbbonamentoAnteprimaRouteImport.update({
+    id: '/abbonamento-anteprima',
+    path: '/abbonamento-anteprima',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   id: '/account',
   path: '/account',
@@ -211,6 +232,11 @@ const InvitoTokenRoute = InvitoTokenRouteImport.update({
 const PiattaformaIndexRoute = PiattaformaIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => PiattaformaRoute,
+} as any)
+const PiattaformaAbbonamentiRoute = PiattaformaAbbonamentiRouteImport.update({
+  id: '/abbonamenti',
+  path: '/abbonamenti',
   getParentRoute: () => PiattaformaRoute,
 } as any)
 const PiattaformaAnalisiRoute = PiattaformaAnalisiRouteImport.update({
@@ -446,9 +472,12 @@ const ApiPublicIntegrationsTreviIncassiDocumentsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/piattaforma': typeof PiattaformaRouteWithChildren
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
+  '/registrazione-fornitore-anteprima': typeof RegistrazioneFornitoreAnteprimaRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/abbonamento-anteprima': typeof AuthenticatedAbbonamentoAnteprimaRoute
   '/account': typeof AuthenticatedAccountRoute
   '/amministrazione': typeof AuthenticatedAmministrazioneRoute
   '/b2b': typeof AuthenticatedB2bRoute
@@ -468,6 +497,7 @@ export interface FileRoutesByFullPath {
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
+  '/piattaforma/abbonamenti': typeof PiattaformaAbbonamentiRoute
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
@@ -513,8 +543,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
+  '/registrazione-fornitore-anteprima': typeof RegistrazioneFornitoreAnteprimaRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/abbonamento-anteprima': typeof AuthenticatedAbbonamentoAnteprimaRoute
   '/account': typeof AuthenticatedAccountRoute
   '/amministrazione': typeof AuthenticatedAmministrazioneRoute
   '/b2b': typeof AuthenticatedB2bRoute
@@ -534,6 +567,7 @@ export interface FileRoutesByTo {
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
+  '/piattaforma/abbonamenti': typeof PiattaformaAbbonamentiRoute
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
@@ -581,9 +615,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/piattaforma': typeof PiattaformaRouteWithChildren
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
+  '/registrazione-fornitore-anteprima': typeof RegistrazioneFornitoreAnteprimaRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/abbonamento-anteprima': typeof AuthenticatedAbbonamentoAnteprimaRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/amministrazione': typeof AuthenticatedAmministrazioneRoute
   '/_authenticated/b2b': typeof AuthenticatedB2bRoute
@@ -603,6 +640,7 @@ export interface FileRoutesById {
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
+  '/piattaforma/abbonamenti': typeof PiattaformaAbbonamentiRoute
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
@@ -650,9 +688,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/diventa-fornitore'
     | '/piattaforma'
     | '/piattaforma-accesso'
+    | '/registrazione-fornitore-anteprima'
     | '/reset-password'
+    | '/abbonamento-anteprima'
     | '/account'
     | '/amministrazione'
     | '/b2b'
@@ -672,6 +713,7 @@ export interface FileRouteTypes {
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
     | '/invito/$token'
+    | '/piattaforma/abbonamenti'
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
     | '/piattaforma/aziende'
@@ -717,8 +759,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/diventa-fornitore'
     | '/piattaforma-accesso'
+    | '/registrazione-fornitore-anteprima'
     | '/reset-password'
+    | '/abbonamento-anteprima'
     | '/account'
     | '/amministrazione'
     | '/b2b'
@@ -738,6 +783,7 @@ export interface FileRouteTypes {
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
     | '/invito/$token'
+    | '/piattaforma/abbonamenti'
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
     | '/piattaforma/aziende'
@@ -784,9 +830,12 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/diventa-fornitore'
     | '/piattaforma'
     | '/piattaforma-accesso'
+    | '/registrazione-fornitore-anteprima'
     | '/reset-password'
+    | '/_authenticated/abbonamento-anteprima'
     | '/_authenticated/account'
     | '/_authenticated/amministrazione'
     | '/_authenticated/b2b'
@@ -806,6 +855,7 @@ export interface FileRouteTypes {
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
     | '/invito/$token'
+    | '/piattaforma/abbonamenti'
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
     | '/piattaforma/aziende'
@@ -853,8 +903,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  DiventaFornitoreRoute: typeof DiventaFornitoreRoute
   PiattaformaRoute: typeof PiattaformaRouteWithChildren
   PiattaformaAccessoRoute: typeof PiattaformaAccessoRoute
+  RegistrazioneFornitoreAnteprimaRoute: typeof RegistrazioneFornitoreAnteprimaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ConsegnaTokenRoute: typeof ConsegnaTokenRoute
   InvitoCollaboratoreTokenRoute: typeof InvitoCollaboratoreTokenRoute
@@ -891,6 +943,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/diventa-fornitore': {
+      id: '/diventa-fornitore'
+      path: '/diventa-fornitore'
+      fullPath: '/diventa-fornitore'
+      preLoaderRoute: typeof DiventaFornitoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/piattaforma': {
       id: '/piattaforma'
       path: '/piattaforma'
@@ -905,12 +964,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PiattaformaAccessoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/registrazione-fornitore-anteprima': {
+      id: '/registrazione-fornitore-anteprima'
+      path: '/registrazione-fornitore-anteprima'
+      fullPath: '/registrazione-fornitore-anteprima'
+      preLoaderRoute: typeof RegistrazioneFornitoreAnteprimaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/abbonamento-anteprima': {
+      id: '/_authenticated/abbonamento-anteprima'
+      path: '/abbonamento-anteprima'
+      fullPath: '/abbonamento-anteprima'
+      preLoaderRoute: typeof AuthenticatedAbbonamentoAnteprimaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/account': {
       id: '/_authenticated/account'
@@ -1050,6 +1123,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/piattaforma/'
       preLoaderRoute: typeof PiattaformaIndexRouteImport
+      parentRoute: typeof PiattaformaRoute
+    }
+    '/piattaforma/abbonamenti': {
+      id: '/piattaforma/abbonamenti'
+      path: '/abbonamenti'
+      fullPath: '/piattaforma/abbonamenti'
+      preLoaderRoute: typeof PiattaformaAbbonamentiRouteImport
       parentRoute: typeof PiattaformaRoute
     }
     '/piattaforma/analisi': {
@@ -1336,6 +1416,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAbbonamentoAnteprimaRoute: typeof AuthenticatedAbbonamentoAnteprimaRoute
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedAmministrazioneRoute: typeof AuthenticatedAmministrazioneRoute
   AuthenticatedB2bRoute: typeof AuthenticatedB2bRoute
@@ -1378,6 +1459,8 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAbbonamentoAnteprimaRoute:
+    AuthenticatedAbbonamentoAnteprimaRoute,
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedAmministrazioneRoute: AuthenticatedAmministrazioneRoute,
   AuthenticatedB2bRoute: AuthenticatedB2bRoute,
@@ -1449,6 +1532,7 @@ const PiattaformaAziendeRouteWithChildren =
   PiattaformaAziendeRoute._addFileChildren(PiattaformaAziendeRouteChildren)
 
 interface PiattaformaRouteChildren {
+  PiattaformaAbbonamentiRoute: typeof PiattaformaAbbonamentiRoute
   PiattaformaAnalisiRoute: typeof PiattaformaAnalisiRoute
   PiattaformaAssistenzaRoute: typeof PiattaformaAssistenzaRoute
   PiattaformaAziendeRoute: typeof PiattaformaAziendeRouteWithChildren
@@ -1462,6 +1546,7 @@ interface PiattaformaRouteChildren {
 }
 
 const PiattaformaRouteChildren: PiattaformaRouteChildren = {
+  PiattaformaAbbonamentiRoute: PiattaformaAbbonamentiRoute,
   PiattaformaAnalisiRoute: PiattaformaAnalisiRoute,
   PiattaformaAssistenzaRoute: PiattaformaAssistenzaRoute,
   PiattaformaAziendeRoute: PiattaformaAziendeRouteWithChildren,
@@ -1482,8 +1567,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  DiventaFornitoreRoute: DiventaFornitoreRoute,
   PiattaformaRoute: PiattaformaRouteWithChildren,
   PiattaformaAccessoRoute: PiattaformaAccessoRoute,
+  RegistrazioneFornitoreAnteprimaRoute: RegistrazioneFornitoreAnteprimaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ConsegnaTokenRoute: ConsegnaTokenRoute,
   InvitoCollaboratoreTokenRoute: InvitoCollaboratoreTokenRoute,

@@ -1,5 +1,19 @@
 # Roadmap
 
+## 07/12 — Abbonamento fornitori con Stripe (piano approvato)
+- [x] 09/12: segnaposto Fase 1 su primo pagamento/rimborsi successivi, fine accesso dopo rimborso, prova già usata e ritorno senza prova; proposte da confermare e 11 domande aperte. 32 test passati, verifica telefono/computer con esempi e accesso piattaforma simulato, nessuna scrittura operativa. Tolto il nuovo collegamento dal profilo Vendo reale.
+- [x] 08/12 sera: anteprima attivazione autonoma (Diventa fornitore, registrazione simulata, annullamenti/rimborsi, regole, notifiche, revoca e storico), nessun collegamento a Stripe o modifica alle autorizzazioni reali; 27 prove delle regole e verifiche computer/telefono, pannello piattaforma verificato con accesso simulato.
+- [ ] Fase reale NON approvata: attende il via libera esplicito di Andrea e le risposte alle 11 domande. Nessuna tabella, funzione DB, Stripe o modifica a Vendo/registrazione reali, ordini, DDT o Danea in questa Fase 1.
+- [x] 08/12: piani mensile/annuale mostrati prima della richiesta nel profilo Vendo; approvazione invariata, collegamento all'anteprima, nessun pagamento. 15 test e verifica computer/telefono con dati simulati, senza inviare richieste reali.
+- [x] Fase 1: anteprima con dati finti in /piattaforma/abbonamenti (solo super admin) e /abbonamento-anteprima (pagina del fornitore + avviso Home); regole pure in src/lib/subscription.ts con test. Niente database, niente Stripe.
+- [x] Risposte di Andrea alle 8 domande ricevute e applicate all'anteprima (prezzi iniziali, annuale in un addebito, tolleranza 7 giorni, dati fiscali e testi prima del pagamento, solo titolare/amministratori).
+- [x] Scheda «Fatture da emettere» nell'anteprima piattaforma (promemoria, emissione in Danea).
+- [ ] Fase 2 fatture: Andrea indica quale azienda emette le fatture dell'abbonamento, come ogni fornitore abbonato riceve il codice cliente Danea, e se va bene abbinare per codice+importo+data con conferma a mano nei casi ambigui.
+- [ ] Andrea conferma l'importo annuale mostrato (239,88 € = 19,99 × 12, calcolato da me).
+- [ ] Fase 2: Andrea attiva Stripe in prova dalla chat principale (non possibile da questa bozza).
+- [ ] Fase 3: tabelle, funzioni e pagine vere con interruttore spento ed esenzioni; controllo nelle funzioni che creano ordini solo con il sì esplicito di Andrea.
+- [ ] Fase 4: collaudo in prova solo su 3 EMME. Fase 5: pagamenti reali solo su decisione di Andrea.
+
 ## 08/12 — Attività della Home personalizzabili singolarmente
 - [x] Ogni attività è un riquadro separato: interruttore proprio e spostamento in qualsiasi punto della Home, solo tra le pagine già autorizzate; vecchie preferenze conservate, migrazione 0157, 38 test e prove SQL annullate su 3 EMME. Percorso mobile verificato con dati simulati: spostamento e spegnimento di Consegne, rilettura e nessun errore. Non pubblicato.
 

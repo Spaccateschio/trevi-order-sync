@@ -4,6 +4,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SellPlansPreview } from "@/components/subscription/sell-plans-preview";
+import { Separator } from "@/components/ui/separator";
 import { identityQueryKey, type Membership } from "@/hooks/use-identity";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -70,6 +72,7 @@ export function CompanyProfile({ company }: { company: Membership }) {
         </>}
       </div>
     </div>
+    {!sells && <><Separator /><SellPlansPreview /></>}
     <Dialog open={disabling !== null} onOpenChange={(open) => { if (!open && !busy) setDisabling(null); }}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader>

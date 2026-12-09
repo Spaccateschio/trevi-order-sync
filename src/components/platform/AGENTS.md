@@ -1,3 +1,6 @@
 # Platform area
 
 - /piattaforma/analisi is a mockup: fake data and pure rules only in platform-analytics-demo-data.ts (no DB, no tracking changes) until Andrea approves; real version reads aggregates only via super-admin SECURITY DEFINER functions, usage stays anonymous (role + buys/sells only).
+- /piattaforma/abbonamenti and /abbonamento-anteprima are mockups: fake data in src/components/subscription/subscription-demo-data.ts, pure rules in src/lib/subscription.ts (no DB, no Stripe, no amounts in code) until Andrea approves the real phase; the server read function must mirror those rules so screen and DB never disagree.
+- Seller self-activation previews also use subscription-onboarding.ts; signed confirmations are explicit simulations, not auth or payment integrations. Public onboarding never writes registration data, and real approval guards stay unchanged until separately approved.
+- Sell offers are platform-defined "containers" (subscription-offers.ts): seller-facing texts use {placeholders} filled from the container's values, missing values stay visible; the preview section sits under the unchanged Compro/Vendo controls and never writes, so wording and prices change without code edits.
