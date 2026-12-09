@@ -23,6 +23,7 @@ import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAmministrazioneRouteImport } from './routes/_authenticated/amministrazione'
 import { Route as AuthenticatedB2bRouteImport } from './routes/_authenticated/b2b'
 import { Route as AuthenticatedCollegamentiRouteImport } from './routes/_authenticated/collegamenti'
+import { Route as AuthenticatedComunicazioniAnteprimaRouteImport } from './routes/_authenticated/comunicazioni-anteprima'
 import { Route as AuthenticatedConsegneRouteImport } from './routes/_authenticated/consegne'
 import { Route as AuthenticatedDaneaRouteImport } from './routes/_authenticated/danea'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -154,6 +155,12 @@ const AuthenticatedCollegamentiRoute =
   AuthenticatedCollegamentiRouteImport.update({
     id: '/collegamenti',
     path: '/collegamenti',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedComunicazioniAnteprimaRoute =
+  AuthenticatedComunicazioniAnteprimaRouteImport.update({
+    id: '/comunicazioni-anteprima',
+    path: '/comunicazioni-anteprima',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedConsegneRoute = AuthenticatedConsegneRouteImport.update({
@@ -503,6 +510,7 @@ export interface FileRoutesByFullPath {
   '/amministrazione': typeof AuthenticatedAmministrazioneRoute
   '/b2b': typeof AuthenticatedB2bRoute
   '/collegamenti': typeof AuthenticatedCollegamentiRoute
+  '/comunicazioni-anteprima': typeof AuthenticatedComunicazioniAnteprimaRoute
   '/consegne': typeof AuthenticatedConsegneRoute
   '/danea': typeof AuthenticatedDaneaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -576,6 +584,7 @@ export interface FileRoutesByTo {
   '/amministrazione': typeof AuthenticatedAmministrazioneRoute
   '/b2b': typeof AuthenticatedB2bRoute
   '/collegamenti': typeof AuthenticatedCollegamentiRoute
+  '/comunicazioni-anteprima': typeof AuthenticatedComunicazioniAnteprimaRoute
   '/consegne': typeof AuthenticatedConsegneRoute
   '/danea': typeof AuthenticatedDaneaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -652,6 +661,7 @@ export interface FileRoutesById {
   '/_authenticated/amministrazione': typeof AuthenticatedAmministrazioneRoute
   '/_authenticated/b2b': typeof AuthenticatedB2bRoute
   '/_authenticated/collegamenti': typeof AuthenticatedCollegamentiRoute
+  '/_authenticated/comunicazioni-anteprima': typeof AuthenticatedComunicazioniAnteprimaRoute
   '/_authenticated/consegne': typeof AuthenticatedConsegneRoute
   '/_authenticated/danea': typeof AuthenticatedDaneaRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -728,6 +738,7 @@ export interface FileRouteTypes {
     | '/amministrazione'
     | '/b2b'
     | '/collegamenti'
+    | '/comunicazioni-anteprima'
     | '/consegne'
     | '/danea'
     | '/dashboard'
@@ -801,6 +812,7 @@ export interface FileRouteTypes {
     | '/amministrazione'
     | '/b2b'
     | '/collegamenti'
+    | '/comunicazioni-anteprima'
     | '/consegne'
     | '/danea'
     | '/dashboard'
@@ -876,6 +888,7 @@ export interface FileRouteTypes {
     | '/_authenticated/amministrazione'
     | '/_authenticated/b2b'
     | '/_authenticated/collegamenti'
+    | '/_authenticated/comunicazioni-anteprima'
     | '/_authenticated/consegne'
     | '/_authenticated/danea'
     | '/_authenticated/dashboard'
@@ -1057,6 +1070,13 @@ declare module '@tanstack/react-router' {
       path: '/collegamenti'
       fullPath: '/collegamenti'
       preLoaderRoute: typeof AuthenticatedCollegamentiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/comunicazioni-anteprima': {
+      id: '/_authenticated/comunicazioni-anteprima'
+      path: '/comunicazioni-anteprima'
+      fullPath: '/comunicazioni-anteprima'
+      preLoaderRoute: typeof AuthenticatedComunicazioniAnteprimaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/consegne': {
@@ -1481,6 +1501,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAmministrazioneRoute: typeof AuthenticatedAmministrazioneRoute
   AuthenticatedB2bRoute: typeof AuthenticatedB2bRoute
   AuthenticatedCollegamentiRoute: typeof AuthenticatedCollegamentiRoute
+  AuthenticatedComunicazioniAnteprimaRoute: typeof AuthenticatedComunicazioniAnteprimaRoute
   AuthenticatedConsegneRoute: typeof AuthenticatedConsegneRoute
   AuthenticatedDaneaRoute: typeof AuthenticatedDaneaRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
@@ -1527,6 +1548,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAmministrazioneRoute: AuthenticatedAmministrazioneRoute,
   AuthenticatedB2bRoute: AuthenticatedB2bRoute,
   AuthenticatedCollegamentiRoute: AuthenticatedCollegamentiRoute,
+  AuthenticatedComunicazioniAnteprimaRoute:
+    AuthenticatedComunicazioniAnteprimaRoute,
   AuthenticatedConsegneRoute: AuthenticatedConsegneRoute,
   AuthenticatedDaneaRoute: AuthenticatedDaneaRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
