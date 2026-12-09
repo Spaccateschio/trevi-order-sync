@@ -62,6 +62,7 @@ import { Route as AuthenticatedAcquistiListaSpesaAnteprimaRouteImport } from './
 import { Route as AuthenticatedAcquistiListaSpesaTestataAnteprimaRouteImport } from './routes/_authenticated/acquisti.lista-spesa-testata-anteprima'
 import { Route as AuthenticatedAcquistiOrdiniRouteImport } from './routes/_authenticated/acquisti.ordini'
 import { Route as AuthenticatedAcquistiPannelloProdottoAnteprimaRouteImport } from './routes/_authenticated/acquisti.pannello-prodotto-anteprima'
+import { Route as AuthenticatedAcquistiPrezzoInfoAnteprimaRouteImport } from './routes/_authenticated/acquisti.prezzo-info-anteprima'
 import { Route as AuthenticatedAcquistiRicezioneRouteImport } from './routes/_authenticated/acquisti.ricezione'
 import { Route as AuthenticatedAcquistiProdottiRouteImport } from './routes/_authenticated/acquisti_.prodotti'
 import { Route as AuthenticatedImpostazioniNavigazioneRouteImport } from './routes/_authenticated/impostazioni_.navigazione'
@@ -372,6 +373,12 @@ const AuthenticatedAcquistiPannelloProdottoAnteprimaRoute =
     path: '/acquisti/pannello-prodotto-anteprima',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAcquistiPrezzoInfoAnteprimaRoute =
+  AuthenticatedAcquistiPrezzoInfoAnteprimaRouteImport.update({
+    id: '/acquisti/prezzo-info-anteprima',
+    path: '/acquisti/prezzo-info-anteprima',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAcquistiRicezioneRoute =
   AuthenticatedAcquistiRicezioneRouteImport.update({
     id: '/acquisti/ricezione',
@@ -548,6 +555,7 @@ export interface FileRoutesByFullPath {
   '/acquisti/lista-spesa-testata-anteprima': typeof AuthenticatedAcquistiListaSpesaTestataAnteprimaRoute
   '/acquisti/ordini': typeof AuthenticatedAcquistiOrdiniRoute
   '/acquisti/pannello-prodotto-anteprima': typeof AuthenticatedAcquistiPannelloProdottoAnteprimaRoute
+  '/acquisti/prezzo-info-anteprima': typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
   '/acquisti/ricezione': typeof AuthenticatedAcquistiRicezioneRoute
   '/acquisti/prodotti': typeof AuthenticatedAcquistiProdottiRoute
   '/impostazioni/navigazione': typeof AuthenticatedImpostazioniNavigazioneRoute
@@ -622,6 +630,7 @@ export interface FileRoutesByTo {
   '/acquisti/lista-spesa-testata-anteprima': typeof AuthenticatedAcquistiListaSpesaTestataAnteprimaRoute
   '/acquisti/ordini': typeof AuthenticatedAcquistiOrdiniRoute
   '/acquisti/pannello-prodotto-anteprima': typeof AuthenticatedAcquistiPannelloProdottoAnteprimaRoute
+  '/acquisti/prezzo-info-anteprima': typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
   '/acquisti/ricezione': typeof AuthenticatedAcquistiRicezioneRoute
   '/acquisti/prodotti': typeof AuthenticatedAcquistiProdottiRoute
   '/impostazioni/navigazione': typeof AuthenticatedImpostazioniNavigazioneRoute
@@ -699,6 +708,7 @@ export interface FileRoutesById {
   '/_authenticated/acquisti/lista-spesa-testata-anteprima': typeof AuthenticatedAcquistiListaSpesaTestataAnteprimaRoute
   '/_authenticated/acquisti/ordini': typeof AuthenticatedAcquistiOrdiniRoute
   '/_authenticated/acquisti/pannello-prodotto-anteprima': typeof AuthenticatedAcquistiPannelloProdottoAnteprimaRoute
+  '/_authenticated/acquisti/prezzo-info-anteprima': typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
   '/_authenticated/acquisti/ricezione': typeof AuthenticatedAcquistiRicezioneRoute
   '/_authenticated/acquisti_/prodotti': typeof AuthenticatedAcquistiProdottiRoute
   '/_authenticated/impostazioni_/navigazione': typeof AuthenticatedImpostazioniNavigazioneRoute
@@ -776,6 +786,7 @@ export interface FileRouteTypes {
     | '/acquisti/lista-spesa-testata-anteprima'
     | '/acquisti/ordini'
     | '/acquisti/pannello-prodotto-anteprima'
+    | '/acquisti/prezzo-info-anteprima'
     | '/acquisti/ricezione'
     | '/acquisti/prodotti'
     | '/impostazioni/navigazione'
@@ -850,6 +861,7 @@ export interface FileRouteTypes {
     | '/acquisti/lista-spesa-testata-anteprima'
     | '/acquisti/ordini'
     | '/acquisti/pannello-prodotto-anteprima'
+    | '/acquisti/prezzo-info-anteprima'
     | '/acquisti/ricezione'
     | '/acquisti/prodotti'
     | '/impostazioni/navigazione'
@@ -926,6 +938,7 @@ export interface FileRouteTypes {
     | '/_authenticated/acquisti/lista-spesa-testata-anteprima'
     | '/_authenticated/acquisti/ordini'
     | '/_authenticated/acquisti/pannello-prodotto-anteprima'
+    | '/_authenticated/acquisti/prezzo-info-anteprima'
     | '/_authenticated/acquisti/ricezione'
     | '/_authenticated/acquisti_/prodotti'
     | '/_authenticated/impostazioni_/navigazione'
@@ -1345,6 +1358,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAcquistiPannelloProdottoAnteprimaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/acquisti/prezzo-info-anteprima': {
+      id: '/_authenticated/acquisti/prezzo-info-anteprima'
+      path: '/acquisti/prezzo-info-anteprima'
+      fullPath: '/acquisti/prezzo-info-anteprima'
+      preLoaderRoute: typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/acquisti/ricezione': {
       id: '/_authenticated/acquisti/ricezione'
       path: '/acquisti/ricezione'
@@ -1525,6 +1545,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAcquistiListaSpesaTestataAnteprimaRoute: typeof AuthenticatedAcquistiListaSpesaTestataAnteprimaRoute
   AuthenticatedAcquistiOrdiniRoute: typeof AuthenticatedAcquistiOrdiniRoute
   AuthenticatedAcquistiPannelloProdottoAnteprimaRoute: typeof AuthenticatedAcquistiPannelloProdottoAnteprimaRoute
+  AuthenticatedAcquistiPrezzoInfoAnteprimaRoute: typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
   AuthenticatedAcquistiRicezioneRoute: typeof AuthenticatedAcquistiRicezioneRoute
   AuthenticatedAcquistiProdottiRoute: typeof AuthenticatedAcquistiProdottiRoute
   AuthenticatedImpostazioniNavigazioneRoute: typeof AuthenticatedImpostazioniNavigazioneRoute
@@ -1581,6 +1602,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAcquistiOrdiniRoute: AuthenticatedAcquistiOrdiniRoute,
   AuthenticatedAcquistiPannelloProdottoAnteprimaRoute:
     AuthenticatedAcquistiPannelloProdottoAnteprimaRoute,
+  AuthenticatedAcquistiPrezzoInfoAnteprimaRoute:
+    AuthenticatedAcquistiPrezzoInfoAnteprimaRoute,
   AuthenticatedAcquistiRicezioneRoute: AuthenticatedAcquistiRicezioneRoute,
   AuthenticatedAcquistiProdottiRoute: AuthenticatedAcquistiProdottiRoute,
   AuthenticatedImpostazioniNavigazioneRoute:
