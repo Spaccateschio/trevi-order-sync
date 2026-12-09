@@ -45,6 +45,7 @@ import { Route as PiattaformaAbbonamentiRouteImport } from './routes/piattaforma
 import { Route as PiattaformaAnalisiRouteImport } from './routes/piattaforma.analisi'
 import { Route as PiattaformaAssistenzaRouteImport } from './routes/piattaforma.assistenza'
 import { Route as PiattaformaAziendeRouteImport } from './routes/piattaforma.aziende'
+import { Route as PiattaformaIconeAppRouteImport } from './routes/piattaforma.icone-app'
 import { Route as PiattaformaImpostazioniRouteImport } from './routes/piattaforma.impostazioni'
 import { Route as PiattaformaRegistroRouteImport } from './routes/piattaforma.registro'
 import { Route as PiattaformaRichiesteVendoRouteImport } from './routes/piattaforma.richieste-vendo'
@@ -274,6 +275,11 @@ const PiattaformaAssistenzaRoute = PiattaformaAssistenzaRouteImport.update({
 const PiattaformaAziendeRoute = PiattaformaAziendeRouteImport.update({
   id: '/aziende',
   path: '/aziende',
+  getParentRoute: () => PiattaformaRoute,
+} as any)
+const PiattaformaIconeAppRoute = PiattaformaIconeAppRouteImport.update({
+  id: '/icone-app',
+  path: '/icone-app',
   getParentRoute: () => PiattaformaRoute,
 } as any)
 const PiattaformaImpostazioniRoute = PiattaformaImpostazioniRouteImport.update({
@@ -538,6 +544,7 @@ export interface FileRoutesByFullPath {
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
+  '/piattaforma/icone-app': typeof PiattaformaIconeAppRoute
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
   '/piattaforma/registro': typeof PiattaformaRegistroRoute
   '/piattaforma/richieste-vendo': typeof PiattaformaRichiesteVendoRoute
@@ -613,6 +620,7 @@ export interface FileRoutesByTo {
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
+  '/piattaforma/icone-app': typeof PiattaformaIconeAppRoute
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
   '/piattaforma/registro': typeof PiattaformaRegistroRoute
   '/piattaforma/richieste-vendo': typeof PiattaformaRichiesteVendoRoute
@@ -691,6 +699,7 @@ export interface FileRoutesById {
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
+  '/piattaforma/icone-app': typeof PiattaformaIconeAppRoute
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
   '/piattaforma/registro': typeof PiattaformaRegistroRoute
   '/piattaforma/richieste-vendo': typeof PiattaformaRichiesteVendoRoute
@@ -769,6 +778,7 @@ export interface FileRouteTypes {
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
     | '/piattaforma/aziende'
+    | '/piattaforma/icone-app'
     | '/piattaforma/impostazioni'
     | '/piattaforma/registro'
     | '/piattaforma/richieste-vendo'
@@ -844,6 +854,7 @@ export interface FileRouteTypes {
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
     | '/piattaforma/aziende'
+    | '/piattaforma/icone-app'
     | '/piattaforma/impostazioni'
     | '/piattaforma/registro'
     | '/piattaforma/richieste-vendo'
@@ -921,6 +932,7 @@ export interface FileRouteTypes {
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
     | '/piattaforma/aziende'
+    | '/piattaforma/icone-app'
     | '/piattaforma/impostazioni'
     | '/piattaforma/registro'
     | '/piattaforma/richieste-vendo'
@@ -1237,6 +1249,13 @@ declare module '@tanstack/react-router' {
       path: '/aziende'
       fullPath: '/piattaforma/aziende'
       preLoaderRoute: typeof PiattaformaAziendeRouteImport
+      parentRoute: typeof PiattaformaRoute
+    }
+    '/piattaforma/icone-app': {
+      id: '/piattaforma/icone-app'
+      path: '/icone-app'
+      fullPath: '/piattaforma/icone-app'
+      preLoaderRoute: typeof PiattaformaIconeAppRouteImport
       parentRoute: typeof PiattaformaRoute
     }
     '/piattaforma/impostazioni': {
@@ -1648,6 +1667,7 @@ interface PiattaformaRouteChildren {
   PiattaformaAnalisiRoute: typeof PiattaformaAnalisiRoute
   PiattaformaAssistenzaRoute: typeof PiattaformaAssistenzaRoute
   PiattaformaAziendeRoute: typeof PiattaformaAziendeRouteWithChildren
+  PiattaformaIconeAppRoute: typeof PiattaformaIconeAppRoute
   PiattaformaImpostazioniRoute: typeof PiattaformaImpostazioniRoute
   PiattaformaRegistroRoute: typeof PiattaformaRegistroRoute
   PiattaformaRichiesteVendoRoute: typeof PiattaformaRichiesteVendoRoute
@@ -1662,6 +1682,7 @@ const PiattaformaRouteChildren: PiattaformaRouteChildren = {
   PiattaformaAnalisiRoute: PiattaformaAnalisiRoute,
   PiattaformaAssistenzaRoute: PiattaformaAssistenzaRoute,
   PiattaformaAziendeRoute: PiattaformaAziendeRouteWithChildren,
+  PiattaformaIconeAppRoute: PiattaformaIconeAppRoute,
   PiattaformaImpostazioniRoute: PiattaformaImpostazioniRoute,
   PiattaformaRegistroRoute: PiattaformaRegistroRoute,
   PiattaformaRichiesteVendoRoute: PiattaformaRichiesteVendoRoute,

@@ -8,3 +8,4 @@
 - PlatformShell menu is grouped (NAV_GROUPS): a group with several visible pages opens a submenu, one visible page becomes a direct link; visibility still comes only from getPlatformAccess, so grouping never grants access and no bar needs horizontal scrolling.
 - Platform pages keep explanations collapsed (Hint) and long lists in accordions with a two-level section menu; motion uses tw-animate-css classes with motion-reduce fallbacks.
 - Paths starting with /piattaforma get their own manifest, name and icons from the root head() (manifest-admin.webmanifest, scope /piattaforma), so the admin area installs as a separate home-screen app; declarations only, no service worker.
+- /piattaforma/icone-app is a mockup (super admin only): icon images and names live only in React state, nothing is uploaded or saved, and the manifests stay static files until Andrea approves the real phase.

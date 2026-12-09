@@ -11,6 +11,7 @@ import {
   Loader2,
   LogOut,
   Settings,
+  Smartphone,
   TrendingUp,
   Users,
   UsersRound,
@@ -56,6 +57,7 @@ const NAV_GROUPS: { label: string; icon: typeof LayoutDashboard; items: NavItem[
   { label: "Gestione", icon: Settings, items: [
     { to: "/piattaforma/team", label: "Team interno", icon: UsersRound, exact: false, section: null },
     { to: "/piattaforma/impostazioni", label: "Impostazioni", icon: Settings, exact: false, section: "impostazioni" },
+    { to: "/piattaforma/icone-app", label: "Icone dell'app", icon: Smartphone, exact: false, section: null, superOnly: true },
   ] },
 ];
 
