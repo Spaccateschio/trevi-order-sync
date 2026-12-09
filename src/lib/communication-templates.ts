@@ -38,7 +38,8 @@ export const PLACEHOLDER_GROUPS: { group: string; items: string[] }[] = [
 ];
 export const PLACEHOLDERS = PLACEHOLDER_GROUPS.flatMap((g) => g.items);
 
-const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", useGrouping: "always" });
+// Formato tedesco: stessi segni dell’italiano ma con il punto delle migliaia anche a quattro cifre (1.840,60 €).
+const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 export const formatEuro = (n: number) => euro.format(n).replace(/\u00a0/g, " ");
 export function formatDay(d: string | null | undefined): string | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d ?? "");
