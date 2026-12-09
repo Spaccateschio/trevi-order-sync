@@ -27,6 +27,22 @@ function Steps({ items }: { items: string[] }) {
   );
 }
 
+/** Guida all'installazione su iPhone e Android, riusata anche nelle notifiche sul telefono. */
+export function AppInstallGuide({ className }: { className?: string }) {
+  return (
+    <Accordion type="single" collapsible {...(className ? { className } : {})}>
+      <AccordionItem value="iphone">
+        <AccordionTrigger className="min-h-11">Installa l’app su iPhone</AccordionTrigger>
+        <AccordionContent><Steps items={IPHONE_STEPS} /></AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="android" className="border-b-0">
+        <AccordionTrigger className="min-h-11">Installa l’app su Android</AccordionTrigger>
+        <AccordionContent><Steps items={ANDROID_STEPS} /></AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+
 /** Impostazioni → «App sul telefono»: versione, aggiornamento e guida all'installazione. Nessun dato salvato. */
 export function AppInstallSettings() {
   const [busy, setBusy] = useState(false);
@@ -49,16 +65,7 @@ export function AppInstallSettings() {
         </Button>
       </div>
       <p className="mt-2 text-xs text-muted-foreground">«Aggiorna app» ricarica l’ultima versione pubblicata, senza reinstallare e senza uscire dall’account.</p>
-      <Accordion type="single" collapsible className="mt-2">
-        <AccordionItem value="iphone">
-          <AccordionTrigger className="min-h-11">Installa l’app su iPhone</AccordionTrigger>
-          <AccordionContent><Steps items={IPHONE_STEPS} /></AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="android" className="border-b-0">
-          <AccordionTrigger className="min-h-11">Installa l’app su Android</AccordionTrigger>
-          <AccordionContent><Steps items={ANDROID_STEPS} /></AccordionContent>
-        </AccordionItem>
-      </Accordion>
+      <AppInstallGuide className="mt-2" />
     </section>
   );
 }
