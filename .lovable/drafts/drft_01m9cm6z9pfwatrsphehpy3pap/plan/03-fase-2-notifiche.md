@@ -21,7 +21,7 @@ coda di invio push
 invio ai telefoni di chi deve riceverla
 ```
 - L'aggancio è sulla tabella degli avvisi della campanella, non sulle tabelle protette degli ordini. Gli automatismi sugli ordini restano identici.
-- L'aggancio fa una sola cosa: mette una riga in coda. Se l'invio fallisce, l'ordine e la campanella non ne risentono.
+- L'aggancio mette solo una riga in coda: se l'invio fallisce, ordine e campanella non ne risentono.
 
 ### Chi la riceve
 - Di default: amministratori attivi dell'azienda fornitore. Ognuno può disattivarla.
