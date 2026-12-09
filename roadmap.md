@@ -2,7 +2,8 @@
 
 ## 09/12 — Notifiche push, Fase 2 (in bozza, non pubblicata)
 - [x] Anteprima con dati finti in /impostazioni/notifiche-anteprima: interruttore per azienda, stati del telefono, tipi di avviso per ruolo (amministratore, operatore, trasportatore), dispositivi con «Scollega», notifica di prova finta, guida iPhone/Android riusata; 10 test sulle regole, verificata a 390 px. Nessuna tabella, funzione, Firebase o invio reale.
-- [ ] Collegamento reale (tabelle, funzioni, Firebase): solo dopo l'ok di Andrea; da decidere l'evento di «Ordine inserito» e se gli ordini telefonici avvisano.
+- [x] 09/12: anteprima aggiornata ai sei tipi; separati In consegna e Consegnato, default approvati, sorgenti simulate e test di deduplicazione/autore. Verifica campi Incassi e piano tecnico aggiornato, nessun collegamento reale.
+- [ ] Collegamento reale (tabelle, funzioni, trigger, Firebase): attende l'ok di Andrea sul piano aggiornato; nessuna migrazione o invio in questa fase.
 
 ## 07/12 — Abbonamento fornitori con Stripe (piano approvato)
 - [x] 09/12: segnaposto Fase 1 su primo pagamento/rimborsi successivi, fine accesso dopo rimborso, prova già usata e ritorno senza prova; proposte da confermare e 11 domande aperte. 32 test passati, verifica telefono/computer con esempi e accesso piattaforma simulato, nessuna scrittura operativa. Tolto il nuovo collegamento dal profilo Vendo reale.

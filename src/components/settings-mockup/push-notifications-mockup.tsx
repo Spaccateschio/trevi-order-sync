@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import {
-  PUSH_TYPES, PUSH_TYPE_LABEL, allowedPushTypes, enabledPushTypes, pushMessage, pushStatus,
+  PUSH_TYPES, PUSH_TYPE_LABEL, PUSH_TYPE_HELP, allowedPushTypes, enabledPushTypes, pushMessage, pushStatus,
   type PushDeviceCondition, type PushMessage, type PushRole, type PushStatus, type PushType,
 } from "./push-notification-rules";
 
@@ -19,13 +19,6 @@ const COMPANY = "Azienda Esempio SRL";
 const ORDER = { number: "ORD-2026-00042", customer: "Trattoria Esempio" };
 const ROLE_LABEL: Record<PushRole, string> = { amministratore: "Amministratore", operatore: "Operatore", trasportatore: "Trasportatore" };
 const ROLES: PushRole[] = ["amministratore", "operatore", "trasportatore"];
-const TYPE_HELP: Record<PushType, string> = {
-  ordine_inserito: "Quando l’ordine arriva. Mai importi.",
-  ordine_in_preparazione: "Quando in Preparazione si apre l’ordine per prepararlo.",
-  ordine_preparato: "Quando la preparazione viene confermata. Vale anche per gli ordini telefonici, che nascono già preparati.",
-  ordine_consegnato: "Quando il trasportatore prende in carico l’ordine, come in Trevi Incassi.",
-  richiesta_modifica: "Quando un cliente chiede di cambiare un ordine. La nota del cliente non compare nell’avviso.",
-};
 const CONDITION_LABEL: Record<PushDeviceCondition, string> = {
   pronto: "Telefono pronto",
   non_installata: "App non installata",
@@ -129,6 +122,7 @@ export function PushNotificationsMockup() {
       <section aria-labelledby="tipi-avviso" className="rounded-lg border border-border bg-card p-4">
         <h2 id="tipi-avviso" className="text-base font-semibold">Cosa vuoi ricevere</h2>
         <p className="mt-1 text-sm text-muted-foreground">Come {ROLE_LABEL[role].toLowerCase()} puoi ricevere questi avvisi. Sono accesi all’inizio: spegni quelli che non ti servono.</p>
+        <p className="mt-1 text-xs text-muted-foreground">Chi compie l’azione non riceve l’avviso. Mai importi; il titolo è il cliente e il testo contiene l’evento e il numero ordine.</p>
         <ul className="mt-3 divide-y divide-border">
           {PUSH_TYPES.map((type) => {
             const can = allowed.includes(type);
@@ -138,7 +132,7 @@ export function PushNotificationsMockup() {
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-medium">{PUSH_TYPE_LABEL[type]}</p>
-                    <p className="text-xs text-muted-foreground">{can ? TYPE_HELP[type] : "Non previsto per il tuo ruolo."}</p>
+                    <p className="text-xs text-muted-foreground">{can ? PUSH_TYPE_HELP[type] : "Non previsto per il tuo ruolo."}</p>
                   </div>
                   {can ? (
                     <span className="grid min-h-11 min-w-11 place-items-center">
