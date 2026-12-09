@@ -50,8 +50,8 @@ Primo inserimento già in carico/consegnato: prima acquisizione del fatto, esclu
 
 ### Collaudo e risultato attuale
 
-Collaudo futuro: permessi/autore, concorrenza ready/DDT, telefonici, transizioni, storico e guasti della coda. Solo prove autorizzate 3 EMME; nessun invio reale non autorizzato.
+Collaudo futuro: permessi/autore, concorrenza, telefonici, transizioni, storico e guasti. Solo 3 EMME autorizzata, niente invii reali.
 
-**Questa fase:** 19 test passati; anteprima verificata a 390/1280 px con identità dimostrativa: sei tipi, default 6/2/1, spegnimento e prova finta; nessun allargamento/errore JavaScript.
+**Verifica:** 19 test; telefono/computer, default 6/2/1, spegnimenti e prova finta OK, nessun errore.
 
 File toccati in `src/components/settings-mockup/`: `push-notification-rules.ts` (+49/−4 righe), test (+54/−3), `push-notifications-mockup.tsx` (+3/−9); inoltre `roadmap.md` (+2/−1) e i tre segmenti del piano. **Nessuna funzione DB creata, nessuna pubblicazione. La fase reale attende il tuo ok e la decisione sull’autore Incassi.**
