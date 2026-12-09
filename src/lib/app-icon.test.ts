@@ -20,7 +20,7 @@ describe("checkAppIcon", () => {
 });
 
 describe("checkAppName", () => {
-  it("accetta Efficio", () => expect(checkAppName("Efficio")).toBeNull());
+  it("accetta Suitefficio", () => expect(checkAppName("Suitefficio")).toBeNull());
   it("rifiuta il nome vuoto", () => expect(checkAppName("  ")).not.toBeNull());
   it("rifiuta i nomi oltre 12 caratteri", () => expect(checkAppName("Nome troppo lungo")).not.toBeNull());
 });

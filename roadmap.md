@@ -578,4 +578,4 @@
 ## App installabile e notifiche (bozza, non pubblicata)
 - [ ] Icona e nome gestiti dalla piattaforma: collegamento reale dopo approvazione dell'anteprima /icona-app-anteprima.
 - [ ] Fase 2 notifiche push: in attesa del via di Andrea e del collegamento Firebase.
-- [ ] Decidere se sostituire «Trevi Fruit» con «Efficio» nei titoli delle singole pagine.
+- [ ] Decidere se sostituire «Trevi Fruit» con «Suitefficio» nei titoli delle singole pagine.

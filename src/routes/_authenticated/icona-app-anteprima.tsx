@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/icona-app-anteprima")({
 });
 
 const DEFAULT_ICON = "/icon-512.png";
-const DEFAULT_NAME = "Efficio";
+const DEFAULT_NAME = "Suitefficio";
 
 function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {

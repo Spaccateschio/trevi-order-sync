@@ -153,17 +153,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Efficio" },
+      { title: "Suitefficio" },
       {
         name: "description",
         content:
-          "Efficio: ordini, preparazione e consegne in un'unica app.",
+          "Suitefficio: ordini, preparazione e consegne in un'unica app.",
       },
-      { property: "og:title", content: "Efficio" },
+      { property: "og:title", content: "Suitefficio" },
       {
         property: "og:description",
         content:
-          "Efficio: ordini, preparazione e consegne in un'unica app.",
+          "Suitefficio: ordini, preparazione e consegne in un'unica app.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -171,7 +171,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#131e37" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Efficio" },
+      { name: "apple-mobile-web-app-title", content: "Suitefficio" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
     ],
     links: [
