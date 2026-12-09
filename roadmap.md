@@ -1,5 +1,9 @@
 # Roadmap
 
+## 09/12 — Amministrazione senza dati dimostrativi
+- [x] Nascondere sezioni demo dal menu e dal contenuto anche con link diretto; togliere campanella finta. Dati e autorizzazioni reali invariati; 18 test superati.
+- [ ] Collaudo a schermo con un amministratore di piattaforma: l'account disponibile viene rimandato all'accesso riservato.
+
 ## 09/12 — Pannello «Da fare adesso» e Controllo come unico registro (bozza, solo anteprima)
 - [x] Tabella unica di traduzione del registro (sei azioni, nome tecnico leggibile per le altre) con prove; anteprime con dati finti di Pannello, Registro e Ordini di oggi nel menu «Anteprime». Pannello e Registro veri invariati, nessuna scrittura.
 - [ ] Collegamento vero: attende l'ok di Andrea. Avvisi e assistenza non hanno ancora tabelle; pagina vera degli ordini da decidere.

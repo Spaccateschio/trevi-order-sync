@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
 
-import { PlatformHomeMockup } from "@/components/platform/platform-home-mockup";
+import { PlatformShell } from "@/components/platform/platform-shell";
 import { getPlatformAccess } from "@/lib/platform.functions";
 
 const TITLE = "Anteprima nuovo Pannello — Amministrazione piattaforma";
@@ -37,5 +37,5 @@ function PlatformHomePreviewPage() {
     return <div className="flex min-h-screen items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" aria-label="Caricamento" /></div>;
   }
   if (!access.isAdmin) return null;
-  return <PlatformHomeMockup />;
+  return <PlatformShell />;
 }

@@ -25,7 +25,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { supabase } from "@/integrations/supabase/client";
 import { getPlatformAccess, type PlatformSection } from "@/lib/platform.functions";
 import { cn } from "@/lib/utils";
-import { PlatformNotificationBellMockup } from "./platform-notification-bell-mockup";
+import { isPlatformDemoPath } from "./platform-demo-visibility";
 
 type NavItem = {
   to: string;
@@ -95,6 +95,7 @@ export function PlatformShell({ children }: { children?: ReactNode }) {
   if (!access.isAdmin) return null;
 
   const canSee = (item: NavItem) =>
+    !isPlatformDemoPath(item.to) &&
     (item.superOnly !== true || access.isSuper) &&
     (item.to !== "/piattaforma/richieste-vendo" || access.isSuper) && (
       item.section === null ||
@@ -127,7 +128,6 @@ export function PlatformShell({ children }: { children?: ReactNode }) {
               Super amministratore
             </Badge>
           )}
-          <PlatformNotificationBellMockup showSellRequests={access.isSuper} />
           <Button
             variant="ghost"
             size="icon"
@@ -184,7 +184,14 @@ export function PlatformShell({ children }: { children?: ReactNode }) {
           </ul>
         </nav>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6">{children ?? <Outlet />}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6">
+        {isPlatformDemoPath(pathname) ? (
+          <div className="space-y-4">
+            <h1 className="font-display text-xl font-semibold">Sezione non ancora disponibile</h1>
+            <Button asChild variant="outline"><Link to="/piattaforma">Torna al pannello</Link></Button>
+          </div>
+        ) : (children ?? <Outlet />)}
+      </main>
     </div>
   );
 }
