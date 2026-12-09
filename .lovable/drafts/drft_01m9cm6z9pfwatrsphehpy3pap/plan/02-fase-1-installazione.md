@@ -5,7 +5,6 @@ Cosa aggiungo
 - Icone nei formati per iPhone e Android, comprese quelle che Android ritaglia a cerchio.
 - Apertura a schermo intero, senza barra del browser.
 - Colori: barra superiore blu notte, sfondo di avvio chiaro come l'Hub.
-- Apertura sempre dalla Home dell'app.
 - iPhone: istruzioni per Safari → Condividi → «Aggiungi a schermata Home». Android (Chrome): «Installa app».
 
 Rischi e come li evito

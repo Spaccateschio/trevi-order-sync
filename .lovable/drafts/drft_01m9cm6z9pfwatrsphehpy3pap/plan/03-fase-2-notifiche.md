@@ -21,7 +21,6 @@ coda di invio push
 invio ai telefoni di chi deve riceverla
 ```
 - L'aggancio è sulla tabella degli avvisi della campanella, non sulle tabelle protette degli ordini. Gli automatismi sugli ordini restano identici.
-- La push nasce sempre e solo da un avviso della campanella: stesso evento, nessuna logica duplicata.
 - L'aggancio fa una sola cosa: mette una riga in coda. Se l'invio fallisce, l'ordine e la campanella non ne risentono.
 
 ### Chi la riceve
@@ -36,7 +35,6 @@ invio ai telefoni di chi deve riceverla
 - Guida passo per passo:
   - iPhone: aggiorna a iOS 16.4 o successivo; elimina il vecchio collegamento; apri in Safari; Condividi → Aggiungi a schermata Home; apri l'app dall'icona; accedi; Impostazioni → Attiva notifiche → Consenti. Nota: su iPhone le notifiche funzionano solo con l'app installata.
   - Android: apri in Chrome; Installa app; Attiva notifiche → Consenti.
-- Messaggi chiari se le notifiche sono bloccate, non supportate, o se l'app è aperta da un'anteprima.
 
 ### Sicurezza
 - Le chiavi del servizio di invio restano solo sul server, mai nel telefono o nel codice visibile.
