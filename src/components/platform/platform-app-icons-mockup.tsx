@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 type IconKey = "app" | "admin";
 type IconDraft = { name: string; image: string | null; warning: string | null };
 
-const NAME_MAX = 14;
+const NAME_MAX = 15;
 const MIN_SIDE = 512;
 const DEFAULTS: Record<IconKey, { title: string; who: string; name: string; image: string }> = {
   app: { title: "Suitefficio", who: "La vedono tutte le aziende e i loro collaboratori.", name: "Suitefficio", image: "/icon-512.png" },
