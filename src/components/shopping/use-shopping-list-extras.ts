@@ -196,6 +196,17 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
     },
   });
 
+  // Stato d'ordine riga per riga dal database (righe d'ordine reali): vale anche per U.M. senza conversione.
+  const orderFactsQuery = useQuery({
+    queryKey: ["shopping-extras-order-facts", listId],
+    enabled: Boolean(listId),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("shopping_list_order_facts", { _list_id: listId! });
+      if (error) throw new Error(error.message);
+      return new Map(((data ?? []) as { item_id: string; order_state: string }[]).map((row) => [row.item_id, row.order_state]));
+    },
+  });
+
   const extras = useMemo(() => {
     const b2b = b2bQuery.data ?? new Set<string>();
     const ordered = orderedQuery.data ?? new Set<string>();
@@ -226,8 +237,9 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
     for (const row of rows) {
       const suppliers = byItem.get(row.item_id) ?? [];
       const hits = suppliers.filter((supplier) => ordered.has(`${row.product_id}|${supplier.linkId}`)).length;
-      const orderState: OrderState =
-        suppliers.length > 0 && hits === suppliers.length ? "ordinato" : hits > 0 ? "in_parte" : "da_ordinare";
+      const fact = orderFactsQuery.data?.get(row.item_id);
+      const orderState: OrderState = fact === "ordinato" || fact === "in_parte" || fact === "da_ordinare" ? fact
+        : suppliers.length > 0 && hits === suppliers.length ? "ordinato" : hits > 0 ? "in_parte" : "da_ordinare";
       map.set(row.item_id, {
         category: productsQuery.data?.get(row.product_id) ?? null,
         imageUrl: imagesQuery.data?.get(row.product_id) ?? null,
@@ -246,7 +258,7 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
       });
     }
     return map;
-  }, [rows, b2bQuery.data, orderedQuery.data, assignmentsQuery.data, productsQuery.data, imagesQuery.data, favoritesQuery.data, locksQuery.data, notePrefsQuery.data, supplierNotesQuery.data]);
+  }, [rows, b2bQuery.data, orderedQuery.data, orderFactsQuery.data, assignmentsQuery.data, productsQuery.data, imagesQuery.data, favoritesQuery.data, locksQuery.data, notePrefsQuery.data, supplierNotesQuery.data]);
 
   return { extras, b2bSupplierIds: b2bQuery.data ?? new Set<string>() };
 }

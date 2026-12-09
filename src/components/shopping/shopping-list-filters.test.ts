@@ -68,7 +68,11 @@ describe("filtri prodotti Lista", () => {
   it("quantità positiva si interseca con gli altri filtri", () => {
     assert.equal(match(["con_quantita", "confermati"], { quantity: 3, confirmed: false }), false);
     assert.equal(match(["con_quantita", "da_confermare"], { quantity: 3, confirmed: false }), true);
-    assert.equal(match(["con_quantita", "preferiti"], { quantity: 3, favorite: false }), false);
+    // Una riga con quantità si vede sempre, anche se non è tra i preferiti.
+    assert.equal(match(["con_quantita", "preferiti"], { quantity: 3, favorite: false }), true);
+    assert.equal(match(["preferiti"], { quantity: 3, favorite: false }), true);
+    assert.equal(match(["preferiti"], { quantity: null, favorite: false }), false);
+    assert.equal(match(["preferiti"], { quantity: 3, favorite: false, nonPurchase: true }), false);
   });
   it("con Da inserire attivo la quantità appena scritta resta visibile e correggibile", () => {
     assert.equal(visibleWhenFilteringMissing(true, true, false), true);

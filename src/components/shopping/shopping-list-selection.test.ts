@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { NEXT_PURCHASE, purchaseSelectionKey, restorePurchaseSelection, selectShoppingList, shoppingListDownloaded } from "./shopping-list-selection";
+import { NEXT_PURCHASE, initialPurchaseSelection, purchaseSelectionKey, restorePurchaseSelection, selectShoppingList, shoppingListDownloaded } from "./shopping-list-selection";
 
 const open = { id: "new-purchase", status: "aperta", quantity: 5 };
 const closed = { id: "sent-purchase", status: "chiusa", quantity: 19 };
@@ -108,5 +108,20 @@ describe("«Apri» da Tutte le liste", () => {
   });
   it("il prossimo acquisto vuoto resta vuoto", () => {
     assert.equal(selectShoppingList([open], NEXT_PURCHASE, null, false, [open, downloaded]), null);
+  });
+});
+
+describe("lista aperta all'ingresso: la decide il server, non il dispositivo", () => {
+  it("apre la lista corrente del server anche se il dispositivo ricordava il prossimo acquisto", () => {
+    assert.equal(initialPurchaseSelection({ explicitId: null, serverListId: "L1", serverFailed: false, storedId: NEXT_PURCHASE }), "L1");
+  });
+  it("senza lavoro aperto (ordine inviato o nessuna lista) riparte vuota", () => {
+    assert.equal(initialPurchaseSelection({ explicitId: null, serverListId: null, serverFailed: false, storedId: "vecchia" }), NEXT_PURCHASE);
+  });
+  it("«Apri» dallo Storico vince sempre", () => {
+    assert.equal(initialPurchaseSelection({ explicitId: "S9", serverListId: "L1", serverFailed: false, storedId: null }), "S9");
+  });
+  it("lettura fallita: resta la scelta del dispositivo", () => {
+    assert.equal(initialPurchaseSelection({ explicitId: null, serverListId: null, serverFailed: true, storedId: "L7" }), "L7");
   });
 });

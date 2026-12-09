@@ -45,6 +45,14 @@ export function restorePurchaseSelection(storedId: string | null): string {
   return storedId || NEXT_PURCHASE;
 }
 
+/** Entry selection: an explicit id wins, then the list the server calls current (same rule as the Home card);
+ *  without work to do the page starts from the empty next purchase. The device value is only a fallback when the server read fails. */
+export function initialPurchaseSelection(args: { explicitId: string | null; serverListId: string | null; serverFailed: boolean; storedId: string | null }): string {
+  if (args.explicitId) return args.explicitId;
+  if (args.serverFailed) return restorePurchaseSelection(args.storedId);
+  return args.serverListId ?? NEXT_PURCHASE;
+}
+
 /** A pending old inventory must not hide an existing open purchase list. */
 export function selectShoppingList<T extends SelectableList>(
   lists: readonly T[], selectedId: string | null, linked: T | null, inventoryPreview: boolean,

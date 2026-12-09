@@ -357,7 +357,8 @@ export function listCounters(args: { catalogTotal: number; favoriteIds: Iterable
     toFill: rows.filter((r) => !filled(r)).length,
     excluded: args.rows.length - rows.length,
     favInList: favRows.length,
-    favFilled: favRows.filter(filled).length,
+    // «Compilati» coincide sempre con «Con quantità»: una riga con quantità si conta anche se non è tra i preferiti.
+    favFilled: rows.filter(filled).length,
     favMissing: favRows.filter((r) => !filled(r)).length,
   };
 }

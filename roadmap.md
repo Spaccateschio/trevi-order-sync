@@ -604,3 +604,9 @@
 - [ ] Icona e nome gestiti dalla piattaforma: collegamento reale dopo approvazione dell'anteprima /icona-app-anteprima.
 - [ ] Fase 2 notifiche push: in attesa del via di Andrea e del collegamento Firebase.
 - [ ] Decidere se sostituire «Trevi Fruit» con «Suitefficio» nei titoli delle singole pagine.
+
+## 09/12 — Lista della Spesa: una sola lista per Home e pagina (bozza, non pubblicata)
+- [x] Regola unica sul server (migrazione 0160): Home e pagina leggono la stessa lista; card «Ordine inviato a …», «Lista di ieri da chiudere», descrizione sempre visibile
+- [x] Righe: quantità e U.M. scelte sempre visibili, «In ordine» dalle righe d'ordine reali, «Compilati» = «Con quantità», nessun avviso di conversione sulle righe già in ordine
+- [ ] Stato «Lista di ieri da chiudere» non provato a schermo (solo prove delle regole); collaudo di Andrea su 3 EMME
+- [ ] Arretrati di Preparazione e Consegne nelle card Home: da decidere

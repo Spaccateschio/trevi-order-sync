@@ -1,5 +1,6 @@
 /** Blocchi secondari della home (home_secondary): andamento del periodo, più venduto, lista della spesa, tramogge e preferenze. Solo mappatura e testi. */
 import { parseHomeBlocks, parseHomeLayout, type HomeBlock, type HomeLayout } from "./home-layout";
+import { parseShoppingCurrent, shoppingCardText, type ShoppingCurrent } from "./shopping-current";
 
 export const HOME_PERIODS = { oggi: "Oggi", ieri: "Ieri", settimana: "Settimana", mese: "Mese" } as const;
 export type HomePeriod = keyof typeof HOME_PERIODS;
@@ -19,6 +20,8 @@ export type HomeSecondary = {
   topProduct: HomeTopProduct | null;
   /** null = nessuna lista aperta o blocco non visibile. */
   shoppingItems: number | null;
+  /** Lista corrente con la stessa regola della pagina; null = blocco non visibile o dato assente. */
+  shopping: ShoppingCurrent | null;
   hoppers: HomeHoppers | null;
   layout: HomeLayout | null;
 };
@@ -53,6 +56,7 @@ export function parseHomeSecondary(raw: unknown): HomeSecondary | null {
       ? { name: topName, qty: topQty, um: typeof top["um"] === "string" && top["um"].trim() ? top["um"].trim() : null, value: canSeeAmounts ? numberOrNull(top["value"]) : null }
       : null,
     shoppingItems: shop ? numberOrNull(shop["items"]) : null,
+    shopping: parseShoppingCurrent(shop),
     hoppers: hop ? { total: numberOrNull(hop["total"]) ?? 0, occupied: numberOrNull(hop["occupied"]) ?? 0, free: numberOrNull(hop["free"]) ?? 0, online: numberOrNull(hop["online"]) ?? 0, offline: numberOrNull(hop["offline"]) ?? 0 } : null,
     layout: parseHomeLayout(row["layout"]),
   };
@@ -101,26 +105,32 @@ export function topProductCriterion(top: HomeTopProduct, period: HomePeriod) {
   return `Primo per quantità tra i prodotti venduti ${top.um ? `a ${top.um}` : "senza unità"} nei DDT ${HOME_PERIOD_TEXT[period]} arrivati in app`;
 }
 
-/** Numero grande di una card di «Le tue attività». value null = nessun numero (parla la riga); «—» = dato assente, mai «0» al suo posto. */
-export type ActivityStat = { value: string | null; caption: string | null; line: string | null };
-export type ActivityData = { toPrepare: number | null; shoppingItems: number | null; pending: number | null; unreported: number | null; hoppers: HomeHoppers | null };
+/** Numero grande di una card di «Le tue attività». value null = nessun numero (parla la riga); «—» = dato assente, mai «0» al suo posto.
+ *  description = riga sempre visibile sotto il titolo; alert = avviso al posto del numero. */
+export type ActivityStat = { value: string | null; caption: string | null; line: string | null; description?: string | null; alert?: string | null };
+export type ActivityData = { toPrepare: number | null; shoppingItems: number | null; shopping?: ShoppingCurrent | null; pending: number | null; unreported: number | null; hoppers: HomeHoppers | null };
 
 /** null per le attività senza un dato proprio: restano con lo stile di sempre. */
 export function activityStat(key: string, data: ActivityData): ActivityStat | null {
   const count = (value: number | null) => (value === null ? "—" : String(value));
   switch (key) {
     case "vendite.preparazione":
-      return { value: count(data.toPrepare), caption: "Da preparare", line: null };
-    case "acquisti.lista-spesa":
-      return { value: count(data.shoppingItems), caption: "Da acquistare", line: null };
+      return { value: count(data.toPrepare), caption: "Da preparare", line: null, description: preparationInfo(data.toPrepare) };
+    case "acquisti.lista-spesa": {
+      // Stessa lista e stessa regola della pagina: mai un numero per una lista già ordinata o passata.
+      const card = shoppingCardText(data.shopping ?? null);
+      if (card) return { value: card.value, caption: card.value === null ? null : "Da ordinare", line: null, description: card.description, alert: card.alert };
+      return { value: count(data.shoppingItems), caption: "Da acquistare", line: null, description: shoppingInfo(data.shoppingItems) };
+    }
     case "vendite.consegne":
       // I DDT senza stato da Incassi non sono «da consegnare»: se non c'è altro, lo dice la riga.
-      if (data.pending === 0 && data.unreported !== null && data.unreported > 0) return { value: null, caption: null, line: `Stato non comunicato per ${data.unreported} DDT` };
-      return { value: count(data.pending), caption: "Da consegnare", line: null };
+      if (data.pending === 0 && data.unreported !== null && data.unreported > 0) return { value: null, caption: null, line: `Stato non comunicato per ${data.unreported} DDT`, description: `Stato non comunicato per ${data.unreported} DDT` };
+      return { value: count(data.pending), caption: "Da consegnare", line: null, description: deliveriesInfo(data.pending, data.unreported) };
     case "impostazioni.tramogge": {
       const h = data.hoppers;
-      if (!h || h.total === 0) return { value: "—", caption: "Linea", line: null };
-      return { value: h.online > 0 ? "Online" : "Offline", caption: "Linea", line: `${plural(h.online, "collegata", "collegate")} · ${plural(h.free, "libera", "libere")}, ${plural(h.occupied, "occupata", "occupate")}` };
+      if (!h || h.total === 0) return { value: "—", caption: "Linea", line: null, description: "Nessuna postazione attiva" };
+      const line = `${plural(h.online, "collegata", "collegate")} · ${plural(h.free, "libera", "libere")}, ${plural(h.occupied, "occupata", "occupate")}`;
+      return { value: h.online > 0 ? "Online" : "Offline", caption: "Linea", line, description: line };
     }
     default:
       return null;

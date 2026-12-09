@@ -1121,6 +1121,13 @@
       "when": 1796798604527,
       "tag": "0159_push_tables_explicit_revokes",
       "breakpoints": true
+    },
+    {
+      "idx": 160,
+      "version": "7",
+      "when": 1796803461628,
+      "tag": "0160_shopping_current_list_and_order_facts",
+      "breakpoints": true
     }
   ]
 }

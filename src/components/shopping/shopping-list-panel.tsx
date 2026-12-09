@@ -5,7 +5,8 @@ import { ShoppingToolbarButton } from "./toolbar-button";
 import { confirmationQuantity, quantityHasDraft, createConfirmationGuard } from "./shopping-quantity-state";
 import { finishMobileCard, toggleMobileCard, unlockSelectedProduct } from "./shopping-mobile-card-state";
 import { canClearShoppingQuantities, clearCatalogQuantityDrafts, canLeaveShoppingDrafts, resolveOrdinaryList, shoppingListAcceptsDrafts, shoppingReadyState } from "./shopping-list-ready-state";
-import { NEXT_PURCHASE, purchaseSelectionKey, restorePurchaseSelection, selectShoppingList, shoppingListDownloaded } from "./shopping-list-selection";
+import { NEXT_PURCHASE, initialPurchaseSelection, purchaseSelectionKey, selectShoppingList, shoppingListDownloaded } from "./shopping-list-selection";
+import { parseShoppingCurrent, shoppingCurrentOpensList } from "@/lib/shopping-current";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
@@ -389,18 +390,36 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
   // Eccezione «solo oggi»: solo gli amministratori, la regola standard resta in Azienda → Preferenze.
   const { data: identity } = useIdentity();
   const isAdmin = hasRole(identity, "amministratore");
+  // La lista da aprire la dice il server, con la stessa regola della card Home: non dipende dal dispositivo.
+  const currentListQuery = useQuery({
+    queryKey: ["shopping-current-list", companyId],
+    staleTime: 0, refetchOnMount: "always", retry: 1,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("shopping_current_list", { _company_id: companyId });
+      if (error) throw new Error(error.message);
+      return parseShoppingCurrent(data);
+    },
+  });
+  const entrySelectionRef = useRef<string | null>(null);
   useEffect(() => {
     if (!identity?.userId) return;
-    // Versioned device selection starts empty without changing or completing previous lists.
-    // Explicit new confirmations/recovery keep using the current selection on later visits.
-    try {
-      const key = purchaseSelectionKey(identity.userId, companyId);
-      const selected = initialListId ?? restorePurchaseSelection(window.localStorage.getItem(key));
-      setSelectedListId(selected);
-      window.localStorage.setItem(key, selected);
-    } catch { setSelectedListId(NEXT_PURCHASE); }
+    const settled = Boolean(initialListId) || (currentListQuery.isFetched && !currentListQuery.isFetching) || currentListQuery.isError;
+    if (!settled) return;
+    // Una sola scelta per ingresso: i ricarichi successivi non spostano chi sta lavorando.
+    const entryKey = `${identity.userId}:${companyId}:${initialListId ?? ""}`;
+    if (entrySelectionRef.current === entryKey) return;
+    entrySelectionRef.current = entryKey;
+    const key = purchaseSelectionKey(identity.userId, companyId);
+    let stored: string | null = null;
+    try { stored = window.localStorage.getItem(key); } catch { /* Storage may be unavailable. */ }
+    const selected = initialPurchaseSelection({
+      explicitId: initialListId, serverListId: shoppingCurrentOpensList(currentListQuery.data ?? null),
+      serverFailed: currentListQuery.isError || (currentListQuery.data ?? null) === null, storedId: stored,
+    });
+    setSelectedListId(selected);
+    try { window.localStorage.setItem(key, selected); } catch { /* Storage may be unavailable. */ }
     setSelectionReady(true);
-  }, [identity?.userId, companyId, initialListId]);
+  }, [identity?.userId, companyId, initialListId, currentListQuery.isFetched, currentListQuery.isFetching, currentListQuery.isError, currentListQuery.data]);
   const [overrideOpen, setOverrideOpen] = useState(false);
   const [overrideTime, setOverrideTime] = useState("09:30");
   const overrideMutation = useMutation({

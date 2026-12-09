@@ -22,7 +22,9 @@ export function failedShoppingFilters(p: ProductFilterFacts, f: ProductFilters):
     return selected.length === 0 || selected.some(([, match]) => match);
   };
   // La ricerca per nome/codice include anche i non preferiti, senza cambiare il filtro scelto.
-  const flagsFailed = (!term && f.flags.has("preferiti") && !p.favorite)
+  // Una quantità già scritta si vede sempre: il filtro Preferiti non la nasconde mai.
+  const hasQuantity = !p.nonPurchase && p.quantity != null && Number.isFinite(p.quantity) && p.quantity > 0;
+  const flagsFailed = (!term && f.flags.has("preferiti") && !p.favorite && !hasQuantity)
     || (f.flags.has("con_quantita") && (p.nonPurchase || p.quantity == null || !Number.isFinite(p.quantity) || p.quantity <= 0))
     || (f.flags.has("senza_fornitore") && p.supplierIds.length > 0)
     || !group([["b2b", p.b2b], ["non_b2b", p.nonB2b]])

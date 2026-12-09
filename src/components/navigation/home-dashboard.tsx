@@ -117,7 +117,7 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
   const layout = draft ?? secondary?.layout ?? null;
   const activityOptions = defaultActivities({ sells: true, buys: true }).flatMap((key) => authorized.find((item) => item.key === key && item.to) ?? []);
   const resolved = resolveHome(layout, blocks, capabilities, activityOptions.map((item) => item.key));
-  const activityData = { toPrepare: summary?.toPrepare ?? null, shoppingItems: secondary?.shoppingItems ?? null, pending: summary?.deliveriesPending ?? null,
+  const activityData = { toPrepare: summary?.toPrepare ?? null, shoppingItems: secondary?.shoppingItems ?? null, shopping: secondary?.shopping ?? null, pending: summary?.deliveriesPending ?? null,
     unreported: summary?.deliveriesUnreported ?? null, hoppers: secondary?.hoppers ?? null };
   // Da quale lettura dipende il numero di ogni card: finché arriva si mostra un segnaposto, mai «0».
   const activityLoading: Partial<Record<ModuleKey, boolean>> = {

@@ -51,12 +51,12 @@ it("risposta assente: nessun dato", () => {
 
 it("card «Le tue attività»: numero grande vero, mai «0» al posto di un dato assente", () => {
   const data = { toPrepare: 5, shoppingItems: 23, pending: 3, unreported: 2, hoppers: { total: 3, occupied: 1, free: 2, online: 1, offline: 2 } };
-  expect(activityStat("vendite.preparazione", data)).toEqual({ value: "5", caption: "Da preparare", line: null });
-  expect(activityStat("acquisti.lista-spesa", data)).toEqual({ value: "23", caption: "Da acquistare", line: null });
-  expect(activityStat("vendite.consegne", data)).toEqual({ value: "3", caption: "Da consegnare", line: null });
-  expect(activityStat("impostazioni.tramogge", data)).toEqual({ value: "Online", caption: "Linea", line: "1 collegata · 2 libere, 1 occupata" });
+  expect(activityStat("vendite.preparazione", data)).toMatchObject({ value: "5", caption: "Da preparare", line: null });
+  expect(activityStat("acquisti.lista-spesa", data)).toMatchObject({ value: "23", caption: "Da acquistare", line: null });
+  expect(activityStat("vendite.consegne", data)).toMatchObject({ value: "3", caption: "Da consegnare", line: null });
+  expect(activityStat("impostazioni.tramogge", data)).toMatchObject({ value: "Online", caption: "Linea", line: "1 collegata · 2 libere, 1 occupata" });
   // Consegne: solo «da consegnare»; con 0 e DDT senza stato parla la riga, senza numero.
-  expect(activityStat("vendite.consegne", { ...data, pending: 0, unreported: 73 })).toEqual({ value: null, caption: null, line: "Stato non comunicato per 73 DDT" });
+  expect(activityStat("vendite.consegne", { ...data, pending: 0, unreported: 73 })).toMatchObject({ value: null, caption: null, line: "Stato non comunicato per 73 DDT" });
   expect(activityStat("vendite.consegne", { ...data, pending: 0, unreported: 0 })?.value).toBe("0");
   expect(activityStat("impostazioni.tramogge", { ...data, hoppers: { total: 2, occupied: 0, free: 2, online: 0, offline: 2 } })?.value).toBe("Offline");
   // Dato assente: «—».

@@ -83,8 +83,8 @@ describe("contatori", () => {
     assert.equal(c.favorites, 3);
     assert.equal(c.favInList, 2);
   });
-  it("preferiti compilati e mancanti; un preferito non in Lista non è mancante", () => {
-    assert.equal(c.favFilled, 1);
+  it("«Compilati» coincide con «Con quantità»; un preferito non in Lista non è mancante", () => {
+    assert.equal(c.favFilled, c.withQuantity);
     assert.equal(c.favMissing, 1);
   });
   it("Prodotti = totale catalogo indipendente dal filtro", () => assert.equal(c.products, 120));

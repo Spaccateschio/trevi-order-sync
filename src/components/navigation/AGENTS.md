@@ -5,3 +5,5 @@
 - Each Home activity is an independent `activity:<module>` key in layout.order/hidden; resolveHome keeps only authorized pages. Legacy `attivita`/`activities` preferences expand in place, and consecutive activity cards share only their visual grid, never position or visibility.
 
 - Counted and uncounted Home activities use HomeActivityCard with identical grid tracks and homeActivityTone; a null stat leaves the number empty, so layout and semantic colors never diverge.
+
+- Home activity cards always show a description under the title (ActivityStat.description, falling back to the page description); the Lista della Spesa card reads shopping_current_list inside home_secondary and renders it through shoppingCardText (src/lib/shopping-current.ts), the same rule the page uses to pick its list.

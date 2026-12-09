@@ -248,11 +248,15 @@ export function ShoppingListCard({
       : PRODUCT_UNIT;
   const decidedOption = unitOptions.find((o) => o.key === decidedKey) ?? null;
   const otherUnit = decidedKey !== PRODUCT_UNIT;
-  const decidedCode = otherUnit ? (decidedOption?.code ?? extra?.decidedUnitCode ?? "") : unit;
+  // U.M. scritta a mano: si mostra come l'ha scelta l'utente.
+  const decidedCode = otherUnit ? ((extra?.decidedUnitId ? null : extra?.decidedUnitCode) ?? decidedOption?.code ?? extra?.decidedUnitCode ?? "") : unit;
+  // Riga già in un ordine: la conversione non riguarda l'utente (il fornitore pesa e fattura come vende), nessun avviso.
+  const inOrder = extra?.orderState === "ordinato";
   // Badge solo informativo «U.M. non più offerta»: stessa regola di unlink_supplier_preview (Liste aperte),
   // U.M. di magazzino e U.M. della riga sempre valide. Non cambia quantità, U.M., stato o chiusura.
   const decidedNorm = normUnit(decidedCode);
   const unitNotOffered =
+    !inOrder &&
     editable &&
     !pending &&
     otherUnit &&
@@ -326,7 +330,8 @@ export function ShoppingListCard({
   const isFavorite = Boolean(extra?.isFavorite);
   const isRow = layout === "row";
   // Il campo operativo resta disponibile anche se «Da acquistare» è nascosto nei dati visualizzati.
-  const showQuantity = editable || show.toBuy;
+  // Una quantità decisa si legge sempre, con la sua U.M., anche a lista non modificabile o con «Da acquistare» nascosto.
+  const showQuantity = editable || show.toBuy || (row.decided_quantity !== null && Number(row.decided_quantity) > 0);
   // Quantità confermata: bloccata finché non si sblocca (fornitori restano modificabili).
   const locked = quantityLocked ?? Boolean(extra?.lockedAt);
   // Inventario modificato dopo la conferma: card da ricontrollare (mai se la riga è già in un ordine).
@@ -610,7 +615,7 @@ export function ShoppingListCard({
   const equivalentNote =
     otherUnit && target !== null ? (
       <p className="text-[11px] leading-tight text-muted-foreground">
-        {equivalent !== null ? `≈ ${qty(equivalent)} ${unit}` : "Non convertibile"}
+        {equivalent !== null ? `≈ ${qty(equivalent)} ${unit}` : inOrder ? null : "Non convertibile"}
       </p>
     ) : null;
 
@@ -773,8 +778,8 @@ export function ShoppingListCard({
     const displayedQuantity = pending ? (pendingQuantity ?? evaluation?.decided_quantity ?? null) : confirmTarget;
     const warning = unitMismatch && proposal ? unitsSoldText(supplierName, proposal.units)
       : unitNotOffered ? "U.M. non più offerta: da verificare"
-      : row.status === "da_verificare" ? "Assegnazione da verificare"
-      : row.untranslatable > 0 ? "Ripartizioni senza conversione: da verificare"
+      : row.status === "da_verificare" && !inOrder ? "Assegnazione da verificare"
+      : row.untranslatable > 0 && !inOrder ? "Ripartizioni senza conversione: da verificare"
       : row.under_minimum > 0 ? "Quantità sotto il minimo del fornitore"
       : gap !== null && gap < 0 ? `Ripartizioni: +${qty(-gap)} ${unit} in eccesso` : null;
     return <ShoppingMobileCard id={row.item_id} name={name} open={mobileOpen} onToggle={onToggleMobile}
@@ -785,6 +790,7 @@ export function ShoppingListCard({
           <p className="font-display text-base font-bold uppercase leading-tight break-words">{name}</p>
           {show.code || (show.category && extra?.category) ? <p className="truncate text-xs text-muted-foreground">{[show.code ? row.code : null, show.category ? extra?.category : null].filter(Boolean).join(" · ")}</p> : null}
           <div className="mt-0.5">{statusBadge}</div>
+          {excluded ? null : orderState}
         </div>
         <div className="shrink-0">{actions}</div>
       </div>}
@@ -812,7 +818,7 @@ export function ShoppingListCard({
         name={name} onConfirm={onToggleLock} hideConfirm={deferred} quick={show.quick ? quickButtons("h-8 max-md:h-7") : null} /> : null}
       {memoryLine}
       {noteLine}
-      {show.suppliers && !excluded ? <div className="space-y-1 border-t border-border pt-1.5 max-md:pt-1 empty:hidden"><div className="hidden">{supplierSectionOpen ? splitSummary : null}</div>{orderState}</div> : null}
+      {show.suppliers && !excluded ? <div className="space-y-1 border-t border-border pt-1.5 max-md:pt-1 empty:hidden"><div className="hidden">{supplierSectionOpen ? splitSummary : null}</div></div> : null}
     </ShoppingMobileCard>;
   }
 
@@ -917,6 +923,7 @@ export function ShoppingListCard({
             {recheckNote}
         </div>
       ) : null}
+      {excluded ? null : orderState}
 
       {show.suppliers && !excluded ? (
         <div className="hidden space-y-1 border-t border-border pt-1.5">
