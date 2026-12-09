@@ -135,3 +135,14 @@ INSERT INTO hopper_station_sessions (station_id, company_id, member_id) VALUES
 INSERT INTO hopper_read_keys (company_id, key_prefix, key_hash, key_salt, station_id, last_used_at) VALUES
 ('01000000-0000-4000-8000-000000000001', 'demo0001', 'demo', 'demo', '2a000000-0000-4000-8000-000000000001', now());
 SET LOCAL session_replication_role = origin;
+
+-- ===== Notifiche push: cliente collegato di esempio (Bar Aurora ordina da Trevi Fruit), nessun ordine inviato creato qui =====
+SET LOCAL session_replication_role = replica;
+INSERT INTO supplier_records (id, buyer_company_id, archive_id, legal_name, vat_number, email, city, province) VALUES
+('09000000-0000-4000-8000-000000000011', '01000000-0000-4000-8000-000000000002', '05000000-0000-4000-8000-000000000002', 'Trevi Fruit Srl', '02847610965', 'info@trevifruit.example.com', 'Spoleto', 'PG');
+INSERT INTO inventory_locations (id, company_id, name, code, is_default, notes) VALUES
+('07000000-0000-4000-8000-000000000011', '01000000-0000-4000-8000-000000000002', 'Dispensa del bar', 'DSP1', true, 'Frutta e verdura per il banco');
+UPDATE customer_records SET internal_reference = 'BAR01' WHERE id = '08000000-0000-4000-8000-000000000001';
+UPDATE supplier_customer_relations SET status = 'attivo', accepted_at = now(), decided_at = now(), supplier_record_id = '09000000-0000-4000-8000-000000000011'
+ WHERE id = '15000000-0000-4000-8000-000000000001';
+SET LOCAL session_replication_role = origin;

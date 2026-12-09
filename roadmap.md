@@ -3,7 +3,9 @@
 ## 09/12 — Notifiche push, Fase 2 (in bozza, non pubblicata)
 - [x] Anteprima con dati finti in /impostazioni/notifiche-anteprima: interruttore per azienda, stati del telefono, tipi di avviso per ruolo (amministratore, operatore, trasportatore), dispositivi con «Scollega», notifica di prova finta, guida iPhone/Android riusata; 10 test sulle regole, verificata a 390 px. Nessuna tabella, funzione, Firebase o invio reale.
 - [x] 09/12: anteprima aggiornata ai sei tipi; separati In consegna e Consegnato, default approvati, sorgenti simulate e test di deduplicazione/autore. Verifica campi Incassi e piano tecnico aggiornato, nessun collegamento reale.
-- [ ] Collegamento reale (tabelle, funzioni, trigger, Firebase): attende l'ok di Andrea sul piano aggiornato; nessuna migrazione o invio in questa fase.
+- [x] 09/12 parte reale nella bozza (piano approvato, limiti accettati: autore escluso solo per eventi Hub; Preparato solo da DDT): migrazioni 0158/0159, cinque tabelle con permessi espliciti, RPC personali, quattro agganci aggiuntivi con errori assorbiti, sezione reale in Impostazioni. Invio spento. 66 prove sul database della bozza + prova a schermo come trasportatore di esempio; nessuna prova su aziende reali.
+- [ ] Firebase e invio reale: solo dopo l'autorizzazione di Andrea (credenziali, servizio di invio, accensione). Non verificato: ricezione su un telefono vero, creazione reale dell'ordine telefonico (righe simulate), push reale da Trevi Incassi (scritture del servizio simulate).
+- [ ] Bozza da non accettare né pubblicare finché Andrea non lo chiede: accettandola gli agganci iniziano a riempire la coda nell'app, sempre con invio spento.
 
 ## 07/12 — Abbonamento fornitori con Stripe (piano approvato)
 - [x] 09/12: segnaposto Fase 1 su primo pagamento/rimborsi successivi, fine accesso dopo rimborso, prova già usata e ritorno senza prova; proposte da confermare e 11 domande aperte. 32 test passati, verifica telefono/computer con esempi e accesso piattaforma simulato, nessuna scrittura operativa. Tolto il nuovo collegamento dal profilo Vendo reale.
