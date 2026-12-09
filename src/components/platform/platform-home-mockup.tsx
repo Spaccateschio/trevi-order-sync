@@ -11,7 +11,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { barHeight, openTasks, PLATFORM_HOME_DEMO, type HomeTask, type PlatformPath } from "./platform-home-demo-data";
+import {
+  barHeight, failedSyncCompanies, markAlertsRead, openTasks, openTickets, PLATFORM_HOME_DEMO, unreadAlerts,
+  type HomeTask, type PlatformAlert, type PlatformPath, type PreviewView, type SupportTicket, type TicketStatus,
+} from "./platform-home-demo-data";
+import { AlertsView, SupportView, SyncView } from "./platform-home-mockup-sections";
 
 type NavEntry = { to: PlatformPath; label: string; short?: string; icon: typeof LayoutDashboard; badge?: number };
 
@@ -46,11 +50,11 @@ function NavBadge({ value }: { value: number | undefined }) {
 }
 
 /** Menu ridotto: sei voci, in basso su telefono e sotto l'intestazione su computer. */
-function PreviewNav({ clear }: { clear: boolean }) {
+function PreviewNav({ clear, view, onHome }: { clear: boolean; view: PreviewView; onHome: () => void }) {
   return (
     <nav aria-label="Menu piattaforma (anteprima)" className="fixed inset-x-0 bottom-0 z-20 border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] text-sidebar-foreground sm:static sm:border-t-0 sm:pb-2">
       <ul className="mx-auto grid max-w-6xl grid-cols-6 gap-0.5 px-1 py-1 sm:flex sm:gap-1 sm:px-3 sm:py-0">
-        <li className="min-w-0"><span aria-current="page" className={cn(NAV_ITEM, "bg-accent text-accent-foreground")}><LayoutDashboard className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />Pannello</span></li>
+        <li className="min-w-0"><button type="button" onClick={onHome} aria-current={view === "pannello" ? "page" : undefined} className={cn(NAV_ITEM, FOCUS, "w-full cursor-pointer", view === "pannello" ? "bg-accent text-accent-foreground" : "text-sidebar-foreground/85 hover:bg-sidebar-accent")}><LayoutDashboard className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />Pannello</button></li>
         {MAIN_NAV.map((item) => (
           <li key={item.to} className="min-w-0">
             <Link to={item.to} aria-label={item.label} className={cn(NAV_ITEM, FOCUS, "text-sidebar-foreground/85 hover:bg-sidebar-accent")}>
@@ -79,7 +83,7 @@ function PreviewNav({ clear }: { clear: boolean }) {
   );
 }
 
-function TaskRow({ task, showSources }: { task: HomeTask; showSources: boolean }) {
+function TaskRow({ task, showSources, onOpen }: { task: HomeTask; showSources: boolean; onOpen: (view: PreviewView) => void }) {
   const Icon = TASK_ICONS[task.key];
   const buttonClass = "min-h-11 w-full text-base sm:w-auto";
   return (
@@ -91,11 +95,11 @@ function TaskRow({ task, showSources }: { task: HomeTask; showSources: boolean }
           <p className="text-sm text-muted-foreground">{task.detail}</p>
         </div>
         <div className="col-span-2 sm:flex sm:justify-end">
-          {task.to ? (
+          {task.view ? (
+            <Button className={buttonClass} onClick={() => onOpen(task.view ?? "pannello")}>{task.action}<ArrowRight aria-hidden /></Button>
+          ) : task.to ? (
             <Button asChild className={buttonClass}><Link to={task.to}>{task.action}<ArrowRight aria-hidden /></Link></Button>
-          ) : (
-            <Button variant="outline" disabled className={buttonClass}>{task.action} · pagina da creare</Button>
-          )}
+          ) : null}
         </div>
       </div>
       <Source show={showSources}>{task.source}</Source>
@@ -107,7 +111,17 @@ export function PlatformHomeMockup() {
   const [showSources, setShowSources] = useState(true);
   const [allClear, setAllClear] = useState(false);
   const demo = PLATFORM_HOME_DEMO;
-  const tasks = openTasks(allClear ? demo.tasks.map((task) => ({ ...task, count: 0 })) : demo.tasks);
+  const [view, setView] = useState<PreviewView>("pannello");
+  const [alerts, setAlerts] = useState<PlatformAlert[]>(() => demo.alerts.map((alert) => ({ ...alert })));
+  const [tickets, setTickets] = useState<SupportTicket[]>(() => demo.tickets.map((ticket) => ({ ...ticket, messages: [...ticket.messages] })));
+  const unread = allClear ? 0 : unreadAlerts(alerts).length;
+  const live: Partial<Record<HomeTask["key"], number>> = { avvisi: unread, assistenza: openTickets(tickets).length, sincronizzazione: failedSyncCompanies(demo.sync.daneaRuns).length };
+  const tasks = openTasks(demo.tasks.map((task) => ({ ...task, count: allClear ? 0 : (live[task.key] ?? task.count) })));
+  const open = (next: PreviewView) => { setView(next); window.scrollTo({ top: 0 }); };
+  const reply = (id: string, text: string) => setTickets((current) => current.map((ticket) => ticket.id === id
+    ? { ...ticket, status: ticket.status === "aperta" ? "in_lavorazione" : ticket.status, messages: [...ticket.messages, { id: `${id}-${ticket.messages.length + 1}`, from: "team", who: "Andrea Amato", text, when: "adesso" }] }
+    : ticket));
+  const setStatus = (id: string, status: TicketStatus) => setTickets((current) => current.map((ticket) => (ticket.id === id ? { ...ticket, status } : ticket)));
   const total = tasks.reduce((sum, task) => sum + task.count, 0);
 
   return (
@@ -119,12 +133,12 @@ export function PlatformHomeMockup() {
             <p className="truncate text-sm text-sidebar-foreground/75"><span className="hidden sm:inline">Amministrazione piattaforma · </span>{demo.date}</p>
           </div>
           <Badge className="hidden shrink-0 bg-sidebar-primary text-sidebar-primary-foreground sm:inline-flex">Super amministratore</Badge>
-          <span className="relative flex h-11 w-11 shrink-0 items-center justify-center" role="img" aria-label={allClear ? "Campanella: nessun avviso (finto)" : "Campanella: 5 avvisi non letti (finti)"}>
+          <button type="button" onClick={() => open("avvisi")} className={cn("relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-sidebar-accent", FOCUS)} aria-label={unread === 0 ? "Avvisi: nessuno da leggere" : `Avvisi: ${unread} da leggere`}>
             <Bell className="h-5 w-5" aria-hidden />
-            {!allClear && <span aria-hidden className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">5</span>}
-          </span>
+            {unread > 0 && <span aria-hidden className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">{unread}</span>}
+          </button>
         </div>
-        <PreviewNav clear={allClear} />
+        <PreviewNav clear={allClear} view={view} onHome={() => open("pannello")} />
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-5">
@@ -136,6 +150,11 @@ export function PlatformHomeMockup() {
           </div>
         </div>
 
+        {view === "avvisi" && <AlertsView alerts={allClear ? markAlertsRead(alerts, alerts.map((alert) => alert.id)) : alerts} showSources={showSources} onBack={() => open("pannello")} onRead={(ids) => setAlerts((current) => markAlertsRead(current, ids))} onOpenView={open} />}
+        {view === "assistenza" && <SupportView tickets={tickets} showSources={showSources} onBack={() => open("pannello")} onReply={reply} onStatus={setStatus} />}
+        {view === "sincronizzazione" && <SyncView sync={demo.sync} showSources={showSources} onBack={() => open("pannello")} />}
+
+        {view === "pannello" && <>
         <section aria-labelledby="mock-todo">
           <div className="mb-2 flex items-baseline justify-between gap-3">
             <h2 id="mock-todo" className="font-display text-2xl font-bold text-foreground">Da fare ora</h2>
@@ -147,7 +166,7 @@ export function PlatformHomeMockup() {
               <div><p className="text-xl font-bold text-foreground">Tutto a posto</p><p className="text-base text-muted-foreground">Nessuna richiesta, avviso o problema da guardare adesso.</p></div>
             </div>
           ) : (
-            <ul className="grid gap-2 lg:grid-cols-2">{tasks.map((task) => <TaskRow key={task.key} task={task} showSources={showSources} />)}</ul>
+            <ul className="grid gap-2 lg:grid-cols-2">{tasks.map((task) => <TaskRow key={task.key} task={task} showSources={showSources} onOpen={open} />)}</ul>
           )}
         </section>
 
@@ -203,6 +222,7 @@ export function PlatformHomeMockup() {
             <Source show={showSources}>{demo.activitiesSource}</Source>
           </section>
         </div>
+        </>}
       </main>
     </div>
   );
