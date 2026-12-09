@@ -67,7 +67,7 @@ const NAV_GROUPS: { label: string; icon: typeof LayoutDashboard; items: NavItem[
 ];
 
 const NAV_ENTRY =
-  "flex min-h-12 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 text-[10px] font-semibold leading-tight transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent sm:min-h-11 sm:w-auto sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm";
+  "flex min-h-12 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg px-0 text-[10px] font-semibold tracking-tighter sm:tracking-normal leading-tight transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent sm:min-h-11 sm:w-auto sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm";
 
 export function PlatformShell({ children }: { children?: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
