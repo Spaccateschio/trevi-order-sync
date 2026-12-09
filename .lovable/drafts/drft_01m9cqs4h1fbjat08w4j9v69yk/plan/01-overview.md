@@ -27,4 +27,4 @@ Ruoli sommabili, spegnimenti personali, nessun nuovo ruolo. Titolo cliente, test
 
 Tutte le sorgenti usano **lo stesso evento logico `(azienda venditrice, order_id, ordine_preparato)`**, con vincolo UNIQUE e inserimento `ON CONFLICT DO NOTHING`: `ready`→DDT, DDT→`ready`, ritrasmissioni e chiamate simultanee non creano un secondo evento. La chiave non usa il DDT né la sorgente.
 
-Il telefonico genera sempre «Preparato» alla propria creazione. Ha un nuovo `order_id`, quindi non è escluso se il DDT era già in carico o un altro ordine aveva già notificato. Il successivo collegamento del DDT al telefonico usa la stessa chiave e non raddoppia «Preparato». Il vincolo attuale di un ordine telefonico per DDT resta invariato.
+Il telefonico nuovo avvisa sempre alla creazione, anche con DDT già in carico: nuovo `order_id`, nuova chiave. Il collegamento successivo non raddoppia Preparato. Resta un telefonico per DDT.

@@ -19,7 +19,7 @@ RLS su tutte: `company_id = get_user_company_id()`, controllo aggiuntivo `user_i
 - `_push_on_order`, `_push_on_preparation_event`, `_push_on_delivery_document`, `_push_on_change_request`: helper trigger aggiuntivi.
 - `claim_push_deliveries`, `finish_push_delivery`: solo servizio di invio, lease e retry limitati; ricontrollo ruoli, appartenenza, preferenze e revoche prima dell’invio.
 
-Funzioni DB `SECURITY DEFINER SET search_path = public`, revoche PUBLIC/anon e helper interni non esposti. Firebase chiamato **fuori dalla transazione**, mai da trigger; credenziali nei segreti. Nuovo servizio protetto, senza modificare endpoint/RPC Incassi, Danea o Preparazione.
+`SECURITY DEFINER SET search_path=public`, revoche PUBLIC/anon, helper non esposti. Firebase solo fuori transazione, credenziali nei segreti, servizio protetto; Incassi/Danea/Preparazione invariati.
 
 ### Trigger aggiuntivi e campi osservati
 
@@ -42,7 +42,7 @@ Primo inserimento già in carico/consegnato: prima acquisizione del fatto, esclu
 
 1. **Autore Incassi mancante:** il contratto non trasmette l’identificativo dell’autore/trasportatore e Hub non lo conserva. Per gli eventi Hub possiamo escludere l’autore certo; per Incassi **non è garantibile** senza una corrispondenza certa già disponibile. `auth.uid()` del servizio non identifica il trasportatore. Non invento un autore né modifico il ponte: questo limite richiede una decisione prima della fase vera.
 2. **Pronto da preventivo:** `_order_preparation_stage` considera qualsiasi documento collegato, senza filtro `doc_type`. Il nuovo avviso considera solo DDT, come richiesto; non cambia la regola esistente. Un preventivo può rendere Pronto la schermata senza questo avviso.
-3. **Errori assorbiti:** evento+destinatari in sub-blocco con rollback delle sole scritture push e restituzione NEW. Intercettare anche cancellazione query/assertion failure, non solo `WHEN OTHERS`; nessuna chiamata esterna. Questo isola gli errori intercettabili delle notifiche, non protegge da guasto DB, timeout dell’intera transazione o connessione interrotta. Possibile avviso perso: diagnosi minimali e recupero leggendo le sorgenti, scrivendo solo la coda push.
+3. **Errori:** sub-blocco atomico push, rollback locale e RETURN NEW; gestire anche query cancellation/assertion failure oltre `WHEN OTHERS`. Nessuna chiamata esterna. Guasto DB/timeout globale/disconnessione non isolabili. Avvisi persi recuperabili leggendo le sorgenti e scrivendo solo la coda; diagnosi senza dati sensibili.
 4. **Storico:** punto di attivazione e baseline nelle sole nuove tabelle, nessun invio retroattivo o aggiornamento operativo. Il telefonico davvero nuovo avvisa sempre, anche con DDT vecchio già in carico.
 5. **Rete:** FCM può accettare l’invio e perdere la risposta: deduplica `event_id` sul dispositivo, retry limitati e revoca token scaduti; nessuna garanzia esattamente-una-volta.
 6. **Più DDT:** primo DDT collegato consegnato notifica una volta per ordine; non attesta carico o fine di tutte le consegne. Chiusura automatica invariata.
