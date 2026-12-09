@@ -14,6 +14,10 @@ import { loadEnv } from "vite";
 const serverEnv = loadEnv(process.env["NODE_ENV"] ?? "development", process.cwd(), "");
 Object.assign(process.env, serverEnv);
 
+// Numero di versione della pubblicazione (data e ora UTC della compilazione): lo stesso valore finisce
+// nell'app sul telefono e nella risposta del server, così l'app capisce quando ne esiste una più nuova.
+const appVersion = new Date().toISOString().slice(0, 16).replace(/[-T:]/g, (c) => (c === "T" ? "." : c === ":" ? "" : "."));
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
@@ -21,6 +25,7 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    define: { __APP_VERSION__: JSON.stringify(appVersion) },
     resolve: {
       alias: {
         "entities/lib/decode.js": path.resolve(

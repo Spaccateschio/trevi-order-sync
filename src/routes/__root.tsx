@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { AppUpdateBanner } from "@/components/app-update-banner";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
@@ -152,17 +153,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Trevi Fruit" },
+      { title: "Efficio" },
       {
         name: "description",
         content:
-          "Trevi Fruit: raccolta ordini, preparazione e consegne per la distribuzione ortofrutticola.",
+          "Efficio: ordini, preparazione e consegne in un'unica app.",
       },
-      { property: "og:title", content: "Trevi Fruit" },
+      { property: "og:title", content: "Efficio" },
       {
         property: "og:description",
         content:
-          "Trevi Fruit: raccolta ordini, preparazione e consegne per la distribuzione ortofrutticola.",
+          "Efficio: ordini, preparazione e consegne in un'unica app.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -170,7 +171,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#131e37" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Suitefficio" },
+      { name: "apple-mobile-web-app-title", content: "Efficio" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
     ],
     links: [
@@ -284,6 +285,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <AppUpdateBanner />
       <Toaster />
     </QueryClientProvider>
   );
