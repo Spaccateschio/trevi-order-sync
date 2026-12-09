@@ -1,7 +1,7 @@
 ## Rischi
 
 - L'aggancio sugli avvisi gira nello stesso momento in cui l'ordine viene inviato. Lo tengo minimo (una riga in coda). Alternativa senza alcun aggancio: un controllo a tempo ogni minuto (1.440 esecuzioni al giorno, ritardo fino a 60 secondi, consumo continuo anche senza ordini). Consiglio l'aggancio.
-- iPhone: serve iOS 16.4 o successivo e l'app installata; Apple può sospendere le notifiche se l'app non viene aperta per molto tempo. Non controllabile da noi.
+- iPhone: serve iOS 16.4 o successivo e l'app installata; Apple può sospendere le notifiche se l'app non viene aperta per molto tempo.
 - Le notifiche non si possono provare davvero dentro l'anteprima: la prova reale richiede la versione online. In bozza provo tutto il resto con un utente di prova e dati di prova, senza toccare aziende reali.
 - Gli invii reali escono dalla bozza verso telefoni veri: solo dopo tua conferma.
 - «Ordine da controllare»: oggi non esiste come evento. Farlo nascere significa agganciarsi alla chiusura automatica dei DDT, che è un flusso protetto: non lo faccio senza una tua decisione separata.
