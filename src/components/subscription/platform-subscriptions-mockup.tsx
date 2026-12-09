@@ -1,16 +1,18 @@
-import { useState } from "react";
+import { Building2, ChevronDown, History, Info, ReceiptText, RotateCcw, SlidersHorizontal, UserPlus } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import {
   SELL_ACCESS_LABELS, addDays, billingProfileText, countToInvoice, formatPlanAmount, invoiceReminderState, monthlyEquivalent, sellAccess,
@@ -20,6 +22,7 @@ import {
   DEMO_ACTIVATIONS, DEMO_COMPANIES, DEMO_INVOICE_ITEMS, DEMO_LOG, DEMO_NOW, DEMO_ONBOARDING_RULES, DEMO_PLANS, DEMO_REFUND_REQUESTS, DEMO_RULES, DEMO_TEMPLATES,
   type DemoCompany, type DemoLogEntry, type DemoPlan, type DemoTemplate,
 } from "./subscription-demo-data";
+import { cn } from "@/lib/utils";
 import { PlatformOffersMockup } from "./platform-offers-mockup";
 
 type ManualAction = "proroga" | "esenta" | "togli_esenzione" | "sospendi" | "revoca" | "riattiva";
@@ -34,6 +37,30 @@ const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("it-
 const badgeVariant = (s: SellAccessState) =>
   s === "attiva" || s === "esente" ? "secondary" : s === "in_prova" ? "outline" : "destructive";
 const toNumber = (v: string) => (v.trim() === "" ? null : Number(v.replace(",", ".")));
+
+const FOCUS = "focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring";
+
+/** Sezione visibile solo quando è quella scelta nel menu; entra con una breve animazione. */
+function Panel({ when, tab, className, children }: { when: string; tab: string; className?: string; children: ReactNode }) {
+  if (when !== tab) return null;
+  return <section className={cn("animate-in fade-in slide-in-from-bottom-2 duration-300 motion-reduce:animate-none", className)}>{children}</section>;
+}
+
+/** Spiegazione nascosta: si apre solo quando serve. */
+function Hint({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Collapsible>
+      <CollapsibleTrigger className={cn("group -ml-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md px-2 text-sm font-medium text-muted-foreground hover:text-foreground", FOCUS)}>
+        <Info className="h-4 w-4 shrink-0" aria-hidden />
+        {label}
+        <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" aria-hidden />
+      </CollapsibleTrigger>
+      <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down motion-reduce:animate-none">
+        <div className="space-y-2 rounded-lg border border-border bg-muted/50 p-3 text-sm text-muted-foreground">{children}</div>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
 
 export function PlatformSubscriptionsMockup() {
   const [rules, setRules] = useState<SubscriptionRules>(DEMO_RULES);
@@ -102,52 +129,129 @@ export function PlatformSubscriptionsMockup() {
     setPending(null); setReason("");
   }
 
+  const pendingRefunds = DEMO_REFUND_REQUESTS.filter((r) => !refunds.includes(r.id)).length;
+  const tiles = [
+    { tab: "aziende", label: "Aziende", value: companies.length, icon: Building2, card: "border-stage-working/40 bg-stage-working/15", iconTone: "bg-stage-working text-background" },
+    { tab: "nuovi", label: "Nuovi venditori", value: DEMO_ACTIVATIONS.length, icon: UserPlus, card: "border-stage-ready/40 bg-stage-ready/15", iconTone: "bg-stage-ready text-background" },
+    { tab: "rimborsi", label: "Rimborsi da gestire", value: pendingRefunds, icon: RotateCcw, card: "border-accent/50 bg-accent/20", iconTone: "bg-accent text-accent-foreground" },
+    { tab: "fatture", label: "Da fatturare", value: toInvoice, icon: ReceiptText, card: "border-primary/30 bg-primary/10", iconTone: "bg-primary text-primary-foreground" },
+  ];
+  const menu = [
+    { key: "aziende", label: "Aziende", icon: Building2, children: [
+      { tab: "aziende", label: "Stato" },
+      { tab: "nuovi", label: `Nuovi venditori (${DEMO_ACTIVATIONS.length})` },
+      { tab: "rimborsi", label: `Rimborsi (${pendingRefunds})` },
+    ] },
+    { key: "regole", label: "Regole e piani", icon: SlidersHorizontal, children: [
+      { tab: "regole", label: "Regole" },
+      { tab: "piani", label: "Piani" },
+      { tab: "offerte", label: "Offerte" },
+      { tab: "testi", label: "Testi dei messaggi" },
+    ] },
+    { key: "fatture", label: `Fatture (${toInvoice})`, icon: ReceiptText, children: [{ tab: "fatture", label: "Fatture da emettere" }] },
+    { key: "storico", label: `Storico (${log.length})`, icon: History, children: [{ tab: "storico", label: "Storico" }] },
+  ];
+  const activeGroup = menu.find((g) => g.children.some((c) => c.tab === tab));
+  const openTile = (target: string) => { if (target === "fatture") setInvoiceFilter("da_fatturare"); setTab(target); };
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-        <div className="min-w-0">
-          <h1 className="font-display text-xl font-semibold">Abbonamenti e regole</h1>
-          <p className="text-sm text-muted-foreground">Anteprima con dati finti: nessuna azienda vera, nessun pagamento, nulla viene salvato.</p>
-          <p className="text-sm text-muted-foreground">Le 11 domande restano aperte. Attivazione, rimborsi e visibilità mostrano proposte da confermare; la fase reale non è approvata.</p>
+      <header className="space-y-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 className="font-display text-xl font-semibold">Abbonamenti</h1>
+          <Badge variant="outline">Anteprima · dati finti</Badge>
         </div>
-        <Button
-          variant={toInvoice > 0 ? "default" : "outline"} className="min-h-11 shrink-0"
-          onClick={() => { setInvoiceFilter("da_fatturare"); setTab("fatture"); }}
-        >
-          {toInvoice} da fatturare
-        </Button>
-      </div>
+        <Hint label="Cosa sto guardando">
+          <p>Anteprima con dati finti: nessuna azienda vera, nessun pagamento, nulla viene salvato.</p>
+          <p>Le 11 domande restano aperte. Attivazione, rimborsi e visibilità mostrano proposte da confermare; la fase reale non è approvata.</p>
+        </Hint>
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {tiles.map((t) => (
+            <li key={t.tab} className="min-w-0">
+              <button
+                type="button" onClick={() => openTile(t.tab)} aria-pressed={tab === t.tab}
+                className={cn(
+                  "grid min-h-16 w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border p-3 text-left transition duration-200 hover:-translate-y-0.5 hover:shadow-sm motion-reduce:transform-none motion-reduce:transition-none",
+                  FOCUS, t.card, tab === t.tab && "ring-2 ring-primary/60",
+                )}
+              >
+                <span className={cn("flex h-9 w-9 items-center justify-center rounded-lg", t.iconTone)}><t.icon className="h-5 w-5" aria-hidden /></span>
+                <span className="min-w-0">
+                  <span className="block font-display text-2xl font-semibold leading-none tabular-nums">{t.value}</span>
+                  <span className="block break-words text-xs font-medium text-muted-foreground">{t.label}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </header>
 
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="h-auto flex-wrap justify-start">
-          <TabsTrigger value="aziende">Aziende</TabsTrigger>
-          <TabsTrigger value="regole">Regole</TabsTrigger>
-          <TabsTrigger value="piani">Piani</TabsTrigger>
-          <TabsTrigger value="offerte">Offerte e testi</TabsTrigger>
-          <TabsTrigger value="fatture">Fatture da emettere ({toInvoice})</TabsTrigger>
-          <TabsTrigger value="testi">Testi</TabsTrigger>
-          <TabsTrigger value="storico">Storico ({log.length})</TabsTrigger>
-        </TabsList>
+      <nav aria-label="Sezioni degli abbonamenti" className="space-y-2">
+        <ul className="grid grid-cols-4 gap-1 rounded-xl bg-muted p-1">
+          {menu.map((g) => {
+            const active = g.key === activeGroup?.key;
+            return (
+              <li key={g.key} className="min-w-0">
+                <button
+                  type="button" aria-current={active ? "true" : undefined}
+                  onClick={() => { const first = g.children[0]; if (first) setTab(first.tab); }}
+                  className={cn(
+                    "flex min-h-11 w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[11px] font-semibold leading-tight transition-colors duration-200 motion-reduce:transition-none sm:flex-row sm:gap-2 sm:text-sm",
+                    FOCUS, active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground",
+                  )}
+                >
+                  <g.icon className="h-4 w-4 shrink-0" aria-hidden />
+                  <span className="break-words text-center">{g.label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {activeGroup && activeGroup.children.length > 1 && (
+          <ul key={activeGroup.key} className="flex flex-wrap gap-2 animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none">
+            {activeGroup.children.map((c) => (
+              <li key={c.tab}>
+                <button
+                  type="button" aria-current={tab === c.tab ? "page" : undefined} onClick={() => setTab(c.tab)}
+                  className={cn(
+                    "min-h-11 cursor-pointer rounded-full border px-4 text-sm font-medium transition-colors duration-200 motion-reduce:transition-none",
+                    FOCUS, tab === c.tab ? "border-accent bg-accent text-accent-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {c.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </nav>
 
-        <TabsContent value="aziende" className="space-y-3">
-          <section className="space-y-3 border-b border-border pb-4" aria-labelledby="new-sellers-title">
-            <h2 id="new-sellers-title" className="text-lg font-semibold">Nuovi venditori ({DEMO_ACTIVATIONS.length})</h2>
-            <p className="text-sm text-muted-foreground">Notifica di esempio: nuovo venditore attivato. Riepilogo giornaliero: {DEMO_ACTIVATIONS.length} nuovi venditori, 1 annullamento e 1 richiesta di rimborso. Nessuna email inviata.</p>
-            <ul className="divide-y divide-border">{DEMO_ACTIVATIONS.map((a) => <li key={a.name} className="space-y-1 py-3 text-sm"><p className="font-medium">{a.name}</p><p className="text-muted-foreground">Attivazione: {day(a.at)} · {planLabel(a.planId)} · conferma Stripe simulata</p><p className="text-muted-foreground">Esempio da confermare: nascosto alla ricerca finché il super amministratore non lo rende visibile.</p></li>)}</ul>
-            {!onboarding.automaticActivation && <Alert><AlertTitle>Approvazione manuale</AlertTitle><AlertDescription>I nuovi percorsi terminano con una richiesta in attesa. Nessuna attivazione autonoma.</AlertDescription></Alert>}
-          </section>
-          <section className="space-y-3 border-b border-border pb-4" aria-labelledby="refunds-title">
-            <h2 id="refunds-title" className="font-semibold">Rimborsi da gestire</h2>
-            <p className="text-sm text-muted-foreground">Esempio da confermare: entro {onboarding.refundDays} giorni dall'ultimo pagamento, rimborso automatico solo al primo pagamento; dai successivi decide la piattaforma. Dopo un rimborso l'accesso a Vendo termina subito.</p>
-            {DEMO_REFUND_REQUESTS.map((r) => <div key={r.id} className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm">{r.name} · pagamento n. {r.paymentNumber} · {day(r.paidAt)} · {planLabel(r.planId)}</p>{refunds.includes(r.id) ? <Badge variant="secondary">Rimborso simulato · accesso a Vendo terminato</Badge> : <Button variant="outline" className="min-h-11" onClick={() => { setPendingRefund(r.id); setRefundReason(""); }}>Gestisci rimborso</Button>}</div>)}
-          </section>
+      <>
+        <Panel when="nuovi" tab={tab} className="space-y-3">
+          <h2 className="text-lg font-semibold">Nuovi venditori ({DEMO_ACTIVATIONS.length})</h2>
+          <Hint label="Come funziona">
+            <p>Notifica di esempio: nuovo venditore attivato. Riepilogo giornaliero: {DEMO_ACTIVATIONS.length} nuovi venditori, 1 annullamento e 1 richiesta di rimborso. Nessuna email inviata.</p>
+            <p>Esempio da confermare: ogni nuovo venditore resta nascosto alla ricerca finché il super amministratore non lo rende visibile.</p>
+          </Hint>
+          <ul className="space-y-2">{DEMO_ACTIVATIONS.map((a) => <li key={a.name} className="rounded-xl border border-border bg-card p-3 text-sm"><p className="break-words font-medium">{a.name}</p><p className="text-muted-foreground">Attivazione: {day(a.at)} · {planLabel(a.planId)}</p></li>)}</ul>
+          {!onboarding.automaticActivation && <Alert><AlertTitle>Approvazione manuale</AlertTitle><AlertDescription>I nuovi percorsi terminano con una richiesta in attesa. Nessuna attivazione autonoma.</AlertDescription></Alert>}
+        </Panel>
+
+        <Panel when="rimborsi" tab={tab} className="space-y-3">
+          <h2 className="text-lg font-semibold">Rimborsi da gestire ({pendingRefunds})</h2>
+          <Hint label="Come funziona">
+            <p>Esempio da confermare: entro {onboarding.refundDays} giorni dall'ultimo pagamento, rimborso automatico solo al primo pagamento; dai successivi decide la piattaforma. Dopo un rimborso l'accesso a Vendo termina subito.</p>
+          </Hint>
+          <ul className="space-y-2">{DEMO_REFUND_REQUESTS.map((r) => <li key={r.id} className="grid grid-cols-1 items-center gap-3 rounded-xl border border-border bg-card p-3 sm:grid-cols-[minmax(0,1fr)_auto]"><div className="min-w-0 text-sm"><p className="break-words font-medium">{r.name}</p><p className="text-muted-foreground">Pagamento n. {r.paymentNumber} · {day(r.paidAt)} · {planLabel(r.planId)}</p></div>{refunds.includes(r.id) ? <Badge variant="secondary">Rimborso simulato · accesso a Vendo terminato</Badge> : <Button variant="outline" className="min-h-11" onClick={() => { setPendingRefund(r.id); setRefundReason(""); }}>Gestisci rimborso</Button>}</li>)}</ul>
+        </Panel>
+
+        <Panel when="aziende" tab={tab} className="space-y-3">
           {!rules.enforcement && (
             <Alert>
               <AlertTitle>Interruttore generale spento</AlertTitle>
-              <AlertDescription>Gli stati sono calcolati, ma nessun fornitore viene fermato finché non lo accendi in «Regole».</AlertDescription>
+              <AlertDescription>Nessun fornitore viene fermato finché non lo accendi in «Regole».</AlertDescription>
             </Alert>
           )}
-          <ul className="space-y-3">
+          <Accordion type="single" collapsible className="space-y-2">
             {companies.map((c) => {
               const access = sellAccess(c, rules, DEMO_NOW);
               const open = openCompany === c.id;
@@ -155,54 +259,54 @@ export function PlatformSubscriptionsMockup() {
                 ? ["togli_esenzione", "sospendi", "revoca"]
                 : ["proroga", "esenta", c.manuallySuspended ? "riattiva" : "sospendi", "revoca"];
               return (
-                <li key={c.id}>
-                  <Card>
-                    <CardContent className="space-y-3 p-4">
-                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-                        <div className="min-w-0">
-                          <h2 className="break-words font-semibold">{c.name}</h2>
-                          <p className="text-sm text-muted-foreground">{planLabel(c.planId)}</p>
-                        </div>
-                        <div className="flex shrink-0 flex-col items-end gap-1">
-                          <Badge variant={revoked.includes(c.id) ? "destructive" : badgeVariant(access.state)}>{revoked.includes(c.id) ? "Revocata" : c.manuallySuspended ? "Sospesa dalla piattaforma" : SELL_ACCESS_LABELS[access.state]}</Badge>
-                          {access.blocked && <span className="text-xs text-destructive">Nuovi ordini fermati</span>}
-                        </div>
-                      </div>
-                      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
-                        <div><dt className="text-muted-foreground">Fine prova</dt><dd>{day(c.trialEndsAt)}{access.state === "in_prova" ? ` · ${access.daysLeft} giorni` : ""}</dd></div>
-                        <div><dt className="text-muted-foreground">Prossimo rinnovo</dt><dd>{access.state === "attiva" ? day(c.paidUntil) : "—"}</dd></div>
-                        <div><dt className="text-muted-foreground">Tolleranza</dt><dd>{access.state === "pagamento_fallito" ? `${access.daysLeft} giorni rimasti` : "—"}</dd></div>
-                      </dl>
-                      {c.exempt && c.exemptReason && <p className="text-sm">Motivo esenzione: {c.exemptReason}</p>}
-                      <div className="flex flex-wrap gap-2">
-                        {actions.map((a) => (
-                          <Button key={a} size="sm" className="min-h-11" variant={a === "sospendi" || a === "revoca" ? "destructive" : "outline"} onClick={() => { setReason(""); setPending({ company: c, action: a }); }}>
-                            {ACTION_LABELS[a]}
-                          </Button>
-                        ))}
-                        <Button size="sm" variant="ghost" aria-expanded={open} onClick={() => setOpenCompany(open ? null : c.id)}>
-                          {open ? "Nascondi pagamenti" : `Pagamenti (${c.payments.length})`}
+                <AccordionItem key={c.id} value={c.id} className="rounded-xl border border-border bg-card px-4 transition-shadow duration-200 data-[state=open]:shadow-sm">
+                  <AccordionTrigger className={cn("min-h-14 gap-3 rounded-md py-3 hover:no-underline", FOCUS)}>
+                    <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                      <span className="min-w-0">
+                        <span className="block break-words text-base font-semibold">{c.name}</span>
+                        <span className="block text-sm font-normal text-muted-foreground">{planLabel(c.planId)}</span>
+                      </span>
+                      <span className="flex shrink-0 flex-col items-end gap-1">
+                        <Badge variant={revoked.includes(c.id) ? "destructive" : badgeVariant(access.state)}>{revoked.includes(c.id) ? "Revocata" : c.manuallySuspended ? "Sospesa dalla piattaforma" : SELL_ACCESS_LABELS[access.state]}</Badge>
+                        {access.blocked && <span className="text-xs font-normal text-destructive">Nuovi ordini fermati</span>}
+                      </span>
+                    </span>
+                  </AccordionTrigger>
+                  <AccordionContent className="space-y-3">
+                    <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
+                      <div><dt className="text-muted-foreground">Fine prova</dt><dd>{day(c.trialEndsAt)}{access.state === "in_prova" ? ` · ${access.daysLeft} giorni` : ""}</dd></div>
+                      <div><dt className="text-muted-foreground">Prossimo rinnovo</dt><dd>{access.state === "attiva" ? day(c.paidUntil) : "—"}</dd></div>
+                      <div><dt className="text-muted-foreground">Tolleranza</dt><dd>{access.state === "pagamento_fallito" ? `${access.daysLeft} giorni rimasti` : "—"}</dd></div>
+                    </dl>
+                    {c.exempt && c.exemptReason && <p className="text-sm">Motivo esenzione: {c.exemptReason}</p>}
+                    <div className="flex flex-wrap gap-2">
+                      {actions.map((a) => (
+                        <Button key={a} size="sm" className="min-h-11" variant={a === "sospendi" || a === "revoca" ? "destructive" : "outline"} onClick={() => { setReason(""); setPending({ company: c, action: a }); }}>
+                          {ACTION_LABELS[a]}
                         </Button>
-                      </div>
-                      {open && (c.payments.length ? (
-                        <ul className="divide-y divide-border text-sm">
-                          {c.payments.map((p) => (
-                            <li key={p.date} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                              <span>{day(p.date)} · {planLabel(p.planId)}</span>
-                              <Badge variant={p.outcome === "riuscito" ? "secondary" : "destructive"}>{p.outcome === "riuscito" ? "Riuscito" : "Fallito"}</Badge>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : <p className="text-sm text-muted-foreground">Nessun pagamento.</p>)}
-                    </CardContent>
-                  </Card>
-                </li>
+                      ))}
+                      <Button size="sm" variant="ghost" className="min-h-11" aria-expanded={open} onClick={() => setOpenCompany(open ? null : c.id)}>
+                        {open ? "Nascondi pagamenti" : `Pagamenti (${c.payments.length})`}
+                      </Button>
+                    </div>
+                    {open && (c.payments.length ? (
+                      <ul className="divide-y divide-border text-sm">
+                        {c.payments.map((p) => (
+                          <li key={p.date} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                            <span>{day(p.date)} · {planLabel(p.planId)}</span>
+                            <Badge variant={p.outcome === "riuscito" ? "secondary" : "destructive"}>{p.outcome === "riuscito" ? "Riuscito" : "Fallito"}</Badge>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : <p className="text-sm text-muted-foreground">Nessun pagamento.</p>)}
+                  </AccordionContent>
+                </AccordionItem>
               );
             })}
-          </ul>
-        </TabsContent>
+          </Accordion>
+        </Panel>
 
-        <TabsContent value="regole">
+        <Panel when="regole" tab={tab}>
           <Card>
             <CardContent className="grid gap-5 p-4 sm:grid-cols-2">
               <div className="flex min-h-11 items-start justify-between gap-4">
@@ -250,9 +354,9 @@ export function PlatformSubscriptionsMockup() {
               </div>
             </CardContent>
           </Card>
-        </TabsContent>
+        </Panel>
 
-        <TabsContent value="piani" className="space-y-3">
+        <Panel when="piani" tab={tab} className="space-y-3">
           {plans.map((p) => (
             <Card key={p.id}>
               <CardHeader className="p-4 pb-0">
@@ -281,13 +385,13 @@ export function PlatformSubscriptionsMockup() {
             </Card>
           ))}
           <Button variant="outline" onClick={() => setPlans((l) => [...l, { id: `p-${l.length + 1}-nuovo`, name: "", amount: null, period: "mensile", currency: "EUR", vatRate: null, vatIncluded: true, active: false }])}>Aggiungi piano</Button>
-        </TabsContent>
+        </Panel>
 
-        <TabsContent value="offerte">
+        <Panel when="offerte" tab={tab}>
           <PlatformOffersMockup generalTrialDays={rules.trialDays} />
-        </TabsContent>
+        </Panel>
 
-        <TabsContent value="testi" className="space-y-3">
+        <Panel when="testi" tab={tab} className="space-y-3">
           <p className="text-sm text-muted-foreground">Segnaposto disponibili: {"{azienda}"}, {"{giorni}"}, {"{data}"}.</p>
           {templates.map((t) => (
             <Card key={t.key}>
@@ -300,16 +404,13 @@ export function PlatformSubscriptionsMockup() {
               </CardContent>
             </Card>
           ))}
-        </TabsContent>
+        </Panel>
 
-        <TabsContent value="fatture" className="space-y-3">
-          <Alert>
-            <AlertTitle>Solo un promemoria</AlertTitle>
-            <AlertDescription>
-              La fattura si emette in Danea: l'app non emette fatture e non assegna numeri. Questo elenco non sostituisce il commercialista.
-              Quando la fattura emessa arriva da Trevi Incassi, qui compare «Fatturato» con numero e data.
-            </AlertDescription>
-          </Alert>
+        <Panel when="fatture" tab={tab} className="space-y-3">
+          <Hint label="Solo un promemoria: come funziona">
+            <p>La fattura si emette in Danea: l'app non emette fatture e non assegna numeri. Questo elenco non sostituisce il commercialista.</p>
+            <p>Quando la fattura emessa arriva da Trevi Incassi, qui compare «Fatturato» con numero e data.</p>
+          </Hint>
           <div className="space-y-2 sm:max-w-xs">
             <Label htmlFor="invoice-filter">Mostra</Label>
             <Select value={invoiceFilter} onValueChange={(v) => setInvoiceFilter(v as "tutte" | InvoiceReminderState)}>
@@ -340,20 +441,19 @@ export function PlatformSubscriptionsMockup() {
                           {i.invoice && <span className="text-xs text-muted-foreground">n. {i.invoice.number} del {day(i.invoice.date)}</span>}
                         </div>
                       </div>
-                      <div className="space-y-2 rounded-md border border-border p-3">
-                        <p className="font-medium">Dati fiscali inseriti dal fornitore</p>
-                        <p className="whitespace-pre-line break-words">{billingProfileText(i.billing)}</p>
+                      <Hint label="Dati fiscali inseriti dal fornitore">
+                        <p className="whitespace-pre-line break-words text-foreground">{billingProfileText(i.billing)}</p>
                         <Button size="sm" variant="outline" className="min-h-11" onClick={() => copyBilling(billingProfileText(i.billing))}>Copia dati</Button>
-                      </div>
+                      </Hint>
                     </CardContent>
                   </Card>
                 </li>
               ))}
             </ul>
           )}
-        </TabsContent>
+        </Panel>
 
-        <TabsContent value="storico">
+        <Panel when="storico" tab={tab}>
           <ul className="divide-y divide-border">
             {log.map((e, i) => (
               <li key={`${e.at}-${i}`} className="space-y-1 py-3 text-sm">
@@ -363,8 +463,8 @@ export function PlatformSubscriptionsMockup() {
               </li>
             ))}
           </ul>
-        </TabsContent>
-      </Tabs>
+        </Panel>
+      </>
 
       <Dialog open={pendingRefund !== null} onOpenChange={(o) => { if (!o) setPendingRefund(null); }}><DialogContent><DialogHeader><DialogTitle>Simula rimborso</DialogTitle></DialogHeader><p className="text-sm">Esempio da confermare: la piattaforma decide dal secondo pagamento. Confermando, il rimborso simulato termina subito l'accesso a Vendo. Nessun rimborso reale.</p><Label htmlFor="refund-reason">Motivo obbligatorio</Label><Textarea id="refund-reason" value={refundReason} onChange={(e) => setRefundReason(e.target.value)} /><DialogFooter><Button variant="outline" className="min-h-11" onClick={() => setPendingRefund(null)}>Annulla</Button><Button className="min-h-11" disabled={!refundReason.trim()} onClick={() => { const r = DEMO_REFUND_REQUESTS.find((item) => item.id === pendingRefund); if (!r) return; setRefunds((l) => [...l, r.id]); setLog((l) => [{ at: DEMO_NOW.toISOString(), who: "Super amministratore", company: r.name, action: "Rimborso simulato · accesso a Vendo terminato subito", reason: refundReason.trim() }, ...l]); setPendingRefund(null); }}>Conferma rimborso simulato</Button></DialogFooter></DialogContent></Dialog>
 

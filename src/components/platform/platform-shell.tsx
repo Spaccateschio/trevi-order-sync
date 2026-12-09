@@ -4,6 +4,7 @@ import {
   BarChart3,
   Building2,
   ClipboardList,
+  ChevronDown,
   CreditCard,
   LayoutDashboard,
   LifeBuoy,
@@ -18,31 +19,48 @@ import { useEffect, type ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { getPlatformAccess, type PlatformSection } from "@/lib/platform.functions";
 import { cn } from "@/lib/utils";
 import { PlatformNotificationBellMockup } from "./platform-notification-bell-mockup";
 
-const NAV_ITEMS: {
+type NavItem = {
   to: string;
   label: string;
   icon: typeof LayoutDashboard;
   exact: boolean;
   section: PlatformSection | null;
   superOnly?: boolean;
-}[] = [
-  { to: "/piattaforma", label: "Pannello", icon: LayoutDashboard, exact: true, section: null },
-  { to: "/piattaforma/statistiche", label: "Statistiche", icon: BarChart3, exact: false, section: null, superOnly: true },
-  { to: "/piattaforma/analisi", label: "Analisi", icon: TrendingUp, exact: false, section: null, superOnly: true },
-  { to: "/piattaforma/aziende", label: "Aziende", icon: Building2, exact: false, section: "aziende" },
-  { to: "/piattaforma/richieste-vendo", label: "Richieste Vendo", icon: ClipboardList, exact: false, section: "aziende" },
-  { to: "/piattaforma/abbonamenti", label: "Abbonamenti", icon: CreditCard, exact: false, section: null, superOnly: true },
-  { to: "/piattaforma/utenti", label: "Utenti", icon: Users, exact: false, section: "utenti" },
-  { to: "/piattaforma/registro", label: "Registro", icon: ClipboardList, exact: false, section: "registro" },
-  { to: "/piattaforma/assistenza", label: "Assistenza", icon: LifeBuoy, exact: false, section: "assistenza" },
-  { to: "/piattaforma/team", label: "Team interno", icon: UsersRound, exact: false, section: null },
-  { to: "/piattaforma/impostazioni", label: "Impostazioni", icon: Settings, exact: false, section: "impostazioni" },
+};
+
+/** Menu a gruppi: ogni gruppo con più voci apre un sottomenu, così tutto resta visibile senza scorrere. */
+const NAV_GROUPS: { label: string; icon: typeof LayoutDashboard; items: NavItem[] }[] = [
+  { label: "Pannello", icon: LayoutDashboard, items: [
+    { to: "/piattaforma", label: "Pannello", icon: LayoutDashboard, exact: true, section: null },
+  ] },
+  { label: "Andamento", icon: BarChart3, items: [
+    { to: "/piattaforma/statistiche", label: "Statistiche", icon: BarChart3, exact: false, section: null, superOnly: true },
+    { to: "/piattaforma/analisi", label: "Analisi", icon: TrendingUp, exact: false, section: null, superOnly: true },
+  ] },
+  { label: "Aziende", icon: Building2, items: [
+    { to: "/piattaforma/aziende", label: "Aziende", icon: Building2, exact: false, section: "aziende" },
+    { to: "/piattaforma/richieste-vendo", label: "Richieste Vendo", icon: ClipboardList, exact: false, section: "aziende" },
+    { to: "/piattaforma/abbonamenti", label: "Abbonamenti", icon: CreditCard, exact: false, section: null, superOnly: true },
+    { to: "/piattaforma/utenti", label: "Utenti", icon: Users, exact: false, section: "utenti" },
+  ] },
+  { label: "Controllo", icon: LifeBuoy, items: [
+    { to: "/piattaforma/registro", label: "Registro", icon: ClipboardList, exact: false, section: "registro" },
+    { to: "/piattaforma/assistenza", label: "Assistenza", icon: LifeBuoy, exact: false, section: "assistenza" },
+  ] },
+  { label: "Gestione", icon: Settings, items: [
+    { to: "/piattaforma/team", label: "Team interno", icon: UsersRound, exact: false, section: null },
+    { to: "/piattaforma/impostazioni", label: "Impostazioni", icon: Settings, exact: false, section: "impostazioni" },
+  ] },
 ];
+
+const NAV_ENTRY =
+  "flex min-h-12 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-[11px] font-semibold leading-tight transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent sm:min-h-11 sm:w-auto sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm";
 
 export function PlatformShell({ children }: { children?: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -69,13 +87,18 @@ export function PlatformShell({ children }: { children?: ReactNode }) {
 
   if (!access.isAdmin) return null;
 
-  const visibleItems = NAV_ITEMS.filter(
-    (item) => (item.superOnly !== true || access.isSuper) &&
-      (item.to !== "/piattaforma/richieste-vendo" || access.isSuper) && (
+  const canSee = (item: NavItem) =>
+    (item.superOnly !== true || access.isSuper) &&
+    (item.to !== "/piattaforma/richieste-vendo" || access.isSuper) && (
       item.section === null ||
       item.to === "/piattaforma/team" ||
-      access.permissions[item.section] !== "nessuno"),
-  );
+      access.permissions[item.section] !== "nessuno");
+  const visibleGroups = NAV_GROUPS
+    .map((group) => ({ ...group, items: group.items.filter(canSee) }))
+    .filter((group) => group.items.length > 0);
+  const isActive = (item: NavItem) => (item.exact ? pathname === item.to : pathname.startsWith(item.to));
+  const tone = (active: boolean) =>
+    active ? "bg-accent text-accent-foreground shadow-sm" : "text-primary-foreground/80 hover:bg-primary-foreground/10";
 
   async function handleSignOut() {
     await supabase.auth.signOut();
@@ -108,28 +131,50 @@ export function PlatformShell({ children }: { children?: ReactNode }) {
             <LogOut className="h-4 w-4" aria-hidden />
           </Button>
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-2 pb-2">
-          {visibleItems.map((item) => {
-            const active = item.exact
-              ? pathname === item.to
-              : pathname.startsWith(item.to);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={cn(
-                  "flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-accent text-accent-foreground"
-                    : "text-primary-foreground/80 hover:bg-primary-foreground/10",
-                )}
-              >
-                <Icon className="h-4 w-4" aria-hidden />
-                {item.label}
-              </Link>
-            );
-          })}
+        <nav aria-label="Menu dell'area piattaforma" className="mx-auto max-w-6xl px-2 pb-2">
+          <ul className="grid grid-flow-col auto-cols-fr gap-1 sm:flex">
+            {visibleGroups.map((group) => {
+              const only = group.items.length === 1 ? group.items[0] : undefined;
+              if (only) {
+                const Icon = only.icon;
+                return (
+                  <li key={group.label} className="min-w-0">
+                    <Link to={only.to} aria-current={isActive(only) ? "page" : undefined} className={cn(NAV_ENTRY, tone(isActive(only)))}>
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                      <span className="max-w-full truncate">{only.label}</span>
+                    </Link>
+                  </li>
+                );
+              }
+              const current = group.items.find(isActive);
+              const Icon = group.icon;
+              return (
+                <li key={group.label} className="min-w-0">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger className={cn(NAV_ENTRY, "group", tone(current !== undefined))}>
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                      <span className="max-w-full truncate">{group.label}</span>
+                      <ChevronDown className="hidden h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none sm:block" aria-hidden />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" className="w-60">
+                      {group.items.map((item) => {
+                        const ItemIcon = item.icon;
+                        const active = isActive(item);
+                        return (
+                          <DropdownMenuItem key={item.to} asChild className={cn("min-h-11 cursor-pointer gap-3 text-base", active && "bg-accent/30 font-semibold")}>
+                            <Link to={item.to} aria-current={active ? "page" : undefined}>
+                              <ItemIcon className="h-4 w-4 shrink-0" aria-hidden />
+                              {item.label}
+                            </Link>
+                          </DropdownMenuItem>
+                        );
+                      })}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">{children ?? <Outlet />}</main>
