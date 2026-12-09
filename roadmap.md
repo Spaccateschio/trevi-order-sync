@@ -1,5 +1,9 @@
 # Roadmap
 
+## 09/12 — Icone dell'app sul telefono
+- [x] Icona separata «Amministrazione» (fondo ocra, S blu) per le pagine /piattaforma, apertura diretta sull'area riservata; solo dichiarazioni, nessuna cache. Non pubblicato; installazione su telefono vero non provata.
+- [ ] Scelta dell'immagine delle icone dall'amministrazione: attende la risposta di Andrea su quali icone (app, amministrazione, per azienda); prima anteprima, poi parte reale.
+
 ## 09/12 — Card attività della Home: numero e descrizione (solo anteprima)
 - [x] Anteprima con dati finti in /home-attivita-anteprima: Lista della Spesa conta solo la lista con consegna oggi o futura, avviso «Lista di ieri da chiudere» al posto del numero, descrizione sempre visibile; stesso criterio per Preparazione e Consegne. Regole pure in src/lib/home-activity-preview.ts, 6 test, verificata a 390 e 1280 px. Home vera e database invariati.
 - [ ] Collegamento vero: attende l'ok di Andrea (richiede di cambiare la lettura della Home e di reintrodurre la descrizione tolta l'8/12).
