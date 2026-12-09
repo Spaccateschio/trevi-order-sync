@@ -19,9 +19,11 @@ import { HopperLight, useOrderItemHoppers } from "@/components/hoppers/hopper-li
 import { parsePreparationStage, PREPARATION_STAGE_LABEL, PREPARATION_STAGE_TONE } from "@/lib/preparation";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { initialSellerFilter, matchesSellerFilter, SELLER_FILTER_LABELS, SELLER_FILTERS, sellerOrderTimeline, sortSellerOrders, type SellerOrderFilter } from "./received-order-presentation";
+import { OrderItemDisplayMenu, useOrderItemDisplay } from "./order-item-display";
 
 /** Separate from the operational panel: only SELECT and the read-only supplier check. */
 export function SupplierOrderConsultation({ orderId, userId }: { orderId: string; userId: string }) {
+  const [itemDisplay, setItemDisplay] = useOrderItemDisplay();
   const query = useQuery({
     queryKey: ['supplier-order-consultation', userId, orderId],
     retry: false,
@@ -46,7 +48,10 @@ export function SupplierOrderConsultation({ orderId, userId }: { orderId: string
     <div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-semibold">{order.number}</h2><Badge variant="outline">Sola consultazione</Badge>{order.danea_exported_at ? <Badge variant="secondary">Scaricato da Danea</Badge> : null}</div>
     <section className="space-y-1 text-sm"><h3 className="font-semibold">Consegna richiesta</h3><p>{order.delivery_date ?? 'Data non indicata'}{order.delivery_time_from || order.delivery_time_to ? ` · ${order.delivery_time_from ?? '…'}–${order.delivery_time_to ?? '…'}` : ''}</p><p>{order.delivery_address_text ?? 'Luogo non indicato'}</p></section>
     {order.supplier_notes || order.notes ? <section className="text-sm"><h3 className="font-semibold">Note del cliente</h3><p className="whitespace-pre-wrap break-words">{order.supplier_notes || order.notes}</p></section> : null}
-    <section><h3 className="mb-2 text-sm font-semibold">Prodotti ordinati</h3><ul className="divide-y divide-border">{items.map(item => <li key={item.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><div className="min-w-0 flex-1"><p className="break-words font-medium">{item.product_name ?? 'Prodotto'}</p>{item.product_code ? <p className="text-xs text-muted-foreground">Cod. {item.product_code}</p> : null}{item.notes ? <p className="whitespace-pre-wrap break-words text-muted-foreground">{item.notes}</p> : null}</div><p className="shrink-0">{item.purchase_quantity == null ? '—' : fmtQty.format(item.purchase_quantity)} {item.purchase_unit_code ?? ''}</p></li>)}</ul></section>
+    <section>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Prodotti ordinati</h3><OrderItemDisplayMenu value={itemDisplay} onChange={setItemDisplay} withPrice={false} /></div>
+      <ul className="divide-y divide-border">{items.map(item => <li key={item.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><div className="min-w-0 flex-1">{itemDisplay.name ? <p className="break-words font-medium">{item.product_name ?? 'Prodotto'}</p> : null}{itemDisplay.code && item.product_code ? <p className="break-words text-xs text-muted-foreground">Cod. {item.product_code}</p> : null}{itemDisplay.notes && item.notes ? <p className="whitespace-pre-wrap break-words text-muted-foreground">{item.notes}</p> : null}</div>{itemDisplay.quantity ? <p className="max-w-28 break-words text-right">{item.purchase_quantity == null ? '—' : fmtQty.format(item.purchase_quantity)} {item.purchase_unit_code ?? ''}</p> : null}</li>)}</ul>
+    </section>
   </div>;
 }
 
@@ -107,6 +112,7 @@ const fmtQty = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
 
 export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [itemDisplay, setItemDisplay] = useOrderItemDisplay(false);
 
   const ordersQuery = useQuery({
     queryKey: ["received-orders", companyId, "seller-scoped"],
@@ -415,7 +421,7 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
                   </div>
                 ) : null}
                 {!phoneDoc ? <div className="space-y-1">
-                  <p className="text-sm font-medium">Prodotti ordinati</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-medium">Prodotti ordinati</p><OrderItemDisplayMenu value={itemDisplay} onChange={setItemDisplay} /></div>
                   {items.length === 0 ? (
                     <p className="text-sm text-muted-foreground">Nessuna riga disponibile.</p>
                   ) : (
@@ -428,14 +434,14 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
                           }`}
                         >
                           <div className="min-w-0">
-                            <p className="flex min-w-0 items-start gap-1.5 font-medium"><span className="min-w-0 whitespace-normal break-words">{it.product_name ?? "Prodotto"}</span><HopperLight hopper={hopperLights.get(it.id)} /></p>
-                            {it.product_code ? <p className="break-words text-xs text-muted-foreground">Cod. {it.product_code}</p> : null}
+                            <p className="flex min-w-0 items-start gap-1.5 font-medium">{itemDisplay.name ? <span className="min-w-0 whitespace-normal break-words">{it.product_name ?? "Prodotto"}</span> : null}<HopperLight hopper={hopperLights.get(it.id)} /></p>
+                            {itemDisplay.code && it.product_code ? <p className="break-words text-xs text-muted-foreground">Cod. {it.product_code}</p> : null}
                           </div>
                           <div className="max-w-28 break-words text-right">
-                            <p>
+                            {itemDisplay.quantity ? <p>
                               {it.purchase_quantity != null ? fmtQty.format(it.purchase_quantity) : "—"}{" "}
                               {it.purchase_unit_code ?? it.unit_code ?? ""}
-                            </p>
+                            </p> : null}
                             {it.previous_quantity != null && it.previous_quantity !== it.purchase_quantity ? (
                               <p className="text-xs">
                                 <TriangleAlert className="mr-1 inline h-3 w-3" />
@@ -452,11 +458,12 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
                               });
                               return note ? (
                                 <p className="col-span-2 min-w-0 break-words text-xs text-muted-foreground">
-                                  {note.price}
+                                  {itemDisplay.price ? note.price : null}
                                   {note.weigh ? <span className="block font-medium text-foreground">Da pesare al carico</span> : null}
                                 </p>
                               ) : null;
                           })()}
+                          {itemDisplay.notes && it.notes ? <p className="col-span-2 min-w-0 whitespace-pre-wrap break-words text-xs text-muted-foreground">{it.notes}</p> : null}
                         </li>
                       ))}
                     </ul>
