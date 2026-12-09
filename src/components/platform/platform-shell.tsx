@@ -7,6 +7,7 @@ import {
   ChevronDown,
   CreditCard,
   Eye,
+  Images,
   LayoutDashboard,
   LifeBuoy,
   Loader2,
@@ -59,6 +60,7 @@ const NAV_GROUPS: { label: string; icon: typeof LayoutDashboard; items: NavItem[
     { to: "/piattaforma/team", label: "Team interno", icon: UsersRound, exact: false, section: null },
     { to: "/piattaforma/impostazioni", label: "Impostazioni", icon: Settings, exact: false, section: "impostazioni" },
     { to: "/piattaforma/icone-app", label: "Icone dell'app", icon: Smartphone, exact: false, section: null, superOnly: true },
+    { to: "/piattaforma/libreria-immagini", label: "Libreria immagini", icon: Images, exact: false, section: null, superOnly: true },
   ] },
   { label: "Anteprime", icon: Eye, items: [
     { to: "/piattaforma/pannello-anteprima", label: "Pannello nuovo", icon: LayoutDashboard, exact: false, section: null, superOnly: true },

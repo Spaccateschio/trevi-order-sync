@@ -9,6 +9,12 @@
 - [ ] Collegamento vero: attende l'ok di Andrea. Avvisi e assistenza non hanno ancora tabelle; pagina vera degli ordini da decidere.
 - [ ] Segnalato, non corretto: `disattiva_membro` viene registrata anche quando la disattivazione non ha effetto; `riattiva_membro` non è scritta da nessun comando dell'app.
 
+## 09/12 — Libreria condivisa delle immagini dei prodotti (bozza, solo anteprima)
+- [x] Risposte in sola lettura su dove vivono le foto, dove si vedono, come si riconoscono i prodotti e chi può cambiarle (piano approvato).
+- [x] Anteprima con dati finti: /piattaforma/libreria-immagini (libreria, proposte, importazione) e /libreria-immagini-anteprima (scelta dal prodotto, caricamento ottimizzato, proposta). Regole pure in src/lib/image-library.ts con test. Nessuna tabella, nessun file salvato.
+- [ ] Conteggio vero delle foto di Trevi Fruit (numero, peso, doppioni): non leggibile dalla bozza; solo lettura, con l'ok di Andrea.
+- [ ] Fase reale (tabelle, collegamento prodotto→immagine, proposte, importazione senza cancellare nulla): attende l'ok di Andrea. Da confermare: lato 512 punti e categorie iniziali.
+
 ## 09/12 — Icone dell'app sul telefono
 - [x] Icona separata «Amministrazione» (fondo ocra, S blu) per le pagine /piattaforma, apertura diretta sull'area riservata; solo dichiarazioni, nessuna cache. Non pubblicato; installazione su telefono vero non provata.
 - [x] Anteprima in /piattaforma/icone-app (menu Gestione, solo super amministratore): immagine e nome per le due icone, Suitefficio e Amministrazione, con prova sul telefono finto; nulla viene salvato.

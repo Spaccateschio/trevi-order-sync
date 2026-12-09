@@ -31,6 +31,7 @@ import { Route as AuthenticatedHomeAnteprimaRouteImport } from './routes/_authen
 import { Route as AuthenticatedHomeAttivitaAnteprimaRouteImport } from './routes/_authenticated/home-attivita-anteprima'
 import { Route as AuthenticatedIconaAppAnteprimaRouteImport } from './routes/_authenticated/icona-app-anteprima'
 import { Route as AuthenticatedImpostazioniRouteImport } from './routes/_authenticated/impostazioni'
+import { Route as AuthenticatedLibreriaImmaginiAnteprimaRouteImport } from './routes/_authenticated/libreria-immagini-anteprima'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedOperativoRouteImport } from './routes/_authenticated/operativo'
 import { Route as AuthenticatedOrdineDaControllareAnteprimaRouteImport } from './routes/_authenticated/ordine-da-controllare-anteprima'
@@ -47,6 +48,7 @@ import { Route as PiattaformaAssistenzaRouteImport } from './routes/piattaforma.
 import { Route as PiattaformaAziendeRouteImport } from './routes/piattaforma.aziende'
 import { Route as PiattaformaIconeAppRouteImport } from './routes/piattaforma.icone-app'
 import { Route as PiattaformaImpostazioniRouteImport } from './routes/piattaforma.impostazioni'
+import { Route as PiattaformaLibreriaImmaginiRouteImport } from './routes/piattaforma.libreria-immagini'
 import { Route as PiattaformaOrdiniAnteprimaRouteImport } from './routes/piattaforma.ordini-anteprima'
 import { Route as PiattaformaPannelloAnteprimaRouteImport } from './routes/piattaforma.pannello-anteprima'
 import { Route as PiattaformaRegistroRouteImport } from './routes/piattaforma.registro'
@@ -207,6 +209,12 @@ const AuthenticatedImpostazioniRoute =
     path: '/impostazioni',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedLibreriaImmaginiAnteprimaRoute =
+  AuthenticatedLibreriaImmaginiAnteprimaRouteImport.update({
+    id: '/libreria-immagini-anteprima',
+    path: '/libreria-immagini-anteprima',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -290,6 +298,12 @@ const PiattaformaImpostazioniRoute = PiattaformaImpostazioniRouteImport.update({
   path: '/impostazioni',
   getParentRoute: () => PiattaformaRoute,
 } as any)
+const PiattaformaLibreriaImmaginiRoute =
+  PiattaformaLibreriaImmaginiRouteImport.update({
+    id: '/libreria-immagini',
+    path: '/libreria-immagini',
+    getParentRoute: () => PiattaformaRoute,
+  } as any)
 const PiattaformaOrdiniAnteprimaRoute =
   PiattaformaOrdiniAnteprimaRouteImport.update({
     id: '/ordini-anteprima',
@@ -552,6 +566,7 @@ export interface FileRoutesByFullPath {
   '/home-attivita-anteprima': typeof AuthenticatedHomeAttivitaAnteprimaRoute
   '/icona-app-anteprima': typeof AuthenticatedIconaAppAnteprimaRoute
   '/impostazioni': typeof AuthenticatedImpostazioniRoute
+  '/libreria-immagini-anteprima': typeof AuthenticatedLibreriaImmaginiAnteprimaRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/operativo': typeof AuthenticatedOperativoRoute
   '/ordine-da-controllare-anteprima': typeof AuthenticatedOrdineDaControllareAnteprimaRoute
@@ -567,6 +582,7 @@ export interface FileRoutesByFullPath {
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
   '/piattaforma/icone-app': typeof PiattaformaIconeAppRoute
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
+  '/piattaforma/libreria-immagini': typeof PiattaformaLibreriaImmaginiRoute
   '/piattaforma/ordini-anteprima': typeof PiattaformaOrdiniAnteprimaRoute
   '/piattaforma/pannello-anteprima': typeof PiattaformaPannelloAnteprimaRoute
   '/piattaforma/registro': typeof PiattaformaRegistroRoute
@@ -631,6 +647,7 @@ export interface FileRoutesByTo {
   '/home-attivita-anteprima': typeof AuthenticatedHomeAttivitaAnteprimaRoute
   '/icona-app-anteprima': typeof AuthenticatedIconaAppAnteprimaRoute
   '/impostazioni': typeof AuthenticatedImpostazioniRoute
+  '/libreria-immagini-anteprima': typeof AuthenticatedLibreriaImmaginiAnteprimaRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/operativo': typeof AuthenticatedOperativoRoute
   '/ordine-da-controllare-anteprima': typeof AuthenticatedOrdineDaControllareAnteprimaRoute
@@ -646,6 +663,7 @@ export interface FileRoutesByTo {
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
   '/piattaforma/icone-app': typeof PiattaformaIconeAppRoute
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
+  '/piattaforma/libreria-immagini': typeof PiattaformaLibreriaImmaginiRoute
   '/piattaforma/ordini-anteprima': typeof PiattaformaOrdiniAnteprimaRoute
   '/piattaforma/pannello-anteprima': typeof PiattaformaPannelloAnteprimaRoute
   '/piattaforma/registro': typeof PiattaformaRegistroRoute
@@ -713,6 +731,7 @@ export interface FileRoutesById {
   '/_authenticated/home-attivita-anteprima': typeof AuthenticatedHomeAttivitaAnteprimaRoute
   '/_authenticated/icona-app-anteprima': typeof AuthenticatedIconaAppAnteprimaRoute
   '/_authenticated/impostazioni': typeof AuthenticatedImpostazioniRoute
+  '/_authenticated/libreria-immagini-anteprima': typeof AuthenticatedLibreriaImmaginiAnteprimaRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/operativo': typeof AuthenticatedOperativoRoute
   '/_authenticated/ordine-da-controllare-anteprima': typeof AuthenticatedOrdineDaControllareAnteprimaRoute
@@ -728,6 +747,7 @@ export interface FileRoutesById {
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
   '/piattaforma/icone-app': typeof PiattaformaIconeAppRoute
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
+  '/piattaforma/libreria-immagini': typeof PiattaformaLibreriaImmaginiRoute
   '/piattaforma/ordini-anteprima': typeof PiattaformaOrdiniAnteprimaRoute
   '/piattaforma/pannello-anteprima': typeof PiattaformaPannelloAnteprimaRoute
   '/piattaforma/registro': typeof PiattaformaRegistroRoute
@@ -795,6 +815,7 @@ export interface FileRouteTypes {
     | '/home-attivita-anteprima'
     | '/icona-app-anteprima'
     | '/impostazioni'
+    | '/libreria-immagini-anteprima'
     | '/onboarding'
     | '/operativo'
     | '/ordine-da-controllare-anteprima'
@@ -810,6 +831,7 @@ export interface FileRouteTypes {
     | '/piattaforma/aziende'
     | '/piattaforma/icone-app'
     | '/piattaforma/impostazioni'
+    | '/piattaforma/libreria-immagini'
     | '/piattaforma/ordini-anteprima'
     | '/piattaforma/pannello-anteprima'
     | '/piattaforma/registro'
@@ -874,6 +896,7 @@ export interface FileRouteTypes {
     | '/home-attivita-anteprima'
     | '/icona-app-anteprima'
     | '/impostazioni'
+    | '/libreria-immagini-anteprima'
     | '/onboarding'
     | '/operativo'
     | '/ordine-da-controllare-anteprima'
@@ -889,6 +912,7 @@ export interface FileRouteTypes {
     | '/piattaforma/aziende'
     | '/piattaforma/icone-app'
     | '/piattaforma/impostazioni'
+    | '/piattaforma/libreria-immagini'
     | '/piattaforma/ordini-anteprima'
     | '/piattaforma/pannello-anteprima'
     | '/piattaforma/registro'
@@ -955,6 +979,7 @@ export interface FileRouteTypes {
     | '/_authenticated/home-attivita-anteprima'
     | '/_authenticated/icona-app-anteprima'
     | '/_authenticated/impostazioni'
+    | '/_authenticated/libreria-immagini-anteprima'
     | '/_authenticated/onboarding'
     | '/_authenticated/operativo'
     | '/_authenticated/ordine-da-controllare-anteprima'
@@ -970,6 +995,7 @@ export interface FileRouteTypes {
     | '/piattaforma/aziende'
     | '/piattaforma/icone-app'
     | '/piattaforma/impostazioni'
+    | '/piattaforma/libreria-immagini'
     | '/piattaforma/ordini-anteprima'
     | '/piattaforma/pannello-anteprima'
     | '/piattaforma/registro'
@@ -1192,6 +1218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedImpostazioniRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/libreria-immagini-anteprima': {
+      id: '/_authenticated/libreria-immagini-anteprima'
+      path: '/libreria-immagini-anteprima'
+      fullPath: '/libreria-immagini-anteprima'
+      preLoaderRoute: typeof AuthenticatedLibreriaImmaginiAnteprimaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/onboarding': {
       id: '/_authenticated/onboarding'
       path: '/onboarding'
@@ -1302,6 +1335,13 @@ declare module '@tanstack/react-router' {
       path: '/impostazioni'
       fullPath: '/piattaforma/impostazioni'
       preLoaderRoute: typeof PiattaformaImpostazioniRouteImport
+      parentRoute: typeof PiattaformaRoute
+    }
+    '/piattaforma/libreria-immagini': {
+      id: '/piattaforma/libreria-immagini'
+      path: '/libreria-immagini'
+      fullPath: '/piattaforma/libreria-immagini'
+      preLoaderRoute: typeof PiattaformaLibreriaImmaginiRouteImport
       parentRoute: typeof PiattaformaRoute
     }
     '/piattaforma/ordini-anteprima': {
@@ -1608,6 +1648,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHomeAttivitaAnteprimaRoute: typeof AuthenticatedHomeAttivitaAnteprimaRoute
   AuthenticatedIconaAppAnteprimaRoute: typeof AuthenticatedIconaAppAnteprimaRoute
   AuthenticatedImpostazioniRoute: typeof AuthenticatedImpostazioniRoute
+  AuthenticatedLibreriaImmaginiAnteprimaRoute: typeof AuthenticatedLibreriaImmaginiAnteprimaRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedOperativoRoute: typeof AuthenticatedOperativoRoute
   AuthenticatedOrdineDaControllareAnteprimaRoute: typeof AuthenticatedOrdineDaControllareAnteprimaRoute
@@ -1658,6 +1699,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedHomeAttivitaAnteprimaRoute,
   AuthenticatedIconaAppAnteprimaRoute: AuthenticatedIconaAppAnteprimaRoute,
   AuthenticatedImpostazioniRoute: AuthenticatedImpostazioniRoute,
+  AuthenticatedLibreriaImmaginiAnteprimaRoute:
+    AuthenticatedLibreriaImmaginiAnteprimaRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedOperativoRoute: AuthenticatedOperativoRoute,
   AuthenticatedOrdineDaControllareAnteprimaRoute:
@@ -1729,6 +1772,7 @@ interface PiattaformaRouteChildren {
   PiattaformaAziendeRoute: typeof PiattaformaAziendeRouteWithChildren
   PiattaformaIconeAppRoute: typeof PiattaformaIconeAppRoute
   PiattaformaImpostazioniRoute: typeof PiattaformaImpostazioniRoute
+  PiattaformaLibreriaImmaginiRoute: typeof PiattaformaLibreriaImmaginiRoute
   PiattaformaOrdiniAnteprimaRoute: typeof PiattaformaOrdiniAnteprimaRoute
   PiattaformaPannelloAnteprimaRoute: typeof PiattaformaPannelloAnteprimaRoute
   PiattaformaRegistroRoute: typeof PiattaformaRegistroRoute
@@ -1747,6 +1791,7 @@ const PiattaformaRouteChildren: PiattaformaRouteChildren = {
   PiattaformaAziendeRoute: PiattaformaAziendeRouteWithChildren,
   PiattaformaIconeAppRoute: PiattaformaIconeAppRoute,
   PiattaformaImpostazioniRoute: PiattaformaImpostazioniRoute,
+  PiattaformaLibreriaImmaginiRoute: PiattaformaLibreriaImmaginiRoute,
   PiattaformaOrdiniAnteprimaRoute: PiattaformaOrdiniAnteprimaRoute,
   PiattaformaPannelloAnteprimaRoute: PiattaformaPannelloAnteprimaRoute,
   PiattaformaRegistroRoute: PiattaformaRegistroRoute,

@@ -1,0 +1,93 @@
+/**
+ * Libreria condivisa delle immagini dei prodotti: regole pure (anteprima).
+ * Nessuna lettura o scrittura: la fase reale dovrà rispecchiare queste regole nel database.
+ */
+export const LIBRARY_SIDE = 512;
+export const LIBRARY_NAME_MAX = 60;
+export const LIBRARY_KEYWORDS_MAX = 10;
+export const ALL_CATEGORIES = "tutte";
+
+export type LibraryEntry = { id: string; name: string; category: string; keywords: string[]; checksum: string };
+export type StoredFile = { id: string; checksum: string; byteSize: number };
+export type ProductImageState = { ownPhoto: boolean; libraryImageId: string | null; preferLibrary: boolean };
+export type ProductImageSource = "propria" | "libreria" | "nessuna";
+
+const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+/** Ricerca: ogni parola cercata deve comparire in nome, categoria o parole chiave. */
+export function searchLibrary<T extends LibraryEntry>(items: T[], query: string, category: string): T[] {
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  return items.filter((item) => {
+    if (category !== ALL_CATEGORIES && item.category !== category) return false;
+    const haystack = normalize([item.name, item.category, ...item.keywords].join(" "));
+    return words.every((word) => haystack.includes(word));
+  });
+}
+
+/** Parole chiave: separate da virgola, senza doppioni, in minuscolo, al massimo LIBRARY_KEYWORDS_MAX. */
+export function parseKeywords(text: string): string[] {
+  const seen = new Set<string>();
+  for (const part of text.split(",")) {
+    const word = part.trim().toLowerCase();
+    if (word) seen.add(word);
+  }
+  return [...seen].slice(0, LIBRARY_KEYWORDS_MAX);
+}
+
+export function checkEntry(name: string, category: string, categories: readonly string[]): string | null {
+  const trimmed = name.trim();
+  if (!trimmed) return "Scrivi un nome.";
+  if (trimmed.length > LIBRARY_NAME_MAX) return `Il nome può avere al massimo ${LIBRARY_NAME_MAX} caratteri.`;
+  if (!categories.includes(category)) return "Scegli una categoria.";
+  return null;
+}
+
+/**
+ * Quale immagine mostra un prodotto. La foto propria resta finché l'utente non sceglie
+ * in modo esplicito la libreria: nessun abbinamento automatico.
+ */
+export function productImageSource(state: ProductImageState, libraryIds: ReadonlySet<string>): ProductImageSource {
+  const linked = state.libraryImageId !== null && libraryIds.has(state.libraryImageId);
+  if (state.ownPhoto && !(state.preferLibrary && linked)) return "propria";
+  if (linked) return "libreria";
+  return "nessuna";
+}
+
+/** Un file è un doppione solo se è identico (stessa impronta), mai per nome. */
+export function findLibraryDuplicate<T extends LibraryEntry>(checksum: string, items: T[]): T | null {
+  return items.find((item) => item.checksum === checksum) ?? null;
+}
+
+export function duplicateGroups<T extends StoredFile>(files: T[]): T[][] {
+  const groups = new Map<string, T[]>();
+  for (const file of files) groups.set(file.checksum, [...(groups.get(file.checksum) ?? []), file]);
+  return [...groups.values()].filter((group) => group.length > 1);
+}
+
+/** Anteprima dell'importazione: ogni file diverso entra una volta sola; nulla viene cancellato. */
+export function importPreview(files: StoredFile[]) {
+  const first = new Map<string, StoredFile>();
+  for (const file of files) if (!first.has(file.checksum)) first.set(file.checksum, file);
+  const totalBytes = files.reduce((sum, file) => sum + file.byteSize, 0);
+  const uniqueBytes = [...first.values()].reduce((sum, file) => sum + file.byteSize, 0);
+  return {
+    files: files.length,
+    unique: first.size,
+    duplicates: files.length - first.size,
+    totalBytes,
+    uniqueBytes,
+    savedBytes: totalBytes - uniqueBytes,
+  };
+}
+
+/** Prodotti che vedono un'immagine della libreria, quindi anche la sua sostituzione. */
+export function linkedProducts<T extends { libraryImageId: string }>(links: T[], imageId: string): T[] {
+  return links.filter((link) => link.libraryImageId === imageId);
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toLocaleString("it-IT", { maximumFractionDigits: 0 })} KB`;
+  return `${(kb / 1024).toLocaleString("it-IT", { maximumFractionDigits: 1 })} MB`;
+}
