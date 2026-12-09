@@ -47,7 +47,10 @@ import { Route as PiattaformaAssistenzaRouteImport } from './routes/piattaforma.
 import { Route as PiattaformaAziendeRouteImport } from './routes/piattaforma.aziende'
 import { Route as PiattaformaIconeAppRouteImport } from './routes/piattaforma.icone-app'
 import { Route as PiattaformaImpostazioniRouteImport } from './routes/piattaforma.impostazioni'
+import { Route as PiattaformaOrdiniAnteprimaRouteImport } from './routes/piattaforma.ordini-anteprima'
+import { Route as PiattaformaPannelloAnteprimaRouteImport } from './routes/piattaforma.pannello-anteprima'
 import { Route as PiattaformaRegistroRouteImport } from './routes/piattaforma.registro'
+import { Route as PiattaformaRegistroAnteprimaRouteImport } from './routes/piattaforma.registro-anteprima'
 import { Route as PiattaformaRichiesteVendoRouteImport } from './routes/piattaforma.richieste-vendo'
 import { Route as PiattaformaStatisticheRouteImport } from './routes/piattaforma.statistiche'
 import { Route as PiattaformaTeamRouteImport } from './routes/piattaforma.team'
@@ -287,11 +290,29 @@ const PiattaformaImpostazioniRoute = PiattaformaImpostazioniRouteImport.update({
   path: '/impostazioni',
   getParentRoute: () => PiattaformaRoute,
 } as any)
+const PiattaformaOrdiniAnteprimaRoute =
+  PiattaformaOrdiniAnteprimaRouteImport.update({
+    id: '/ordini-anteprima',
+    path: '/ordini-anteprima',
+    getParentRoute: () => PiattaformaRoute,
+  } as any)
+const PiattaformaPannelloAnteprimaRoute =
+  PiattaformaPannelloAnteprimaRouteImport.update({
+    id: '/pannello-anteprima',
+    path: '/pannello-anteprima',
+    getParentRoute: () => PiattaformaRoute,
+  } as any)
 const PiattaformaRegistroRoute = PiattaformaRegistroRouteImport.update({
   id: '/registro',
   path: '/registro',
   getParentRoute: () => PiattaformaRoute,
 } as any)
+const PiattaformaRegistroAnteprimaRoute =
+  PiattaformaRegistroAnteprimaRouteImport.update({
+    id: '/registro-anteprima',
+    path: '/registro-anteprima',
+    getParentRoute: () => PiattaformaRoute,
+  } as any)
 const PiattaformaRichiesteVendoRoute =
   PiattaformaRichiesteVendoRouteImport.update({
     id: '/richieste-vendo',
@@ -546,7 +567,10 @@ export interface FileRoutesByFullPath {
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
   '/piattaforma/icone-app': typeof PiattaformaIconeAppRoute
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
+  '/piattaforma/ordini-anteprima': typeof PiattaformaOrdiniAnteprimaRoute
+  '/piattaforma/pannello-anteprima': typeof PiattaformaPannelloAnteprimaRoute
   '/piattaforma/registro': typeof PiattaformaRegistroRoute
+  '/piattaforma/registro-anteprima': typeof PiattaformaRegistroAnteprimaRoute
   '/piattaforma/richieste-vendo': typeof PiattaformaRichiesteVendoRoute
   '/piattaforma/statistiche': typeof PiattaformaStatisticheRoute
   '/piattaforma/team': typeof PiattaformaTeamRoute
@@ -622,7 +646,10 @@ export interface FileRoutesByTo {
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
   '/piattaforma/icone-app': typeof PiattaformaIconeAppRoute
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
+  '/piattaforma/ordini-anteprima': typeof PiattaformaOrdiniAnteprimaRoute
+  '/piattaforma/pannello-anteprima': typeof PiattaformaPannelloAnteprimaRoute
   '/piattaforma/registro': typeof PiattaformaRegistroRoute
+  '/piattaforma/registro-anteprima': typeof PiattaformaRegistroAnteprimaRoute
   '/piattaforma/richieste-vendo': typeof PiattaformaRichiesteVendoRoute
   '/piattaforma/statistiche': typeof PiattaformaStatisticheRoute
   '/piattaforma/team': typeof PiattaformaTeamRoute
@@ -701,7 +728,10 @@ export interface FileRoutesById {
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
   '/piattaforma/icone-app': typeof PiattaformaIconeAppRoute
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
+  '/piattaforma/ordini-anteprima': typeof PiattaformaOrdiniAnteprimaRoute
+  '/piattaforma/pannello-anteprima': typeof PiattaformaPannelloAnteprimaRoute
   '/piattaforma/registro': typeof PiattaformaRegistroRoute
+  '/piattaforma/registro-anteprima': typeof PiattaformaRegistroAnteprimaRoute
   '/piattaforma/richieste-vendo': typeof PiattaformaRichiesteVendoRoute
   '/piattaforma/statistiche': typeof PiattaformaStatisticheRoute
   '/piattaforma/team': typeof PiattaformaTeamRoute
@@ -780,7 +810,10 @@ export interface FileRouteTypes {
     | '/piattaforma/aziende'
     | '/piattaforma/icone-app'
     | '/piattaforma/impostazioni'
+    | '/piattaforma/ordini-anteprima'
+    | '/piattaforma/pannello-anteprima'
     | '/piattaforma/registro'
+    | '/piattaforma/registro-anteprima'
     | '/piattaforma/richieste-vendo'
     | '/piattaforma/statistiche'
     | '/piattaforma/team'
@@ -856,7 +889,10 @@ export interface FileRouteTypes {
     | '/piattaforma/aziende'
     | '/piattaforma/icone-app'
     | '/piattaforma/impostazioni'
+    | '/piattaforma/ordini-anteprima'
+    | '/piattaforma/pannello-anteprima'
     | '/piattaforma/registro'
+    | '/piattaforma/registro-anteprima'
     | '/piattaforma/richieste-vendo'
     | '/piattaforma/statistiche'
     | '/piattaforma/team'
@@ -934,7 +970,10 @@ export interface FileRouteTypes {
     | '/piattaforma/aziende'
     | '/piattaforma/icone-app'
     | '/piattaforma/impostazioni'
+    | '/piattaforma/ordini-anteprima'
+    | '/piattaforma/pannello-anteprima'
     | '/piattaforma/registro'
+    | '/piattaforma/registro-anteprima'
     | '/piattaforma/richieste-vendo'
     | '/piattaforma/statistiche'
     | '/piattaforma/team'
@@ -1265,11 +1304,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PiattaformaImpostazioniRouteImport
       parentRoute: typeof PiattaformaRoute
     }
+    '/piattaforma/ordini-anteprima': {
+      id: '/piattaforma/ordini-anteprima'
+      path: '/ordini-anteprima'
+      fullPath: '/piattaforma/ordini-anteprima'
+      preLoaderRoute: typeof PiattaformaOrdiniAnteprimaRouteImport
+      parentRoute: typeof PiattaformaRoute
+    }
+    '/piattaforma/pannello-anteprima': {
+      id: '/piattaforma/pannello-anteprima'
+      path: '/pannello-anteprima'
+      fullPath: '/piattaforma/pannello-anteprima'
+      preLoaderRoute: typeof PiattaformaPannelloAnteprimaRouteImport
+      parentRoute: typeof PiattaformaRoute
+    }
     '/piattaforma/registro': {
       id: '/piattaforma/registro'
       path: '/registro'
       fullPath: '/piattaforma/registro'
       preLoaderRoute: typeof PiattaformaRegistroRouteImport
+      parentRoute: typeof PiattaformaRoute
+    }
+    '/piattaforma/registro-anteprima': {
+      id: '/piattaforma/registro-anteprima'
+      path: '/registro-anteprima'
+      fullPath: '/piattaforma/registro-anteprima'
+      preLoaderRoute: typeof PiattaformaRegistroAnteprimaRouteImport
       parentRoute: typeof PiattaformaRoute
     }
     '/piattaforma/richieste-vendo': {
@@ -1669,7 +1729,10 @@ interface PiattaformaRouteChildren {
   PiattaformaAziendeRoute: typeof PiattaformaAziendeRouteWithChildren
   PiattaformaIconeAppRoute: typeof PiattaformaIconeAppRoute
   PiattaformaImpostazioniRoute: typeof PiattaformaImpostazioniRoute
+  PiattaformaOrdiniAnteprimaRoute: typeof PiattaformaOrdiniAnteprimaRoute
+  PiattaformaPannelloAnteprimaRoute: typeof PiattaformaPannelloAnteprimaRoute
   PiattaformaRegistroRoute: typeof PiattaformaRegistroRoute
+  PiattaformaRegistroAnteprimaRoute: typeof PiattaformaRegistroAnteprimaRoute
   PiattaformaRichiesteVendoRoute: typeof PiattaformaRichiesteVendoRoute
   PiattaformaStatisticheRoute: typeof PiattaformaStatisticheRoute
   PiattaformaTeamRoute: typeof PiattaformaTeamRoute
@@ -1684,7 +1747,10 @@ const PiattaformaRouteChildren: PiattaformaRouteChildren = {
   PiattaformaAziendeRoute: PiattaformaAziendeRouteWithChildren,
   PiattaformaIconeAppRoute: PiattaformaIconeAppRoute,
   PiattaformaImpostazioniRoute: PiattaformaImpostazioniRoute,
+  PiattaformaOrdiniAnteprimaRoute: PiattaformaOrdiniAnteprimaRoute,
+  PiattaformaPannelloAnteprimaRoute: PiattaformaPannelloAnteprimaRoute,
   PiattaformaRegistroRoute: PiattaformaRegistroRoute,
+  PiattaformaRegistroAnteprimaRoute: PiattaformaRegistroAnteprimaRoute,
   PiattaformaRichiesteVendoRoute: PiattaformaRichiesteVendoRoute,
   PiattaformaStatisticheRoute: PiattaformaStatisticheRoute,
   PiattaformaTeamRoute: PiattaformaTeamRoute,

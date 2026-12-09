@@ -6,6 +6,7 @@ import {
   ClipboardList,
   ChevronDown,
   CreditCard,
+  Eye,
   LayoutDashboard,
   LifeBuoy,
   Loader2,
@@ -59,10 +60,14 @@ const NAV_GROUPS: { label: string; icon: typeof LayoutDashboard; items: NavItem[
     { to: "/piattaforma/impostazioni", label: "Impostazioni", icon: Settings, exact: false, section: "impostazioni" },
     { to: "/piattaforma/icone-app", label: "Icone dell'app", icon: Smartphone, exact: false, section: null, superOnly: true },
   ] },
+  { label: "Anteprime", icon: Eye, items: [
+    { to: "/piattaforma/pannello-anteprima", label: "Pannello nuovo", icon: LayoutDashboard, exact: false, section: null, superOnly: true },
+    { to: "/piattaforma/registro-anteprima", label: "Registro nuovo", icon: ClipboardList, exact: false, section: null, superOnly: true },
+  ] },
 ];
 
 const NAV_ENTRY =
-  "flex min-h-12 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-[11px] font-semibold leading-tight transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent sm:min-h-11 sm:w-auto sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm";
+  "flex min-h-12 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 text-[10px] font-semibold leading-tight transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-accent sm:min-h-11 sm:w-auto sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm";
 
 export function PlatformShell({ children }: { children?: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -98,7 +103,7 @@ export function PlatformShell({ children }: { children?: ReactNode }) {
   const visibleGroups = NAV_GROUPS
     .map((group) => ({ ...group, items: group.items.filter(canSee) }))
     .filter((group) => group.items.length > 0);
-  const isActive = (item: NavItem) => (item.exact ? pathname === item.to : pathname.startsWith(item.to));
+  const isActive = (item: NavItem) => pathname === item.to || (!item.exact && pathname.startsWith(`${item.to}/`));
   const tone = (active: boolean) =>
     active ? "bg-accent text-accent-foreground shadow-sm" : "text-primary-foreground/80 hover:bg-primary-foreground/10";
 

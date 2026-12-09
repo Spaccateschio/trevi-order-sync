@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+
+import { describeAuditEvent, readableTechnicalName, TRANSLATED_AUDIT_KEYS } from "./platform-audit-labels";
+
+const names = { actor: "Marco Rossi", person: "Luca Bianchi", company: "Bar Aurora" };
+const text = (section: string, action: string, details: unknown = {}) => describeAuditEvent({ section, action, details }, names).text;
+
+describe("traduzione del registro piattaforma", () => {
+  it("copre le sei azioni esistenti", () => {
+    expect(TRANSLATED_AUDIT_KEYS.sort()).toEqual([
+      "aziende/sell_request.approved", "aziende/sell_request.rejected",
+      "team/aggiungi_membro", "team/disattiva_membro", "team/modifica_membro", "team/riattiva_membro",
+    ]);
+  });
+  it("aggiungi_membro", () => expect(text("team", "aggiungi_membro")).toBe("Marco Rossi ha aggiunto Luca Bianchi al team"));
+  it("modifica_membro", () => expect(text("team", "modifica_membro")).toBe("Marco Rossi ha modificato i permessi di Luca Bianchi"));
+  it("disattiva_membro", () => expect(text("team", "disattiva_membro")).toBe("Marco Rossi ha disattivato Luca Bianchi dal team"));
+  it("riattiva_membro dice l'origine solo quando è registrata", () => {
+    expect(text("team", "riattiva_membro", { origine: "richiesta_titolare" })).toBe("Luca Bianchi è stato riattivato nel team su richiesta del titolare");
+    expect(text("team", "riattiva_membro")).toBe("Luca Bianchi è stato riattivato nel team");
+  });
+  it("sell_request.approved", () => expect(text("aziende", "sell_request.approved")).toBe("Richiesta di vendita approvata a Bar Aurora"));
+  it("sell_request.rejected porta il motivo a parte", () => {
+    const d = describeAuditEvent({ section: "aziende", action: "sell_request.rejected", details: { reason: " Partita IVA non valida " } }, names);
+    expect(d.text).toBe("Richiesta di vendita rifiutata a Bar Aurora");
+    expect(d.reason).toBe("Partita IVA non valida");
+    expect(d.kind).toBe("vendita");
+  });
+  it("un'azione non tradotta mostra il nome tecnico leggibile, mai vuoto", () => {
+    const d = describeAuditEvent({ section: "aziende", action: "sell_request.expired", details: null }, names);
+    expect(d).toMatchObject({ text: "Sell request expired · aziende", translated: false, kind: "altro", technical: "aziende · sell_request.expired" });
+    expect(describeAuditEvent({ section: "", action: "", details: null }, names).text).toBe("Azione senza nome");
+    expect(readableTechnicalName("riattiva_membro")).toBe("Riattiva membro");
+  });
+  it("la stessa azione in un'altra sezione non viene interpretata", () => {
+    expect(describeAuditEvent({ section: "utenti", action: "aggiungi_membro", details: {} }, names).translated).toBe(false);
+  });
+  it("nomi mancanti non lasciano buchi", () => {
+    const none = { actor: null, person: " ", company: null };
+    expect(describeAuditEvent({ section: "team", action: "aggiungi_membro", details: {} }, none).text).toBe("Una persona ha aggiunto una persona al team");
+    expect(describeAuditEvent({ section: "team", action: "riattiva_membro", details: {} }, none).text).toBe("Una persona è stato riattivato nel team");
+    expect(describeAuditEvent({ section: "aziende", action: "sell_request.rejected", details: {} }, none).text).toBe("Richiesta di vendita rifiutata a un'azienda");
+  });
+});

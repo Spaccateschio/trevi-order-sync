@@ -1,5 +1,10 @@
 # Roadmap
 
+## 09/12 — Pannello «Da fare adesso» e Controllo come unico registro (bozza, solo anteprima)
+- [x] Tabella unica di traduzione del registro (sei azioni, nome tecnico leggibile per le altre) con prove; anteprime con dati finti di Pannello, Registro e Ordini di oggi nel menu «Anteprime». Pannello e Registro veri invariati, nessuna scrittura.
+- [ ] Collegamento vero: attende l'ok di Andrea. Avvisi e assistenza non hanno ancora tabelle; pagina vera degli ordini da decidere.
+- [ ] Segnalato, non corretto: `disattiva_membro` viene registrata anche quando la disattivazione non ha effetto; `riattiva_membro` non è scritta da nessun comando dell'app.
+
 ## 09/12 — Icone dell'app sul telefono
 - [x] Icona separata «Amministrazione» (fondo ocra, S blu) per le pagine /piattaforma, apertura diretta sull'area riservata; solo dichiarazioni, nessuna cache. Non pubblicato; installazione su telefono vero non provata.
 - [x] Anteprima in /piattaforma/icone-app (menu Gestione, solo super amministratore): immagine e nome per le due icone, Suitefficio e Amministrazione, con prova sul telefono finto; nulla viene salvato.
