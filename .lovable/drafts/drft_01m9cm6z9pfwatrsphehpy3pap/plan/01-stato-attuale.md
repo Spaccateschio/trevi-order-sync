@@ -1,6 +1,6 @@
 # App installabile e notifica sul telefono per i nuovi ordini
 
-Solo piano: nessun codice finché non approvi, nessuna pubblicazione, solo aggiunte. Ordini, DDT, abbinamenti e i loro automatismi non vengono toccati. Niente WhatsApp.
+Solo piano: nessun codice prima dell'approvazione, nessuna pubblicazione, solo aggiunte. Ordini, DDT, abbinamenti e i loro automatismi non vengono toccati. Niente WhatsApp.
 
 ## Cosa c'è già (verificato oggi)
 

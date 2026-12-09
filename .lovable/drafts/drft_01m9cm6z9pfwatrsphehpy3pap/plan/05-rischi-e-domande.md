@@ -8,7 +8,7 @@
 
 ## Domande
 
-1. Nome dell'app sull'icona: «Suitefficio», «Trevi Fruit» o altro? (massimo 12 caratteri circa per il nome breve)
+1. Nome dell'app sull'icona: «Suitefficio», «Trevi Fruit» o altro?
 2. Icona: hai un logo da usare o ne preparo una proposta blu notte e ocra da farti approvare?
 3. Servizio di invio: va bene Firebase (gratuito, richiede che tu crei un progetto Google e lo colleghi da qui: https://lovable.dev/connectors/firebase_messaging/connect?workspace=oekiFJhmyevHxtIUDZbB)?
 4. Aggancio: sulla tabella degli avvisi (immediato, consigliato) oppure controllo ogni minuto senza alcun aggancio?
