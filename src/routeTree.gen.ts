@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DiventaFornitoreRouteImport } from './routes/diventa-fornitore'
 import { Route as PiattaformaRouteImport } from './routes/piattaforma'
 import { Route as PiattaformaAccessoRouteImport } from './routes/piattaforma-accesso'
+import { Route as PiattaformaAnteprimaRouteImport } from './routes/piattaforma-anteprima'
 import { Route as RegistrazioneFornitoreAnteprimaRouteImport } from './routes/registrazione-fornitore-anteprima'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAbbonamentoAnteprimaRouteImport } from './routes/_authenticated/abbonamento-anteprima'
@@ -109,6 +110,11 @@ const PiattaformaRoute = PiattaformaRouteImport.update({
 const PiattaformaAccessoRoute = PiattaformaAccessoRouteImport.update({
   id: '/piattaforma-accesso',
   path: '/piattaforma-accesso',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PiattaformaAnteprimaRoute = PiattaformaAnteprimaRouteImport.update({
+  id: '/piattaforma-anteprima',
+  path: '/piattaforma-anteprima',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegistrazioneFornitoreAnteprimaRoute =
@@ -489,6 +495,7 @@ export interface FileRoutesByFullPath {
   '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/piattaforma': typeof PiattaformaRouteWithChildren
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
+  '/piattaforma-anteprima': typeof PiattaformaAnteprimaRoute
   '/registrazione-fornitore-anteprima': typeof RegistrazioneFornitoreAnteprimaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/abbonamento-anteprima': typeof AuthenticatedAbbonamentoAnteprimaRoute
@@ -561,6 +568,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
+  '/piattaforma-anteprima': typeof PiattaformaAnteprimaRoute
   '/registrazione-fornitore-anteprima': typeof RegistrazioneFornitoreAnteprimaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/abbonamento-anteprima': typeof AuthenticatedAbbonamentoAnteprimaRoute
@@ -636,6 +644,7 @@ export interface FileRoutesById {
   '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/piattaforma': typeof PiattaformaRouteWithChildren
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
+  '/piattaforma-anteprima': typeof PiattaformaAnteprimaRoute
   '/registrazione-fornitore-anteprima': typeof RegistrazioneFornitoreAnteprimaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/abbonamento-anteprima': typeof AuthenticatedAbbonamentoAnteprimaRoute
@@ -711,6 +720,7 @@ export interface FileRouteTypes {
     | '/diventa-fornitore'
     | '/piattaforma'
     | '/piattaforma-accesso'
+    | '/piattaforma-anteprima'
     | '/registrazione-fornitore-anteprima'
     | '/reset-password'
     | '/abbonamento-anteprima'
@@ -783,6 +793,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/diventa-fornitore'
     | '/piattaforma-accesso'
+    | '/piattaforma-anteprima'
     | '/registrazione-fornitore-anteprima'
     | '/reset-password'
     | '/abbonamento-anteprima'
@@ -857,6 +868,7 @@ export interface FileRouteTypes {
     | '/diventa-fornitore'
     | '/piattaforma'
     | '/piattaforma-accesso'
+    | '/piattaforma-anteprima'
     | '/registrazione-fornitore-anteprima'
     | '/reset-password'
     | '/_authenticated/abbonamento-anteprima'
@@ -932,6 +944,7 @@ export interface RootRouteChildren {
   DiventaFornitoreRoute: typeof DiventaFornitoreRoute
   PiattaformaRoute: typeof PiattaformaRouteWithChildren
   PiattaformaAccessoRoute: typeof PiattaformaAccessoRoute
+  PiattaformaAnteprimaRoute: typeof PiattaformaAnteprimaRoute
   RegistrazioneFornitoreAnteprimaRoute: typeof RegistrazioneFornitoreAnteprimaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ConsegnaTokenRoute: typeof ConsegnaTokenRoute
@@ -988,6 +1001,13 @@ declare module '@tanstack/react-router' {
       path: '/piattaforma-accesso'
       fullPath: '/piattaforma-accesso'
       preLoaderRoute: typeof PiattaformaAccessoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/piattaforma-anteprima': {
+      id: '/piattaforma-anteprima'
+      path: '/piattaforma-anteprima'
+      fullPath: '/piattaforma-anteprima'
+      preLoaderRoute: typeof PiattaformaAnteprimaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/registrazione-fornitore-anteprima': {
@@ -1616,6 +1636,7 @@ const rootRouteChildren: RootRouteChildren = {
   DiventaFornitoreRoute: DiventaFornitoreRoute,
   PiattaformaRoute: PiattaformaRouteWithChildren,
   PiattaformaAccessoRoute: PiattaformaAccessoRoute,
+  PiattaformaAnteprimaRoute: PiattaformaAnteprimaRoute,
   RegistrazioneFornitoreAnteprimaRoute: RegistrazioneFornitoreAnteprimaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ConsegnaTokenRoute: ConsegnaTokenRoute,
