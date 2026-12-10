@@ -8,9 +8,9 @@ Esiste già dal 01/12 (migrazione 0130) ed è **spenta**.
 
 - Funzione che chiude: `auto_close_delivered_orders(_limit, _only_order)`, solo sistema.
 - Funzione che costruisce le righe dal DDT: `_auto_close_receive_lines(order_id)`.
-- Interruttore per fornitore: tabella `delivery_auto_close_settings` (`seller_company_id`, `activated_at`). Nessuna riga o `activated_at` vuoto = spenta. In questa bozza: nessuna attivazione. Lo stato sul sito pubblicato non l'ho potuto leggere da qui; la tabella di marcia lo riporta come «da accendere da Andrea».
+- Interruttore per fornitore: tabella `delivery_auto_close_settings` (`seller_company_id`, `activated_at`). Nessuna riga o `activated_at` vuoto = spenta. In questa bozza: nessuna attivazione. Lo stato sul sito pubblicato non l'ho potuto leggere da qui.
 - Ordini non chiusi: tabella `purchase_order_auto_close_issues` (`order_id`, `reason`, `first_detected_at`, `last_checked_at`, `resolved_at`), mostrata al fornitore in «Ordini da controllare».
-- Tempo: **60 minuti** da `consegna_at`; un ordine fermato viene riprovato dopo 55 minuti.
+- Tempo: **60 minuti** da `consegna_at`; controllo ogni 10 minuti. Tutto o niente: un dubbio su una riga ferma l'intero ordine.
 - Segno lasciato oggi: uno solo, sull'ordine (`purchase_order_changes.field = 'auto_closed'`, testo «Chiuso automaticamente dopo 1 ora dalla consegna»; `audit_events.action = 'purchase_order.auto_closed'`; carico con `confirmed_by` vuoto). **Nessun segno sulla singola riga.**
 
 ### 2. Da dove parte l'ora
@@ -47,6 +47,6 @@ L'abbinamento è **solo per codice**: `purchase_order_items.supplier_product_cod
 
 - un nuovo lotto in `stock_lots` (`initial_quantity` nella U.M. di magazzino, `unit_cost` = quantità del prezzo × prezzo ÷ quantità caricata, vuoto senza base di prezzo);
 - un movimento `entrata_acquisto` in `inventory_movements`;
-- `goods_receipts.status = 'confermato'` e stato dell'ordine aggiornato.
+- carico `goods_receipts` confermato e stato dell'ordine aggiornato.
 
 La chiusura automatica usa la stessa identica strada, quindi **crea giacenza vera senza che nessuno abbia guardato la merce**. Oggi **non esiste alcun comando per correggere un carico confermato**: esiste solo la rettifica d'inventario (`record_inventory_adjustment`), che non è legata al carico né al DDT.
