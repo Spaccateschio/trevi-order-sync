@@ -1,0 +1,67 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { decodeBase64, parseWebp, sha256 } from "@/lib/image-upload";
+
+// PostgreSQL accepts NULL for these arguments; generated RPC types omit SQL nullability.
+type LibraryRpcClient = { rpc: (name: "manage_shared_product_image" | "select_product_library_image", args: Record<string, unknown>) => Promise<{ data: string | null; error: { code: string; message: string } | null }> };
+const BUCKET = "shared-product-images";
+const fields = z.object({ name: z.string().trim().min(1).max(60), category: z.string().trim().min(1).max(60), keywords: z.array(z.string().trim().min(1).max(60)).max(10) });
+export const listSharedImages = createServerFn({ method: "POST" })
+ .middleware([requireSupabaseAuth])
+ .inputValidator((value: unknown) => z.object({ search: z.string().max(100), category: z.string().max(60), page: z.number().int().min(0).max(10000) }).parse(value))
+ .handler(async ({ data, context }) => {
+  let query = context.supabase.from("shared_product_images").select("id,name,category,keywords,image_path,byte_size", { count: "exact" }).order("name").order("id");
+  const clean = data.search.replace(/[%_(),]/g, " ").trim();
+  if (clean) query = query.ilike("name", `%${clean}%`);
+  if (data.category.trim()) query = query.ilike("category", `%${data.category.replace(/[%_]/g, " ").trim()}%`);
+  const { data: rows, error, count } = await query.range(data.page * 24, data.page * 24 + 23);
+  if (error) throw new Error(error.message);
+  const items = await Promise.all((rows ?? []).map(async (row) => {
+   const { data: signed, error: signingError } = await context.supabase.storage.from(BUCKET).createSignedUrl(row.image_path, 600);
+   if (signingError || !signed) throw new Error("Impossibile aprire la galleria immagini");
+   return { id: row.id, name: row.name, category: row.category, keywords: row.keywords, byteSize: row.byte_size, url: signed.signedUrl };
+  }));
+  return { items, total: count ?? 0 };
+ });
+
+export const saveSharedImage = createServerFn({ method: "POST" })
+ .middleware([requireSupabaseAuth])
+ .inputValidator((value: unknown) => fields.extend({ id: z.string().uuid().nullable(), imageBase64: z.string().max(2800000).nullable() }).parse(value))
+ .handler(async ({ data, context }) => {
+  const { data: member, error: memberError } = await context.supabase.from("platform_team_members").select("is_super").eq("user_id", context.userId).eq("status", "attivo").maybeSingle();
+  if (memberError || member?.is_super !== true) throw new Error("Operazione riservata al super amministratore");
+  let path: string | null = null;
+  let checksum: string | null = null;
+  let byteSize: number | null = null;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  if (data.id === null) {
+   if (!data.imageBase64) throw new Error("Scegli un’immagine");
+   const bytes = decodeBase64(data.imageBase64);
+   const size = parseWebp(bytes);
+   if (!bytes.length || bytes.length > 2097152 || size.width !== 512 || size.height !== 512) throw new Error("Usa un’immagine ottimizzata di 512 × 512 punti, inferiore a 2 MB");
+   checksum = await sha256(bytes);
+   const { data: duplicate, error } = await context.supabase.from("shared_product_images").select("id").eq("checksum_sha256", checksum).maybeSingle();
+   if (error) throw new Error(error.message);
+   if (duplicate) throw new Error("Questa immagine è già nella galleria: usa quella esistente");
+   path = `${crypto.randomUUID()}.webp`;
+   byteSize = bytes.length;
+   const { error: uploadError } = await supabaseAdmin.storage.from(BUCKET).upload(path, bytes, { contentType: "image/webp", upsert: false });
+   if (uploadError) throw new Error("Impossibile caricare l’immagine");
+  }
+  const { data: id, error } = await (context.supabase as unknown as LibraryRpcClient).rpc("manage_shared_product_image", { _id: data.id, _name: data.name, _category: data.category, _keywords: data.keywords, _path: path, _checksum: checksum, _bytes: byteSize });
+  if (error) {
+   if (path) await supabaseAdmin.storage.from(BUCKET).remove([path]);
+   throw new Error(error.code === "23505" ? "Questa immagine è già nella galleria" : error.message);
+  }
+  return { id };
+ });
+
+export const selectProductLibraryImage = createServerFn({ method: "POST" })
+ .middleware([requireSupabaseAuth])
+ .inputValidator((value: unknown) => z.object({ productId: z.string().uuid(), imageId: z.string().uuid().nullable(), prefer: z.boolean() }).parse(value))
+ .handler(async ({ data, context }) => {
+  const { error } = await (context.supabase as unknown as LibraryRpcClient).rpc("select_product_library_image", { _product_id: data.productId, _image_id: data.imageId, _prefer: data.prefer });
+  if (error) throw new Error(error.message);
+  return { saved: true };
+ });

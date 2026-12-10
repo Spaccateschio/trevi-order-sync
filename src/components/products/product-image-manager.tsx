@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Camera, ImageIcon, Loader2, Pencil, Trash2, Upload } from "lucide-react";
+import { Camera, Images, ImageIcon, Loader2, Pencil, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -17,6 +17,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { getProductImageUrls, removeProductImage, saveProductImage } from "@/lib/product-images.functions";
+
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SharedImageGallery } from "@/components/images/shared-image-gallery";
+import { selectProductLibraryImage } from "@/lib/shared-images.functions";
 
 const ACCEPTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
@@ -128,6 +132,8 @@ function WebcamCapture({ onCapture, onClose }: { onCapture: (file: File) => void
 export function ProductImageManager({ productId, image, editable, top = false }: { productId: string; image: ImageMeta; editable: boolean; top?: boolean }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const selectLibrary = useServerFn(selectProductLibraryImage);
   const [webcamOpen, setWebcamOpen] = useState(false);
   const queryClient = useQueryClient();
   const getUrls = useServerFn(getProductImageUrls);
@@ -136,13 +142,14 @@ export function ProductImageManager({ productId, image, editable, top = false }:
   const queryKey = ["product-image-url", productId, image?.id ?? null];
   const imageQuery = useQuery({
     queryKey,
-    enabled: Boolean(image),
+    enabled: Boolean(productId),
     queryFn: async () => (await getUrls({ data: { productIds: [productId], thumbnail: false } }))[0] ?? null,
     staleTime: 8 * 60 * 1000,
   });
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ["product-image-url", productId] });
     await queryClient.invalidateQueries({ queryKey: ["prodotti"] });
+    await queryClient.invalidateQueries({ predicate: query => query.queryKey.some(key => typeof key === "string" && key.includes("image")) });
   };
   const saveMutation = useMutation({
     mutationFn: async (file: File) => {
@@ -157,7 +164,12 @@ export function ProductImageManager({ productId, image, editable, top = false }:
     onSuccess: async () => { toast.success("Immagine rimossa"); await refresh(); },
     onError: (error: Error) => toast.error(error.message),
   });
-  const busy = saveMutation.isPending || removeMutation.isPending;
+  const selectMutation = useMutation({
+    mutationFn: (imageId: string | null) => selectLibrary({ data: { productId, imageId, prefer: true } }),
+    onSuccess: async () => { await refresh(); setGalleryOpen(false); toast.success("Immagine prodotto aggiornata"); },
+    onError: (error: Error) => toast.error(error.message),
+  });
+  const busy = saveMutation.isPending || removeMutation.isPending || selectMutation.isPending;
 
   return <section aria-labelledby="product-image-heading" className={top ? "" : "border-t border-border pt-3"}>
     <div className="flex items-center justify-between gap-3">
@@ -175,10 +187,12 @@ export function ProductImageManager({ productId, image, editable, top = false }:
       if (file) saveMutation.mutate(file);
     }} />
     <div className="mt-2 flex min-h-20 items-center gap-3 border border-border bg-muted/30 p-2">
-      {image && imageQuery.data?.url ? <img src={imageQuery.data.url} alt="Immagine del prodotto" className="h-24 w-24 shrink-0 object-contain" /> : <div className="grid h-20 w-20 shrink-0 place-items-center border border-dashed border-border text-muted-foreground"><ImageIcon className="h-6 w-6" /></div>}
+      {imageQuery.data?.url ? <img src={imageQuery.data.url} alt="Immagine del prodotto" className="h-24 w-24 shrink-0 object-contain" /> : <div className="grid h-20 w-20 shrink-0 place-items-center border border-dashed border-border text-muted-foreground"><ImageIcon className="h-6 w-6" /></div>}
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium">{image ? imageQuery.isLoading ? "Caricamento immagine…" : "Immagine Trevi Fruit" : "Nessuna immagine"}</p>
+        <p className="text-sm font-medium">{imageQuery.isLoading ? "Caricamento immagine…" : imageQuery.isError ? "Impossibile visualizzare l’immagine" : imageQuery.data ? imageQuery.data.source === "libreria" ? "Immagine della galleria" : "Immagine Trevi Fruit" : "Nessuna immagine"}</p>
         {editable ? <div className="mt-2 flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setGalleryOpen(true)}><Images />Apri galleria immagini</Button>
+          {imageQuery.data?.source === "libreria" ? <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => selectMutation.mutate(null)}>{image ? "Usa la foto propria" : "Scollega dalla galleria"}</Button> : null}
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => inputRef.current?.click()}>{image ? <Pencil /> : <Upload />}{image ? "Sostituisci" : "Carica immagine"}</Button>
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => {
             if (isCoarsePointer()) cameraInputRef.current?.click();
@@ -188,6 +202,7 @@ export function ProductImageManager({ productId, image, editable, top = false }:
         </div> : null}
       </div>
     </div>
+    <Dialog open={galleryOpen} onOpenChange={open => { if (!busy) setGalleryOpen(open); }}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl"><DialogHeader><DialogTitle>Galleria immagini</DialogTitle></DialogHeader><SharedImageGallery disabled={busy} onChoose={chosen => selectMutation.mutate(chosen.id)} /></DialogContent></Dialog>
     {webcamOpen ? <WebcamCapture onCapture={(file) => { setWebcamOpen(false); saveMutation.mutate(file); }} onClose={() => setWebcamOpen(false)} /> : null}
   </section>;
 }

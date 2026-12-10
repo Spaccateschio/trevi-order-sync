@@ -1,5 +1,10 @@
 # Roadmap
 
+## 10/12 — Collegamento reale galleria condivisa (approvato)
+- [x] Archivio condiviso protetto, caricamento amministratore e scelta nei prodotti senza copie; foto proprie conservate.
+- [x] 29 prove delle regole e autorizzazioni + 8 dell’elenco prodotti; apertura reale della galleria da scheda prodotto su computer e cellulare, modulo amministratore verificato. Nessuna migrazione di foto esistenti o dati demo.
+- [ ] Salvataggio e scelta completa di un’immagine: galleria reale vuota; primo caricamento di Andrea da collaudare senza intervenire sui dati aziendali.
+
 ## 10/12 — Arrivo merce: conferma automatica e abbinamento riga per riga (bozza)
 - [x] Piano approvato con le 4 decisioni di Andrea (riga in più separata e mai sommata; conferma per riga; «Correggi» per amministratore e magazziniere senza scadenza; nessun interruttore lato cliente).
 - [x] Passo 1: anteprima con dati finti in /acquisti/arrivo-merce-anteprima, provata a schermo su cellulare e computer. Nessun dato reale, chiusura automatica spenta.
@@ -25,7 +30,7 @@
 - [x] Risposte in sola lettura su dove vivono le foto, dove si vedono, come si riconoscono i prodotti e chi può cambiarle (piano approvato).
 - [x] Anteprima con dati finti: /piattaforma/libreria-immagini (libreria, proposte, importazione) e /libreria-immagini-anteprima (scelta dal prodotto, caricamento ottimizzato, proposta). Regole pure in src/lib/image-library.ts con test. Nessuna tabella, nessun file salvato.
 - [ ] Conteggio vero delle foto di Trevi Fruit (numero, peso, doppioni): non leggibile dalla bozza; solo lettura, con l'ok di Andrea.
-- [ ] Fase reale (tabelle, collegamento prodotto→immagine, proposte, importazione senza cancellare nulla): attende l'ok di Andrea. Da confermare: lato 512 punti e categorie iniziali.
+- [x] 10/12: approvato e realizzato archivio reale con caricamento ottimizzato a 512 punti, categorie libere e collegamento prodotto→immagine senza copie. Proposte e importazione delle foto precedenti restano fuori da questo intervento.
 
 ## 09/12 — Icone dell'app sul telefono
 - [x] Icona separata «Amministrazione» (fondo ocra, S blu) per le pagine /piattaforma, apertura diretta sull'area riservata; solo dichiarazioni, nessuna cache. Non pubblicato; installazione su telefono vero non provata.

@@ -5431,9 +5431,11 @@ export type Database = {
           is_managed: boolean
           last_received_at: string
           last_sync_run_id: string | null
+          library_image_id: string | null
           link: string | null
           notes: string | null
           origin: Database["public"]["Enums"]["product_origin"]
+          prefer_library_image: boolean
           price_unit_id: string | null
           producer_name: string | null
           product_type: string | null
@@ -5485,9 +5487,11 @@ export type Database = {
           is_managed?: boolean
           last_received_at?: string
           last_sync_run_id?: string | null
+          library_image_id?: string | null
           link?: string | null
           notes?: string | null
           origin?: Database["public"]["Enums"]["product_origin"]
+          prefer_library_image?: boolean
           price_unit_id?: string | null
           producer_name?: string | null
           product_type?: string | null
@@ -5538,9 +5542,11 @@ export type Database = {
           is_managed?: boolean
           last_received_at?: string
           last_sync_run_id?: string | null
+          library_image_id?: string | null
           link?: string | null
           notes?: string | null
           origin?: Database["public"]["Enums"]["product_origin"]
+          prefer_library_image?: boolean
           price_unit_id?: string | null
           producer_name?: string | null
           product_type?: string | null
@@ -5583,6 +5589,13 @@ export type Database = {
             columns: ["last_sync_run_id"]
             isOneToOne: false
             referencedRelation: "danea_sync_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_library_image_id_fkey"
+            columns: ["library_image_id"]
+            isOneToOne: false
+            referencedRelation: "shared_product_images"
             referencedColumns: ["id"]
           },
           {
@@ -6840,6 +6853,46 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      shared_product_images: {
+        Row: {
+          byte_size: number
+          category: string
+          checksum_sha256: string
+          created_at: string
+          id: string
+          image_path: string
+          keywords: string[]
+          name: string
+          updated_at: string
+          uploaded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          byte_size: number
+          category: string
+          checksum_sha256: string
+          created_at?: string
+          id?: string
+          image_path: string
+          keywords?: string[]
+          name: string
+          updated_at?: string
+          uploaded_by: string
+        }
+        Update: {
+          byte_size?: number
+          category?: string
+          checksum_sha256?: string
+          created_at?: string
+          id?: string
+          image_path?: string
+          keywords?: string[]
+          name?: string
+          updated_at?: string
+          uploaded_by?: string
+        }
+        Relationships: []
       }
       shopping_list_direct_purchases: {
         Row: {
@@ -10333,6 +10386,18 @@ export type Database = {
         }
         Returns: Json
       }
+      manage_shared_product_image: {
+        Args: {
+          _bytes?: number
+          _category: string
+          _checksum?: string
+          _id: string
+          _keywords: string[]
+          _name: string
+          _path?: string
+        }
+        Returns: string
+      }
       manage_shopping_list: {
         Args: {
           _action: string
@@ -11135,6 +11200,10 @@ export type Database = {
           _seller_product_id: string
         }
         Returns: string
+      }
+      select_product_library_image: {
+        Args: { _image_id: string; _prefer?: boolean; _product_id: string }
+        Returns: undefined
       }
       seller_auto_close_issues: {
         Args: Record<PropertyKey, never>

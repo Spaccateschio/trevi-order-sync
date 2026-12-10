@@ -166,7 +166,7 @@ export function SupplierCatalogView({ embedded = false }: { embedded?: boolean }
       const urls = new Map<string, string>();
       for (const entry of cataloguesQuery.data ?? []) {
         const withImage = entry.products
-          .filter((product) => product.product_images)
+          .filter((product) => product.product_images || product.library_image_id)
           .map((product) => product.id);
         for (let index = 0; index < withImage.length; index += 60) {
           const chunk = withImage.slice(index, index + 60);

@@ -23,11 +23,12 @@ export type CatalogProductRow = {
   commercial_availability: "available" | "on_order" | "temporarily_unavailable";
   price_unit: { code: string } | null;
   product_images: { id: string } | null;
+  library_image_id?: string | null;
   product_sale_units: CatalogSaleUnit[];
 };
 
 export const CATALOG_SELECT =
-  "id, code, description, description_html, category, subcategory, danea_um, notes, customer_note, commercial_availability, price_unit:units_of_measure!price_unit_id(code), product_images(id), product_sale_units(id, is_default, conversion_factor, conversion_reference_um, conversion_type, units_of_measure(code, description))";
+  "id, code, description, description_html, category, subcategory, danea_um, notes, customer_note, commercial_availability, price_unit:units_of_measure!price_unit_id(code), library_image_id, product_images(id), product_sale_units(id, is_default, conversion_factor, conversion_reference_um, conversion_type, units_of_measure(code, description))";
 
 /**
  * U.M. a cui è riferito il prezzo del prodotto: tutti i listini del prodotto

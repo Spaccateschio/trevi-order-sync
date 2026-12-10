@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { PlatformImageLibraryMockup } from "@/components/platform/platform-image-library-mockup";
+import { PlatformImageLibrary } from "@/components/platform/platform-image-library";
 
 const title = "Libreria immagini — Amministrazione piattaforma";
-const description = "Anteprima con dati finti della libreria condivisa delle immagini dei prodotti.";
+const description = "Galleria condivisa delle immagini dei prodotti, gestita dal super amministratore.";
 
 export const Route = createFileRoute("/piattaforma/libreria-immagini")({
   head: () => ({
@@ -17,5 +17,5 @@ export const Route = createFileRoute("/piattaforma/libreria-immagini")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: PlatformImageLibraryMockup,
+  component: PlatformImageLibrary,
 });

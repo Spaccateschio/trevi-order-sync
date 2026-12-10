@@ -3,6 +3,9 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+import { productImageSource } from "@/lib/image-library";
+import { decodeBase64, parseWebp, sha256 } from "@/lib/image-upload";
+
 const BUCKET = "product-images";
 const MAX_MAIN_BYTES = 2 * 1024 * 1024;
 const MAX_THUMB_BYTES = 150 * 1024;
@@ -16,49 +19,6 @@ const uploadSchema = z.object({
 
 const productSchema = z.object({ productId: z.string().uuid() });
 const urlsSchema = z.object({ productIds: z.array(z.string().uuid()).min(1).max(50), thumbnail: z.boolean() });
-
-function decodeBase64(value: string) {
-  const binary = atob(value);
-  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
-}
-
-function byteAt(bytes: Uint8Array, offset: number) {
-  const value = bytes[offset];
-  if (value === undefined) throw new Error("Immagine WEBP incompleta");
-  return value;
-}
-
-function readUint24LE(bytes: Uint8Array, offset: number) {
-  return byteAt(bytes, offset) + (byteAt(bytes, offset + 1) << 8) + (byteAt(bytes, offset + 2) << 16);
-}
-
-function parseWebp(bytes: Uint8Array): { width: number; height: number } {
-  const text = (start: number, length: number) => String.fromCharCode(...bytes.slice(start, start + length));
-  if (bytes.length < 30 || text(0, 4) !== "RIFF" || text(8, 4) !== "WEBP") {
-    throw new Error("Il file elaborato non è un’immagine WEBP valida");
-  }
-  const kind = text(12, 4);
-  if (kind === "VP8X") {
-    return { width: 1 + readUint24LE(bytes, 24), height: 1 + readUint24LE(bytes, 27) };
-  }
-  if (kind === "VP8 " && bytes.length >= 30 && byteAt(bytes, 23) === 0x9d && byteAt(bytes, 24) === 0x01 && byteAt(bytes, 25) === 0x2a) {
-    return {
-      width: (byteAt(bytes, 26) | (byteAt(bytes, 27) << 8)) & 0x3fff,
-      height: (byteAt(bytes, 28) | (byteAt(bytes, 29) << 8)) & 0x3fff,
-    };
-  }
-  if (kind === "VP8L" && bytes.length >= 25 && byteAt(bytes, 20) === 0x2f) {
-    const bits = byteAt(bytes, 21) | (byteAt(bytes, 22) << 8) | (byteAt(bytes, 23) << 16) | (byteAt(bytes, 24) << 24);
-    return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
-  }
-  throw new Error("Formato WEBP non riconosciuto");
-}
-
-async function sha256(bytes: Uint8Array) {
-  const copy = Uint8Array.from(bytes);
-  const digest = await crypto.subtle.digest("SHA-256", copy.buffer);
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
 
 async function getAuthorizedProduct(
   context: { supabase: any; userId: string },
@@ -102,7 +62,7 @@ export const getProductImageUrls = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: allowedProducts, error: productError } = await context.supabase
       .from("products")
-      .select("id")
+      .select("id,library_image_id,prefer_library_image")
       .in("id", data.productIds);
     if (productError) throw new Error(productError.message);
     const allowedIds = (allowedProducts ?? []).map((row: { id: string }) => row.id);
@@ -116,8 +76,24 @@ export const getProductImageUrls = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    type ImageRow = { id: string; product_id: string; image_path: string; thumbnail_path: string };
+    type ImageRow = { id: string; product_id: string; image_path: string; thumbnail_path: string; bucket?: string };
     const rows: ImageRow[] = [...((images ?? []) as ImageRow[])];
+
+    const libraryIds = [...new Set((allowedProducts ?? []).flatMap((p) => p.library_image_id ? [p.library_image_id] : []))];
+    if (libraryIds.length) {
+      const { data: library, error: libraryError } = await context.supabase.from("shared_product_images").select("id,image_path").in("id", libraryIds);
+      if (libraryError) throw new Error(libraryError.message);
+      const libraryById = new Map((library ?? []).map(item => [item.id, item]));
+      for (const product of allowedProducts ?? []) {
+        const ownIndex = rows.findIndex(row => row.product_id === product.id);
+        const source = productImageSource({ ownPhoto: ownIndex >= 0, libraryImageId: product.library_image_id, preferLibrary: product.prefer_library_image }, new Set(libraryById.keys()));
+        const chosen = product.library_image_id ? libraryById.get(product.library_image_id) : undefined;
+        if (source === "libreria" && chosen) {
+          if (ownIndex >= 0) rows.splice(ownIndex, 1);
+          rows.push({ id: chosen.id, product_id: product.id, image_path: chosen.image_path, thumbnail_path: chosen.image_path, bucket: "shared-product-images" });
+        }
+      }
+    }
 
     // Fallback: per i prodotti senza foto propria, mostra la foto dell'articolo del fornitore collegato.
     const withImage = new Set(rows.map((row) => row.product_id));
@@ -155,7 +131,7 @@ export const getProductImageUrls = createServerFn({ method: "POST" })
         if (sellerIds.length && codes.length) {
           const { data: sellerProducts } = await supabaseAdmin
             .from("products")
-            .select("id, company_id, code")
+            .select("id, company_id, code, library_image_id, prefer_library_image")
             .in("company_id", sellerIds)
             .in("code", codes);
 
@@ -174,6 +150,19 @@ export const getProductImageUrls = createServerFn({ method: "POST" })
             const imageBySellerProduct = new Map<string, ImageRow>();
             for (const image of (sellerImages ?? []) as ImageRow[]) imageBySellerProduct.set(image.product_id, image);
 
+            const sellerLibraryIds = [...new Set((sellerProducts ?? []).flatMap(p => p.library_image_id ? [p.library_image_id] : []))];
+            if (sellerLibraryIds.length) {
+              const { data: sellerLibrary, error: sellerLibraryError } = await context.supabase.from("shared_product_images").select("id,image_path").in("id", sellerLibraryIds);
+              if (sellerLibraryError) throw new Error(sellerLibraryError.message);
+              const byId = new Map((sellerLibrary ?? []).map(item => [item.id, item]));
+              for (const product of sellerProducts ?? []) {
+                const chosen = product.library_image_id ? byId.get(product.library_image_id) : undefined;
+                if (chosen && productImageSource({ ownPhoto: imageBySellerProduct.has(product.id), libraryImageId: product.library_image_id, preferLibrary: product.prefer_library_image }, new Set(byId.keys())) === "libreria") {
+                  imageBySellerProduct.set(product.id, { id: chosen.id, product_id: product.id, image_path: chosen.image_path, thumbnail_path: chosen.image_path, bucket: "shared-product-images" });
+                }
+              }
+            }
+
             const used = new Set<string>();
             for (const entry of wanted) {
               if (used.has(entry.productId) || withImage.has(entry.productId)) continue;
@@ -190,9 +179,9 @@ export const getProductImageUrls = createServerFn({ method: "POST" })
 
     return Promise.all(rows.map(async (image) => {
       const path = data.thumbnail ? image.thumbnail_path : image.image_path;
-      const { data: signed, error: signError } = await supabaseAdmin.storage.from(BUCKET).createSignedUrl(path, 600);
+      const { data: signed, error: signError } = await supabaseAdmin.storage.from(image.bucket ?? BUCKET).createSignedUrl(path, 600);
       if (signError) throw new Error("Impossibile visualizzare l’immagine");
-      return { id: image.id, productId: image.product_id, url: signed.signedUrl };
+      return { id: image.id, productId: image.product_id, url: signed.signedUrl, source: image.bucket === "shared-product-images" ? "libreria" : "propria" };
     }));
   });
 

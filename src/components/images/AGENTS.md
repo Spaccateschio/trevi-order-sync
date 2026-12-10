@@ -1,0 +1,4 @@
+- The shared library is platform-wide, with authenticated reads from a private bucket; only active platform super admins upload/manage it through authenticated RPCs and audit.
+- Products hold a guarded library reference and explicit preference, never copies of library files; existing own photos remain stored and uploading a new own photo resets preference atomically.
+- Product image URL resolution applies the same pure source rule for own products and linked seller products; fallback remains read-only and authorized by active supplier relationships.
+- Real image UI must never import image-library-demo-data or seed demo images; the separate preview retains isolated state.

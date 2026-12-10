@@ -213,7 +213,7 @@ export function ProductsWorkspace({ gridKey: baseGridKey, view, prodottoParam, i
     refetchOnWindowFocus: true,
     queryFn: async () => {
       if (!companyId) return [];
-      const { data, error } = await supabase.from("products").select("id, archive_id, stock_unit_id, code, description, description_html, category, subcategory, danea_um, size_um, weight_um, vat_perc, vat_code, vat_description, vat_class, publish_status, created_from_document_id, created_from_company_id, last_sync_run_id, b2b_visible, commercial_availability, price_unit_id, danea_internal_id, notes, customer_note, image_file_name, image_folder, supplier_code, supplier_name, supplier_product_code, supplier_notes, producer_name, product_type, barcode, link, custom_field_1, custom_field_2, custom_field_3, custom_field_4, first_received_at, last_received_at, product_prices(list_number, net_price, gross_price), product_images(id)").eq("company_id", companyId).order("description", { ascending: true });
+      const { data, error } = await supabase.from("products").select("id, archive_id, stock_unit_id, code, description, description_html, category, subcategory, danea_um, size_um, weight_um, vat_perc, vat_code, vat_description, vat_class, publish_status, created_from_document_id, created_from_company_id, last_sync_run_id, b2b_visible, commercial_availability, price_unit_id, danea_internal_id, notes, customer_note, image_file_name, image_folder, supplier_code, supplier_name, supplier_product_code, supplier_notes, producer_name, product_type, barcode, link, custom_field_1, custom_field_2, custom_field_3, custom_field_4, first_received_at, last_received_at, product_prices(list_number, net_price, gross_price), library_image_id, product_images(id)").eq("company_id", companyId).order("description", { ascending: true });
       if (error) throw new Error(error.message);
       return (data ?? []) as unknown as ProductRow[];
     },
@@ -471,8 +471,8 @@ export function ProductsWorkspace({ gridKey: baseGridKey, view, prodottoParam, i
       if (category !== "tutte" && product.category !== category) return false;
       if (archiveFilter !== "tutti" && product.archive_id !== archiveFilter) return false;
       if (status === "creati_da_ddt" ? !(createdFromDdt(product) || createdBySupplierPhoneOrder(product)) : status !== "tutti" && product.publish_status !== status) return false;
-      if (imageFilter === "con" && !product.product_images) return false;
-      if (imageFilter === "senza" && product.product_images) return false;
+      if (imageFilter === "con" && !product.product_images && !product.library_image_id) return false;
+      if (imageFilter === "senza" && (product.product_images || product.library_image_id)) return false;
       if (unitConfigFilter === "da_completare" && !unitIssuesByProduct.has(product.id)) return false;
       if (unitConfigFilter === "senza_confezione" && !(unitIssuesQuery.data??[]).some(issue=>issue.product_id===product.id && issue.reason_code==="inventory_package_missing")) return false;
       if (view === "acquisti" && supplierFilter !== "tutti" && !(product.purchase_suppliers ?? []).some((s) => s.name === supplierFilter)) return false;
@@ -492,11 +492,17 @@ export function ProductsWorkspace({ gridKey: baseGridKey, view, prodottoParam, i
   const getImageUrls = useServerFn(getProductImageUrls);
   const imageColumnVisible = visibility["image"] !== false;
   const needsThumbnails = imageColumnVisible || deviceClass === "smartphone";
-  const visibleImageProductIds = useMemo(() => needsThumbnails ? visible.filter((product) => product.product_images).map((product) => product.id) : [], [needsThumbnails, visible]);
+  const visibleImageProductIds = useMemo(() => needsThumbnails ? visible.filter((product) => product.product_images || product.library_image_id).map((product) => product.id) : [], [needsThumbnails, visible]);
   const imageUrlsQuery = useQuery({
     queryKey: ["product-grid-image-urls", visibleImageProductIds],
     enabled: visibleImageProductIds.length > 0,
-    queryFn: () => getImageUrls({ data: { productIds: visibleImageProductIds, thumbnail: true } }),
+    queryFn: async () => {
+      const results = [];
+      for (let offset = 0; offset < visibleImageProductIds.length; offset += 50) {
+        results.push(...await getImageUrls({ data: { productIds: visibleImageProductIds.slice(offset, offset + 50), thumbnail: true } }));
+      }
+      return results;
+    },
     staleTime: 8 * 60 * 1000,
   });
   const imageUrls = useMemo(() => new Map((imageUrlsQuery.data ?? []).map((row) => [row.productId, row.url])), [imageUrlsQuery.data]);

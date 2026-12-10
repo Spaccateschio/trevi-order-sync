@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+import { productImageSource } from "@/lib/image-library";
+
 const BUCKET = "product-images";
 
 const schema = z.object({
@@ -32,7 +34,7 @@ export const getCatalogImageUrls = createServerFn({ method: "POST" })
 
     const { data: products, error: productError } = await context.supabase
       .from("products")
-      .select("id")
+      .select("id,library_image_id,prefer_library_image")
       .eq("company_id", data.sellerCompanyId)
       .eq("publish_status", "pubblicato")
       .eq("b2b_visible", true)
@@ -49,16 +51,28 @@ export const getCatalogImageUrls = createServerFn({ method: "POST" })
       .in("product_id", visibleIds);
     if (error) throw new Error(error.message);
 
+    type ImageRow = { id: string; product_id: string; image_path: string; thumbnail_path: string; bucket?: string };
+    const rows: ImageRow[] = [...(images ?? [])];
+    const ids = [...new Set((products ?? []).flatMap(p => p.library_image_id ? [p.library_image_id] : []))];
+    if (ids.length) {
+      const { data: library, error: libraryError } = await context.supabase.from("shared_product_images").select("id,image_path").in("id", ids);
+      if (libraryError) throw new Error(libraryError.message);
+      const byId = new Map((library ?? []).map(item => [item.id, item]));
+      for (const product of products ?? []) {
+        const ownIndex = rows.findIndex(row => row.product_id === product.id);
+        const chosen = product.library_image_id ? byId.get(product.library_image_id) : undefined;
+        if (chosen && productImageSource({ ownPhoto: ownIndex >= 0, libraryImageId: product.library_image_id, preferLibrary: product.prefer_library_image }, new Set(byId.keys())) === "libreria") {
+          if (ownIndex >= 0) rows.splice(ownIndex, 1);
+          rows.push({ id: chosen.id, product_id: product.id, image_path: chosen.image_path, thumbnail_path: chosen.image_path, bucket: "shared-product-images" });
+        }
+      }
+    }
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const signed = await Promise.all(
-      (images ?? []).map(async (image: {
-        id: string;
-        product_id: string;
-        image_path: string;
-        thumbnail_path: string;
-      }) => {
+      rows.map(async (image: ImageRow) => {
         const path = data.thumbnail ? image.thumbnail_path : image.image_path;
-        const result = await supabaseAdmin.storage.from(BUCKET).createSignedUrl(path, 600);
+        const result = await supabaseAdmin.storage.from(image.bucket ?? BUCKET).createSignedUrl(path, 600);
         if (result.error || !result.data) return null;
         return { productId: image.product_id, url: result.data.signedUrl };
       }),

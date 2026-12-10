@@ -1170,6 +1170,20 @@
       "when": 1796889720753,
       "tag": "0166_correct_auto_confirmed_operator",
       "breakpoints": true
+    },
+    {
+      "idx": 167,
+      "version": "7",
+      "when": 1796894329349,
+      "tag": "0167_shared_product_image_library",
+      "breakpoints": true
+    },
+    {
+      "idx": 168,
+      "version": "7",
+      "when": 1796894499970,
+      "tag": "0168_shared_image_audit_details",
+      "breakpoints": true
     }
   ]
 }
