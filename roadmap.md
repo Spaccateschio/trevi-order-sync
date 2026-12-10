@@ -5,7 +5,8 @@
 - [x] Passo 1: anteprima con dati finti in /acquisti/arrivo-merce-anteprima, provata a schermo su cellulare e computer. Nessun dato reale, chiusura automatica spenta.
 - [x] Anteprima approvata da Andrea il 10/12.
 - [x] Passo 2: funzione di sola lettura `ddt_order_line_matches` + prove (`python3 tests/ddt-line-matches.py`, ordini PROVA-DDT-01…10 della bozza). Nessuna schermata la usa ancora.
-- [ ] Passo 3 (lo avvia Andrea): proposta a schermo e «Conferma carico» sulla funzione condivisa. Da decidere lì: riga ordinata a pezzi/casse e consegnata in kg oggi esce «abbinata» senza confronto di quantità.
+- [x] Passo 3: abbinamento flessibile (codice ripetuto mai fermo; pezzi/casse ordinati e kg ricevuti = abbinata), proposta a schermo e «Conferma carico» sulla funzione condivisa, righe in più con «Carica a parte / Non caricare». Prove: `python3 tests/ddt-line-matches.py` (15) e `python3 tests/receive-shared-match.py --compare tests/receive-shared-match.before.json` (29). Non rilanciate nella bozza perché usano i dati di 3 EMME: tests/receive-rollback*.py, tests/receive-excess-rollback.sql (caso 10 aggiornato: ora carico valido), .lovable/sql/tests/receive_freeze.sql e auto_close_rollback.sql.
+- [ ] Passo 4 (lo avvia Andrea): chiusura automatica sulla funzione condivisa, segno «Confermata automaticamente» per riga, «Correggi», tabella di fotografia. Interruttore spento.
 - [ ] Passo 4: conferma automatica per riga, segno e correzione, con interruttore spento.
 
 ## 09/12 — Amministrazione senza dati dimostrativi

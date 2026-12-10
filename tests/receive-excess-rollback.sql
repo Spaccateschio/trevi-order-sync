@@ -76,7 +76,8 @@ BEGIN
         v_result := public.receive_purchase_order(v_order,v_lines,v_key,v_version,v_delivery,v_delivery_version,NULL);
       EXCEPTION WHEN OTHERS THEN v_error := SQLERRM;
       END;
-      IF v_case IN (1,8) THEN
+      -- Caso 10 (codice ripetuto nel DDT): dal passo 3 non è più un rifiuto, vale la riga del DDT abbinata a quella riga d'ordine.
+      IF v_case IN (1,8,10) THEN
         IF v_error IS NOT NULL THEN RAISE EXCEPTION 'Caso %: carico valido rifiutato: %',v_case,v_error; END IF;
         v_receipt := (v_result->>'receipt_id')::uuid;
         IF NOT EXISTS(SELECT 1 FROM public.goods_receipts WHERE id=v_receipt AND status='confermato') THEN RAISE EXCEPTION 'Carico non confermato'; END IF;
@@ -93,7 +94,7 @@ BEGIN
           IF (SELECT count(*) FROM public.goods_receipts WHERE order_id=v_order)<>1 THEN RAISE EXCEPTION 'Carico duplicato'; END IF;
         END IF;
       ELSE
-        v_expected := CASE v_case WHEN 2 THEN 'esito OK non coincide' WHEN 3 THEN 'conferma esplicita' WHEN 4 THEN 'solo in kg' WHEN 5 THEN 'consegna già dichiarata' WHEN 6 THEN 'superiore al DDT' WHEN 7 THEN 'non appartenente' WHEN 9 THEN 'solo in kg' WHEN 10 THEN 'mancante o ripetuta' WHEN 11 THEN 'non appartenente' WHEN 12 THEN 'non appartenente' END;
+        v_expected := CASE v_case WHEN 2 THEN 'esito OK non coincide' WHEN 3 THEN 'conferma esplicita' WHEN 4 THEN 'solo in kg' WHEN 5 THEN 'consegna già dichiarata' WHEN 6 THEN 'superiore al DDT' WHEN 7 THEN 'non appartenente' WHEN 9 THEN 'solo in kg' WHEN 11 THEN 'non appartenente' WHEN 12 THEN 'non appartenente' END;
         IF v_error IS NULL OR position(v_expected IN v_error)=0 THEN RAISE EXCEPTION 'Caso %: atteso %, ottenuto %',v_case,v_expected,v_error; END IF;
         IF EXISTS(SELECT 1 FROM public.goods_receipts WHERE order_id=v_order) THEN RAISE EXCEPTION 'Carico persistito dopo errore'; END IF;
         IF v_case<>5 AND EXISTS(SELECT 1 FROM public.purchase_deliveries WHERE order_id=v_order) THEN RAISE EXCEPTION 'Scrittura prima della validazione'; END IF;

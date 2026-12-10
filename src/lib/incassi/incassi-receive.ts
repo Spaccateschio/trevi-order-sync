@@ -8,13 +8,18 @@ export type IncassiMatchStatus = 'abbinata' | 'differenza' | 'eccedenza' | 'da_c
 export type IncassiLineMatch = {
   documentId?: string; status: IncassiMatchStatus; docNumber: string | null; qty: number | null; unit: string | null;
   price: number | null; reason: string | null;
+  /** From ddt_order_line_matches: 'magazzino' = the DDT quantity is the stock quantity, never the purchase quantity. */
+  basis?: 'ordine' | 'magazzino' | null;
 };
 export type IncassiMatchResult = { byKey: Record<string, IncassiLineMatch>; unmatched: IncassiDocLine[]; documents: IncassiReceiveDoc[] };
 
 const norm = (code: string | null | undefined) => (code ?? '').trim().toUpperCase();
 const unitOf = (um: string | null | undefined) => normalizeIncassiUnit(um, um ? [um] : []);
 
-/** One DDT line per Danea supplier code, never guessed; several valid DDT → everything to review. */
+/**
+ * Previous on-screen rule (one DDT line per supplier code). Since step 3 the screen reads the DB rule
+ * ddt_order_line_matches through ddt-shared-match.ts; this stays only as the «before» baseline of tests/ddt-line-matches.py.
+ */
 export function matchIncassiLines(orderLines: IncassiOrderLine[], documents: IncassiReceiveDoc[]): IncassiMatchResult {
   const valid = documents.filter((d) => d.consegnaStato !== 'non_consegnato');
   const byKey: Record<string, IncassiLineMatch> = {};

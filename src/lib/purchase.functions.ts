@@ -4,7 +4,8 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isClosedListUndoError } from "@/lib/order-sharing";
 import type { ReceiveBundle, ReceiveLine } from "@/components/purchase/receive-outcomes";
-import { matchIncassiLines, type IncassiDocLine, type IncassiReceiveDoc } from "@/lib/incassi/incassi-receive";
+import type { IncassiDocLine, IncassiReceiveDoc } from "@/lib/incassi/incassi-receive";
+import { receiveFromSharedMatch, type IncassiExtraLine } from "@/lib/incassi/ddt-shared-match";
 
 /**
  * Tutte le scritture degli acquisti passano dal server.
@@ -44,6 +45,7 @@ export const getReceivePurchaseOrder = createServerFn({ method: 'POST' })
     const pendingReceipt = receipts.find(r => r.delivery_id === delivery?.id && r.status === 'bozza');
     let lines: ReceiveLine[];
     let incassiUnmatched: IncassiDocLine[] = [];
+    let incassiExtras: IncassiExtraLine[] = [];
     if (delivery) {
       const { data: rows, error: rowsError } = await db.from('purchase_delivery_items').select('*, products(code, description)').eq('delivery_id', delivery.id).order('created_at');
       if (rowsError) throw new Error(rowsError.message);
@@ -91,15 +93,19 @@ export const getReceivePurchaseOrder = createServerFn({ method: 'POST' })
       if (docsError) throw new Error(docsError.message);
       incassiDocuments = (docs ?? []).map(d => ({ id: d.id, docNumber: d.doc_number, docDate: d.doc_date, consegnaStato: d.consegna_stato,
         lines: (Array.isArray(d.lines) ? d.lines as IncassiDocLine[] : []).map(l => ({ code: l.code ?? null, description: l.description ?? null, qty: l.qty ?? null, um: l.um ?? null, price: l.price ?? null })) }));
-      const match = matchIncassiLines(lines.map(l => {
-        const oi = orderItems.find(i => i.id === l.orderItemId);
-        return { key: l.key, supplierCode: oi?.supplier_product_code ?? null, ordered: l.ordered, orderedUnitCode: l.orderedUnitCode ?? null };
-      }), incassiDocuments);
-      lines = lines.map(l => match.byKey[l.key] ? { ...l, incassi: match.byKey[l.key]! } : l);
-      incassiUnmatched = match.unmatched;
+      // Single matching rule (DB, read-only, caller's session): row by row, a repeated code never blocks. A failed read only
+      // removes the DDT proposals; the receipt itself stays possible by hand.
+      const { data: shared, error: sharedError } = await db.rpc('ddt_order_line_matches', { _order_id: order.id });
+      if (sharedError) console.error('ddt_order_line_matches', sharedError.message);
+      else {
+        const match = receiveFromSharedMatch(shared);
+        lines = lines.map(l => { const m = l.orderItemId ? match.byOrderItem[l.orderItemId] : undefined; return m ? { ...l, incassi: m } : l; });
+        incassiExtras = match.extras;
+        incassiUnmatched = match.extras.map(x => ({ code: x.code, description: x.description, qty: x.qty, um: x.um, price: x.price }));
+      }
     }
     return {
-      incassiDocuments, incassiUnmatched,
+      incassiDocuments, incassiUnmatched, incassiExtras,
       companyId: order.company_id, archiveId: order.archive_id, orderVersion: order.updated_at,
       delivery: delivery ? { id: delivery.id, origin: delivery.origin, status: delivery.status, version: delivery.updated_at } : null,
       receiptId: pendingReceipt?.id ?? null, lines: lines.sort((a, b) => a.name.localeCompare(b.name, 'it', { sensitivity: 'base' })),
@@ -110,6 +116,7 @@ const receiveLineSchema = z.object({
   order_item_id: uuid.nullable(), delivery_item_id: uuid.nullable(), version: z.string(),
   receipt_id: uuid.nullable(), receipt_item_id: uuid.nullable(), receipt_version: z.string().nullable(), receipt_item_version: z.string().nullable(),
   outcome: z.enum(['ok', 'parziale', 'mancante', 'danneggiato', 'eccedenza']),
+  extra_line_position: z.number().int().positive().nullable().optional(),
   excess_confirmed: z.boolean().optional(), ddt_document_id: uuid.nullable().optional(), quantity: z.number().finite().nonnegative(),
   arrived_quantity: z.number().finite().nonnegative(), declared_stock_quantity: z.number().finite().nonnegative().nullable(),
   verified_quantity: z.number().finite().nonnegative(), missing_reason: z.string().max(300).nullable(),
@@ -118,7 +125,8 @@ const receiveLineSchema = z.object({
   expiry: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(), unit_cost: z.number().finite().nonnegative().nullable(),
   price_unit_code: z.string().max(20).nullable(), price_quantity: z.number().finite().positive().nullable(),
   substitute_product_id: uuid.nullable(), substitute_quantity: z.number().finite().positive().nullable(),
-}).refine(line => line.outcome !== 'eccedenza' || (line.excess_confirmed === true && line.ddt_document_id != null), { message: 'Eccedenza: conferma e documento DDT obbligatori' });
+}).refine(line => line.outcome !== 'eccedenza' || (line.excess_confirmed === true && line.ddt_document_id != null), { message: 'Eccedenza: conferma e documento DDT obbligatori' })
+  .refine(line => line.extra_line_position == null || (line.order_item_id == null && line.delivery_item_id == null && line.ddt_document_id != null && line.outcome === 'ok'), { message: 'Riga in più: documento DDT obbligatorio' });
 export const receivePurchaseOrder = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ orderId: uuid, deliveryId: uuid.nullable(), orderVersion: z.string(), deliveryVersion: z.string().nullable(), key: uuid, lines: z.array(receiveLineSchema).min(1).max(500), notes: z.string().max(1000).nullable() }).parse(input))

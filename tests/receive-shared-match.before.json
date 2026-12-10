@@ -1,0 +1,522 @@
+{
+ "R01 codice ripetuto nel documento, kg in più": {
+  "carichi": 0,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "rifiutato: Eccedenza non valida: riga DDT mancante o ripetuta",
+  "lotti": [],
+  "movimenti": [],
+  "righe_carico": [],
+  "righe_consegna": [],
+  "stato_ordine": "inviato"
+ },
+ "R02 codice ripetuto in ordine e documento, kg in più sulla seconda riga": {
+  "carichi": 0,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "rifiutato: Eccedenza non valida: codice articolo mancante o ripetuto nell’ordine",
+  "lotti": [],
+  "movimenti": [],
+  "righe_carico": [],
+  "righe_consegna": [],
+  "stato_ordine": "inviato"
+ },
+ "R03 codice ripetuto: kg in più oltre la PROPRIA riga del documento, rifiutato": {
+  "carichi": 0,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "rifiutato: Eccedenza non valida: codice articolo mancante o ripetuto nell’ordine",
+  "lotti": [],
+  "movimenti": [],
+  "righe_carico": [],
+  "righe_consegna": [],
+  "stato_ordine": "inviato"
+ },
+ "R04 codice ripetuto nell'ordine, una sola riga nel documento: kg in più sulla riga senza documento, rifiutato": {
+  "carichi": 0,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "rifiutato: Eccedenza non valida: codice articolo mancante o ripetuto nell’ordine",
+  "lotti": [],
+  "movimenti": [],
+  "righe_carico": [],
+  "righe_consegna": [],
+  "stato_ordine": "inviato"
+ },
+ "R05 codice ripetuto nell'ordine, una sola riga nel documento: kg in più sulla riga abbinata": {
+  "carichi": 0,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "rifiutato: Eccedenza non valida: codice articolo mancante o ripetuto nell’ordine",
+  "lotti": [],
+  "movimenti": [],
+  "righe_carico": [],
+  "righe_consegna": [],
+  "stato_ordine": "inviato"
+ },
+ "S01 tutto OK in kg": {
+  "carichi": 1,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "caricato",
+  "lotti": [
+   {
+    "initial_quantity": 5,
+    "unit_code": "kg",
+    "unit_cost": 2.0
+   }
+  ],
+  "movimenti": [
+   {
+    "movement_type": "entrata_acquisto",
+    "quantity": 5,
+    "unit_code": "kg"
+   }
+  ],
+  "righe_carico": [
+   {
+    "con_riga_ordine": true,
+    "price_quantity": 5.0,
+    "price_unit_code": "kg",
+    "status": "confermato",
+    "unit_code": "kg",
+    "unit_cost": 2,
+    "verified_quantity": 5
+   }
+  ],
+  "righe_consegna": [
+   {
+    "accepted_purchase_quantity": 5,
+    "accepted_quantity": 5,
+    "declared_purchase_quantity": 5,
+    "declared_quantity": 5,
+    "line_type": "ordinata",
+    "status": "accettata",
+    "unit_code": "kg"
+   }
+  ],
+  "stato_ordine": "consegnato"
+ },
+ "S02 kg in più confermati con il DDT": {
+  "carichi": 1,
+  "contestazioni": [],
+  "eccedenze_registrate": 1,
+  "esito": "caricato",
+  "lotti": [
+   {
+    "initial_quantity": 1.55,
+    "unit_code": "kg",
+    "unit_cost": 2.0
+   }
+  ],
+  "movimenti": [
+   {
+    "movement_type": "entrata_acquisto",
+    "quantity": 1.55,
+    "unit_code": "kg"
+   }
+  ],
+  "righe_carico": [
+   {
+    "con_riga_ordine": true,
+    "price_quantity": 1.55,
+    "price_unit_code": "kg",
+    "status": "confermato",
+    "unit_code": "kg",
+    "unit_cost": 2,
+    "verified_quantity": 1.55
+   }
+  ],
+  "righe_consegna": [
+   {
+    "accepted_purchase_quantity": 1.55,
+    "accepted_quantity": 1.55,
+    "declared_purchase_quantity": 1.55,
+    "declared_quantity": 1.55,
+    "line_type": "ordinata",
+    "status": "accettata",
+    "unit_code": "kg"
+   }
+  ],
+  "stato_ordine": "consegnato"
+ },
+ "S03 kg in più oltre il DDT: rifiutato": {
+  "carichi": 0,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "rifiutato: Eccedenza non valida: quantità superiore al DDT",
+  "lotti": [],
+  "movimenti": [],
+  "righe_carico": [],
+  "righe_consegna": [],
+  "stato_ordine": "inviato"
+ },
+ "S04 kg in più senza conferma esplicita: rifiutato": {
+  "carichi": 0,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "rifiutato: Eccedenza non valida: conferma esplicita e documento obbligatori",
+  "lotti": [],
+  "movimenti": [],
+  "righe_carico": [],
+  "righe_consegna": [],
+  "stato_ordine": "inviato"
+ },
+ "S05 OK con quantità sopra l'ordinato: rifiutato": {
+  "carichi": 0,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "rifiutato: La quantità supera quella da ricevere o l’esito OK non coincide",
+  "lotti": [],
+  "movimenti": [],
+  "righe_carico": [],
+  "righe_consegna": [],
+  "stato_ordine": "inviato"
+ },
+ "S06 pezzi in più: rifiutato (solo kg)": {
+  "carichi": 0,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "rifiutato: Eccedenza non valida: consentita solo in kg nella stessa unità di magazzino",
+  "lotti": [],
+  "movimenti": [],
+  "righe_carico": [],
+  "righe_consegna": [],
+  "stato_ordine": "inviato"
+ },
+ "S07 kg in più con documento non collegato: rifiutato": {
+  "carichi": 0,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "rifiutato: Eccedenza non valida: DDT non appartenente a ordine, azienda e fornitore",
+  "lotti": [],
+  "movimenti": [],
+  "righe_carico": [],
+  "righe_consegna": [],
+  "stato_ordine": "inviato"
+ },
+ "S08 una riga parziale e una mancante": {
+  "carichi": 1,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "caricato",
+  "lotti": [
+   {
+    "initial_quantity": 6,
+    "unit_code": "kg",
+    "unit_cost": 2.0
+   }
+  ],
+  "movimenti": [
+   {
+    "movement_type": "entrata_acquisto",
+    "quantity": 6,
+    "unit_code": "kg"
+   }
+  ],
+  "righe_carico": [
+   {
+    "con_riga_ordine": true,
+    "price_quantity": 6.0,
+    "price_unit_code": "kg",
+    "status": "confermato",
+    "unit_code": "kg",
+    "unit_cost": 2,
+    "verified_quantity": 6
+   }
+  ],
+  "righe_consegna": [
+   {
+    "accepted_purchase_quantity": 6,
+    "accepted_quantity": 6,
+    "declared_purchase_quantity": 6,
+    "declared_quantity": 6,
+    "line_type": "ordinata",
+    "status": "accettata",
+    "unit_code": "kg"
+   },
+   {
+    "accepted_purchase_quantity": 0,
+    "accepted_quantity": 0,
+    "declared_purchase_quantity": 0,
+    "declared_quantity": 0,
+    "line_type": "ordinata",
+    "status": "accettata",
+    "unit_code": "kg"
+   }
+  ],
+  "stato_ordine": "parzialmente_consegnato"
+ },
+ "S09 pezzi ordinati, kg a magazzino dal DDT": {
+  "carichi": 1,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "caricato",
+  "lotti": [
+   {
+    "initial_quantity": 1.8,
+    "unit_code": "kg",
+    "unit_cost": 2.0
+   }
+  ],
+  "movimenti": [
+   {
+    "movement_type": "entrata_acquisto",
+    "quantity": 1.8,
+    "unit_code": "kg"
+   }
+  ],
+  "righe_carico": [
+   {
+    "con_riga_ordine": true,
+    "price_quantity": 1.8,
+    "price_unit_code": "kg",
+    "status": "confermato",
+    "unit_code": "kg",
+    "unit_cost": 2,
+    "verified_quantity": 1.8
+   }
+  ],
+  "righe_consegna": [
+   {
+    "accepted_purchase_quantity": 2,
+    "accepted_quantity": null,
+    "declared_purchase_quantity": 2,
+    "declared_quantity": null,
+    "line_type": "ordinata",
+    "status": "accettata",
+    "unit_code": "kg"
+   }
+  ],
+  "stato_ordine": "consegnato"
+ },
+ "S10 stessa conferma inviata due volte: un solo carico": {
+  "carichi": 1,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "caricato",
+  "lotti": [
+   {
+    "initial_quantity": 5,
+    "unit_code": "kg",
+    "unit_cost": 2.0
+   }
+  ],
+  "movimenti": [
+   {
+    "movement_type": "entrata_acquisto",
+    "quantity": 5,
+    "unit_code": "kg"
+   }
+  ],
+  "righe_carico": [
+   {
+    "con_riga_ordine": true,
+    "price_quantity": 5.0,
+    "price_unit_code": "kg",
+    "status": "confermato",
+    "unit_code": "kg",
+    "unit_cost": 2,
+    "verified_quantity": 5
+   }
+  ],
+  "righe_consegna": [
+   {
+    "accepted_purchase_quantity": 5,
+    "accepted_quantity": 5,
+    "declared_purchase_quantity": 5,
+    "declared_quantity": 5,
+    "line_type": "ordinata",
+    "status": "accettata",
+    "unit_code": "kg"
+   }
+  ],
+  "stato_ordine": "consegnato"
+ },
+ "S11 kg in più con due documenti: rifiutato": {
+  "carichi": 0,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "rifiutato: Eccedenza non valida: più documenti da controllare",
+  "lotti": [],
+  "movimenti": [],
+  "righe_carico": [],
+  "righe_consegna": [],
+  "stato_ordine": "inviato"
+ },
+ "S12 kg in più ma il documento non ha quell'articolo: rifiutato": {
+  "carichi": 0,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "rifiutato: Eccedenza non valida: riga DDT mancante o ripetuta",
+  "lotti": [],
+  "movimenti": [],
+  "righe_carico": [],
+  "righe_consegna": [],
+  "stato_ordine": "inviato"
+ },
+ "S13 kg in più su riga senza codice fornitore: rifiutato": {
+  "carichi": 0,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "rifiutato: Eccedenza non valida: codice articolo mancante o ripetuto nell’ordine",
+  "lotti": [],
+  "movimenti": [],
+  "righe_carico": [],
+  "righe_consegna": [],
+  "stato_ordine": "inviato"
+ },
+ "S14 due articoli diversi: uno OK, uno con kg in più": {
+  "carichi": 1,
+  "contestazioni": [],
+  "eccedenze_registrate": 1,
+  "esito": "caricato",
+  "lotti": [
+   {
+    "initial_quantity": 3,
+    "unit_code": "kg",
+    "unit_cost": 2.0
+   },
+   {
+    "initial_quantity": 1.4,
+    "unit_code": "kg",
+    "unit_cost": 2.0
+   }
+  ],
+  "movimenti": [
+   {
+    "movement_type": "entrata_acquisto",
+    "quantity": 3,
+    "unit_code": "kg"
+   },
+   {
+    "movement_type": "entrata_acquisto",
+    "quantity": 1.4,
+    "unit_code": "kg"
+   }
+  ],
+  "righe_carico": [
+   {
+    "con_riga_ordine": true,
+    "price_quantity": 3.0,
+    "price_unit_code": "kg",
+    "status": "confermato",
+    "unit_code": "kg",
+    "unit_cost": 2,
+    "verified_quantity": 3
+   },
+   {
+    "con_riga_ordine": true,
+    "price_quantity": 1.4,
+    "price_unit_code": "kg",
+    "status": "confermato",
+    "unit_code": "kg",
+    "unit_cost": 2,
+    "verified_quantity": 1.4
+   }
+  ],
+  "righe_consegna": [
+   {
+    "accepted_purchase_quantity": 3,
+    "accepted_quantity": 3,
+    "declared_purchase_quantity": 3,
+    "declared_quantity": 3,
+    "line_type": "ordinata",
+    "status": "accettata",
+    "unit_code": "kg"
+   },
+   {
+    "accepted_purchase_quantity": 1.4,
+    "accepted_quantity": 1.4,
+    "declared_purchase_quantity": 1.4,
+    "declared_quantity": 1.4,
+    "line_type": "ordinata",
+    "status": "accettata",
+    "unit_code": "kg"
+   }
+  ],
+  "stato_ordine": "consegnato"
+ },
+ "S15 codice ripetuto ma senza kg in più: caricato come prima": {
+  "carichi": 1,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "caricato",
+  "lotti": [
+   {
+    "initial_quantity": 10,
+    "unit_code": "kg",
+    "unit_cost": 2.0
+   },
+   {
+    "initial_quantity": 6,
+    "unit_code": "kg",
+    "unit_cost": 2.0
+   }
+  ],
+  "movimenti": [
+   {
+    "movement_type": "entrata_acquisto",
+    "quantity": 10,
+    "unit_code": "kg"
+   },
+   {
+    "movement_type": "entrata_acquisto",
+    "quantity": 6,
+    "unit_code": "kg"
+   }
+  ],
+  "righe_carico": [
+   {
+    "con_riga_ordine": true,
+    "price_quantity": 10.0,
+    "price_unit_code": "kg",
+    "status": "confermato",
+    "unit_code": "kg",
+    "unit_cost": 2,
+    "verified_quantity": 10
+   },
+   {
+    "con_riga_ordine": true,
+    "price_quantity": 6.0,
+    "price_unit_code": "kg",
+    "status": "confermato",
+    "unit_code": "kg",
+    "unit_cost": 2,
+    "verified_quantity": 6
+   }
+  ],
+  "righe_consegna": [
+   {
+    "accepted_purchase_quantity": 10,
+    "accepted_quantity": 10,
+    "declared_purchase_quantity": 10,
+    "declared_quantity": 10,
+    "line_type": "ordinata",
+    "status": "accettata",
+    "unit_code": "kg"
+   },
+   {
+    "accepted_purchase_quantity": 6,
+    "accepted_quantity": 6,
+    "declared_purchase_quantity": 6,
+    "declared_quantity": 6,
+    "line_type": "ordinata",
+    "status": "accettata",
+    "unit_code": "kg"
+   }
+  ],
+  "stato_ordine": "consegnato"
+ },
+ "S16 kg in più con unità del documento non in kg: rifiutato": {
+  "carichi": 0,
+  "contestazioni": [],
+  "eccedenze_registrate": 0,
+  "esito": "rifiutato: Eccedenza non valida: unità o quantità del DDT da controllare",
+  "lotti": [],
+  "movimenti": [],
+  "righe_carico": [],
+  "righe_consegna": [],
+  "stato_ordine": "inviato"
+ }
+}

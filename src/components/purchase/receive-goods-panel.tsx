@@ -14,7 +14,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { getReceivePurchaseOrder, receivePurchaseOrder } from '@/lib/purchase.functions';
 import { DISPUTE_REASON_LABEL, type DisputeReason } from '@/lib/purchase';
 import { qty } from '@/lib/inventory';
-import { chooseReceiveOutcome, chooseOkDraft, canConfirmReceipt, confirmUntouched, initialReceiveDraft, isOkOutcome, isWeightLine, receiveBlockingLabel, receiveCountsLabel, receivePayload, receiveRowHint, receiveRowIndicator, receiveSheetMoney, requestedPreparedLabel, type ReceiveDraft, type ReceiveLine, type ReceiveOutcome } from './receive-outcomes';
+import { chooseReceiveOutcome, chooseOkDraft, canConfirmReceipt, confirmUntouched, extraReceivePayloads, initialReceiveDraft, isOkOutcome, isWeightLine, receiveBlockingLabel, receiveCountsLabel, receivePayload, receiveRowHint, receiveRowIndicator, receiveSheetMoney, requestedPreparedLabel, type ExtraChoice, type ReceiveDraft, type ReceiveLine, type ReceiveOutcome } from './receive-outcomes';
 
 /** Local draft until one atomic final confirmation. Supplier declarations remain read-only. */
 const itDate = (iso: string | null) => iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('it-IT') : null;
@@ -27,6 +27,7 @@ export function ReceiveGoodsPanel({ orderId, deliveryId = null, onDone, onConfir
   const listDrag = useDragScroll<HTMLUListElement>();
   const [openDetails, setOpenDetails] = useState<Record<string, boolean>>({});
   const [reviewed, setReviewed] = useState<Record<string, boolean>>({});
+  const [extraChoice, setExtraChoice] = useState<Record<number, ExtraChoice>>({});
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [key, setKey] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -53,7 +54,8 @@ export function ReceiveGoodsPanel({ orderId, deliveryId = null, onDone, onConfir
   const confirm = useMutation({ mutationFn: async () => {
     const b = bundle.data;
     if (!b) throw new Error('Attendi il caricamento dell’ordine');
-    const payload = lines.map(line => receivePayload(line, drafts[line.key] ?? initialReceiveDraft(line, hasDelivery), frozenDeclaration));
+    const payload = [...lines.map(line => receivePayload(line, drafts[line.key] ?? initialReceiveDraft(line, hasDelivery), frozenDeclaration)),
+      ...(b.delivery ? [] : extraReceivePayloads(b.incassiExtras ?? [], extraChoice))];
     if (!payload.some(p => p.verified_quantity > 0 || (p.substitute_quantity ?? 0) > 0)) throw new Error('Nessuna merce da caricare: indica almeno una quantità arrivata. Non è stato registrato nulla.');
     const requestKey = key ?? crypto.randomUUID(); setKey(requestKey);
     return receive({ data: { orderId, deliveryId: b.delivery?.id ?? null, deliveryVersion: b.delivery?.version ?? null, orderVersion: b.orderVersion, key: requestKey, lines: payload, notes: null } });
@@ -69,7 +71,8 @@ export function ReceiveGoodsPanel({ orderId, deliveryId = null, onDone, onConfir
   const doc = bundle.data?.incassiDocuments?.find(d => d.consegnaStato !== 'non_consegnato') ?? bundle.data?.incassiDocuments?.[0] ?? null;
   const docTitle = doc ? `DDT n. ${doc.docNumber?.trim() || '—'}${doc.docDate ? ` del ${itDate(doc.docDate)}` : ''}` : null;
   const subtitle = [orderNumber, supplierName].filter(Boolean).join(' · ');
-  const unmatched = bundle.data?.incassiUnmatched ?? [];
+  const ddtExtras = bundle.data?.incassiExtras ?? [];
+  const eur = (v: number) => v.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
   const extraLines = lines.filter(l => l.lineType === 'aggiunta_fornitore');
   const mainLines = lines.filter(l => l.lineType !== 'aggiunta_fornitore');
   const draftFor = (line: ReceiveLine) => drafts[line.key] ?? initialReceiveDraft(line, hasDelivery);
@@ -102,11 +105,26 @@ export function ReceiveGoodsPanel({ orderId, deliveryId = null, onDone, onConfir
     <Button className="h-12 w-full font-semibold" disabled={confirm.isPending || supplierDraft || !lines.length} onClick={() => setDrafts(prev => confirmUntouched(lines, prev, hasDelivery))}><CheckCheck className="mr-2 size-4" />Segna OK tutte le righe</Button>
     {mainLines.length ? <ul {...listDrag} data-testid="receive-lines" className="max-h-[calc(100dvh-27rem)] min-h-40 cursor-grab touch-pan-y select-none divide-y divide-border overflow-y-auto overscroll-contain rounded-lg border border-border bg-card active:cursor-grabbing">{mainLines.map(row)}</ul> : null}
     {!lines.length ? <p className="text-sm text-muted-foreground">Nessun prodotto da ricevere.</p> : null}
-    {unmatched.length || extraLines.length ? <Collapsible className="rounded-lg border border-border bg-card">
-      <CollapsibleTrigger className="group flex min-h-12 w-full items-center justify-between gap-2 px-3 text-left text-sm font-medium">Altre righe del documento ({unmatched.length + extraLines.length})<ChevronDown className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></CollapsibleTrigger>
+    {ddtExtras.length ? <section aria-label="Righe in più nel documento" className="space-y-2 rounded-lg border border-warning bg-warning/10 p-3">
+      <p className="text-sm font-semibold">Righe in più nel documento ({ddtExtras.length})</p>
+      <p className="text-xs text-muted-foreground">Non vengono mai sommate alle righe dell’ordine. Decidi tu: senza una scelta non vengono caricate.</p>
+      <ul className="space-y-2">{ddtExtras.map(x => {
+        const choice = extraChoice[x.position];
+        const pick = (value: ExtraChoice) => setExtraChoice(prev => ({ ...prev, [x.position]: value }));
+        return <li key={x.position} className="rounded-md border border-border bg-card p-2">
+          <p className="break-words text-sm font-medium">{x.description?.trim() || x.code || 'Riga senza descrizione'}</p>
+          <p className="break-words text-xs text-muted-foreground">{[x.code, x.qty != null ? `${qty(x.qty)} ${x.um ?? ''}`.trim() : null, x.price != null ? `${eur(x.price)}${x.um ? ` / ${x.um}` : ''}` : null].filter(Boolean).join(' · ')}</p>
+          {x.loadable ? <div className="mt-2 grid grid-cols-2 gap-2">
+            <Button className="h-11" variant={choice === 'carica' ? 'default' : 'outline'} aria-pressed={choice === 'carica'} disabled={confirm.isPending} onClick={() => pick('carica')}>{choice === 'carica' ? <Check className="mr-1 size-4" /> : null}Carica a parte</Button>
+            <Button className="h-11" variant={choice === 'no' ? 'default' : 'outline'} aria-pressed={choice === 'no'} disabled={confirm.isPending} onClick={() => pick('no')}>{choice === 'no' ? <Check className="mr-1 size-4" /> : null}Non caricare</Button>
+          </div> : <p className="mt-1 text-xs font-medium">{x.alreadyLoaded ? 'Già caricata a parte' : `Non viene caricata. ${x.notLoadableReason ?? x.reason}`}</p>}
+        </li>;
+      })}</ul>
+    </section> : null}
+    {extraLines.length ? <Collapsible className="rounded-lg border border-border bg-card">
+      <CollapsibleTrigger className="group flex min-h-12 w-full items-center justify-between gap-2 px-3 text-left text-sm font-medium">Altre righe del documento ({extraLines.length})<ChevronDown className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" /></CollapsibleTrigger>
       <CollapsibleContent>
         {extraLines.length ? <><p className="px-3 pt-1 text-xs font-medium text-muted-foreground">Merce in più</p><ul className="divide-y divide-border">{extraLines.map(row)}</ul></> : null}
-        {unmatched.length ? <><p className="px-3 pt-2 text-xs font-medium text-muted-foreground">Righe non abbinate all’ordine</p><ul className="space-y-1 px-3 pb-3 text-sm text-muted-foreground">{unmatched.map((l, i) => <li key={i} className="break-words">{l.code ?? '—'} {l.description ?? ''} · {l.qty ?? '—'} {l.um ?? ''}</li>)}</ul></> : null}
       </CollapsibleContent>
     </Collapsible> : null}
     <div className="sticky bottom-20 z-10 space-y-2 border-t border-border bg-background py-3 lg:bottom-2">

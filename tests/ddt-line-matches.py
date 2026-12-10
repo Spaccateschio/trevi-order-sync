@@ -1,4 +1,4 @@
-"""Prove di ddt_order_line_matches (passo 2: sola lettura, nessuna schermata la usa ancora).
+"""Prove di ddt_order_line_matches (sola lettura; dal passo 3 la usano la proposta a schermo e «Conferma carico»).
 
 Solo dati inventati della bozza: ordini PROVA-DDT-01…10 di «Bar Aurora Srl» (db/seed.sql), mai dati reali.
 La funzione è chiamata come utente normale che ha effettuato l'accesso (viktor@example.com), non con SQL privilegiato.
@@ -121,10 +121,36 @@ def t_excess():
 
 
 def t_pieces_kg():
-    d = D[6]; eq(rows(d), [("abbinata", 1), ("da_controllare", 2), ("da_controllare", 3), ("da_controllare", 4)])
+    # Regola flessibile (passo 3): anche con codice ripetuto, pezzi ordinati e kg ricevuti restano «abbinata» per posizione.
+    d = D[6]; eq(rows(d), [("abbinata", 1), ("da_controllare", 2), ("abbinata", 3), ("abbinata", 4)])
     eq((d["lines"][0]["quantity"], d["lines"][0]["unit"], d["lines"][0]["quantity_basis"]), (1.8, "kg", "magazzino"))
     eq(d["lines"][1]["reason"], "U.M. del documento (ct) non riconducibile al magazzino (kg)")
-    eq(d["lines"][2]["reason"], "Codice ripetuto: abbinamento per posizione da verificare"); one_to_one(d)
+    eq([(l["quantity"], l["quantity_basis"], l["repeated_code"]) for l in d["lines"][2:]], [(7.2, "magazzino", True), (3.9, "magazzino", True)]); one_to_one(d)
+
+
+def t_extra_loadable():
+    """Righe in più: mai sommate; caricabili a parte solo con stesso codice di una riga d'ordine e stessa U.M. di magazzino."""
+    x = D[2]["extra_lines"][0]; eq((x["loadable"], x["already_loaded"], x["not_loadable_reason"], x["unit_normalized"]), (True, False, None, "kg"))
+    eq(x["same_code_order_item_id"], D[2]["lines"][0]["order_item_id"])
+    x = D[1]["extra_lines"][0]; eq((x["loadable"], x["not_loadable_reason"]), (False, "Articolo non ordinato: non si può caricare da qui"))
+    x = D[8]["extra_lines"][0]; eq((x["loadable"], x["not_loadable_reason"]), (False, "Riga senza codice articolo: non si può caricare da qui"))
+    x = D[4]["extra_lines"][0]; eq((x["loadable"], x["quantity"]), (True, 2))
+
+
+def t_no_position_block():
+    """Nessuna riga resta «da controllare» solo perché il codice è ripetuto."""
+    for n in range(1, 11):
+        for l in D[n]["lines"]:
+            assert "posizione" not in (l["reason"] or ""), f"ordine {n}: {l['reason']}"
+
+
+def t_negative():
+    """Prova negativa voluta: un esito sbagliato (righe sommate: 14 invece di 10) deve essere segnalato."""
+    try:
+        eq(D[2]["lines"][0]["quantity"], 14)
+    except AssertionError:
+        return
+    raise AssertionError("un esito sbagliato non è stato segnalato")
 
 
 def t_many_docs():
@@ -163,7 +189,10 @@ for name, fn in [
     ("Codice ripetuto solo nell'ordine: una abbinata, l'altra mancante", t_dup_order),
     ("Codice ripetuto in entrambi: prima quantità uguali, poi in ordine di comparsa", t_dup_both),
     ("Quantità in più: kg = eccedenza, pezzi = differenza, pezzi con decimali da controllare", t_excess),
-    ("Pezzi ordinati e kg ricevuti", t_pieces_kg),
+    ("Pezzi ordinati e kg ricevuti, anche con codice ripetuto: abbinata, quantità di magazzino dal documento", t_pieces_kg),
+    ("Righe in più: quando si possono caricare a parte", t_extra_loadable),
+    ("Codice ripetuto: mai più fermo per l'abbinamento per posizione", t_no_position_block),
+    ("Prova negativa voluta: un esito sbagliato viene segnalato", t_negative),
     ("Più documenti sullo stesso ordine: tutto a una persona", t_many_docs),
     ("Righe che Incassi segna da controllare, righe senza codice", t_needs_review),
     ("Documento non collegato e nessun documento", t_invalid_and_none),

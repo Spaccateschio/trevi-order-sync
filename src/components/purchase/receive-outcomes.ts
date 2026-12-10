@@ -1,5 +1,6 @@
 import { parseQuantity, qty } from '@/lib/inventory';
 import type { IncassiDocLine, IncassiLineMatch, IncassiReceiveDoc } from '@/lib/incassi/incassi-receive';
+import type { IncassiExtraLine } from '@/lib/incassi/ddt-shared-match';
 import type { DisputeReason, DeliveryOrigin, DeliveryStatus } from '@/lib/purchase';
 
 export type ReceiveOutcome = 'ok' | 'parziale' | 'mancante' | 'danneggiato' | 'eccedenza';
@@ -20,6 +21,8 @@ export type ReceiveBundle = {
   delivery: { id: string; origin: DeliveryOrigin; status: DeliveryStatus; version: string } | null;
   receiptId: string | null; lines: ReceiveLine[];
   incassiDocuments?: IncassiReceiveDoc[]; incassiUnmatched?: IncassiDocLine[];
+  /** DDT rows without an order row («riga in più»): never summed, loaded separately only by an explicit choice. */
+  incassiExtras?: IncassiExtraLine[];
 };
 export type ReceiveDraft = {
   outcome: ReceiveOutcome | null; quantity: string; goodQuantity: string;
@@ -38,7 +41,8 @@ export function canReceiveExcess(line: ReceiveLine, hasDelivery = false): boolea
     && line.incassi.qty != null && line.incassi.qty > line.baseline;
 }
 /** DDT proposals remain local until final confirmation. */
-const ddtQty = (line: ReceiveLine) => line.incassi && line.incassi.status !== 'da_controllare' && line.incassi.qty != null && (line.incassi.qty <= line.baseline || canReceiveExcess(line)) ? line.incassi.qty : null;
+/** A DDT quantity expressed in the stock unit (basis «magazzino») is never proposed as the purchase quantity. */
+const ddtQty = (line: ReceiveLine) => line.incassi && line.incassi.status !== 'da_controllare' && line.incassi.basis !== 'magazzino' && line.incassi.qty != null && (line.incassi.qty <= line.baseline || canReceiveExcess(line)) ? line.incassi.qty : null;
 export function initialReceiveDraft(line: ReceiveLine, hasDelivery = false): ReceiveDraft {
   const base = baseReceiveDraft(line);
   if (!canReceiveExcess(line, hasDelivery)) return base;
@@ -145,6 +149,23 @@ export function receivePayload(line: ReceiveLine, draft: ReceiveDraft, supplierD
     substitute_quantity: substitute ? numeric(draft.substituteQuantity, 'Quantità sostitutiva in magazzino') : null,
   };
 }
+/** «Carica a parte»: the extra DDT row becomes its own receipt row; quantity and price are the document's (the DB re-checks both). */
+export function extraReceivePayload(extra: IncassiExtraLine) {
+  if (!extra.loadable || extra.qty == null || extra.qty <= 0) throw new Error(`${extra.description ?? extra.code ?? 'Riga in più'}: non si può caricare a parte`);
+  return {
+    order_item_id: null, delivery_item_id: null, version: '', extra_line_position: extra.position,
+    receipt_id: null, receipt_item_id: null, receipt_version: null, receipt_item_version: null,
+    excess_confirmed: false, ddt_document_id: extra.documentId, outcome: 'ok' as const,
+    quantity: extra.qty, arrived_quantity: extra.qty, declared_stock_quantity: extra.qty, verified_quantity: extra.qty,
+    missing_reason: null, reason: 'non_ordinato' as const, notes: null, producer: null, lot: null, expiry: null,
+    unit_cost: extra.price, price_unit_code: null, price_quantity: null, substitute_product_id: null, substitute_quantity: null,
+  };
+}
+export type ExtraChoice = 'carica' | 'no';
+/** Extra rows are loaded only when the person chose «Carica a parte»; no choice means not loaded, and never blocks the receipt. */
+export function extraReceivePayloads(extras: IncassiExtraLine[], choices: Record<number, ExtraChoice>) {
+  return extras.filter(x => x.loadable && choices[x.position] === 'carica').map(extraReceivePayload);
+}
 const withUnit = (value: number, unit: string | null | undefined) => unit ? `${qty(value)} ${unit}` : qty(value);
 /** Pure presentation of the three columns; never invents quantities or prices. */
 export function receiveLineColumns(line: ReceiveLine) {
@@ -177,6 +198,7 @@ export function receiveRowHint(line: ReceiveLine): string | null {
   const ordered = line.orderedUnitCode ?? line.unitCode;
   const ddt = line.incassi?.unit;
   if (ordered && ddt && lower(ordered) !== lower(ddt)) return `Ordinato a ${unitWord(ordered)}, consegnato a ${unitWord(ddt)}: tocca per confermare`;
+  if (ddt && line.stockUnitCode && lower(ddt) !== lower(line.stockUnitCode)) return `Documento a ${unitWord(ddt)}, magazzino a ${unitWord(line.stockUnitCode)}: tocca per confermare`;
   return 'Il documento non indica bene la quantità: tocca per confermare';
 }
 export function receiveRowIndicator(line: ReceiveLine, draft: ReceiveDraft, reviewed = false): ReceiveRowIndicator {

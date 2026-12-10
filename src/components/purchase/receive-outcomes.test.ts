@@ -177,3 +177,33 @@ describe('righe con unità diversa (ordinate a pz, DDT in kg)', () => {
     expect(receiveSheetMoney(noPrice, initialReceiveDraft(noPrice)).price).toBeNull();
   });
 });
+
+import { extraReceivePayload, extraReceivePayloads } from './receive-outcomes';
+import type { IncassiExtraLine } from '@/lib/incassi/ddt-shared-match';
+describe('abbinamento condiviso riga per riga (passo 3)', () => {
+  const extra: IncassiExtraLine = { position: 2, documentId: 'd1', docNumber: '9002', code: 'LIM01', description: 'Limoni (richiesta di ieri)', qty: 4, um: 'kg', price: 1.6, reason: 'Riga in più nel documento: stesso codice di una riga già abbinata', loadable: true, notLoadableReason: null, alreadyLoaded: false };
+  it('pezzi ordinati, kg ricevuti: i kg del documento vanno al magazzino, mai nella quantità in pezzi', () => {
+    const pz: ReceiveLine = { ...line, ordered: 2, baseline: 2, orderedUnitCode: 'pz', unitCode: 'pz', stockUnitCode: 'kg', sameUnit: false, incassi: { documentId: 'd', status: 'abbinata', docNumber: '1', qty: 1.8, unit: 'kg', price: 2.2, reason: null, basis: 'magazzino' } };
+    const d = initialReceiveDraft(pz);
+    expect(d.quantity).toBe('2'); expect(d.stockQuantity).toBe('1.8');
+    const p = receivePayload(pz, { ...d, outcome: 'ok' }, false);
+    expect(p.quantity).toBe(2); expect(p.verified_quantity).toBe(1.8);
+    expect(requestedPreparedLabel(pz)).toBe('Richiesto 2 pz · Preparato 1,8 kg');
+  });
+  it('riga in più mai sommata: la riga abbinata resta 10 kg, i 4 kg sono una riga a parte', () => {
+    const matched: ReceiveLine = { ...line, incassi: { documentId: 'd1', status: 'abbinata', docNumber: '9002', qty: 10, unit: 'kg', price: 1.6, reason: null, basis: 'ordine' } };
+    expect(receivePayload(matched, { ...initialReceiveDraft(matched), outcome: 'ok' }, false).quantity).toBe(10);
+    const p = extraReceivePayload(extra);
+    expect(p).toMatchObject({ order_item_id: null, extra_line_position: 2, ddt_document_id: 'd1', quantity: 4, verified_quantity: 4, outcome: 'ok' });
+  });
+  it('senza scelta o con «Non caricare» la riga in più non viene caricata', () => {
+    expect(extraReceivePayloads([extra], {})).toEqual([]);
+    expect(extraReceivePayloads([extra], { 2: 'no' })).toEqual([]);
+    expect(extraReceivePayloads([extra], { 2: 'carica' })).toHaveLength(1);
+  });
+  it('riga in più non caricabile: mai caricata, nemmeno se scelta', () => {
+    const no = { ...extra, loadable: false, notLoadableReason: 'Articolo non ordinato: non si può caricare da qui' };
+    expect(extraReceivePayloads([no], { 2: 'carica' })).toEqual([]);
+    expect(() => extraReceivePayload(no)).toThrow();
+  });
+});
