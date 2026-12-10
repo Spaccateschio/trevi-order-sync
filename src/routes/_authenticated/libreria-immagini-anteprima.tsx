@@ -133,7 +133,7 @@ function LibraryPickPreview() {
             <DialogTitle>Scegli dalla libreria</DialogTitle>
             <DialogDescription>{picking?.name ?? ""}</DialogDescription>
           </DialogHeader>
-          <LibraryBrowser items={DEMO_LIBRARY} onPick={pick} selectedId={picking?.libraryImageId ?? null} />
+          <LibraryBrowser items={DEMO_LIBRARY} onPick={pick} selectedId={picking?.libraryImageId ?? null} suggestionQuery={picking?.name ?? ""} />
         </DialogContent>
       </Dialog>
 

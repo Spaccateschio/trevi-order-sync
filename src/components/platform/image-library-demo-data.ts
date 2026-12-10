@@ -14,6 +14,14 @@ import cassetta from "@/assets/image-library/cassetta.webp.asset.json";
 import pesca from "@/assets/image-library/pesca.webp.asset.json";
 import mandorle from "@/assets/image-library/mandorle.webp.asset.json";
 import fotoPropriaFragole from "@/assets/image-library/foto-propria-fragole.webp.asset.json";
+import pasta from "@/assets/image-library/pasta.webp.asset.json";
+import riso from "@/assets/image-library/riso.webp.asset.json";
+import olio from "@/assets/image-library/olio.webp.asset.json";
+import acqua from "@/assets/image-library/acqua.webp.asset.json";
+import succoArancia from "@/assets/image-library/succo-arancia.webp.asset.json";
+import latte from "@/assets/image-library/latte.webp.asset.json";
+import mozzarella from "@/assets/image-library/mozzarella.webp.asset.json";
+import yogurt from "@/assets/image-library/yogurt.webp.asset.json";
 
 /** Immagini di esempio create per questa anteprima (nessun diritto di terzi), già 512×512 WEBP. */
 const IMG: Record<string, string> = {
@@ -32,11 +40,19 @@ const IMG: Record<string, string> = {
   "pesca": pesca.url,
   "mandorle": mandorle.url,
   "foto-propria-fragole": fotoPropriaFragole.url,
+  "pasta": pasta.url,
+  "riso": riso.url,
+  "olio": olio.url,
+  "acqua": acqua.url,
+  "succo-arancia": succoArancia.url,
+  "latte": latte.url,
+  "mozzarella": mozzarella.url,
+  "yogurt": yogurt.url,
 };
 export const DEMO_OWN_PHOTO_URL = IMG["foto-propria-fragole"] ?? null;
 
 /** Dati finti dell'anteprima «Libreria immagini»: nessuna azienda, prodotto o file vero. */
-export const DEMO_CATEGORIES = ["Frutta", "Verdura", "Erbe aromatiche", "Frutta secca", "Altro"] as const;
+export const DEMO_CATEGORIES = ["Frutta", "Verdura", "Erbe aromatiche", "Frutta secca", "Dispensa", "Bevande", "Latticini", "Altro"] as const;
 
 /** Immagine finta: immagine di esempio oppure file scelto nella pagina (url); tone è solo il colore di fondo di riserva. */
 export type DemoLibraryImage = LibraryEntry & { tone: number; url: string | null; byteSize: number };
@@ -57,6 +73,14 @@ export const DEMO_LIBRARY: DemoLibraryImage[] = [
   entry("rosmarino", "Rosmarino", "Erbe aromatiche", ["mazzetto"], 2),
   entry("noci", "Noci", "Frutta secca", ["guscio"], 4),
   entry("cassetta", "Cassetta mista", "Altro", ["cassetta", "misto"], 3),
+  entry("pasta", "Pasta penne", "Dispensa", ["pasta", "penne", "secca"], 1),
+  entry("riso", "Riso Arborio", "Dispensa", ["riso", "risotti", "cereali"], 4),
+  entry("olio", "Olio extravergine", "Dispensa", ["olio", "oliva", "condimento"], 0),
+  entry("acqua", "Acqua naturale", "Bevande", ["acqua", "minerale", "bottiglia"], 2),
+  entry("succo-arancia", "Succo d’arancia", "Bevande", ["succo", "arance", "spremuta"], 1),
+  entry("latte", "Latte intero", "Latticini", ["latte", "fresco"], 4),
+  entry("mozzarella", "Mozzarella", "Latticini", ["mozzarella", "formaggio", "fresco"], 0),
+  entry("yogurt", "Yogurt bianco", "Latticini", ["yogurt", "bianco"], 3),
 ];
 
 export type DemoLink = { productId: string; product: string; company: string; libraryImageId: string };
@@ -105,4 +129,7 @@ export const DEMO_COMPANY_PRODUCTS: DemoCompanyProduct[] = [
   { id: "cp1", code: "00-014", name: "ZUCCHINE CHIARE", ownPhotoTone: null, libraryImageId: null },
   { id: "cp2", code: "00-027", name: "FRAGOLE CESTINO 250 G", ownPhotoTone: 3, libraryImageId: null },
   { id: "cp3", code: "00-031", name: "MELE GOLDEN", ownPhotoTone: null, libraryImageId: "mela-golden" },
+  { id: "cp4", code: "00-044", name: "PASTA PENNE 5 KG", ownPhotoTone: null, libraryImageId: null },
+  { id: "cp5", code: "00-052", name: "MOZZARELLA 125 G", ownPhotoTone: null, libraryImageId: null },
+  { id: "cp6", code: "00-063", name: "ACQUA NATURALE 1,5 L", ownPhotoTone: null, libraryImageId: null },
 ];

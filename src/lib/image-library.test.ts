@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  ALL_CATEGORIES, checkEntry, duplicateGroups, findLibraryDuplicate, importPreview, linkedProducts, parseKeywords, productImageSource, searchLibrary,
+  ALL_CATEGORIES, checkEntry, duplicateGroups, findLibraryDuplicate, importPreview, linkedProducts, parseKeywords, productImageSource, searchLibrary, suggestLibraryImages,
 } from "./image-library";
 
 const items = [
@@ -16,6 +16,22 @@ describe("ricerca nella libreria", () => {
     expect(searchLibrary(items, "gialla mela", ALL_CATEGORIES).map((i) => i.id)).toEqual(["a"]);
     expect(searchLibrary(items, "", "Verdura").map((i) => i.id)).toEqual(["b"]);
     expect(searchLibrary(items, "ZUCCHINE", "Frutta")).toEqual([]);
+  });
+});
+
+describe("suggerimenti per il prodotto", () => {
+  it("propone la zucchina per un prodotto con la parola al plurale", () => {
+    expect(suggestLibraryImages(items, "ZUCCHINE CHIARE").map((item) => item.id)).toEqual(["b"]);
+  });
+  it("mette la variante Golden prima delle altre mele", () => {
+    const withRedApple = [...items, { id: "d", name: "Mela rossa", category: "Frutta", keywords: ["mele"], checksum: "c4" }];
+    expect(suggestLibraryImages(withRedApple, "MELE GOLDEN 70/75").map((item) => item.id)).toEqual(["a", "d"]);
+  });
+  it("non inventa suggerimenti quando nessuna parola corrisponde", () => {
+    expect(suggestLibraryImages(items, "BANANE")).toEqual([]);
+  });
+  it("rispetta il numero massimo richiesto", () => {
+    expect(suggestLibraryImages(items, "PESCA GIALLE", 1)).toHaveLength(1);
   });
 });
 

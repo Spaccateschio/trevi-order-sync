@@ -1,5 +1,9 @@
 # Roadmap
 
+## 10/12 — Suggerimenti e categorie della galleria (solo anteprima)
+- [x] Suggerimenti legati al prodotto e categorie visibili per ortofrutta, dispensa, bevande e latticini; 20 esempi isolati, nessun inserimento nella galleria reale. 11 test e verifica a schermo su telefono/computer, senza errori o scorrimento laterale.
+- [ ] Dopo l’approvazione di Andrea: collegare la stessa ricerca alla galleria reale e aggiungere le immagini iniziali approvate.
+
 ## 10/12 — Collegamento reale galleria condivisa (approvato)
 - [x] Archivio condiviso protetto, caricamento amministratore e scelta nei prodotti senza copie; foto proprie conservate.
 - [x] 29 prove delle regole e autorizzazioni + 8 dell’elenco prodotti; apertura reale della galleria da scheda prodotto su computer e cellulare, modulo amministratore verificato. Nessuna migrazione di foto esistenti o dati demo.

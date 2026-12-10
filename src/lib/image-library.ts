@@ -24,6 +24,31 @@ export function searchLibrary<T extends LibraryEntry>(items: T[], query: string,
   });
 }
 
+/** Suggerimenti legati al nome del prodotto: ordinano soltanto, senza collegare immagini automaticamente. */
+export function suggestLibraryImages<T extends LibraryEntry>(items: T[], productName: string, limit = 4): T[] {
+  const normalizedProduct = normalize(productName);
+  const words = normalizedProduct.split(/\s+/).filter((word) => word.length >= 3 && !/^\d+$/.test(word));
+  if (!words.length || limit <= 0) return [];
+  return items
+    .map((item) => {
+      const name = normalize(item.name);
+      const nameWords = name.split(/\s+/);
+      const keywords = item.keywords.map(normalize);
+      let score = name && normalizedProduct.includes(name) ? 8 : 0;
+      for (const word of words) {
+        if (nameWords.includes(word)) score += 4;
+        else if (name.includes(word)) score += 2;
+        if (keywords.includes(word)) score += 3;
+        else if (keywords.some((keyword) => keyword.length >= 3 && (keyword.includes(word) || word.includes(keyword)))) score += 1;
+      }
+      return { item, score };
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name, "it"))
+    .slice(0, limit)
+    .map((entry) => entry.item);
+}
+
 /** Parole chiave: separate da virgola, senza doppioni, in minuscolo, al massimo LIBRARY_KEYWORDS_MAX. */
 export function parseKeywords(text: string): string[] {
   const seen = new Set<string>();
