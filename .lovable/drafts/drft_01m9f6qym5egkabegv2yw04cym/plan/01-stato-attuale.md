@@ -18,7 +18,7 @@ Da `supplier_delivery_documents.consegna_at`, con `consegna_stato = 'consegnato'
 
 Relazioni: `supplier_delivery_documents.purchase_order_id → purchase_orders.id`; `purchase_orders.relation_id → supplier_customer_relations.id`; il documento vale solo se `supplier_delivery_documents.seller_company_id = supplier_customer_relations.seller_company_id` e `buyer_company_id = purchase_orders.company_id`.
 
-Due limiti: con `consegna_at` vuoto l'ordine non si chiude mai; se Incassi comunica la consegna in ritardo, l'ora risulta già trascorsa e la chiusura parte al primo passaggio (entro 10 minuti), senza lasciare un'ora vera al cliente.
+Limite: se Incassi comunica la consegna in ritardo, l'ora risulta già trascorsa e la chiusura parte quasi subito.
 
 ### 3. Come si abbinano le righe e dove il codice ripetuto blocca
 L'abbinamento è **solo per codice**: `purchase_order_items.supplier_product_code` contro `lines[].code` del DDT (maiuscolo, senza spazi). Le righe del DDT non hanno un identificativo: sono elementi di `supplier_delivery_documents.lines` (`code`, `description`, `qty`, `um`, `um_normalized`, `price`, `total`, `needs_review`).
@@ -33,7 +33,6 @@ L'abbinamento è **solo per codice**: `purchase_order_items.supplier_product_cod
 
 | Controllo | Proposta | Conferma carico | Chiusura automatica |
 |---|---|---|---|
-| Più documenti sullo stesso ordine | tutte le righe da confermare | controllato solo per i kg in più | ordine fermato |
 | Documento valido | qualsiasi documento dell'ordine non «non consegnato» | DDT Incassi collegato (solo kg in più) | DDT Incassi collegato **e consegnato** |
 | Unità confrontata | unità del DDT normalizzata contro U.M. **ordinata** | `um` grezzo = kg | `um_normalized` contro U.M. **di magazzino** |
 | Codice ripetuto nel DDT | riga da confermare | rifiuto solo per kg in più | ordine fermato |

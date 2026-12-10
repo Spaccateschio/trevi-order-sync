@@ -31,9 +31,9 @@ Il codice serve solo a formare il gruppo; dentro il gruppo ogni riga del DDT va 
 - Più documenti sullo stesso ordine, consegna già dichiarata dal fornitore, contestazioni aperte.
 
 ### E. Ordine dei lavori
-1. Anteprima con dati finti: riga «Confermata automaticamente», «Correggi», «Riga in più nel documento», codice ripetuto abbinato riga per riga. Nessun dato reale.
-2. Tuo ok sull'anteprima.
-3. Funzione condivisa di sola lettura + prove sui casi (codice ripetuto da una parte, dall'altra, da entrambe; kg in più; pezzi ordinati e kg ricevuti), solo nei dati di questa bozza.
-4. Proposta a schermo e «Conferma carico» sulla funzione condivisa.
-5. Conferma automatica per riga, segno e correzione, con interruttore spento.
+1. Anteprima con dati finti delle nuove etichette e di «Correggi»; poi il tuo ok.
+2. Funzione condivisa di sola lettura con prove sui casi di codice ripetuto, kg in più, pezzi ordinati e kg ricevuti.
+3. Proposta a schermo e «Conferma carico» sulla funzione condivisa.
+4. Conferma automatica per riga, segno e correzione, con interruttore spento.
 
+Mi fermo dopo ogni passo. Nessuna pubblicazione.
