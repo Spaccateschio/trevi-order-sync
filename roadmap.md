@@ -3,7 +3,10 @@
 ## 10/12 — Arrivo merce: conferma automatica e abbinamento riga per riga (bozza)
 - [x] Piano approvato con le 4 decisioni di Andrea (riga in più separata e mai sommata; conferma per riga; «Correggi» per amministratore e magazziniere senza scadenza; nessun interruttore lato cliente).
 - [x] Passo 1: anteprima con dati finti in /acquisti/arrivo-merce-anteprima, provata a schermo su cellulare e computer. Nessun dato reale, chiusura automatica spenta.
-- [ ] Attende l'ok di Andrea sull'anteprima. Poi passo 2: funzione condivisa di sola lettura con prove; passo 3: proposta e «Conferma carico»; passo 4: conferma automatica per riga, segno e correzione.
+- [x] Anteprima approvata da Andrea il 10/12.
+- [x] Passo 2: funzione di sola lettura `ddt_order_line_matches` + prove (`python3 tests/ddt-line-matches.py`, ordini PROVA-DDT-01…10 della bozza). Nessuna schermata la usa ancora.
+- [ ] Passo 3 (lo avvia Andrea): proposta a schermo e «Conferma carico» sulla funzione condivisa. Da decidere lì: riga ordinata a pezzi/casse e consegnata in kg oggi esce «abbinata» senza confronto di quantità.
+- [ ] Passo 4: conferma automatica per riga, segno e correzione, con interruttore spento.
 
 ## 09/12 — Amministrazione senza dati dimostrativi
 - [x] Nascondere sezioni demo dal menu e dal contenuto anche con link diretto; togliere campanella finta. Dati e autorizzazioni reali invariati; 18 test superati.

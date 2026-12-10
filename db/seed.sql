@@ -221,4 +221,47 @@ INSERT INTO purchase_order_items (id, order_id, company_id, product_id, product_
 ('17000000-0000-4000-8000-000000000106', '14000000-0000-4000-8000-000000000011', '01000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000106', '18000000-0000-4000-8000-000000000106', '19000000-0000-4000-8000-000000000106', 2, 'kg', 2, 'kg', 'Zucchine', 'ZUC-06'),
 ('17000000-0000-4000-8000-000000000107', '14000000-0000-4000-8000-000000000011', '01000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000107', '18000000-0000-4000-8000-000000000107', '19000000-0000-4000-8000-000000000107', 1, 'kg', 1, 'kg', 'Pomodori ciliegino', 'POM-07'),
 ('17000000-0000-4000-8000-000000000108', '14000000-0000-4000-8000-000000000011', '01000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000108', '18000000-0000-4000-8000-000000000108', '19000000-0000-4000-8000-000000000108', 2, 'vasch', 2, 'vasch', 'Fragole 250 g', 'FRA-08');
+-- Prove «abbinamento riga per riga DDT ↔ ordine» (ddt_order_line_matches): ordini e documenti inventati per Bar Aurora, fornitore Trevi Fruit.
+INSERT INTO purchase_orders (id, company_id, archive_id, supplier_record_id, relation_id, destination_location_id, number, status, sent_at, delivery_date, notes)
+SELECT ('14000000-0000-4000-8000-0000000002' || lpad(n::text, 2, '0'))::uuid, '01000000-0000-4000-8000-000000000002', '05000000-0000-4000-8000-000000000002', '09000000-0000-4000-8000-000000000011',
+       '15000000-0000-4000-8000-000000000001', '07000000-0000-4000-8000-000000000011', 'PROVA-DDT-' || lpad(n::text, 2, '0'), 'inviato', now() - interval '1 day', now()::date, t.note
+FROM (VALUES (1, 'Prova: senza codici ripetuti'), (2, 'Prova: codice ripetuto solo nel documento'), (3, 'Prova: codice ripetuto solo nell''ordine'),
+             (4, 'Prova: codice ripetuto in entrambi'), (5, 'Prova: quantità in più'), (6, 'Prova: pezzi ordinati e kg ricevuti'),
+             (7, 'Prova: più documenti sullo stesso ordine'), (8, 'Prova: riga del documento da controllare'), (9, 'Prova: documento non collegato'),
+             (10, 'Prova: nessun documento')) AS t(n, note)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO purchase_order_items (id, order_id, company_id, product_id, ordered_quantity, unit_code, purchase_quantity, purchase_unit_code, supplier_product_code, product_name, product_code, created_at)
+SELECT ('17000000-0000-4000-8000-00000002' || lpad(o::text, 2, '0') || lpad(r::text, 2, '0'))::uuid, ('14000000-0000-4000-8000-0000000002' || lpad(o::text, 2, '0'))::uuid,
+       '01000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000101', oq, su, pq, pu, code, name, 'PRV-' || o || '-' || r, now() - interval '1 day' + (r || ' seconds')::interval
+FROM (VALUES
+  (1, 1, 10, 'kg', 10, 'kg', 'POM01', 'Pomodoro ciliegino'), (1, 2, 5, 'kg', 5, 'kg', 'ZUC06', 'Zucchine'), (1, 3, 3, 'kg', 3, 'kg', 'PAT01', 'Patate rosse'),
+  (1, 4, 2, 'cs', 2, 'cs', 'FUN03', 'Funghi in cassa'), (1, 5, 1, 'mz', 1, 'mz', 'ERB05', 'Erbe aromatiche a mazzi'),
+  (2, 1, 10, 'kg', 10, 'kg', 'LIM01', 'Limoni'),
+  (3, 1, 10, 'kg', 10, 'kg', 'LIM01', 'Limoni'), (3, 2, 6, 'kg', 6, 'kg', ' lim01 ', 'Limoni (seconda richiesta)'),
+  (4, 1, 10, 'kg', 10, 'kg', 'LIM01', 'Limoni'), (4, 2, 6, 'kg', 6, 'kg', 'LIM01', 'Limoni (seconda richiesta)'), (4, 3, 3, 'kg', 3, 'kg', 'LIM01', 'Limoni (terza richiesta)'),
+  (5, 1, 3, 'kg', 3, 'kg', 'PAT01', 'Patate rosse'), (5, 2, 5, 'pz', 5, 'pz', 'MEL02', 'Melanzane tonde'), (5, 3, 4, 'pz', 4, 'pz', 'ANG09', 'Anguria'),
+  (6, 1, NULL, 'kg', 2, 'pz', 'MEL02', 'Melanzane tonde'), (6, 2, NULL, 'kg', 3, 'ct', 'ARA04', 'Arance in cartone'),
+  (6, 3, NULL, 'kg', 2, 'pz', 'ANG09', 'Anguria'), (6, 4, NULL, 'kg', 1, 'pz', 'ANG09', 'Anguria (seconda richiesta)'),
+  (7, 1, 10, 'kg', 10, 'kg', 'LIM01', 'Limoni'),
+  (8, 1, 10, 'kg', 10, 'kg', 'LIM01', 'Limoni'), (8, 2, 4, 'kg', 4, 'kg', 'ZUC06', 'Zucchine'), (8, 3, 2, 'kg', 2, 'kg', NULL, 'Prodotto senza codice fornitore'),
+  (9, 1, 10, 'kg', 10, 'kg', 'LIM01', 'Limoni'),
+  (10, 1, 10, 'kg', 10, 'kg', 'LIM01', 'Limoni')
+) AS t(o, r, oq, su, pq, pu, code, name)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO supplier_delivery_documents (source, external_id, seller_company_id, doc_type, doc_number, doc_date, customer_code, purchase_order_id, buyer_company_id, link_status, consegna_stato, consegna_at, lines)
+SELECT 'trevi_incassi', 'prova-ddt-' || ext, '01000000-0000-4000-8000-000000000001', 'ddt', num, now()::date, 'C001', ('14000000-0000-4000-8000-0000000002' || lpad(o::text, 2, '0'))::uuid,
+       '01000000-0000-4000-8000-000000000002', link, 'consegnato', now() - interval '2 hours', lines::jsonb
+FROM (VALUES
+  (1, '01', '9001', 'collegato', '[{"code":"POM01","description":"Pomodoro ciliegino","qty":10,"um":"kg","um_normalized":"kg","price":2.8,"needs_review":false},{"code":"zuc06","description":"Zucchine","qty":4,"um":"KG","um_normalized":"kg","price":1.9,"needs_review":false},{"code":"PAT01","description":"Patate rosse","qty":3.4,"um":"kg","um_normalized":"kg","price":1.1,"needs_review":false},{"code":"FUN03","description":"Funghi in cassa","qty":2,"um":"cs","um_normalized":"cs","price":14,"needs_review":false},{"code":"BAS10","description":"Basilico in vaso","qty":3,"um":"pz","um_normalized":"pz","price":1.5,"needs_review":false}]'),
+  (2, '02', '9002', 'collegato', '[{"code":"LIM01","description":"Limoni (richiesta di ieri)","qty":4,"um":"kg","um_normalized":"kg","price":1.6,"needs_review":false},{"code":"LIM01","description":"Limoni","qty":10,"um":"kg","um_normalized":"kg","price":1.6,"needs_review":false}]'),
+  (3, '03', '9003', 'collegato', '[{"code":"LIM01","description":"Limoni","qty":6,"um":"kg","um_normalized":"kg","price":1.6,"needs_review":false}]'),
+  (4, '04', '9004', 'collegato', '[{"code":"LIM01","description":"Limoni","qty":6,"um":"kg","um_normalized":"kg","price":1.6,"needs_review":false},{"code":"LIM01","description":"Limoni","qty":9,"um":"kg","um_normalized":"kg","price":1.6,"needs_review":false},{"code":"LIM01","description":"Limoni","qty":10,"um":"kg","um_normalized":"kg","price":1.6,"needs_review":false},{"code":"LIM01","description":"Limoni (richiesta di ieri)","qty":2,"um":"kg","um_normalized":"kg","price":1.6,"needs_review":false}]'),
+  (5, '05', '9005', 'collegato', '[{"code":"PAT01","description":"Patate rosse","qty":3.4,"um":"kg","um_normalized":"kg","price":1.1,"needs_review":false},{"code":"MEL02","description":"Melanzane tonde","qty":6,"um":"pezzi","um_normalized":"pz","price":0.9,"needs_review":false},{"code":"ANG09","description":"Anguria","qty":3.5,"um":"pz","um_normalized":"pz","price":4,"needs_review":false}]'),
+  (6, '06', '9006', 'collegato', '[{"code":"MEL02","description":"Melanzane tonde","qty":1.8,"um":"kg","um_normalized":"kg","price":2.2,"needs_review":false},{"code":"ARA04","description":"Arance in cartone","qty":3,"um":"ct","um_normalized":"ct","price":18,"needs_review":false},{"code":"ANG09","description":"Anguria","qty":7.2,"um":"kg","um_normalized":"kg","price":0.8,"needs_review":false},{"code":"ANG09","description":"Anguria","qty":3.9,"um":"kg","um_normalized":"kg","price":0.8,"needs_review":false}]'),
+  (7, '07a', '9007', 'collegato', '[{"code":"LIM01","description":"Limoni","qty":6,"um":"kg","um_normalized":"kg","price":1.6,"needs_review":false}]'),
+  (7, '07b', '9008', 'collegato', '[{"code":"LIM01","description":"Limoni","qty":4,"um":"kg","um_normalized":"kg","price":1.6,"needs_review":false}]'),
+  (8, '08', '9009', 'collegato', '[{"code":"LIM01","description":"Limoni","qty":10,"um":"kg","um_normalized":"kg","price":1.6,"needs_review":true},{"code":"ZUC06","description":"Zucchine","qty":null,"um":"kg","um_normalized":"kg","price":1.9,"needs_review":true},{"code":null,"description":"Riga senza codice","qty":1,"um":"kg","um_normalized":"kg","price":1,"needs_review":false}]'),
+  (9, '09', '9010', 'da_controllare', '[{"code":"LIM01","description":"Limoni","qty":10,"um":"kg","um_normalized":"kg","price":1.6,"needs_review":false}]')
+) AS t(o, ext, num, link, lines)
+ON CONFLICT (source, external_id) DO NOTHING;
 SET LOCAL session_replication_role = origin;
