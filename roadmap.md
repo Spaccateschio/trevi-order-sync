@@ -1,5 +1,10 @@
 # Roadmap
 
+## 10/12 — Arrivo merce: conferma automatica e abbinamento riga per riga (bozza)
+- [x] Piano approvato con le 4 decisioni di Andrea (riga in più separata e mai sommata; conferma per riga; «Correggi» per amministratore e magazziniere senza scadenza; nessun interruttore lato cliente).
+- [x] Passo 1: anteprima con dati finti in /acquisti/arrivo-merce-anteprima, provata a schermo su cellulare e computer. Nessun dato reale, chiusura automatica spenta.
+- [ ] Attende l'ok di Andrea sull'anteprima. Poi passo 2: funzione condivisa di sola lettura con prove; passo 3: proposta e «Conferma carico»; passo 4: conferma automatica per riga, segno e correzione.
+
 ## 09/12 — Amministrazione senza dati dimostrativi
 - [x] Nascondere sezioni demo dal menu e dal contenuto anche con link diretto; togliere campanella finta. Dati e autorizzazioni reali invariati; 18 test superati.
 - [ ] Collaudo a schermo con un amministratore di piattaforma: l'account disponibile viene rimandato all'accesso riservato.
