@@ -26,13 +26,14 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { deliveryDateLabel, localToday, timeRangeLabel, useDeliveryPreferences } from "@/lib/delivery-preferences";
-import { qty, type LocationRow } from "@/lib/inventory";
+import { dateTimeShort, qty, type LocationRow } from "@/lib/inventory";
 import { type OrderOverviewRow } from "@/lib/purchase";
 import { createPurchaseOrdersFromList, getOrdersDdtSummary } from "@/lib/purchase.functions";
 import { canReshareOrder } from "@/lib/b2b-order-sharing";
 import { B2bOrderShareDialog } from "./b2b-order-share-dialog";
 import { supplierToneStyle, useSupplierColors } from "@/components/suppliers/supplier-color";
 import { OrderShareDialog } from "./order-share-dialog";
+import { autoConfirmedOrderLabel } from "./auto-confirm-presentation";
 
 type ConfirmedList = { id: string; name: string; confirmed_at: string | null };
 
@@ -176,6 +177,23 @@ export function PurchaseOrdersPanel({ companyId, initialFilter, onDetailChange }
     enabled: awaitingIds.length > 0,
     queryFn: () => readDdt({ data: { orderIds: awaitingIds } }),
   });
+  // Righe confermate dalla chiusura automatica: sola lettura con la sessione dell'utente, per l'etichetta nell'elenco.
+  const autoQuery = useQuery({
+    queryKey: ["order-auto-confirmed", "list", companyId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("goods_receipt_items")
+        .select("auto_confirmed_at, goods_receipts!inner(order_id, status)")
+        .eq("company_id", companyId).eq("goods_receipts.status", "confermato")
+        .not("auto_confirmed_at", "is", null).order("auto_confirmed_at", { ascending: false }).limit(500);
+      if (error) throw new Error(error.message);
+      return (data ?? []) as unknown as Array<{ auto_confirmed_at: string; goods_receipts: { order_id: string } }>;
+    },
+  });
+  const autoMap = new Map<string, { count: number; at: string }>();
+  for (const r of autoQuery.data ?? []) {
+    const cur = autoMap.get(r.goods_receipts.order_id);
+    autoMap.set(r.goods_receipts.order_id, { count: (cur?.count ?? 0) + 1, at: cur?.at ?? r.auto_confirmed_at });
+  }
   const ddtMap = new Map<string, { docNumber: string | null; lineCount: number }>();
   for (const d of ddtQuery.data ?? []) if (!ddtMap.has(d.orderId)) ddtMap.set(d.orderId, d);
   const seenMap = new Map<string, string | null>();
@@ -343,6 +361,9 @@ export function PurchaseOrdersPanel({ companyId, initialFilter, onDetailChange }
           const late = isLateOrder(order, today, dead, stage);
           const toggle = () => setExpanded((cur) => { const next = new Set(cur); if (next.has(order.order_id)) next.delete(order.order_id); else next.add(order.order_id); return next; });
           const ddtLabel = ddtArrivedLabel(ddtMap.get(order.order_id));
+          const auto = autoMap.get(order.order_id);
+          const autoText = auto ? autoConfirmedOrderLabel(auto.count) : null;
+          const autoBadge = auto && autoText ? <div className="mb-1 mt-1 flex flex-wrap items-center gap-2 px-1 text-xs text-muted-foreground"><Badge className="w-fit bg-success text-xs text-success-foreground">{autoText}</Badge><span>{dateTimeShort(auto.at)}</span></div> : null;
           const receiveNow = showsReceiveButton(order, dead);
           const openReceive = () => openOrder(order.order_id, true);
           const receiveButton = receiveNow ? <Button className="mt-2 h-12 w-full font-semibold" onClick={openReceive}><Truck className="mr-2 size-4" />{orderMainAction(order, dead)}</Button> : null;
@@ -354,7 +375,7 @@ export function PurchaseOrdersPanel({ companyId, initialFilter, onDetailChange }
               {late ? <span className="block text-xs font-semibold text-destructive">In ritardo</span> : null}
             </span>
             <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          </button>{ddtLabel ? <p className="mt-1 px-1 text-xs font-medium">{ddtLabel}</p> : null}{receiveButton}</div>;
+          </button>{ddtLabel ? <p className="mt-1 px-1 text-xs font-medium">{ddtLabel}</p> : null}{autoBadge}{receiveButton}</div>;
           return <article key={order.order_id} className={supplierColors.toneByName(order.supplier_name) ? "supplier-tint min-w-0 rounded-lg border border-border border-l-[6px] border-l-[var(--supplier-tone)] bg-card p-3" : "min-w-0 rounded-lg border border-border bg-card p-3"} style={supplierToneStyle(supplierColors.toneByName(order.supplier_name))}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
@@ -394,6 +415,7 @@ export function PurchaseOrdersPanel({ companyId, initialFilter, onDetailChange }
             {request?.status === "rifiutata" ? <p className="mb-2 text-xs text-destructive">Richiesta rifiutata{request.decision_note ? `: ${request.decision_note}` : ""}</p> : null}
             {dead && seenQuery.data?.find(r => r.id === order.order_id)?.cancel_reason ? <p className="mb-2 text-xs text-destructive">Motivo: {seenQuery.data?.find(r => r.id === order.order_id)?.cancel_reason}</p> : null}
             {ddtLabel ? <p className="mb-1 text-xs font-medium">{ddtLabel}</p> : null}
+            {autoBadge}
             {receiveButton ?? <Button size="sm" className="font-semibold" onClick={() => openOrder(order.order_id, !dead && (order.status === 'inviato' || order.status === 'parzialmente_consegnato'))}>{orderMainAction(order, dead)}</Button>}
           </article>;
         })}

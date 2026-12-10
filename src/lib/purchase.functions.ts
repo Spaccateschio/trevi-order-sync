@@ -618,3 +618,16 @@ export const getOrdersDdtSummary = createServerFn({ method: 'POST' })
       .filter(d => d.purchase_order_id && company.get(d.purchase_order_id) === d.buyer_company_id && d.consegna_stato !== 'non_consegnato')
       .map(d => ({ orderId: d.purchase_order_id!, docNumber: d.doc_number, docDate: d.doc_date, lineCount: Array.isArray(d.lines) ? d.lines.length : 0 }));
   });
+
+/** «Correggi» su una riga confermata automaticamente: permessi, rettifica e storico sono decisi dal database con la sessione dell'utente. */
+export const correctAutoConfirmedReceiptItem = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ receiptItemId: uuid, quantity: z.number().finite().min(0), reason: z.string().trim().min(1).max(300) }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: result, error } = await context.supabase.rpc('correct_auto_confirmed_receipt_item', {
+      _receipt_item_id: data.receiptItemId, _quantity: data.quantity, _reason: data.reason,
+    });
+    if (error) throw new Error(error.message);
+    const r = z.object({ delta: z.coerce.number(), lot_remaining: z.coerce.number(), lot_below_zero: z.boolean(), unit_code: z.string().nullable() }).parse(result);
+    return { delta: r.delta, lotRemaining: r.lot_remaining, lotBelowZero: r.lot_below_zero, unitCode: r.unit_code };
+  });

@@ -6,8 +6,11 @@
 - [x] Anteprima approvata da Andrea il 10/12.
 - [x] Passo 2: funzione di sola lettura `ddt_order_line_matches` + prove (`python3 tests/ddt-line-matches.py`, ordini PROVA-DDT-01…10 della bozza). Nessuna schermata la usa ancora.
 - [x] Passo 3: abbinamento flessibile (codice ripetuto mai fermo; pezzi/casse ordinati e kg ricevuti = abbinata), proposta a schermo e «Conferma carico» sulla funzione condivisa, righe in più con «Carica a parte / Non caricare». Prove: `python3 tests/ddt-line-matches.py` (15) e `python3 tests/receive-shared-match.py --compare tests/receive-shared-match.before.json` (29). Non rilanciate nella bozza perché usano i dati di 3 EMME: tests/receive-rollback*.py, tests/receive-excess-rollback.sql (caso 10 aggiornato: ora carico valido), .lovable/sql/tests/receive_freeze.sql e auto_close_rollback.sql.
-- [ ] Passo 4 (lo avvia Andrea): chiusura automatica sulla funzione condivisa, segno «Confermata automaticamente» per riga, «Correggi», tabella di fotografia. Interruttore spento.
-- [ ] Passo 4: conferma automatica per riga, segno e correzione, con interruttore spento.
+- [x] Passo 4: conferma automatica per riga sulla funzione condivisa (solo righe «abbinata», le altre restano aperte), ora di partenza con «consegna registrata», segno «Confermata automaticamente» in elenco, dettaglio e arrivo merce, «Correggi» con rettifica. Interruttore spento. Prove: `python3 tests/receive-auto-confirm.py` (20), più le 15 e le 29 dei passi precedenti; controllo a schermo su cellulare e computer.
+- [ ] «Correggi» oggi è solo per l'amministratore del cliente: il ruolo «magazziniere» non esiste ancora nell'app (ruoli: amministratore, operatore, trasportatore). Andrea decide se aprirlo anche all'operatore o aspettare il ruolo.
+- [ ] Da decidere: un ordine tenuto aperto solo da una riga in più caricabile si chiude solo caricandola; con «Non caricare» resta «parzialmente consegnato».
+- [ ] Prove a mano di Andrea su 3 EMME prima di accettare: receive_freeze e auto_close_rollback (in rollback).
+- [ ] Accettazione e pubblicazione: le decide Andrea. La tabella di fotografia non è servita ed è stata lasciata fuori.
 
 ## 09/12 — Amministrazione senza dati dimostrativi
 - [x] Nascondere sezioni demo dal menu e dal contenuto anche con link diretto; togliere campanella finta. Dati e autorizzazioni reali invariati; 18 test superati.

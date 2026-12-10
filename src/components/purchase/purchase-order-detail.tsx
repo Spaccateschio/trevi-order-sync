@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { DeliveryComparisonPanel } from "./delivery-comparison-panel";
 import { DeliveryDeclarationPanel } from "./delivery-declaration-panel";
 import { GoodsReceiptPanel } from "./goods-receipt-panel";
+import { AutoConfirmedLines } from "./auto-confirmed-lines";
 import { ReceiveGoodsPanel } from "./receive-goods-panel";
 import { OrderDeliverySection } from "./order-delivery-section";
 import { sortOrderItemsAlphabetically } from "./order-items-sort";
@@ -293,6 +294,7 @@ export function PurchaseOrderDetail({
 
   if (receiving) {
     return <div className="space-y-4">
+      <AutoConfirmedLines orderId={order.order_id} canCorrect={hasRole(identity.data, "amministratore")} />
       <ReceiveGoodsPanel key={receiving.deliveryId ?? 'new'} orderId={order.order_id} deliveryId={receiving.deliveryId} orderNumber={order.number} supplierName={order.supplier_name} onConfirmed={onReceived} onDone={() => { setReceiving(null); void refresh(); }} />
     </div>;
   }
@@ -309,6 +311,8 @@ export function PurchaseOrderDetail({
       {phoneDoc ? <OrderTimelineBar timeline={phoneOrderTimeline({ status: order.status, confirmed_at: phoneDoc.confirmed_at, contested: (deliveriesQuery.data ?? []).some((d) => d.status === "in_contestazione"), ...deliveryTimelineFacts(progressQuery.data?.progress ?? null), prepared_at: deliveryTimelineFacts(progressQuery.data?.progress ?? null).prepared_at ?? phoneDoc.prepared_at })} /> : null}
       {phoneDoc ? <PhoneOrderDocumentBlock doc={phoneDoc} /> : null}
       {!phoneDoc && !draft && progressQuery.data ? <OrderTimelineBar timeline={orderTimeline({ status: order.status, sent_at: progressQuery.data.sent_at, seen_by_supplier_at: progressQuery.data.seen_by_supplier_at, supplier_received_at: progressQuery.data.danea_exported_at, contested: (deliveriesQuery.data ?? []).some((d) => d.status === "in_contestazione"), ...deliveryTimelineFacts(progressQuery.data.progress) })} /> : null}
+
+      {!draft ? <AutoConfirmedLines orderId={order.order_id} canCorrect={hasRole(identity.data, "amministratore")} /> : null}
 
       {!draft ? (
         <button type="button" onClick={() => setShowDetails((v) => !v)} aria-expanded={showDetails} className="flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground">

@@ -2254,8 +2254,79 @@ export type Database = {
           },
         ]
       }
+      goods_receipt_item_corrections: {
+        Row: {
+          company_id: string
+          corrected_by: string
+          corrected_by_name: string | null
+          created_at: string
+          delta: number
+          id: string
+          lot_remaining_after: number | null
+          movement_id: string
+          new_quantity: number
+          previous_quantity: number
+          reason: string
+          receipt_item_id: string
+          unit_code: string | null
+        }
+        Insert: {
+          company_id: string
+          corrected_by: string
+          corrected_by_name?: string | null
+          created_at?: string
+          delta: number
+          id?: string
+          lot_remaining_after?: number | null
+          movement_id: string
+          new_quantity: number
+          previous_quantity: number
+          reason: string
+          receipt_item_id: string
+          unit_code?: string | null
+        }
+        Update: {
+          company_id?: string
+          corrected_by?: string
+          corrected_by_name?: string | null
+          created_at?: string
+          delta?: number
+          id?: string
+          lot_remaining_after?: number | null
+          movement_id?: string
+          new_quantity?: number
+          previous_quantity?: number
+          reason?: string
+          receipt_item_id?: string
+          unit_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goods_receipt_item_corrections_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "goods_receipt_item_corrections_movement_id_fkey"
+            columns: ["movement_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "goods_receipt_item_corrections_receipt_item_id_fkey"
+            columns: ["receipt_item_id"]
+            isOneToOne: false
+            referencedRelation: "goods_receipt_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       goods_receipt_items: {
         Row: {
+          auto_confirmed_at: string | null
           company_id: string
           conversion_factor: number | null
           conversion_mode: string | null
@@ -2282,6 +2353,7 @@ export type Database = {
           verified_quantity: number
         }
         Insert: {
+          auto_confirmed_at?: string | null
           company_id: string
           conversion_factor?: number | null
           conversion_mode?: string | null
@@ -2308,6 +2380,7 @@ export type Database = {
           verified_quantity: number
         }
         Update: {
+          auto_confirmed_at?: string | null
           company_id?: string
           conversion_factor?: number | null
           conversion_mode?: string | null
@@ -7537,6 +7610,7 @@ export type Database = {
         Row: {
           buyer_company_id: string | null
           consegna_at: string | null
+          consegna_registrata_at: string | null
           consegna_stato: string | null
           customer_code: string | null
           doc_date: string | null
@@ -7561,6 +7635,7 @@ export type Database = {
         Insert: {
           buyer_company_id?: string | null
           consegna_at?: string | null
+          consegna_registrata_at?: string | null
           consegna_stato?: string | null
           customer_code?: string | null
           doc_date?: string | null
@@ -7585,6 +7660,7 @@ export type Database = {
         Update: {
           buyer_company_id?: string | null
           consegna_at?: string | null
+          consegna_registrata_at?: string | null
           consegna_stato?: string | null
           customer_code?: string | null
           doc_date?: string | null
@@ -9060,6 +9136,10 @@ export type Database = {
           _stock_unit_id?: string
           _subcategory?: string
         }
+        Returns: Json
+      }
+      correct_auto_confirmed_receipt_item: {
+        Args: { _quantity: number; _reason: string; _receipt_item_id: string }
         Returns: Json
       }
       create_collaborator_invitation: {
