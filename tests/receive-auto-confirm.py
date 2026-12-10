@@ -234,28 +234,40 @@ try:
             assert st >= 400 and why in body.get("message", ""), f"{qty}/{reason!r}: atteso rifiuto «{why}», ottenuto {st} {body}"
         eq(movements(item), [("entrata_acquisto", 5.0)], "nessun movimento aggiunto")
 
-    @test("A14 Correggi: permessi — solo l'amministratore dell'azienda cliente")
+    @test("A14 Correggi: permessi — amministratore e operatore dell'azienda cliente sì; trasportatore, fornitore e chi non ha accesso no")
     def a14():
         o, s = SHARED["a03"]; item = s["righe"][1]["id"]
-        email = f"prova-operatore-{rsm.TAG}@example.com"
-        # Collaboratore di prova con il percorso vero: invito del titolare, poi accettazione dell'invitato.
         owner_member = psql(f"select m.id from company_members m join auth.users u on u.id=m.user_id where m.company_id='{BUYER}' and u.email='viktor@example.com'")
-        st, inv = http("/rest/v1/rpc/create_collaborator_invitation", {"_actor_member_id": owner_member, "_first_name": "Prova", "_last_name": "Operatore", "_email": email, "_roles": ["operatore"]}, ADMIN)
-        assert st == 200, f"invito non creato: {st} {inv}"
-        st, user = svc("POST", "/auth/v1/admin/users", {"email": email, "password": rsm.PASSWORD, "email_confirm": True})
-        assert st in (200, 201), f"utente di prova non creato: {st}"
-        tok = http("/auth/v1/token?grant_type=password", {"email": email, "password": rsm.PASSWORD})[1]["access_token"]
-        st, acc = http("/rest/v1/rpc/accept_collaborator_invitation", {"_token": inv["token"]}, tok)
-        assert st == 200, f"invito non accettato: {st} {acc}"
-        eq(psql(f"select string_agg(r.role::text, ',') from company_members m join company_member_roles r on r.member_id=m.id where m.user_id='{user['id']}' and m.company_id='{BUYER}' and m.status='attivo'"), "operatore", "ruolo del collaboratore di prova")
-        st, body = correct(item, 4, "Prova operatore", tok)
-        assert st >= 400 and "riservata" in body.get("message", ""), f"operatore del cliente: atteso rifiuto, ottenuto {st} {body}"
+
+        def collaborator(role):
+            """Collaboratore di prova con il percorso vero: invito del titolare, poi accettazione dell'invitato."""
+            email = f"prova-{role}-{rsm.TAG}@example.com"
+            st, inv = http("/rest/v1/rpc/create_collaborator_invitation", {"_actor_member_id": owner_member, "_first_name": "Prova", "_last_name": role.capitalize(), "_email": email, "_roles": [role]}, ADMIN)
+            assert st == 200, f"invito non creato: {st} {inv}"
+            st, user = svc("POST", "/auth/v1/admin/users", {"email": email, "password": rsm.PASSWORD, "email_confirm": True})
+            assert st in (200, 201), f"utente di prova non creato: {st}"
+            tok = http("/auth/v1/token?grant_type=password", {"email": email, "password": rsm.PASSWORD})[1]["access_token"]
+            st, acc = http("/rest/v1/rpc/accept_collaborator_invitation", {"_token": inv["token"]}, tok)
+            assert st == 200, f"invito non accettato: {st} {acc}"
+            eq(psql(f"select string_agg(r.role::text, ',') from company_members m join company_member_roles r on r.member_id=m.id where m.user_id='{user['id']}' and m.company_id='{BUYER}' and m.status='attivo'"), role, "ruolo del collaboratore di prova")
+            return tok
+
+        st, body = correct(item, 4, "Prova trasportatore", collaborator("trasportatore"))
+        assert st >= 400 and "riservata" in body.get("message", ""), f"trasportatore del cliente: atteso rifiuto, ottenuto {st} {body}"
         seller = http("/auth/v1/token?grant_type=password", {"email": "demo@example.com", "password": rsm.PASSWORD})[1]["access_token"]
         st, body = correct(item, 4, "Prova fornitore", seller)
         assert st >= 400 and "non trovata" in body.get("message", ""), f"amministratore del fornitore: atteso rifiuto, ottenuto {st} {body}"
+        seller_op = http("/auth/v1/token?grant_type=password", {"email": "operatore@example.com", "password": rsm.PASSWORD})[1]["access_token"]
+        st, body = correct(item, 4, "Prova operatore del fornitore", seller_op)
+        assert st >= 400 and "non trovata" in body.get("message", ""), f"operatore del fornitore: atteso rifiuto, ottenuto {st} {body}"
         st, body = http("/rest/v1/rpc/correct_auto_confirmed_receipt_item", {"_receipt_item_id": item, "_quantity": 4, "_reason": "Senza accesso"})
         assert st >= 400, f"senza accesso: atteso rifiuto, ottenuto {st} {body}"
-        eq(movements(item), [("entrata_acquisto", 5.0)], "nessun movimento aggiunto")
+        eq(movements(item), [("entrata_acquisto", 5.0)], "nessun movimento aggiunto dai rifiuti")
+        st, body = correct(item, 4.5, "Pesata dall'operatore", collaborator("operatore"))
+        eq((st, float(body.get("delta", 0))), (200, -0.5), f"operatore del cliente: correzione ammessa ({body})")
+        eq(movements(item), [("entrata_acquisto", 5.0), ("rettifica", -0.5)], "rettifica dell'operatore")
+        # L'utente di prova nasce senza scheda personale (nome vuoto): si controlla che la correzione sia intestata a lui.
+        eq(psql(f"select u.email from goods_receipt_item_corrections c join auth.users u on u.id=c.corrected_by where c.receipt_item_id='{item}'"), f"prova-operatore-{rsm.TAG}@example.com", "correzione intestata all'operatore")
 
     @test("A15 Correggi: una riga confermata da una persona non si corregge da qui")
     def a15():

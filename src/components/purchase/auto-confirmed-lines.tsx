@@ -111,7 +111,7 @@ export function AutoConfirmedLines({ orderId, canCorrect }: { orderId: string; c
                 <p className="text-xs text-muted-foreground">{dateTimeShort(row.autoConfirmedAt)}</p>
                 {last ? (
                   <>
-                    <Badge variant="outline" className="w-fit border-primary text-xs">Corretta da {last.correctedByName ?? "un amministratore"}</Badge>
+                    <Badge variant="outline" className="w-fit border-primary text-xs">Corretta da {last.correctedByName ?? "un collaboratore"}</Badge>
                     <p className="break-words text-xs text-muted-foreground">
                       {dateTimeShort(last.createdAt)} · {last.previousQuantity.toLocaleString("it-IT")} → {last.newQuantity.toLocaleString("it-IT")}{row.unit ? ` ${row.unit}` : ""} · {last.reason}. Il carico di prima resta scritto; rettifica di {correctionDeltaLabel(last.delta, row.unit)}.
                     </p>
