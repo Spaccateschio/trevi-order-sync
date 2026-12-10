@@ -1,13 +1,18 @@
 # Roadmap
 
+## 10/12 — Immagini iniziali nella galleria reale (approvato)
+- [x] Caricate tramite la pagina amministratore le 20 immagini preparate e l’ananas: 21 immagini in 8 categorie, 361.632 byte totali; nessuna associazione o modifica ai prodotti.
+- [x] Verificati salvataggio, rilettura delle 21 foto nell’amministrazione e ricerca Ananas dalla scheda prodotto su cellulare. Nessuna pubblicazione necessaria per i contenuti della galleria.
+
 ## 10/12 — Suggerimenti e categorie della galleria (solo anteprima)
 - [x] Suggerimenti legati al prodotto e categorie visibili per ortofrutta, dispensa, bevande e latticini; 20 esempi isolati, nessun inserimento nella galleria reale. 11 test e verifica a schermo su telefono/computer, senza errori o scorrimento laterale.
-- [ ] Dopo l’approvazione di Andrea: collegare la stessa ricerca alla galleria reale e aggiungere le immagini iniziali approvate.
+- [x] 10/12: aggiunte le immagini iniziali dopo approvazione esplicita di Andrea; ricerca reale Ananas verificata. Suggerimenti e categorie visive restano nell’anteprima, non compresi nell’approvazione del solo caricamento.
 
 ## 10/12 — Collegamento reale galleria condivisa (approvato)
 - [x] Archivio condiviso protetto, caricamento amministratore e scelta nei prodotti senza copie; foto proprie conservate.
 - [x] 29 prove delle regole e autorizzazioni + 8 dell’elenco prodotti; apertura reale della galleria da scheda prodotto su computer e cellulare, modulo amministratore verificato. Nessuna migrazione di foto esistenti o dati demo.
-- [ ] Salvataggio e scelta completa di un’immagine: galleria reale vuota; primo caricamento di Andrea da collaudare senza intervenire sui dati aziendali.
+- [x] 10/12: caricamento e rilettura delle 21 immagini approvate verificati con account super amministratore; galleria aperta dal prodotto Ananas su cellulare.
+- [ ] Scelta e salvataggio della foto sul prodotto: lasciati ad Andrea per non modificare i prodotti aziendali.
 
 ## 10/12 — Arrivo merce: conferma automatica e abbinamento riga per riga (bozza)
 - [x] Piano approvato con le 4 decisioni di Andrea (riga in più separata e mai sommata; conferma per riga; «Correggi» per amministratore e magazziniere senza scadenza; nessun interruttore lato cliente).
