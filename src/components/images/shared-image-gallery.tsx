@@ -5,9 +5,15 @@ import { ChevronLeft, ChevronRight, ImageIcon, Loader2, Pencil, Search } from "l
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { listSharedImages } from "@/lib/shared-images.functions";
+import { SharedImagePicker } from "./shared-image-picker";
 
 export type SharedImage = { id: string; name: string; category: string; keywords: string[]; byteSize: number; url: string };
-export function SharedImageGallery({ onChoose, editing = false, disabled = false }: { onChoose: (image: SharedImage) => void; editing?: boolean; disabled?: boolean }) {
+export function SharedImageGallery({ onChoose, editing = false, disabled = false, productName = "" }: { onChoose: (image: SharedImage) => void; editing?: boolean; disabled?: boolean; productName?: string }) {
+ if (!editing) return <SharedImagePicker onChoose={onChoose} disabled={disabled} productName={productName} />;
+ return <SharedImageEditor onChoose={onChoose} disabled={disabled} />;
+}
+function SharedImageEditor({ onChoose, disabled }: { onChoose: (image: SharedImage) => void; disabled: boolean }) {
+ const editing = true;
  const [search, setSearch] = useState(""); const [category, setCategory] = useState(""); const [page, setPage] = useState(0);
  const read = useServerFn(listSharedImages);
  const query = useQuery({ queryKey: ["shared-images", search, category, page], queryFn: () => read({ data: { search, category, page } }), staleTime: 8 * 60 * 1000 });

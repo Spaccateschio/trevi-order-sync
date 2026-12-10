@@ -33,6 +33,15 @@ describe("suggerimenti per il prodotto", () => {
   it("rispetta il numero massimo richiesto", () => {
     expect(suggestLibraryImages(items, "PESCA GIALLE", 1)).toHaveLength(1);
   });
+  it("trova l'ananas anche se il nome scritto include la provenienza", () => {
+    const images = [{ id: "ananas", name: "Ananas", category: "Frutta", keywords: ["ananas"], checksum: "ananas" }, ...items];
+    expect(suggestLibraryImages(images, "ANANAS COSTA RICA").map(image => image.id)).toEqual(["ananas"]);
+  });
+  it("cerca le parole chiave senza proporre immagini di categorie escluse", () => {
+    const filtered = searchLibrary(items, "", "Verdura");
+    expect(suggestLibraryImages(filtered, "zucchine marocco").map(image => image.id)).toEqual(["b"]);
+    expect(suggestLibraryImages(filtered, "mele golden")).toEqual([]);
+  });
 });
 
 describe("immagine mostrata dal prodotto", () => {

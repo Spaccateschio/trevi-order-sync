@@ -1,5 +1,9 @@
 # Roadmap
 
+## 10/12 — Immagini subito visibili e ricerca per nome
+- [x] Anteprima foto nella scheda senza assegnazione automatica, «Guarda la galleria», suggerimenti dal prodotto e ricerca per nome/parole chiave con categorie visibili; gestione amministratore invariata.
+- [x] Verificati su 402×725 e 1280×1800: foto iniziale per Ananas Orsero senza foto, suggerimento Ananas, ricerca «ANANAS COSTA RICA» e «zucchine», stato senza risultati e filtro Latticini; nessun errore o scorrimento laterale, 13 test superati. Nessun salvataggio di foto aziendali e nessuna pubblicazione.
+
 ## 10/12 — Immagini iniziali nella galleria reale (approvato)
 - [x] Caricate tramite la pagina amministratore le 20 immagini preparate e l’ananas: 21 immagini in 8 categorie, 361.632 byte totali; nessuna associazione o modifica ai prodotti.
 - [x] Verificati salvataggio, rilettura delle 21 foto nell’amministrazione e ricerca Ananas dalla scheda prodotto su cellulare. Nessuna pubblicazione necessaria per i contenuti della galleria.

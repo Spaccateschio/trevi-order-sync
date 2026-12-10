@@ -3,3 +3,4 @@
 - Product image URL resolution applies the same pure source rule for own products and linked seller products; fallback remains read-only and authorized by active supplier relationships.
 - Real image UI must never import image-library-demo-data or seed demo images; the separate preview retains isolated state.
 - The isolated picker preview ranks suggestions by product-name words and shows visual category counts across produce and other foods; suggestions only reorder choices and never link images automatically, while real adoption waits for Andrea's approval.
+- Real product previews and the picker share a cached, authenticated paginated library read; product-name suggestions and keyword/category search run locally, and only an explicit picker choice uses the existing save command. Unassigned previews are labelled separately from saved product photos.

@@ -295,7 +295,7 @@ export function ProductDetailContent({ product, archiveName, listName, isAdmin, 
 
         {/* Prodotto: anagrafica generale e dati originali Danea. */}
         <TabsContent value="prodotto" className="space-y-3">
-          <ProductImageManager productId={product.id} image={product.product_images ?? null} editable={isAdmin} top />
+          <ProductImageManager productId={product.id} productName={product.description ?? product.code} image={product.product_images ?? null} editable={isAdmin} top />
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
             <Field label="Codice" value={product.code} />
             <Field label="U.M. base" value={product.danea_um ?? "—"} />

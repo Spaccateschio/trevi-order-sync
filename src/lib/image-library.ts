@@ -15,7 +15,7 @@ export type ProductImageSource = "propria" | "libreria" | "nessuna";
 const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 /** Ricerca: ogni parola cercata deve comparire in nome, categoria o parole chiave. */
-export function searchLibrary<T extends LibraryEntry>(items: T[], query: string, category: string): T[] {
+export function searchLibrary<T extends Pick<LibraryEntry, "name" | "category" | "keywords">>(items: T[], query: string, category: string): T[] {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   return items.filter((item) => {
     if (category !== ALL_CATEGORIES && item.category !== category) return false;
@@ -25,7 +25,7 @@ export function searchLibrary<T extends LibraryEntry>(items: T[], query: string,
 }
 
 /** Suggerimenti legati al nome del prodotto: ordinano soltanto, senza collegare immagini automaticamente. */
-export function suggestLibraryImages<T extends LibraryEntry>(items: T[], productName: string, limit = 4): T[] {
+export function suggestLibraryImages<T extends Pick<LibraryEntry, "name" | "category" | "keywords">>(items: T[], productName: string, limit = 4): T[] {
   const normalizedProduct = normalize(productName);
   const words = normalizedProduct.split(/\s+/).filter((word) => word.length >= 3 && !/^\d+$/.test(word));
   if (!words.length || limit <= 0) return [];
