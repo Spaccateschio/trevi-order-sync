@@ -1191,6 +1191,13 @@
       "when": 1796894902617,
       "tag": "0169_shared_image_storage_authorized_read",
       "breakpoints": true
+    },
+    {
+      "idx": 170,
+      "version": "7",
+      "when": 1796899255921,
+      "tag": "0170_shared_image_metadata_authorized_read",
+      "breakpoints": true
     }
   ]
 }
