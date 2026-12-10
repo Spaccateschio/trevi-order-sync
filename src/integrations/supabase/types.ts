@@ -5448,7 +5448,9 @@ export type Database = {
           subcategory_levels: string[] | null
           supplier_code: string | null
           supplier_name: string | null
+          supplier_name_changed_at: string | null
           supplier_notes: string | null
+          supplier_previous_name: string | null
           supplier_product_code: string | null
           unpublished_at: string | null
           updated_at: string
@@ -5504,7 +5506,9 @@ export type Database = {
           subcategory_levels?: string[] | null
           supplier_code?: string | null
           supplier_name?: string | null
+          supplier_name_changed_at?: string | null
           supplier_notes?: string | null
+          supplier_previous_name?: string | null
           supplier_product_code?: string | null
           unpublished_at?: string | null
           updated_at?: string
@@ -5559,7 +5563,9 @@ export type Database = {
           subcategory_levels?: string[] | null
           supplier_code?: string | null
           supplier_name?: string | null
+          supplier_name_changed_at?: string | null
           supplier_notes?: string | null
+          supplier_previous_name?: string | null
           supplier_product_code?: string | null
           unpublished_at?: string | null
           updated_at?: string
@@ -9301,6 +9307,10 @@ export type Database = {
           _session_id?: string
         }
         Returns: Json
+      }
+      confirm_supplier_name_change: {
+        Args: { _product_id: string }
+        Returns: undefined
       }
       copy_b2b_item_to_own_product: {
         Args: {

@@ -1198,6 +1198,13 @@
       "when": 1796899255921,
       "tag": "0170_shared_image_metadata_authorized_read",
       "breakpoints": true
+    },
+    {
+      "idx": 171,
+      "version": "7",
+      "when": 1796901378338,
+      "tag": "0171_supplier_name_follows_b2b_item",
+      "breakpoints": true
     }
   ]
 }

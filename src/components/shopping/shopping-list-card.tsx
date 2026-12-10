@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { cleanNote, noteModifiedText, noteTooLong, PRODUCT_NOTE_HINT, PRODUCT_NOTE_MAX } from "@/lib/product-notes";
 import { SupplierNoteLine } from "./supplier-note-line";
+import { SupplierRenameNotice } from "./supplier-rename-notice";
 
 import { ALL_VISIBLE, type DisplayPrefs } from "./card-display";
 import { useRowPrice } from "./row-price";
@@ -788,6 +789,7 @@ export function ShoppingListCard({
         {show.photo ? image("size-11") : null}
         <div className="min-w-0 flex-1">
           <p className="font-display text-base font-bold uppercase leading-tight break-words">{name}</p>
+          <SupplierRenameNotice companyId={companyId} productId={row.product_id} />
           {show.code || (show.category && extra?.category) ? <p className="truncate text-xs text-muted-foreground">{[show.code ? row.code : null, show.category ? extra?.category : null].filter(Boolean).join(" · ")}</p> : null}
           <div className="mt-0.5">{statusBadge}</div>
           {excluded ? null : orderState}
@@ -847,6 +849,7 @@ export function ShoppingListCard({
                 {show.code ? <span className="text-muted-foreground">{row.code} · </span> : null}
                 {name}
               </p>
+              <SupplierRenameNotice companyId={companyId} productId={row.product_id} />
               {statusBadge ? <div className="mt-0.5">{statusBadge}</div> : null}
               {rowMeta.length ? <p className="truncate text-[11px] leading-tight text-muted-foreground">{rowMeta.join(" · ")}</p> : null}
             </div>
@@ -875,6 +878,7 @@ export function ShoppingListCard({
           <p className="line-clamp-2 font-display text-sm font-bold uppercase leading-tight @max-[260px]:text-xs" title={name}>
             {name}
           </p>
+          <SupplierRenameNotice companyId={companyId} productId={row.product_id} />
           {show.code || (show.category && extra?.category) ? (
             <p className="truncate text-[11px] leading-tight text-muted-foreground @max-[260px]:text-[10px]">
               {[show.code ? `Cod. ${row.code}` : null, show.category ? extra?.category : null].filter(Boolean).join(" · ")}

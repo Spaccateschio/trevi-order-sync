@@ -2,6 +2,7 @@ import { ShoppingQuantityEditor } from "./shopping-quantity-editor";
 import type { SupplierNote } from "@/lib/product-notes";
 import { fetchSupplierNotes } from "@/lib/product-notes-reads";
 import { SupplierNoteLine } from "./supplier-note-line";
+import { SupplierRenameNotice } from "./supplier-rename-notice";
 import { ShoppingMobileCard } from "./shopping-mobile-card";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { catalogConfirmAction, createConfirmationGuard } from "./shopping-quantity-state";
@@ -719,7 +720,7 @@ export function CatalogProductCard({
   if (isMobile && layout === "card" && onToggleMobile) {
     return <ShoppingMobileCard id={entry.key} name={name} open={mobileOpen} onToggle={onToggleMobile}
       locked={false} recheck={false} busy={adding || confirming}
-      header={<div className="flex min-w-0 items-start gap-2">{show.photo ? image : null}<div className="min-w-0 flex-1"><p className="break-words font-display text-base font-bold uppercase leading-tight">{name}</p>{meta ? <p className="truncate text-xs text-muted-foreground">{meta}</p> : null}{nonPurchase || saving ? <Badge variant="outline" className="mt-0.5 text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}</div>{star}{menu()}</div>}
+      header={<div className="flex min-w-0 items-start gap-2">{show.photo ? image : null}<div className="min-w-0 flex-1"><p className="break-words font-display text-base font-bold uppercase leading-tight">{name}</p><SupplierRenameNotice companyId={companyId} productId={entry.ownProductId} />{meta ? <p className="truncate text-xs text-muted-foreground">{meta}</p> : null}{nonPurchase || saving ? <Badge variant="outline" className="mt-0.5 text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}</div>{star}{menu()}</div>}
       summary={<span className="flex items-center gap-2"><span className="min-w-0 flex-1">{inventorySummary}</span><span data-card-quantity className="shrink-0 text-base font-bold">{nonPurchase ? "Non acquistare" : quantity !== null ? `${quantity} ${unitCode ?? ""}` : saving ? `${saving.quantity} ${saving.unitCode ?? ""}` : "—"}</span></span>}
       supplier={null} suggested={null} warnings={null}
       extras={!mobileOpen && show.quick && canAdd && !nonPurchase ? quickRow : null}>
@@ -735,7 +736,7 @@ export function CatalogProductCard({
           <div className="flex min-w-0 items-center gap-2">
             {show.photo ? image : null}
             <div className="min-w-0 flex-1 text-xs">
-              <p className="line-clamp-2 break-words font-display text-sm font-bold uppercase leading-tight" title={name}>{name}</p>
+              <p className="line-clamp-2 break-words font-display text-sm font-bold uppercase leading-tight" title={name}>{name}</p><SupplierRenameNotice companyId={companyId} productId={entry.ownProductId} />
               {metaLine}
               {totalLine ? <div className="text-[11px] text-muted-foreground">{totalLine}</div> : null}
               <SupplierNoteLine notes={entry.supplierNotes} />
@@ -762,7 +763,7 @@ export function CatalogProductCard({
       <div className="flex items-start gap-2">
         {show.photo ? image : null}
         <div className="min-w-0 flex-1 text-xs">
-          <p className="line-clamp-2 font-display text-sm font-bold uppercase leading-tight">{name}</p>
+          <p className="line-clamp-2 font-display text-sm font-bold uppercase leading-tight">{name}</p><SupplierRenameNotice companyId={companyId} productId={entry.ownProductId} />
           {metaLine}
         </div>
         {star}
