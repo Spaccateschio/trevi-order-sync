@@ -7,4 +7,4 @@
 
 - DDT-backed excess and shortfall drafts use the document quantity in any matching stock unit (whole pieces only); their price basis keeps that unit, never hardcoded kg. Local proposals do not write until Conferma carico; DB validates matching, document caps and final completion.
 
-- Single confirm + «Segnala un problema» preview (receive-problem-mockup.tsx, route acquisti/arrivo-merce-problema-anteprima) is isolated React state; what each problem loads, the reporting window and the non-blocking outcome live in pure receive-problem-rules.ts, so the later real wiring reuses the same decided rules instead of re-deriving them in the screen.
+- Simplified receiving preview (receive-simple-preview.tsx, shared by both preview routes via receive-auto-confirm-mockup.tsx / receive-problem-mockup.tsx) is isolated React state; row differences are informational labels with no per-row choice, the document quantity decides the load, and the «Note» popup rules (scope, 4 reasons, required description, 7-day window) live in pure receive-problem-rules.ts, so the later real wiring reuses the decided rules instead of re-deriving them in the screen.

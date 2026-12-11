@@ -1,5 +1,9 @@
 # Roadmap
 
+## 11/12 — Arrivo merce semplificato (anteprima, dati finti)
+- [x] Le due anteprime condividono un elenco senza scelte per riga: differenze solo come etichette, «Conferma ricezione merci» e «Note» in fondo, popup Note (articolo o intero ordine, 4 motivi), vista fornitore aggiornata, «Correggi» nel dettaglio riga. 10 test delle regole; prova a 390×844 (7 righe e pulsanti visibili senza scorrere) e 1280×1800.
+- [ ] Da decidere con Andrea prima del collegamento reale: riga con U.M. diversa tra ordine e documento (es. pezzi/kg); a quali motivi esistenti della contestazione agganciare «Quantità o peso errato» e «Problema di consegna».
+
 ## 11/12 — Anteprime Arrivo merce compatte
 - [x] Ridotta solo la grafica delle due anteprime e le loro intestazioni: a 390×844 si vedono 6 righe complete (nella conferma automatica compare anche l’inizio della settima); pulsanti 36–40 px, nessuno scorrimento orizzontale. Verificate anche a 1280×1800, conferma e segnalazione simulate, foglio problema e vista fornitore; 56 test superati, build OK. Accesso aziendale simulato solo nel browser e scritture bloccate; nessun dato operativo, comportamento o migrazione modificati, nessuna pubblicazione.
 

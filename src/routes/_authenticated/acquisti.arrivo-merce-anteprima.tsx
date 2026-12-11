@@ -4,7 +4,7 @@ import { AppShell } from "@/components/app-shell";
 import { ReceiveAutoConfirmMockup } from "@/components/purchase/receive-auto-confirm-mockup";
 
 const TITLE = "Arrivo merce: conferma automatica (anteprima) — Trevi Fruit";
-const DESCRIPTION = "Anteprima con dati finti: righe confermate da sole dopo un'ora, correzione e righe da decidere a mano.";
+const DESCRIPTION = "Anteprima con dati finti: differenze solo informative, conferma in fondo alla lista, conferma automatica dopo un'ora e note.";
 
 export const Route = createFileRoute("/_authenticated/acquisti/arrivo-merce-anteprima")({
   head: () => ({

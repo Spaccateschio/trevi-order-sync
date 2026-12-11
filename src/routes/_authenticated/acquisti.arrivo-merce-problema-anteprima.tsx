@@ -3,8 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { ReceiveProblemMockup } from "@/components/purchase/receive-problem-mockup";
 
-const TITLE = "Arrivo merce: conferma unica e Segnala un problema (anteprima) — Trevi Fruit";
-const DESCRIPTION = "Anteprima con dati finti: un solo pulsante per confermare la merce, segnalazione dei problemi, nota sulla consegna e vista del fornitore.";
+const TITLE = "Arrivo merce: conferma unica e Note (anteprima) — Trevi Fruit";
+const DESCRIPTION = "Anteprima con dati finti: differenze solo informative, conferma unica in fondo, note per articolo o per ordine e vista del fornitore.";
 
 export const Route = createFileRoute("/_authenticated/acquisti/arrivo-merce-problema-anteprima")({
   head: () => ({
