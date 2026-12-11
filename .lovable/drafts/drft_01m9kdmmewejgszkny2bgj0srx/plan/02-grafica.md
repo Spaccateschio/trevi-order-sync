@@ -4,6 +4,7 @@
 Cosa ho trovato
 - Il testo è «Bentornato, nome» nel riquadro scuro della Home; sopra c'è la barra scura fissa con marchio, assistenza e campanella.
 - Provato in questa bozza a 320, 390 e 768 px in un browser normale: il riquadro si vede intero. Il taglio quindi non dipende dalla larghezza.
+- Già fatto il 9/12 (45e39fa0): spazio per la barra di sistema sul solo avviso «Nuova versione».
 - La barra fissa in alto non tiene conto dello spazio della barra di sistema: la barra in basso lo fa già, quella in alto no, e la pagina non dichiara di estendersi sotto la barra di sistema. Con l'app aperta dall'icona sul telefono questo è il punto più probabile del taglio. Causa non ancora confermata.
 
 Cosa propongo
@@ -23,6 +24,7 @@ Cosa propongo
 ### 4. Scheda con quantità inserita
 Cosa ho trovato
 - La quantità della scheda viene dalla bozza sul telefono (non ancora confermata) o da quella salvata sulla riga della Lista. Oggi la scheda non cambia aspetto.
+- Già presenti solo badge verdi e righe ocra nel Carrello (68d21633); le schede non cambiano.
 - Regola salvata il 22/11: lo sfondo della scheda è la tinta del fornitore, gli stati si mostrano solo su bordo e badge. Il verde del tema esiste già ed è usato per «completo».
 
 Cosa propongo
@@ -31,7 +33,7 @@ Cosa propongo
 
 ### 6. Carrello in alto
 Cosa ho trovato
-- La barra in alto ha assistenza e campanella. Il Carrello esiste solo in basso dentro la Lista.
+- Già fatto: barra Carrello in basso nella Lista con conteggio (376466e5, 4253de91) e numero nel riquadro Home (16e6da3a). Manca solo l'icona in alto, accanto ad assistenza e campanella.
 - Il numero dei prodotti con quantità salvata e non ancora ordinati è già calcolato per il riquadro «Lista della Spesa» della Home (stessa lettura, nessuna nuova). Le quantità non confermate sono nella bozza sul telefono.
 - Il filtro «Con quantità» esiste già nella Lista.
 
