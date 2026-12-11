@@ -1,5 +1,10 @@
 # Roadmap
 
+## 11/12 — Richiedi immagine e foto del catalogo fornitore
+- [x] Pulsante «Richiedi immagine» con modulo esplicitamente in anteprima, nome dalla ricerca/prodotto e dettagli facoltativi; solo stato locale, nessun invio reale.
+- [x] Corretto il filtro del catalogo singolo fornitore e della scheda articolo: include anche library_image_id, come il catalogo globale; predicato comune con 3 test. Verificati su 841×1061 e 390×844: richiesta locale, foto reali nel catalogo globale/singolo e nel dettaglio, nessun errore o scorrimento laterale; 20 test superati, nessuna modifica ai prodotti e nessuna pubblicazione.
+- [ ] Invio reale delle richieste e raccolta nell’amministrazione: attende approvazione dell’anteprima.
+
 ## 10/12 — Immagini subito visibili e ricerca per nome
 - [x] Anteprima foto nella scheda senza assegnazione automatica, «Guarda la galleria», suggerimenti dal prodotto e ricerca per nome/parole chiave con categorie visibili; gestione amministratore invariata.
 - [x] Verificati su 402×725 e 1280×1800: foto iniziale per Ananas Orsero senza foto, suggerimento Ananas, ricerca «ANANAS COSTA RICA» e «zucchine», stato senza risultati e filtro Latticini; nessun errore o scorrimento laterale, 13 test superati. Nessun salvataggio di foto aziendali e nessuna pubblicazione.

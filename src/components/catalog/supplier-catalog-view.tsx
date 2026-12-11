@@ -52,6 +52,7 @@ import {
   toggleCatalogFavorite,
 } from "@/lib/catalog-favorites";
 import { getCatalogImageUrls } from "@/lib/catalog.functions";
+import { hasAssignedCatalogImage } from "@/lib/catalog-image";
 
 type SellerCatalogue = { sellerId: string; sellerName: string; products: CatalogProductRow[] };
 
@@ -166,7 +167,7 @@ export function SupplierCatalogView({ embedded = false }: { embedded?: boolean }
       const urls = new Map<string, string>();
       for (const entry of cataloguesQuery.data ?? []) {
         const withImage = entry.products
-          .filter((product) => product.product_images || product.library_image_id)
+          .filter(hasAssignedCatalogImage)
           .map((product) => product.id);
         for (let index = 0; index < withImage.length; index += 60) {
           const chunk = withImage.slice(index, index + 60);

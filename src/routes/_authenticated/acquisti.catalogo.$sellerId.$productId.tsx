@@ -33,6 +33,7 @@ import {
 } from "@/lib/catalog-favorites";
 
 import { getCatalogImageUrls } from "@/lib/catalog.functions";
+import { hasAssignedCatalogImage } from "@/lib/catalog-image";
 import { euro } from "@/lib/product-grid";
 
 export const Route = createFileRoute("/_authenticated/acquisti/catalogo/$sellerId/$productId")({
@@ -121,7 +122,7 @@ function CatalogProductPage() {
 
   const imageQuery = useQuery({
     queryKey: ["catalogo-immagine", sellerId, productId],
-    enabled: operational && Boolean(productQuery.data?.product_images),
+    enabled: operational && hasAssignedCatalogImage(productQuery.data),
     queryFn: async () => {
       const result = await signImages({
         data: { sellerCompanyId: sellerId, productIds: [productId], thumbnail: false },

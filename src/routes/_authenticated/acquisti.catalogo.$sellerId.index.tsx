@@ -34,6 +34,7 @@ import {
   toggleCatalogFavorite,
 } from "@/lib/catalog-favorites";
 import { getCatalogImageUrls } from "@/lib/catalog.functions";
+import { hasAssignedCatalogImage } from "@/lib/catalog-image";
 
 export const Route = createFileRoute("/_authenticated/acquisti/catalogo/$sellerId/")({
   head: () => ({
@@ -121,7 +122,7 @@ function SellerCatalogue() {
     enabled: operational && productIds.length > 0,
     queryFn: async () => {
       const withImage = (productsQuery.data ?? [])
-        .filter((product) => product.product_images)
+        .filter(hasAssignedCatalogImage)
         .map((product) => product.id);
       const urls = new Map<string, string>();
       for (let index = 0; index < withImage.length; index += 60) {
