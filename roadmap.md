@@ -1,5 +1,13 @@
 # Roadmap
 
+## 11/12 — Conferma automatica flessibile (piano approvato)
+- [x] Esiti abbinata/differenza/eccedenza alla quantità del DDT; ripresa solo dei carichi automatici e delle righe senza carico, senza doppioni o riscritture dello storico. Interruttore e job ogni 10 minuti invariati.
+- [x] Conferma carico accetta pezzi interi in più entro il DDT e quantità in meno uguali al DDT; le righe già così ricevute non sono richieste di nuovo.
+- [x] Differenza ordinato/arrivato sulle righe automatiche; Correggi conserva il carico originale. Controllo reale con cliente di esempio a 390 px e su computer: due differenze visibili, correzione salvata/riletta, nessun errore o scorrimento laterale.
+- [x] 30 prove automatiche (compresa la copia del caso 17275 e la ripresa del parziale), 29 del carico condiviso, 15 dell'abbinamento e 57 delle regole di schermata. Dati precedenti e interruttore immutati; solo dati di esempio della bozza.
+- [x] Due migrazioni additive delle sole tre funzioni approvate: la seconda completa la regola sulle righe già ricevute in meno emersa nelle prove. Nessuna pubblicazione.
+- [ ] Applicazione all'app e verifica dell'ordine reale ORD-2026-00016: attendono l'accettazione di Andrea; i dati reali non sono leggibili da questa bozza.
+
 ## 11/12 — Confronto cataloghi e galleria
 - [x] Anteprima separata per super amministratore, collegata dalla galleria: confronto nomi, suggerimenti, foto già presenti, nomi senza immagini e scelta esplicita simulata; prova con nomi incollati, nessuna lettura o modifica dei cataloghi aziendali.
 - [x] 16 test superati; verifica a 1280×1800 e 390×844 di scelta simulata, raccolta Litchi/Mango, nomi incollati, immagini caricate e nessun overflow o errore. Accesso amministratore simulato nel solo browser: l’account disponibile viene correttamente respinto dall’area riservata. Compilazione OK, nessuna pubblicazione.

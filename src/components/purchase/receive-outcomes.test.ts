@@ -3,6 +3,18 @@ import { confirmUntouched, initialReceiveDraft, receivePayload, receiveSummary, 
 
 const line: ReceiveLine = { key: 'a', orderItemId: 'a', deliveryItemId: null, productId: 'p', code: 'A', name: 'Aglio', version: 'v', ordered: 10, baseline: 10, unitCode: 'kg', stockUnitCode: 'kg', sameUnit: true, declaredStock: null, declaredPurchase: null, lineType: 'ordinata', producer: null, lot: null, expiry: null, unitCost: null, priceUnitCode: null, priceUnitId: null, verifiedStock: null, priceQuantity: null };
 describe('ricezione unica', () => {
+  it('pezzi in più coperti dal DDT: 1 ordinato, 2 arrivati e prezzo per pz', () => {
+    const pieces: ReceiveLine = { ...line, baseline: 1, ordered: 1, unitCode: 'pz', stockUnitCode: 'pz', incassi: { status: 'differenza', documentId: 'd1', docNumber: '17275', qty: 2, unit: 'pz', price: 3, reason: null } };
+    const p = receivePayload(pieces, initialReceiveDraft(pieces), false);
+    expect([p.quantity, p.verified_quantity, p.price_unit_code, p.price_quantity]).toEqual([2, 2, 'pz', 2]);
+    expect(() => receivePayload(pieces, { ...initialReceiveDraft(pieces), quantity: '3' }, false)).toThrow('eccedenza');
+  });
+  it('kg in meno coperti dal DDT: 2 ordinati, 1,4 arrivati senza riproporre 2', () => {
+    const less: ReceiveLine = { ...line, baseline: 2, incassi: { status: 'differenza', documentId: 'd1', docNumber: '17275', qty: 1.4, unit: 'kg', price: 3, reason: null } };
+    expect(receivePayload(less, initialReceiveDraft(less), false).verified_quantity).toBe(1.4);
+    expect(receivePayload(less, chooseOkDraft(less, initialReceiveDraft(less)), false).quantity).toBe(1.4);
+    expect(confirmUntouched([less], {})['a']?.quantity).toBe('1.4');
+  });
   it('Conferma tutte tocca solo righe non lavorate', () => {
     const partial = { ...initialReceiveDraft(line), outcome: 'parziale' as const, quantity: '4' };
     const lines = [line, { ...line, key: 'b' }];

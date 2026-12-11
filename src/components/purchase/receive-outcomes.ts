@@ -33,22 +33,36 @@ export type ReceiveDraft = {
 };
 export const OUTCOMES = [['ok', 'OK'], ['parziale', 'Parziale'], ['mancante', 'Mancante'], ['danneggiato', 'Danneggiato']] as const;
 const str = (value: number | null) => value == null ? '' : String(value);
-/** Explicit excess is available only without a delivery/declaration and in kg/kg. */
+const normalizedUnit = (u: string | null | undefined) => {
+  const value = u?.trim().toLowerCase() || null;
+  return value === 'pezzo' || value === 'pezzi' ? 'pz' : value;
+};
+/** Explicit excess requires an unreviewed DDT in the same stock unit, never a guessed conversion. */
 export function canReceiveExcess(line: ReceiveLine, hasDelivery = false): boolean {
+  const unit = normalizedUnit(line.stockUnitCode);
+  const document = line.incassi;
   return !hasDelivery && line.deliveryItemId == null && line.declaredPurchase == null && line.declaredStock == null
-    && line.sameUnit && line.unitCode?.trim().toLowerCase() === 'kg' && line.stockUnitCode?.trim().toLowerCase() === 'kg'
-    && line.incassi?.status === 'eccedenza' && Boolean(line.incassi.documentId)
-    && line.incassi.qty != null && line.incassi.qty > line.baseline;
+    && line.sameUnit && unit != null && normalizedUnit(line.unitCode) === unit
+    && document != null && document.status !== 'da_controllare' && normalizedUnit(document.unit) === unit && Boolean(document.documentId)
+    && document.qty != null && Number.isFinite(document.qty) && document.qty > line.baseline
+    && (unit !== 'pz' || Number.isInteger(document.qty));
 }
 /** DDT proposals remain local until final confirmation. */
 /** A DDT quantity expressed in the stock unit (basis «magazzino») is never proposed as the purchase quantity. */
 const ddtQty = (line: ReceiveLine) => line.incassi && line.incassi.status !== 'da_controllare' && line.incassi.basis !== 'magazzino' && line.incassi.qty != null && (line.incassi.qty <= line.baseline || canReceiveExcess(line)) ? line.incassi.qty : null;
 export function initialReceiveDraft(line: ReceiveLine, hasDelivery = false): ReceiveDraft {
   const base = baseReceiveDraft(line);
-  if (!canReceiveExcess(line, hasDelivery)) return base;
-  const ddt = str(line.incassi?.qty ?? null);
+  const document = line.incassi;
+  const excess = canReceiveExcess(line, hasDelivery);
+  const less = !hasDelivery && line.deliveryItemId == null && line.declaredStock == null && line.declaredPurchase == null
+    && line.sameUnit && document != null && document.status !== 'da_controllare' && Boolean(document.documentId)
+    && normalizedUnit(document.unit) === normalizedUnit(line.stockUnitCode)
+    && document.qty != null && Number.isFinite(document.qty) && document.qty > 0 && document.qty < line.baseline
+    && (normalizedUnit(document.unit) !== 'pz' || Number.isInteger(document.qty));
+  if (!excess && !less) return base;
+  const ddt = str(document?.qty ?? null);
   // Excess rows open preset with DDT quantity and price; confirmation still happens only with «Conferma carico».
-  return { ...base, outcome: 'eccedenza', quantity: ddt, goodQuantity: ddt, unitCost: str(line.incassi?.price ?? null), priceUnitCode: 'kg', priceQuantity: ddt };
+  return { ...base, outcome: excess ? 'eccedenza' : 'parziale', quantity: ddt, goodQuantity: ddt, unitCost: str(document?.price ?? null), priceUnitCode: line.stockUnitCode ?? '', priceQuantity: ddt };
 }
 const lower = (u: string | null | undefined) => u?.trim().toLowerCase() || null;
 /** DDT unit = row stock unit (e.g. ordered pz, DDT and stock kg): the DDT gives the stock quantity and price basis. */
@@ -59,8 +73,8 @@ export function ddtFillsStock(line: ReceiveLine): boolean {
   return lower(d.unit) === lower(line.stockUnitCode);
 }
 function baseReceiveDraft(line: ReceiveLine): ReceiveDraft {
-  if (ddtFillsStock(line)) {
-    const d = line.incassi!;
+  if (ddtFillsStock(line) && line.incassi) {
+    const d = line.incassi;
     const plain = baseReceiveDraftRaw(line);
     const q = str(d.qty);
     return { ...plain, stockQuantity: q, goodStockQuantity: q, unitCost: d.price != null ? str(d.price) : plain.unitCost, priceUnitCode: d.price != null ? d.unit ?? '' : plain.priceUnitCode, priceQuantity: d.price != null ? q : plain.priceQuantity };
@@ -125,7 +139,7 @@ export function receivePayload(line: ReceiveLine, draft: ReceiveDraft, supplierD
   if (!supplierDeclared && declaredStock != null && stock > declaredStock) throw new Error(`${line.name}: la quantità buona supera quella arrivata in magazzino`);
   const cost = excess ? line.incassi?.price ?? null : optionalNumeric(draft.unitCost, 'Prezzo');
   let priceQuantity = optionalNumeric(draft.priceQuantity, 'Quantità del prezzo');
-  const priceCode = excess ? 'kg' : draft.priceUnitCode.trim();
+  const priceCode = excess ? line.stockUnitCode ?? '' : draft.priceUnitCode.trim();
   if (excess) priceQuantity = accepted;
   if (priceQuantity == null && priceCode) {
     if (priceCode.toLowerCase() === line.unitCode?.toLowerCase()) priceQuantity = accepted || null;
@@ -216,7 +230,8 @@ export function requestedPreparedLabel(line: ReceiveLine): string {
 }
 /** The single «OK» keeps the internal DDT-capped outcome for eligible kg rows, without naming it. */
 export function chooseOkDraft(line: ReceiveLine, draft: ReceiveDraft, hasDelivery = false): ReceiveDraft {
-  return canReceiveExcess(line, hasDelivery) ? initialReceiveDraft(line, hasDelivery) : chooseReceiveOutcome(line, draft, 'ok');
+  const initial = initialReceiveDraft(line, hasDelivery);
+  return initial.outcome === 'eccedenza' || initial.outcome === 'parziale' ? initial : chooseReceiveOutcome(line, draft, 'ok');
 }
 export function isOkOutcome(outcome: ReceiveOutcome | null): boolean {
   return outcome === 'ok' || outcome === 'eccedenza';

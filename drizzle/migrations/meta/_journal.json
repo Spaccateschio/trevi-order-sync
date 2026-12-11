@@ -1205,6 +1205,20 @@
       "when": 1796901378338,
       "tag": "0171_supplier_name_follows_b2b_item",
       "breakpoints": true
+    },
+    {
+      "idx": 172,
+      "version": "7",
+      "when": 1796969105662,
+      "tag": "0172_flexible_auto_receipt_ddt_quantities",
+      "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1796969324926,
+      "tag": "0173_receive_skip_ddt_fulfilled_rows",
+      "breakpoints": true
     }
   ]
 }

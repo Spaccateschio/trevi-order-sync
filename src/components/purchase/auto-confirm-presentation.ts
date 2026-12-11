@@ -20,6 +20,8 @@ export type AutoConfirmedRow = {
   unit: string | null;
   /** Quantità scritta dal carico automatico: non cambia mai. */
   confirmedQuantity: number;
+  orderedQuantity?: number | null;
+  orderedUnit?: string | null;
   autoConfirmedAt: string;
   /** In ordine di tempo. */
   corrections: AutoConfirmCorrection[];
@@ -66,4 +68,15 @@ export function autoConfirmedOrderLabel(count: number): string | null {
 
 export function autoConfirmedQuantityLabel(row: AutoConfirmedRow): string {
   return withUnit(currentAutoConfirmedQuantity(row), row.unit);
+}
+
+/** Compare original receipt and order snapshots only when their units match; corrections remain separate. */
+export function autoConfirmedDifference(row: AutoConfirmedRow) {
+  const normalize = (unit: string | null | undefined) => {
+    const value = unit?.trim().toLowerCase();
+    return value === 'pezzo' || value === 'pezzi' ? 'pz' : value;
+  };
+  if (row.orderedQuantity == null || !row.unit || normalize(row.orderedUnit) !== normalize(row.unit)
+    || row.orderedQuantity === row.confirmedQuantity) return null;
+  return { ordered: row.orderedQuantity, arrived: row.confirmedQuantity, delta: row.confirmedQuantity - row.orderedQuantity, unit: row.unit };
 }

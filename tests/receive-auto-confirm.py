@@ -10,6 +10,7 @@ Solo dati inventati della bozza (ordini «PROVA-CAR-…» di «Bar Aurora Srl»)
 Uso: python3 tests/receive-auto-confirm.py
 """
 import importlib.util, json, os, sys, urllib.error, urllib.request, uuid
+sys.dont_write_bytecode = True
 
 spec = importlib.util.spec_from_file_location("rsm", os.path.join(os.path.dirname(__file__), "receive-shared-match.py"))
 rsm = importlib.util.module_from_spec(spec); spec.loader.exec_module(rsm)
@@ -37,10 +38,10 @@ def switch_rows():
     return int(psql("select count(*) from delivery_auto_close_settings where activated_at is not null"))
 
 
-def new_order(n, items, lines, consegna="now() - interval '2 hours'", registrata="now() - interval '2 hours'", link="collegato"):
+def new_order(n, items, lines, consegna="now() - interval '2 hours'", registrata="now() - interval '2 hours'", link="collegato", names=None):
     """Ordine di prova con un DDT consegnato; registrata = quando la consegna è arrivata da Incassi.
     «TIMBRO» = lasciata al timbro automatico (documento nuovo); «VUOTA» = documento già esistente prima del passo 4."""
-    o = rsm.Order(n, items, [])
+    o = rsm.Order(n, items, [], names=names)
     did = str(uuid.uuid4()); o.docs.append(did)
     psql("insert into supplier_delivery_documents (id, source, external_id, seller_company_id, doc_type, doc_number, doc_date, customer_code, purchase_order_id, buyer_company_id, link_status, consegna_stato, consegna_at, consegna_registrata_at, lines) values "
          f"('{did}','trevi_incassi','prova-auto-{rsm.TAG}-{n}','{SELLER}','ddt','PA{n}',now()::date,'C001','{o.id}','{BUYER}','{link}','consegnato',{consegna},"
@@ -105,7 +106,9 @@ def a01():
 
 
 # Da qui l'interruttore è acceso solo per il fornitore di esempio, e viene rispento in fondo.
-psql(f"insert into delivery_auto_close_settings (seller_company_id, activated_at) values ('{SELLER}', now() - interval '1 day')")
+# Runtime-only test switch: never persisted as example data or copied into future drafts.
+st, activation = svc("POST", "/rest/v1/delivery_auto_close_settings", {"seller_company_id": SELLER, "activated_at": psql("select now()-interval '1 day'")})
+assert st < 300, "interruttore del solo fornitore di esempio non attivato"
 SHARED = {}
 try:
     @test("A02 righe sicure confermate da sole, le altre restano aperte, ordine «parzialmente consegnato»")
@@ -116,16 +119,16 @@ try:
         eq((st, body.get("confermati_in_parte"), body.get("chiusi_con_carico"), body.get("da_controllare")), (200, 1, 0, 0), "risultato")
         s = state(o)
         eq(s["stato"], "parzialmente_consegnato", "stato ordine")
-        eq(autos(s), [(10.0, True)], "righe caricate (solo la riga uguale al documento, segnata automatica)")
-        eq(s["lotti"], [10.0], "lotti: mai 14 (riga in più non sommata)")
+        eq(autos(s), [(10.0, True), (4.0, True), (5.0, True)], "quantità uguale, in meno e in più dal DDT")
+        eq(s["lotti"], [10.0, 4.0, 5.0], "lotti: mai 14 (riga in più non sommata)")
         eq(s["contestazioni"], 0, "nessuna contestazione aperta al fornitore per le righe lasciate aperte")
         eq(int(psql(f"select count(*) from purchase_order_changes where order_id='{o.id}' and field='auto_confirmed_partial'")), 1, "traccia sull'ordine")
         # Una persona completa le righe rimaste: differenza, kg in più, mancante, da controllare, riga in più a parte.
-        st, body = o.receive([o.line(1, "parziale", 4), o.line(2, "eccedenza", 5, doc=0), o.line(3, "mancante", 0, missing="Non arrivato"),
+        st, body = o.receive([o.line(3, "mancante", 0, missing="Non arrivato"),
                               o.line(4, "ok", 6), o.extra(5, 4)], new_key=True)
         eq(st, 200, f"carico manuale delle righe rimaste ({body})")
         s = state(o)
-        eq(sorted(autos(s)), sorted([(10.0, True), (4.0, False), (5.0, False), (6.0, False), (4.0, False)]), "solo la prima riga resta segnata automatica")
+        eq(sorted(autos(s)), sorted([(10.0, True), (4.0, True), (5.0, True), (6.0, False), (4.0, False)]), "solo la prima riga resta segnata automatica")
         assert 14.0 not in s["lotti"], f"righe sommate: {s['lotti']}"
         # Una seconda esecuzione non tocca più l'ordine.
         st, body = auto_close(o); eq((body.get("confermati_in_parte"), body.get("chiusi_con_carico")), (0, 0), "seconda esecuzione")
@@ -159,13 +162,13 @@ try:
         st, body = auto_close(o)
         s = state(o); eq((body.get("chiusi_con_carico"), s["stato"], autos(s), s["lotti"]), (1, "consegnato", [(18.5, True)], [18.5]), "ordine")
 
-    @test("A07 nessuna riga sicura: nulla scritto, ordine segnalato al fornitore")
+    @test("A07 nessuna riga sicura: saltata prima di ogni scrittura, nessun avviso nuovo")
     def a07():
-        o = new_order(7, [K("AK1", 10)], [L("AK1", 8)])
+        o = new_order(7, [K("AK1", 10)], [L("AK1", 8, needs_review=True)])
         st, body = auto_close(o)
         s = state(o)
-        eq((body.get("da_controllare"), s["stato"], s["righe"], s["lotti"]), (1, "inviato", [], []), "ordine")
-        assert s["avvisi"] and "nessuna riga confermabile" in s["avvisi"][0]["reason"], f"avviso: {s['avvisi']}"
+        eq((body.get("da_controllare"), s["stato"], s["righe"], s["lotti"]), (0, "inviato", [], []), "ordine")
+        eq(s["avvisi"], [], "nessun nuovo avviso")
 
     @test("A08 ora di partenza: consegna registrata da 10 minuti → si aspetta, anche se l'ora del documento è di 3 ore fa")
     def a08():
@@ -198,6 +201,97 @@ try:
         psql("insert into supplier_delivery_documents (id, source, external_id, seller_company_id, doc_type, doc_number, doc_date, customer_code, buyer_company_id, link_status, lines) values "
              f"('{did}','trevi_incassi','prova-auto-{rsm.TAG}-nc','{SELLER}','ddt','PANC',now()::date,'C001','{BUYER}','da_controllare','[]'::jsonb)")
         eq(psql(f"select consegna_registrata_at is null from supplier_delivery_documents where id='{did}'"), "t", "documento non consegnato: nessun timbro")
+
+    @test("A20 caso 17275: riprende il parziale, 0218=1,4 kg e 0152=2,1 kg, descrizione diversa non blocca")
+    def a20():
+        o = new_order(120, [K("ALTRO", 3), K("0218", 1), K("0152", 2)],
+            [L("ALTRO", 3), L("0218", 1.4, needs_review=True, description="POMODORI CILIEGINO"), L("0152", 2.1, needs_review=True, description="ZUCCHINE MAROCCO")],
+            names=["Altro", "POMODORI CILIEGINO", "ZUCCHINE IT"])
+        st, body = auto_close(o)
+        eq((st, body.get("confermati_in_parte"), autos(state(o))), (200, 1, [(3.0, True)]), "stato iniziale parziale")
+        original = rows(f"select ri.id, md5(ri::text) as hash from goods_receipt_items ri join goods_receipts r on r.id=ri.receipt_id where r.order_id='{o.id}'")
+        original_headers = rows(f"select id,md5(r::text) as hash from goods_receipts r where order_id='{o.id}'")
+        original_deliveries = rows(f"select id,md5(d::text) as hash from purchase_deliveries d where order_id='{o.id}'")
+        original_delivery_items = rows(f"select di.id,md5(di::text) as hash from purchase_delivery_items di join purchase_deliveries d on d.id=di.delivery_id where d.order_id='{o.id}'")
+        lots = rows(f"select l.id, md5(l::text) as hash from stock_lots l join goods_receipt_items ri on ri.id=l.goods_receipt_item_id join goods_receipts r on r.id=ri.receipt_id where r.order_id='{o.id}'")
+        moves = rows(f"select m.id, md5(m::text) as hash from inventory_movements m join stock_lots l on l.id=m.stock_lot_id join goods_receipt_items ri on ri.id=l.goods_receipt_item_id join goods_receipts r on r.id=ri.receipt_id where r.order_id='{o.id}'")
+        # Setup only this example DDT: makes the two previously unsafe rows eligible,
+        # reproducing the old partial state without replacing any function or real row.
+        st, _ = svc("PATCH", f"/rest/v1/supplier_delivery_documents?id=eq.{o.docs[0]}", {"lines": [L("ALTRO", 3), L("0218", 1.4, description="POMODORI CILIEGINO"), L("0152", 2.1, description="ZUCCHINE MAROCCO")]})
+        eq(st, 200, "preparazione DDT di esempio")
+        before_doc = psql(f"select md5(x::text) from supplier_delivery_documents x where id='{o.docs[0]}'")
+        st, body = auto_close(o)
+        eq((st, body.get("chiusi_con_carico"), state(o)["stato"], autos(state(o))), (200, 1, "consegnato", [(3.0, True), (1.4, True), (2.1, True)]), "ripresa automatica")
+        eq(state(o)["lotti"], [3.0, 1.4, 2.1], "lotti alla quantità del DDT")
+        for table, originals in (("goods_receipt_items", original), ("goods_receipts", original_headers), ("purchase_deliveries", original_deliveries), ("purchase_delivery_items", original_delivery_items), ("stock_lots", lots), ("inventory_movements", moves)):
+            for row in originals:
+                eq(psql(f"select md5(x::text) from {table} x where id='{row['id']}'"), row["hash"], "storico immutato " + table)
+        eq(psql(f"select md5(x::text) from supplier_delivery_documents x where id='{o.docs[0]}'"), before_doc, "DDT immutato dal job")
+        eq(int(psql(f"select count(*) from stock_lots l join goods_receipt_items ri on ri.id=l.goods_receipt_item_id join goods_receipts r on r.id=ri.receipt_id join purchase_order_items oi on oi.id=ri.order_item_id where r.order_id='{o.id}' and l.product_id=oi.product_id")), 3, "lotto sul prodotto d'ordine")
+        st, body = auto_close(o)
+        eq((body.get("chiusi_con_carico"), body.get("confermati_in_parte"), len(state(o)["righe"])), (0, 0, 3), "secondo job senza doppioni")
+        SHARED["real_case"] = o
+
+    @test("A21 kg in meno: 2 → 1,4, chiuso alla quantità del DDT")
+    def a21():
+        o = new_order(121, [K("LESS", 2)], [L("LESS", 1.4)])
+        st, body = auto_close(o)
+        eq((st, body.get("chiusi_con_carico"), state(o)["stato"], autos(state(o))), (200, 1, "consegnato", [(1.4, True)]), "kg in meno")
+
+    @test("A22 pezzi in più: 1 → 2, chiuso senza tetto sull'ordinato")
+    def a22():
+        o = new_order(122, [K("PIECES", 1, "pz", "pz")], [L("PIECES", 2, "pz")])
+        st, body = auto_close(o)
+        eq((st, body.get("chiusi_con_carico"), state(o)["stato"], autos(state(o))), (200, 1, "consegnato", [(2.0, True)]), "pezzi in più")
+
+    @test("A23 pezzi in meno: 2 → 1, chiuso alla quantità del DDT")
+    def a23():
+        o = new_order(123, [K("PIECES", 2, "pz", "pz")], [L("PIECES", 1, "pz")])
+        st, body = auto_close(o)
+        eq((st, body.get("chiusi_con_carico"), state(o)["stato"], autos(state(o))), (200, 1, "consegnato", [(1.0, True)]), "pezzi in meno")
+
+    @test("A24 unità non riconducibile: nessun carico")
+    def a24():
+        o = new_order(124, [K("UNIT", 2)], [L("UNIT", 2, "ct")])
+        auto_close(o)
+        eq((state(o)["stato"], autos(state(o))), ("inviato", []), "unità non riconducibile")
+
+    @test("A25 più documenti: nessun carico")
+    def a25():
+        o = new_order(125, [K("DOC", 2)], [L("DOC", 2)])
+        did = str(uuid.uuid4())
+        psql("insert into supplier_delivery_documents (id,source,external_id,seller_company_id,doc_type,doc_number,doc_date,customer_code,purchase_order_id,buyer_company_id,link_status,consegna_stato,consegna_at,lines) values "
+            f"('{did}','trevi_incassi','prova-two-{rsm.TAG}','{SELLER}','ddt','P125b',now()::date,'C001','{o.id}','{BUYER}','collegato','consegnato',now()-interval '2 hours',$j${json.dumps([L('DOC',2)])}$j$::jsonb)")
+        auto_close(o)
+        eq((state(o)["stato"], autos(state(o))), ("inviato", []), "due documenti")
+
+    @test("A26 carico manuale parziale: mai ripreso dal sistema")
+    def a26():
+        o = new_order(126, [K("HAND", 2)], [L("HAND", 2)])
+        st, body = o.receive([o.line(0, "parziale", 1)])
+        eq(st, 200, "carico manuale")
+        snapshot = state(o)
+        st, body = auto_close(o)
+        eq((st, body.get("chiusi_con_carico"), state(o)), (200, 0, snapshot), "il sistema non contraddice la persona")
+
+    @test("A27 Conferma carico manuale: pezzi in più coperti dal DDT accettati")
+    def a27():
+        o = new_order(127, [K("HANDPZ", 1, "pz", "pz")], [L("HANDPZ", 2, "pz")])
+        st, body = o.receive([o.line(0, "eccedenza", 2, doc=0)])
+        eq((st, state(o)["stato"], autos(state(o))), (200, "consegnato", [(2.0, False)]), f"pezzi manuali {body}")
+
+    @test("A28 Conferma carico manuale: oltre il DDT rifiutato senza scrivere")
+    def a28():
+        o = new_order(128, [K("HANDPZ", 1, "pz", "pz")], [L("HANDPZ", 2, "pz")])
+        st, body = o.receive([o.line(0, "eccedenza", 3, doc=0)])
+        assert st >= 400 and "superiore al DDT" in body.get("message", ""), body
+        eq(autos(state(o)), [], "nessun carico oltre documento")
+
+    @test("A29 Conferma carico manuale: quantità in meno uguale al DDT chiude")
+    def a29():
+        o = new_order(129, [K("HANDLESS", 2)], [L("HANDLESS", 1.4)])
+        st, body = o.receive([o.line(0, "parziale", 1.4)])
+        eq((st, state(o)["stato"], autos(state(o))), (200, "consegnato", [(1.4, False)]), f"manuale in meno {body}")
 
     # ---------- «Correggi» ----------
     def correct(item, qty, reason, token=ADMIN):
@@ -302,6 +396,10 @@ try:
         except AssertionError:
             return
         raise AssertionError("la prova sbagliata non è stata segnalata")
+    if "real_case" in SHARED:
+        os.makedirs("/tmp/browser/flexible-receiving", exist_ok=True)
+        with open("/tmp/browser/flexible-receiving/order.json", "w") as f:
+            json.dump({"id": SHARED["real_case"].id}, f)
 finally:
     st, _ = svc("DELETE", f"/rest/v1/delivery_auto_close_settings?seller_company_id=eq.{SELLER}")
 

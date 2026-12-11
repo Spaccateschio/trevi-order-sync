@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  autoConfirmedDifference,
   autoConfirmedOrderLabel,
   correctionDeltaLabel,
   correctionDraftError,
@@ -18,6 +19,16 @@ const fix = (previousQuantity: number, newQuantity: number, lotRemainingAfter: n
 });
 
 describe("righe confermate automaticamente", () => {
+  it("pomodori 1 → 1,4 kg confronta l'arrivo originale anche dopo Correggi", () => {
+    expect(autoConfirmedDifference({ ...row([fix(1.4, 1.2)]), orderedQuantity: 1, orderedUnit: 'kg', confirmedQuantity: 1.4 })).toMatchObject({ ordered: 1, arrived: 1.4, unit: 'kg' });
+  });
+  it("zucchine 2 → 2,1 kg conserva le due quantità", () => {
+    expect(autoConfirmedDifference({ ...row(), orderedQuantity: 2, orderedUnit: 'kg', confirmedQuantity: 2.1 })).toMatchObject({ ordered: 2, arrived: 2.1 });
+  });
+  it("non confronta casse e kg né quantità uguali", () => {
+    expect(autoConfirmedDifference({ ...row(), orderedQuantity: 2, orderedUnit: 'ct' })).toBeNull();
+    expect(autoConfirmedDifference({ ...row(), orderedQuantity: 10, orderedUnit: 'kg' })).toBeNull();
+  });
   it("la quantità valida è il carico automatico più le rettifiche, il carico non cambia", () => {
     const r = row([fix(10, 8.5), fix(8.5, 11)]);
     expect(currentAutoConfirmedQuantity(r)).toBe(11);

@@ -14,6 +14,7 @@ import { correctAutoConfirmedReceiptItem } from "@/lib/purchase.functions";
 
 import {
   CORRECTION_REASON_MAX,
+  autoConfirmedDifference,
   autoConfirmedQuantityLabel,
   correctionDeltaLabel,
   correctionDraftError,
@@ -29,7 +30,7 @@ type RawRow = {
   unit_code: string | null;
   auto_confirmed_at: string;
   products: { description: string | null; code: string | null } | null;
-  purchase_order_items: { product_name: string | null } | null;
+  purchase_order_items: { product_name: string | null; ordered_quantity: number | null; purchase_quantity: number | null; purchase_unit_code: string | null; unit_code: string | null } | null;
   goods_receipt_item_corrections: Array<{
     delta: number; previous_quantity: number; new_quantity: number; reason: string;
     corrected_by_name: string | null; created_at: string; lot_remaining_after: number | null;
@@ -52,7 +53,7 @@ export function AutoConfirmedLines({ orderId, canCorrect }: { orderId: string; c
     queryFn: async (): Promise<AutoConfirmedRow[]> => {
       const { data, error } = await supabase
         .from("goods_receipt_items")
-        .select("id, verified_quantity, unit_code, auto_confirmed_at, created_at, products(description, code), purchase_order_items(product_name), goods_receipts!inner(order_id, status), goods_receipt_item_corrections(delta, previous_quantity, new_quantity, reason, corrected_by_name, created_at, lot_remaining_after)")
+        .select("id, verified_quantity, unit_code, auto_confirmed_at, created_at, products(description, code), purchase_order_items(product_name, ordered_quantity, purchase_quantity, purchase_unit_code, unit_code), goods_receipts!inner(order_id, status), goods_receipt_item_corrections(delta, previous_quantity, new_quantity, reason, corrected_by_name, created_at, lot_remaining_after)")
         .eq("goods_receipts.order_id", orderId)
         .eq("goods_receipts.status", "confermato")
         .not("auto_confirmed_at", "is", null)
@@ -63,6 +64,8 @@ export function AutoConfirmedLines({ orderId, canCorrect }: { orderId: string; c
         name: r.purchase_order_items?.product_name ?? r.products?.description ?? r.products?.code ?? "Prodotto",
         unit: r.unit_code,
         confirmedQuantity: Number(r.verified_quantity),
+        orderedQuantity: r.purchase_order_items?.purchase_quantity ?? r.purchase_order_items?.ordered_quantity ?? null,
+        orderedUnit: r.purchase_order_items?.purchase_quantity != null ? r.purchase_order_items.purchase_unit_code ?? r.purchase_order_items.unit_code : r.purchase_order_items?.unit_code ?? null,
         autoConfirmedAt: r.auto_confirmed_at,
         corrections: [...(r.goods_receipt_item_corrections ?? [])]
           .sort((a, b) => a.created_at.localeCompare(b.created_at))
@@ -102,12 +105,14 @@ export function AutoConfirmedLines({ orderId, canCorrect }: { orderId: string; c
       <ul className="divide-y divide-border rounded-lg border border-border bg-card">
         {rows.map((row) => {
           const last = lastAutoConfirmCorrection(row);
+          const difference = autoConfirmedDifference(row);
           const warning = last ? lotBelowZeroWarning(last.lotRemainingAfter, row.unit) : null;
           return (
             <li key={row.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 p-3">
               <div className="min-w-0 space-y-1">
                 <p className="break-words font-semibold">{row.name} <span className="text-sm font-normal text-muted-foreground">{autoConfirmedQuantityLabel(row)}</span></p>
                 <Badge className="w-fit bg-success text-xs text-success-foreground">Confermata automaticamente</Badge>
+                {difference ? <p className="break-words text-xs text-muted-foreground">Ordinato {difference.ordered.toLocaleString("it-IT")} {difference.unit}, arrivato {difference.arrived.toLocaleString("it-IT")} {difference.unit}</p> : null}
                 <p className="text-xs text-muted-foreground">{dateTimeShort(row.autoConfirmedAt)}</p>
                 {last ? (
                   <>

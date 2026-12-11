@@ -10,6 +10,7 @@ Uso:
   python3 tests/receive-shared-match.py                             # solo esiti attesi
 """
 import json, os, subprocess, sys, urllib.error, urllib.request, uuid
+from pathlib import Path
 
 BASE = "http://127.0.0.1:8001"
 ANON = os.environ["SUPABASE_ANON_KEY"]
@@ -32,6 +33,24 @@ def http(path, body, token=None):
 
 
 def psql(sql):
+    # All example rows live in db/seed.sql and replay in future drafts. Apply only
+    # this newly appended block, in one transaction, to avoid replaying auth rows.
+    seed = Path(__file__).resolve().parents[1] / "db/seed.sql"
+    original = None
+    if "insert into " in sql.lower():
+        block = sql.replace("begin;", "").replace("commit;", "").strip()
+        if not block.endswith(";"):
+            block += ";"
+        original = seed.read_text()
+        replay = block
+        for code, unit_id in globals().get("UNITS", {}).items():
+            replay = replay.replace("'" + unit_id + "'", "(SELECT id FROM units_of_measure WHERE company_id='" + BUYER + "' AND code='" + code.replace("'", "''") + "' LIMIT 1)")
+        seed.write_text(original + "\n-- Isolated receipt test example rows\n" + replay + "\n")
+        r = subprocess.run(["psql", "-v", "ON_ERROR_STOP=1", "-1", "-At"], input=block, capture_output=True, text=True)
+        if r.returncode:
+            seed.write_text(original)
+            raise RuntimeError(r.stderr.strip())
+        return r.stdout.strip()
     r = subprocess.run(["psql", "-v", "ON_ERROR_STOP=1", "-Atc", sql], capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError(r.stderr.strip())
@@ -51,7 +70,7 @@ TOKEN = http("/auth/v1/token?grant_type=password", {"email": "viktor@example.com
 class Order:
     """items: (codice fornitore, quantità ordinata, U.M. d'acquisto, U.M. di magazzino). docs: (stato collegamento, righe)."""
 
-    def __init__(self, n, items, docs):
+    def __init__(self, n, items, docs, names=None):
         self.id = str(uuid.uuid4()); self.items = []
         sql = [f"begin; set local app.customer_order_edit='on';",
                f"insert into purchase_orders (id, company_id, archive_id, supplier_record_id, relation_id, destination_location_id, number, status, sent_at, delivery_date, notes) values "
@@ -59,10 +78,11 @@ class Order:
         for i, (code, q, pur, stock) in enumerate(items):
             iid = str(uuid.uuid4()); self.items.append(iid)
             same = pur == stock
+            name = (names[i] if names else f"Prova riga {i + 1}").replace("'", "''")
             sql.append("insert into purchase_order_items (id, company_id, order_id, product_id, ordered_quantity, unit_id, unit_code, purchase_quantity, purchase_unit_id, purchase_unit_code, "
                        "stock_unit_id, conversion_mode, supplier_product_code, price_unit_id, price_unit_code, unit_cost, product_name, product_code, created_at) values "
                        f"('{iid}','{BUYER}','{self.id}','{PRODUCT}',{q if same else 'NULL'},'{UNITS[stock]}','{stock}',{q},'{UNITS[pur]}','{pur}','{UNITS[stock]}',"
-                       f"{'$$stessa$$' if same else 'NULL'},{'NULL' if code is None else '$$' + code + '$$'},'{UNITS['kg']}','kg',2,'Prova riga {i + 1}','PROVA-CAR',now() + interval '{i} seconds');")
+                       f"{'$$stessa$$' if same else 'NULL'},{'NULL' if code is None else '$$' + code + '$$'},'{UNITS['kg']}','kg',2,'{name}','PROVA-CAR',now() + interval '{i} seconds');")
         self.docs = []
         for k, (link, lines) in enumerate(docs):
             did = str(uuid.uuid4()); self.docs.append(did)
@@ -155,7 +175,7 @@ def s04(n):
 def s05(n):
     o = Order(n, KG1, [("collegato", [L("TKG", 1.55)])]); return o, o.receive([o.line(0, "ok", 1.55, doc=0)])
 
-@scenario("S06 pezzi in più: rifiutato (solo kg)")
+@scenario("S06 pezzi in più coperti dal DDT: caricati", same_as_before=False)
 def s06(n):
     o = Order(n, [("TPZ", 1, "pz", "pz")], [("collegato", [L("TPZ", 2, "pz")])]); return o, o.receive([o.line(0, "eccedenza", 2, doc=0)])
 
@@ -200,7 +220,7 @@ def s15(n):
     o = Order(n, [("TR", 10, "kg", "kg"), ("TR", 6, "kg", "kg")], [("collegato", [L("TR", 10), L("TR", 6), L("TR", 2)])])
     return o, o.receive([o.line(0, "ok", 10), o.line(1, "ok", 6)])
 
-@scenario("S16 kg in più con unità del documento non in kg: rifiutato")
+@scenario("S16 kg in più con unità del documento non in kg: rifiutato", same_as_before=False)
 def s16(n):
     o = Order(n, KG1, [("collegato", [L("TKG", 1.55, "cs")])]); return o, o.receive([o.line(0, "eccedenza", 1.55, doc=0)])
 
@@ -282,6 +302,7 @@ def x_e01(f):
 
 
 EXPECTED = {
+    "S06": lambda f: want(f, "caricato", "consegnato", [(2, 2)], 1, 1),
     "R01": lambda f: want(f, "caricato", "consegnato", [(1.55, 2)], 1, 1),
     "R02": lambda f: want(f, "caricato", "consegnato", [(10, 2), (6.4, 2)], 1, 1),
     "R03": lambda f: want(f, "quantità superiore al DDT", "inviato", [], 0, 0),
