@@ -1,0 +1,68 @@
+import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { ShoppingCart } from "lucide-react";
+import { useEffect, useState } from "react";
+
+import { supabase } from "@/integrations/supabase/client";
+import { ENTRY_CART_EVENT, draftProductCount, headerCartCount } from "@/lib/header-cart";
+import { entryCartStorageKey } from "@/lib/local-entry-cart";
+import { parseShoppingCurrent, shoppingCurrentOpensList } from "@/lib/shopping-current";
+import { NEXT_PURCHASE } from "@/components/shopping/shopping-list-selection";
+import { cn } from "@/lib/utils";
+
+function readDraft(key: string): unknown {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { version?: unknown; value?: unknown };
+    return parsed.version === 1 ? parsed.value : null;
+  } catch { return null; }
+}
+
+/** Carrello in alto: solo lettura. Numero = prodotti salvati ancora da ordinare + bozze su questo dispositivo. */
+export function HeaderCart({ companyId, userId, className }: { companyId: string | undefined; userId: string | undefined; className?: string }) {
+  const current = useQuery({
+    queryKey: ["shopping-current-list", companyId],
+    enabled: Boolean(companyId),
+    staleTime: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("shopping_current_list", { _company_id: companyId! });
+      if (error) throw new Error(error.message);
+      return parseShoppingCurrent(data);
+    },
+  });
+  const openId = shoppingCurrentOpensList(current.data ?? null);
+  const [draft, setDraft] = useState<unknown>(null);
+  useEffect(() => {
+    if (!companyId || !userId) { setDraft(null); return; }
+    const key = entryCartStorageKey({ userId, companyId, area: "lista", referenceId: openId ?? NEXT_PURCHASE });
+    const read = () => setDraft(readDraft(key));
+    read();
+    window.addEventListener(ENTRY_CART_EVENT, read);
+    window.addEventListener("storage", read);
+    return () => { window.removeEventListener(ENTRY_CART_EVENT, read); window.removeEventListener("storage", read); };
+  }, [companyId, userId, openId]);
+  const draftIds = Object.keys(draft && typeof draft === "object" ? ((draft as { edits?: Record<string, string> }).edits ?? {}) : {});
+  // Solo se la bozza tocca righe della lista: quali hanno già una quantità salvata (per non contarle due volte).
+  const saved = useQuery({
+    queryKey: ["header-cart-saved", openId, draftIds.join(",")],
+    enabled: Boolean(openId) && draftIds.length > 0,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("shopping_list_items").select("id").eq("list_id", openId!).gt("decided_quantity", 0).in("id", draftIds);
+      if (error) throw new Error(error.message);
+      return (data ?? []).map((row) => row.id);
+    },
+  });
+  if (!companyId) return null;
+  const toOrder = openId ? current.data?.toOrder ?? 0 : 0;
+  const count = headerCartCount(toOrder, draftProductCount(draft, new Set(saved.data ?? [])));
+  const label = count === 0 ? "Carrello: nessun prodotto con quantità" : `Carrello: ${count} ${count === 1 ? "prodotto" : "prodotti"} con quantità`;
+  return (
+    <Link to="/acquisti/lista-spesa" search={{ filtro: "con_quantita" }} aria-label={label} title={label}
+      className={cn("relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-primary", className)}>
+      <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+      {count > 0 ? <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-success px-1 text-[10px] font-bold leading-none text-success-foreground">{count > 99 ? "99+" : count}</span> : null}
+    </Link>
+  );
+}

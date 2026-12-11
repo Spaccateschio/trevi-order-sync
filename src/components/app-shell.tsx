@@ -1,6 +1,7 @@
 // ============= Full file contents =============
 
 import { NotificationBell } from "@/components/notification-bell";
+import { HeaderCart } from "@/components/navigation/header-cart";
 import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ChevronDown, LifeBuoy, PanelLeftClose, PanelLeftOpen } from "lucide-react";
@@ -11,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { activeCompany, hasCompany, selectActiveCompany, useIdentity } from "@/hooks/use-identity";
+import { activeCompany, companyBuys, hasCompany, selectActiveCompany, useIdentity } from "@/hooks/use-identity";
 import { orderedKeys, useNavigationPreferences } from "@/hooks/use-navigation-preferences";
 import { companyInitials, loadSidebarCollapsed, saveSidebarCollapsed, sidebarMainClass, sidebarRailClass, sidebarToggleLabel } from "@/lib/sidebar-collapse";
 import { authorizedNavItems, isPathAllowedForProfile, NAV_GROUPS, type NavGroupKey, type NavItem } from "@/lib/navigation";
@@ -80,6 +81,8 @@ export function AppShell({ title, description, actions, compact = false, wide = 
   }, [blocked, navigate]);
 
   const authorized = authorizedNavItems(identity);
+  // Carrello in alto solo a chi può aprire la Lista della Spesa.
+  const showCart = companyBuys(identity) && authorized.some((item) => item.key === "acquisti.lista-spesa");
   const byKey = new Map(authorized.map((item) => [item.key, item]));
   const ordered = orderedKeys(authorized.map((item) => item.key), preferences.sidebar).flatMap((key) => byKey.get(key) ?? []);
   const menuItems = ordered.filter((item) => item.menu && (!preferences.sidebar.hidden.includes(item.key) || item.alwaysVisible));
@@ -106,6 +109,7 @@ export function AppShell({ title, description, actions, compact = false, wide = 
       <div className={cn("flex items-center gap-1", collapsed ? "flex-col" : "justify-between px-2")}>
         <BrandMark tone="dark" showName={!collapsed} />
         <div className={cn("flex items-center gap-1", collapsed && "flex-col")}>
+          {showCart ? <HeaderCart companyId={company?.companyId} userId={identity?.userId} className="text-sidebar-foreground hover:bg-sidebar-accent" /> : null}
           <NotificationBell companyId={company?.companyId} className="text-sidebar-foreground hover:bg-sidebar-accent" />
           <Button variant="ghost" size="icon" onClick={toggleSidebar} aria-label={sidebarToggleLabel(collapsed)} aria-pressed={collapsed} className="text-sidebar-foreground hover:bg-sidebar-accent">
             {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
@@ -144,7 +148,7 @@ export function AppShell({ title, description, actions, compact = false, wide = 
       </TooltipProvider>
     </aside>
     <div className={sidebarMainClass(collapsed)}>
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-sidebar px-4 py-3 lg:hidden"><BrandMark tone="dark" /><div className="flex items-center gap-2">{identity && identity.memberships.length > 1 ? <Select value={company?.companyId ?? ""} onValueChange={handleCompanyChange}><SelectTrigger className="h-8 max-w-40 border-sidebar-border bg-sidebar-accent text-xs text-sidebar-accent-foreground" aria-label="Azienda attiva"><SelectValue /></SelectTrigger><SelectContent>{identity.memberships.map((membership) => <SelectItem key={membership.companyId} value={membership.companyId}>{membership.companyName}</SelectItem>)}</SelectContent></Select> : null}<Button variant="ghost" size="icon" onClick={() => setSupportOpen(true)} aria-label="Assistenza e idee" className="text-sidebar-foreground hover:bg-sidebar-accent"><LifeBuoy className="h-5 w-5" /></Button><NotificationBell companyId={company?.companyId} className="text-sidebar-foreground hover:bg-sidebar-accent" /></div></header>
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-sidebar px-4 pb-3 pt-[calc(env(safe-area-inset-top)_+_0.75rem)] lg:hidden"><BrandMark tone="dark" /><div className="flex items-center gap-2">{identity && identity.memberships.length > 1 ? <Select value={company?.companyId ?? ""} onValueChange={handleCompanyChange}><SelectTrigger className="h-8 max-w-40 border-sidebar-border bg-sidebar-accent text-xs text-sidebar-accent-foreground" aria-label="Azienda attiva"><SelectValue /></SelectTrigger><SelectContent>{identity.memberships.map((membership) => <SelectItem key={membership.companyId} value={membership.companyId}>{membership.companyName}</SelectItem>)}</SelectContent></Select> : null}<Button variant="ghost" size="icon" onClick={() => setSupportOpen(true)} aria-label="Assistenza e idee" className="text-sidebar-foreground hover:bg-sidebar-accent"><LifeBuoy className="h-5 w-5" /></Button>{showCart ? <HeaderCart companyId={company?.companyId} userId={identity?.userId} className="text-sidebar-foreground hover:bg-sidebar-accent" /> : null}<NotificationBell companyId={company?.companyId} className="text-sidebar-foreground hover:bg-sidebar-accent" /></div></header>
       <main className={cn("mx-auto w-full px-3 sm:px-5 lg:pb-10", isHome ? "pb-20 pt-3" : "pb-28 pt-4", wide ? "max-w-none lg:px-4" : "max-w-6xl", compact ? "lg:pt-3" : "lg:pt-7")}>{!isHome ? <div className={cn("min-w-0", compact ? "mb-2" : "mb-4 lg:mb-6")}><div className="flex flex-wrap items-start justify-between gap-2"><div className="flex min-w-0 items-start gap-1.5"><Button variant="ghost" size="icon" onClick={handleBack} aria-label="Torna alla pagina precedente" className="-ml-2 mt-0.5 h-8 w-8 shrink-0 text-muted-foreground"><ArrowLeft className="h-5 w-5" /></Button><div className="min-w-0" data-tour="pagina.titolo"><div className="flex items-center gap-1"><h1 className={cn("font-semibold", compact ? "text-xl" : "text-xl sm:text-2xl lg:text-3xl")}>{title}</h1>{guide ? <GuideButton guide={guide} /> : null}</div>{description ? <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{description}</p> : null}</div></div>{actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}</div></div> : null}{blocked ? null : children}</main>
     </div>
     <nav data-hide-on-keyboard className="fixed inset-x-0 bottom-0 z-30 border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] lg:hidden"><ul className="flex items-stretch">{mobileItems.map((item) => <li key={item.key} className="min-w-0 flex-1"><Link to={item.to ?? "/dashboard"} className={cn("flex h-12 flex-col items-center justify-end gap-0.5 px-1 pb-1 text-[10px] font-medium", pathname === item.to ? "text-sidebar-primary" : "text-sidebar-foreground/70")}><item.icon className="h-4 w-4" /><span className="w-full truncate text-center">{item.short}</span></Link></li>)}</ul></nav>

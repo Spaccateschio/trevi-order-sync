@@ -6,8 +6,10 @@ import { ShoppingListPanel } from "@/components/shopping/shopping-list-panel";
 import { activeCompany, companyBuys, useIdentity } from "@/hooks/use-identity";
 
 export const Route = createFileRoute("/_authenticated/acquisti/lista-spesa")({
-  validateSearch: (search: Record<string, unknown>): { lista?: string } =>
-    typeof search["lista"] === "string" && search["lista"] ? { lista: search["lista"] } : {},
+  validateSearch: (search: Record<string, unknown>): { lista?: string; filtro?: "con_quantita" } => ({
+    ...(typeof search["lista"] === "string" && search["lista"] ? { lista: search["lista"] } : {}),
+    ...(search["filtro"] === "con_quantita" ? { filtro: "con_quantita" as const } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Lista della Spesa — Trevi Fruit" },
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/acquisti/lista-spesa")({
 });
 
 function ListaSpesa() {
-  const { lista } = Route.useSearch();
+  const { lista, filtro } = Route.useSearch();
   const { data: identity, isLoading } = useIdentity();
   const company = activeCompany(identity);
 
@@ -50,7 +52,7 @@ function ListaSpesa() {
       guide="lista-spesa"
     >
       {company ? <SentOrdersBanner companyId={company.companyId} measuredScroll untilPickup /> : null}
-      {company ? <ShoppingListPanel companyId={company.companyId} initialListId={lista ?? null} /> : null}
+      {company ? <ShoppingListPanel companyId={company.companyId} initialListId={lista ?? null} onlyWithQuantity={filtro === "con_quantita"} /> : null}
       {isLoading ? <p className="text-sm text-muted-foreground">Caricamento…</p> : null}
     </AppShell>
   );

@@ -24,6 +24,11 @@ export type EntryCartProgress = { done: number; total: number } | null;
 
 type DraftEnvelope<T> = { version: 1; updatedAt: string; value: T };
 
+/** Avvisa il carrello in alto che la bozza sul dispositivo è cambiata (sola presentazione). */
+function notifyEntryCartChanged() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("efficio-entry-cart-changed"));
+}
+
 /** La bozza appartiene a una persona, a un'azienda e a una specifica lista o sessione. */
 export function entryCartStorageKey(args: {
   userId: string;
@@ -55,6 +60,7 @@ export function writeEntryCartDraft<T>(storage: Pick<Storage, "setItem"> | null,
   try {
     const envelope: DraftEnvelope<T> = { version: 1, updatedAt: new Date().toISOString(), value };
     storage.setItem(key, JSON.stringify(envelope));
+    notifyEntryCartChanged();
     return true;
   } catch {
     return false;
@@ -63,7 +69,7 @@ export function writeEntryCartDraft<T>(storage: Pick<Storage, "setItem"> | null,
 
 export function clearEntryCartDraft(storage: Pick<Storage, "removeItem"> | null, key: string) {
   if (!storage) return;
-  try { storage.removeItem(key); } catch { /* Lo storage non disponibile non blocca il lavoro. */ }
+  try { storage.removeItem(key); notifyEntryCartChanged(); } catch { /* Lo storage non disponibile non blocca il lavoro. */ }
 }
 
 export function entryCartMetrics(lines: Pick<EntryCartLine, "id" | "productId" | "supplierNames">[]) {

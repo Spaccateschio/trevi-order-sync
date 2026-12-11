@@ -36,6 +36,10 @@ export type RowExtras = {
   /** Fornitori tolti volontariamente in questa Lista (salvati nel database). */
   deselectedLinks: string[];
   orderState: OrderState;
+  /** Tutte le quote della riga sono in ordini già inviati (non solo salvati). Sola presentazione. */
+  orderSent: boolean;
+  /** Numeri degli ordini inviati che coprono la riga. */
+  orderNumbers: string[];
   /** Quantità confermata (bloccata): data/ora, null = sbloccata. */
   lockedAt: string | null;
   /** Inventario modificato dopo la conferma: la riga va ricontrollata (null = tutto a posto). */
@@ -181,18 +185,28 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
     queryFn: async () => {
       const { data: orders, error } = await supabase
         .from("purchase_orders")
-        .select("id")
+        .select("id, number, status, sent_at")
         .eq("shopping_list_id", listId!)
         .neq("status", "annullato");
       if (error) throw new Error(error.message);
       const orderIds = (orders ?? []).map((row) => row.id);
-      if (!orderIds.length) return new Set<string>();
+      const keys = new Set<string>();
+      // Solo ordini davvero inviati (stessa regola di _shopping_list_order_facts): chiave riga → numeri d'ordine.
+      const sent = new Map<string, string[]>();
+      if (!orderIds.length) return { keys, sent };
+      const sentNumber = new Map((orders ?? []).filter((row) => row.sent_at !== null || row.status !== "bozza").map((row) => [row.id, row.number]));
       const { data: items, error: itemsError } = await supabase
         .from("purchase_order_items")
-        .select("product_id, product_supplier_link_id")
+        .select("order_id, product_id, product_supplier_link_id")
         .in("order_id", orderIds);
       if (itemsError) throw new Error(itemsError.message);
-      return new Set((items ?? []).map((row) => `${row.product_id}|${row.product_supplier_link_id ?? ""}`));
+      for (const row of items ?? []) {
+        const key = `${row.product_id}|${row.product_supplier_link_id ?? ""}`;
+        keys.add(key);
+        const number = sentNumber.get(row.order_id);
+        if (number !== undefined) sent.set(key, [...(sent.get(key) ?? []), number]);
+      }
+      return { keys, sent };
     },
   });
 
@@ -209,7 +223,8 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
 
   const extras = useMemo(() => {
     const b2b = b2bQuery.data ?? new Set<string>();
-    const ordered = orderedQuery.data ?? new Set<string>();
+    const ordered = orderedQuery.data?.keys ?? new Set<string>();
+    const sentOrders = orderedQuery.data?.sent ?? new Map<string, string[]>();
     const byItem = new Map<string, RowSupplier[]>();
     const deselectedByItem = new Map<string, string[]>();
     for (const assignment of assignmentsQuery.data ?? []) {
@@ -247,6 +262,8 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
         suppliers,
         deselectedLinks: deselectedByItem.get(row.item_id) ?? [],
         orderState,
+        orderSent: orderState === "ordinato" && suppliers.length > 0 && suppliers.every((supplier) => sentOrders.has(`${row.product_id}|${supplier.linkId}`)),
+        orderNumbers: [...new Set(suppliers.flatMap((supplier) => sentOrders.get(`${row.product_id}|${supplier.linkId}`) ?? []))],
         lockedAt: locksQuery.data?.get(row.item_id)?.lockedAt ?? null,
         inventoryChangedAt: locksQuery.data?.get(row.item_id)?.inventoryChangedAt ?? null,
         inventoryPreviousQuantity: locksQuery.data?.get(row.item_id)?.inventoryPreviousQuantity ?? null,

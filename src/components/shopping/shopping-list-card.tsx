@@ -1,5 +1,6 @@
 import { ShoppingQuantityEditor } from "./shopping-quantity-editor";
 import { ShoppingMobileCard } from "./shopping-mobile-card";
+import { QUANTITY_LOOK_CLASS, quantityLook, sentOrderNote, showAssignmentWarning } from "./card-quantity-look";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Check, ChevronDown, ChevronRight, ChevronUp, Copy, Lock, MoreVertical, Package, Plus, Star, StickyNote, Trash2, TriangleAlert, Truck, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -517,6 +518,11 @@ export function ShoppingListCard({
   );
 
   const confirmTarget = pending ? (pendingQuantity ?? null) : draftQuantity !== undefined ? draftQuantity : target;
+  // Riga già inviata al fornitore e senza nuova bozza: la quantità torna vuota, resta «Già ordinato» (nessun dato toccato).
+  const noDraft = !pending && (draftQuantity === undefined || draftQuantity === target);
+  const sentOrder = Boolean(extra?.orderSent) && noDraft && !excluded;
+  const sentNote = sentOrder ? sentOrderNote({ quantity: target, unit: decidedCode, numbers: extra?.orderNumbers ?? [], format: qty }) : null;
+  const look = quantityLook({ quantity: confirmTarget, saved: noDraft, excluded, sentOrder });
   const editLocked = (locked && !autoConfirm && !deferred) || excluded;
 
   const fixValue = fix ? Number(fix.value.replace(",", ".")) : NaN;
@@ -557,8 +563,9 @@ export function ShoppingListCard({
 
   const quantityBlock = (
     <div className="flex min-w-0 items-center gap-1.5">
-      {editable ? quantityInput : <span className="text-sm font-semibold">{target === null ? "—" : qty(target)}</span>}
-      {editable && onClearQuantity && target !== null ? (
+      {sentOrder && editLocked ? <span className="text-sm font-semibold text-muted-foreground" aria-label={`Da acquistare ${name}: vuoto`}>—</span>
+        : editable ? quantityInput : <span className="text-sm font-semibold">{target === null ? "—" : qty(target)}</span>}
+      {editable && onClearQuantity && target !== null && !(sentOrder && editLocked) ? (
         <Button
           type="button"
           variant="ghost"
@@ -681,8 +688,6 @@ export function ShoppingListCard({
           : `Assegnato ${qty(assigned)} / ${qty(target)} ${unit}`}
         {otherUnit ? "" : gap === null || gap === 0 ? " · completo" : gap > 0 ? "" : ` · Eccedenza +${qty(-gap)} ${unit}`}
       </p>
-    ) : suppliers.length ? (
-      <p className="text-[11px] leading-tight text-muted-foreground">Assegnato {qty(assigned)} {unit} · obiettivo non indicato</p>
     ) : null;
 
   // Destinazione proposta dal database (stella, memoria o unico idoneo) ancora senza quote: la card si chiude lo stesso.
@@ -762,7 +767,9 @@ export function ShoppingListCard({
   );
 
   const orderState =
-    extra?.orderState === "ordinato" ? (
+    sentNote ? (
+      <p className="text-[11px] font-semibold text-success">{sentNote}</p>
+    ) : extra?.orderState === "ordinato" ? (
       <p className="text-[11px] font-semibold text-success">In ordine</p>
     ) : extra?.orderState === "in_parte" ? (
       <p className="text-[11px] font-semibold text-muted-foreground">In parte in ordine</p>
@@ -776,15 +783,15 @@ export function ShoppingListCard({
   </div>;
 
   if (isMobile && !isRow && onToggleMobile) {
-    const displayedQuantity = pending ? (pendingQuantity ?? evaluation?.decided_quantity ?? null) : confirmTarget;
+    const displayedQuantity = sentOrder ? null : pending ? (pendingQuantity ?? evaluation?.decided_quantity ?? null) : confirmTarget;
     const warning = unitMismatch && proposal ? unitsSoldText(supplierName, proposal.units)
       : unitNotOffered ? "U.M. non più offerta: da verificare"
-      : row.status === "da_verificare" && !inOrder ? "Assegnazione da verificare"
+      : showAssignmentWarning({ status: row.status, decidedQuantity: target, inOrder }) ? "Assegnazione da verificare"
       : row.untranslatable > 0 && !inOrder ? "Ripartizioni senza conversione: da verificare"
       : row.under_minimum > 0 ? "Quantità sotto il minimo del fornitore"
       : gap !== null && gap < 0 ? `Ripartizioni: +${qty(-gap)} ${unit} in eccesso` : null;
     return <ShoppingMobileCard id={row.item_id} name={name} open={mobileOpen} onToggle={onToggleMobile}
-      locked={deferred ? false : locked} recheck={recheck} busy={lockPending || saving}
+      locked={deferred ? false : locked} recheck={recheck} busy={lockPending || saving} look={look}
       header={<div className="flex min-w-0 items-start gap-2">
         {show.photo ? image("size-11") : null}
         <div className="min-w-0 flex-1">
@@ -840,7 +847,7 @@ export function ShoppingListCard({
     </>;
     // Riga lineare: nome + stella + ⋮, poi prezzo, quantità e U.M.; su elenchi larghi tutto su una sola linea.
     return (
-      <article id={`item-${row.item_id}`} data-row-layout className={cn("@container min-w-0 rounded-md border-2 border-border bg-card px-2 py-1", locked && "border-primary/60 bg-primary/15", recheck && "border-warning bg-warning/10")}>
+      <article id={`item-${row.item_id}`} data-row-layout className={cn("@container min-w-0 rounded-md border-2 border-border bg-card px-2 py-1", locked && "border-primary/60 bg-primary/15", QUANTITY_LOOK_CLASS[look], recheck && "border-warning bg-warning/10")} data-quantity-look={look}>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 @min-[600px]:grid-cols-[minmax(0,1fr)_minmax(84px,auto)_minmax(200px,260px)_auto]">
           <div className="flex min-w-0 items-center gap-2">
             {show.photo ? image("size-8") : null}
@@ -871,7 +878,7 @@ export function ShoppingListCard({
 
   const anyStat = show.lastCount || show.stock || show.suggested;
   return (
-    <article id={`item-${row.item_id}`} className={cn("@container flex min-w-0 flex-col gap-1.5 rounded-md border-2 border-border bg-card p-2 @max-[260px]:p-1.5", locked && "border-primary/60 bg-primary/15", recheck && "border-warning bg-warning/10")}>
+    <article id={`item-${row.item_id}`} className={cn("@container flex min-w-0 flex-col gap-1.5 rounded-md border-2 border-border bg-card p-2 @max-[260px]:p-1.5", locked && "border-primary/60 bg-primary/15", QUANTITY_LOOK_CLASS[look], recheck && "border-warning bg-warning/10")} data-quantity-look={look}>
       <div className={cn("grid items-start gap-2 @max-[260px]:gap-1.5", show.photo ? "grid-cols-[44px_minmax(0,1fr)] @max-[260px]:grid-cols-[32px_minmax(0,1fr)]" : "grid-cols-1")}>
         {show.photo ? image("size-11 @max-[260px]:size-8") : null}
         <div className="min-w-0">

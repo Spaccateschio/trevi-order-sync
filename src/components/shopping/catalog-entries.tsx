@@ -4,6 +4,7 @@ import { fetchSupplierNotes } from "@/lib/product-notes-reads";
 import { SupplierNoteLine } from "./supplier-note-line";
 import { SupplierRenameNotice } from "./supplier-rename-notice";
 import { ShoppingMobileCard } from "./shopping-mobile-card";
+import { QUANTITY_LOOK_CLASS, quantityLook } from "./card-quantity-look";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { catalogConfirmAction, createConfirmationGuard } from "./shopping-quantity-state";
 import { defaultUnitCode } from "@/lib/supplier-selection";
@@ -625,6 +626,8 @@ export function CatalogProductCard({
       ) : null}
     </div>} quick={!show.quick ? null : quickRow} />
   ) : null;
+  // Quantità scritta e non ancora confermata: bordo tratteggiato verde (sola presentazione).
+  const look = quantityLook({ quantity, saved: false, excluded: nonPurchase });
   const meta = [show.code ? entry.code : null, ...(show.category ? [entry.category, entry.subcategory, entry.baseUm] : [])].filter(Boolean).join(" · ");
   const metaLine = meta ? <p className="truncate text-muted-foreground">{meta}</p> : null;
   const priceQuery = useQuery({
@@ -719,7 +722,7 @@ export function CatalogProductCard({
 
   if (isMobile && layout === "card" && onToggleMobile) {
     return <ShoppingMobileCard id={entry.key} name={name} open={mobileOpen} onToggle={onToggleMobile}
-      locked={false} recheck={false} busy={adding || confirming}
+      locked={false} recheck={false} busy={adding || confirming} look={look}
       header={<div className="flex min-w-0 items-start gap-2">{show.photo ? image : null}<div className="min-w-0 flex-1"><p className="break-words font-display text-base font-bold uppercase leading-tight">{name}</p><SupplierRenameNotice companyId={companyId} productId={entry.ownProductId} />{meta ? <p className="truncate text-xs text-muted-foreground">{meta}</p> : null}{nonPurchase || saving ? <Badge variant="outline" className="mt-0.5 text-[10px]">{nonPurchase ? "Non acquistare" : "In salvataggio"}</Badge> : null}</div>{star}{menu()}</div>}
       summary={<span className="flex items-center gap-2"><span className="min-w-0 flex-1">{inventorySummary}</span><span data-card-quantity className="shrink-0 text-base font-bold">{nonPurchase ? "Non acquistare" : quantity !== null ? `${quantity} ${unitCode ?? ""}` : saving ? `${saving.quantity} ${saving.unitCode ?? ""}` : "—"}</span></span>}
       supplier={null} suggested={null} warnings={null}
@@ -731,7 +734,7 @@ export function CatalogProductCard({
   if (layout === "row") {
     // Stessa riga lineare dei prodotti in Lista: nome + stella + ⋮, poi prezzo, quantità e U.M.
     return (
-      <article data-row-layout className="@container min-w-0 rounded-md border-2 border-border bg-card px-2 py-1">
+      <article data-row-layout data-quantity-look={look} className={cn("@container min-w-0 rounded-md border-2 border-border bg-card px-2 py-1", QUANTITY_LOOK_CLASS[look])}>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 @min-[600px]:grid-cols-[minmax(0,1fr)_minmax(84px,auto)_minmax(200px,260px)_auto]">
           <div className="flex min-w-0 items-center gap-2">
             {show.photo ? image : null}
@@ -759,7 +762,7 @@ export function CatalogProductCard({
     );
   }
   return (
-    <article className="flex min-w-0 flex-col gap-1.5 rounded-md border-2 border-border bg-card p-2">
+    <article data-quantity-look={look} className={cn("flex min-w-0 flex-col gap-1.5 rounded-md border-2 border-border bg-card p-2", QUANTITY_LOOK_CLASS[look])}>
       <div className="flex items-start gap-2">
         {show.photo ? image : null}
         <div className="min-w-0 flex-1 text-xs">

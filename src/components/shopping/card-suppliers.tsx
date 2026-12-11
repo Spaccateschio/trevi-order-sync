@@ -1021,7 +1021,7 @@ export function CardSuppliers({
       </section>
       <p className="text-xs">
         {rowLabel(factsFromRow(row, Boolean(lockedAt))) !== "Quantità non confermata" ? <span>Stato: <span className="font-semibold">{rowLabel(factsFromRow(row, Boolean(lockedAt)))}</span></span> : null}
-        {row.status === "da_verificare" ? (
+        {row.status === "da_verificare" && row.decided_quantity !== null ? (
           row.remaining !== null && row.remaining < 0 ? (
             <span className="block text-[11px] text-muted-foreground">
               Quantità superiore di {qty(-row.remaining)} {directUnit} rispetto a «Da acquistare»: riduci le quote o togli un acquisto diretto.

@@ -2,10 +2,13 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Pencil, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { QUANTITY_LOOK_CLASS, type QuantityLook } from "./card-quantity-look";
 import { openedCardScrollDelta } from "@/lib/opened-card-scroll";
 
 /** One mounted set of existing controls. Opening/closing never invokes a persistence callback. */
-export function ShoppingMobileCard({ id, name, open, onToggle, header, summary, supplier, suggested, warnings, children, locked, recheck, busy, extras }: {
+export function ShoppingMobileCard({ id, name, open, onToggle, header, summary, supplier, suggested, warnings, children, locked, recheck, busy, extras, look = "vuota" }: {
+  /** Aspetto «con quantità» (bordo e fascia verdi): sola presentazione. */
+  look?: QuantityLook;
   id: string; name: string; open: boolean; onToggle: () => void;
   /** Voci scelte nel menu «Cosa vedere» visibili anche a card chiusa (es. tasti rapidi): solo bozza locale, nessun salvataggio. */
   extras?: ReactNode;
@@ -41,7 +44,7 @@ export function ShoppingMobileCard({ id, name, open, onToggle, header, summary, 
     };
   }, [open]);
 
-  return <article ref={ref} id={`item-${id}`} data-mobile-card data-open={open} className={cn("min-w-0 scroll-mt-20 rounded-md border-2 border-border bg-card p-2", locked && "border-primary/60 bg-primary/15", recheck && "border-warning bg-warning/10", open && "border-primary")}>
+  return <article ref={ref} id={`item-${id}`} data-mobile-card data-open={open} className={cn("min-w-0 scroll-mt-20 rounded-md border-2 border-border bg-card p-2", locked && "border-primary/60 bg-primary/15", QUANTITY_LOOK_CLASS[look], recheck && "border-warning bg-warning/10", open && look === "vuota" && "border-primary")} data-quantity-look={look}>
     {header}
     {warnings}
     <Button type="button" variant="ghost" disabled={busy} onClick={onToggle} aria-expanded={open} aria-controls={`mobile-details-${id}`} aria-label={`${open ? "Chiudi" : "Apri"} quantità di ${name}`}

@@ -215,7 +215,7 @@ function parseShoppingLocalDraft(value: unknown): ShoppingLocalDraft | null {
   };
 }
 
-export function ShoppingListPanel({ companyId, initialListId = null }: { companyId: string; initialListId?: string | null }) {
+export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQuantity = false }: { companyId: string; initialListId?: string | null; /** Arrivo dal carrello in alto: filtro «Con quantità» già attivo (solo a schermo). */ onlyWithQuantity?: boolean }) {
   const queryClient = useQueryClient();
   const runList = useServerFn(manageShoppingList);
   const proposeListDate = useProposeListDate(companyId);
@@ -267,7 +267,10 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
   const [catalogValues, setCatalogValues] = useState<Record<string, CatalogDraftValue>>({});
   const [category, setCategory] = useState("all");
   const [supplierFilter, setSupplierFilter] = useState("all");
-  const [flags, setFlags] = useState<Set<FilterFlag>>(new Set());
+  const [flags, setFlags] = useState<Set<FilterFlag>>(() => new Set<FilterFlag>(onlyWithQuantity ? ["con_quantita"] : []));
+  useEffect(() => {
+    if (onlyWithQuantity) setFlags((prev) => (prev.has("con_quantita") ? prev : new Set(prev).add("con_quantita")));
+  }, [onlyWithQuantity]);
   const [sortBy, setSortBy] = useState<SortKey>("description");
   const [addOpen, setAddOpen] = useState(false);
   const [edits, setEdits] = useState<Record<string, string>>({});
@@ -876,6 +879,8 @@ export function ShoppingListPanel({ companyId, initialListId = null }: { company
                 isFavorite: pendingFavorites.has(row.product_id),
                 suppliers: [], deselectedLinks: [],
                 orderState: null as unknown as RowExtras["orderState"],
+                orderSent: false,
+                orderNumbers: [],
                 lockedAt: null,
                 inventoryChangedAt: null,
                 inventoryPreviousQuantity: null,

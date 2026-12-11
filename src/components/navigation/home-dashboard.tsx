@@ -295,7 +295,7 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-sidebar-foreground/85 sm:text-xs">{company?.companyName ?? "Il tuo spazio di lavoro"}</p>
-            <h1 id="home-welcome" className="mt-0.5 text-xl font-semibold tracking-tight sm:text-2xl">Bentornato{firstName ? `, ${firstName}` : ""}</h1>
+            <h1 id="home-welcome" className="mt-0.5 break-words text-xl font-semibold tracking-tight sm:text-2xl">Bentornato{firstName ? `, ${firstName}` : ""}</h1>
             <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-sidebar-primary sm:text-sm" suppressHydrationWarning>
               <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="inline-block first-letter:uppercase" suppressHydrationWarning>{TODAY_FORMAT.format(new Date())}</span>

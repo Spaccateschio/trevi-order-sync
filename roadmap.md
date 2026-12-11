@@ -1,5 +1,16 @@
 # Roadmap
 
+## 11/12 — Lista della Spesa e Home dal telefono (otto punti)
+- [x] 8: «Assegnazione da verificare» e «obiettivo non indicato» non compaiono senza quantità.
+- [x] 4: schede con quantità con bordo e fascia verdi (tratteggio = bozza); tinta fornitore invariata.
+- [x] 3: messaggi in alto, 2 secondi; errori 7 secondi con chiusura.
+- [x] 6: carrello in alto con numero e filtro «Con quantità».
+- [x] 2: righe con ordine inviato mostrano quantità vuota e «Già ordinato … · numero ordine» (sola presentazione).
+- [ ] 1: spazio per la barra di sistema aggiunto; causa del taglio non confermata, serve la schermata di Andrea o una prova sul telefono.
+- [ ] 2: riordinare lo stesso prodotto mentre la lista ha ancora lavoro aperto resta bloccato dalle regole esistenti; decisione di Andrea.
+- [ ] 5: in attesa della risposta di Andrea su cosa nascondere del prezzo.
+- [ ] 7: nessuna modifica; suggerimento a schermo facoltativo, se Andrea lo vuole.
+
 ## 11/12 — Arrivo merce semplificato (anteprima, dati finti)
 - [x] Le due anteprime condividono un elenco senza scelte per riga: differenze solo come etichette, «Conferma ricezione merci» e «Note» in fondo, popup Note (articolo o intero ordine, 4 motivi), vista fornitore aggiornata, «Correggi» nel dettaglio riga. 10 test delle regole; prova a 390×844 (7 righe e pulsanti visibili senza scorrere) e 1280×1800.
 - [ ] Da decidere con Andrea prima del collegamento reale: riga con U.M. diversa tra ordine e documento (es. pezzi/kg); a quali motivi esistenti della contestazione agganciare «Quantità o peso errato» e «Problema di consegna».

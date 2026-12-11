@@ -1,0 +1,1 @@
+- Toasts: one Toaster at top-center below the system bar, 2 s for outcomes; toast.error is extended once in sonner.tsx (7 s + close) so errors are never missed. Fixed top bars pad with env(safe-area-inset-top) (viewport-fit=cover).
