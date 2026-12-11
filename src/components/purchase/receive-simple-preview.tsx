@@ -130,7 +130,6 @@ export function ReceiveSimplePreview({ supplierTab = false }: { supplierTab?: bo
                 </span>
                 {correction ? <Badge variant="outline" className="shrink-0 border-primary px-1.5 text-[11px]">Corretta</Badge>
                   : difference !== "nessuna" ? <Badge variant="outline" className="max-w-28 shrink-0 whitespace-normal border-warning bg-warning/15 px-1.5 text-center text-[11px] leading-tight text-foreground">{DIFFERENCE_LABEL[difference]}</Badge>
-                  : row.sameCode ? <span className="max-w-24 shrink-0 text-right text-[11px] leading-tight text-muted-foreground">{row.sameCode}</span>
                   : <span />}
                 <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               </Button>
@@ -158,7 +157,7 @@ export function ReceiveSimplePreview({ supplierTab = false }: { supplierTab?: bo
 
       <Collapsible className="rounded-lg border border-border bg-card">
         <CollapsibleTrigger className="group flex min-h-10 w-full items-center justify-between gap-2 px-2 text-left text-sm font-medium">
-          Come funziona e prove
+          Come funziona
           <ChevronDown className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
         </CollapsibleTrigger>
         <CollapsibleContent className="space-y-2 px-2 pb-2">
