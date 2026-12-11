@@ -1,5 +1,10 @@
 # Roadmap
 
+## 11/12 — Confronto cataloghi e galleria
+- [x] Anteprima separata per super amministratore, collegata dalla galleria: confronto nomi, suggerimenti, foto già presenti, nomi senza immagini e scelta esplicita simulata; prova con nomi incollati, nessuna lettura o modifica dei cataloghi aziendali.
+- [x] 16 test superati; verifica a 1280×1800 e 390×844 di scelta simulata, raccolta Litchi/Mango, nomi incollati, immagini caricate e nessun overflow o errore. Accesso amministratore simulato nel solo browser: l’account disponibile viene correttamente respinto dall’area riservata. Compilazione OK, nessuna pubblicazione.
+- [ ] Collegamento ai cataloghi reali e raccolta persistente: attende approvazione dell’anteprima.
+
 ## 11/12 — Scorrimento orizzontale colonne prodotti
 - [x] Colonne a larghezza fissa, scorrimento orizzontale con trackpad/dito, rotellina sulle intestazioni, Shift+rotellina e frecce sinistra/destra; barre nascoste e scheda laterale conservate. Attivando una colonna viene portata subito in vista.
 - [x] Verificati su 2070×1082 e 841×1061: scorrimento con mouse/frecce, colonna Immagine portata in vista (scrittura preferenze intercettata, nessuna modifica reale), nessuna barra o overflow pagina ed errori assenti. 8 test Bun superati; nell’account disponibile tutte le righe entrano in altezza, quindi lo scorrimento verticale con righe eccedenti non è stato esercitato. Nessuna pubblicazione.

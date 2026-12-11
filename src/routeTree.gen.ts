@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CataloghiImmaginiAnteprimaRouteImport } from './routes/cataloghi-immagini-anteprima'
 import { Route as DiventaFornitoreRouteImport } from './routes/diventa-fornitore'
 import { Route as PiattaformaRouteImport } from './routes/piattaforma'
 import { Route as PiattaformaAccessoRouteImport } from './routes/piattaforma-accesso'
@@ -106,6 +107,12 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CataloghiImmaginiAnteprimaRoute =
+  CataloghiImmaginiAnteprimaRouteImport.update({
+    id: '/cataloghi-immagini-anteprima',
+    path: '/cataloghi-immagini-anteprima',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DiventaFornitoreRoute = DiventaFornitoreRouteImport.update({
   id: '/diventa-fornitore',
   path: '/diventa-fornitore',
@@ -554,6 +561,7 @@ const ApiPublicIntegrationsTreviIncassiDocumentsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/piattaforma': typeof PiattaformaRouteWithChildren
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
@@ -637,6 +645,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
   '/piattaforma-anteprima': typeof PiattaformaAnteprimaRoute
@@ -721,6 +730,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/piattaforma': typeof PiattaformaRouteWithChildren
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
@@ -806,6 +816,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/cataloghi-immagini-anteprima'
     | '/diventa-fornitore'
     | '/piattaforma'
     | '/piattaforma-accesso'
@@ -889,6 +900,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/cataloghi-immagini-anteprima'
     | '/diventa-fornitore'
     | '/piattaforma-accesso'
     | '/piattaforma-anteprima'
@@ -972,6 +984,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/cataloghi-immagini-anteprima'
     | '/diventa-fornitore'
     | '/piattaforma'
     | '/piattaforma-accesso'
@@ -1057,6 +1070,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CataloghiImmaginiAnteprimaRoute: typeof CataloghiImmaginiAnteprimaRoute
   DiventaFornitoreRoute: typeof DiventaFornitoreRoute
   PiattaformaRoute: typeof PiattaformaRouteWithChildren
   PiattaformaAccessoRoute: typeof PiattaformaAccessoRoute
@@ -1096,6 +1110,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cataloghi-immagini-anteprima': {
+      id: '/cataloghi-immagini-anteprima'
+      path: '/cataloghi-immagini-anteprima'
+      fullPath: '/cataloghi-immagini-anteprima'
+      preLoaderRoute: typeof CataloghiImmaginiAnteprimaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/diventa-fornitore': {
@@ -1834,6 +1855,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  CataloghiImmaginiAnteprimaRoute: CataloghiImmaginiAnteprimaRoute,
   DiventaFornitoreRoute: DiventaFornitoreRoute,
   PiattaformaRoute: PiattaformaRouteWithChildren,
   PiattaformaAccessoRoute: PiattaformaAccessoRoute,

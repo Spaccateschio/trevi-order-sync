@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ImagePlus, Loader2, Save } from "lucide-react";
@@ -24,7 +25,7 @@ export function PlatformImageLibrary() {
  function edit(image: SharedImage | null) { setSelected(image); setName(image?.name ?? ""); setCategory(image?.category ?? ""); setKeywords(image?.keywords.join(", ") ?? ""); setBase64(null); setOpen(true); }
  if (access.isPending) return <Loader2 className="h-6 w-6 animate-spin" />;
  if (access.data?.isSuper !== true) return <p role="alert">Accesso riservato al super amministratore.</p>;
- return <section className="space-y-5"><header className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">Galleria immagini</h2><Button onClick={() => edit(null)}><ImagePlus />Aggiungi immagine</Button></header><SharedImageGallery editing onChoose={edit} />
+ return <section className="space-y-5"><header className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">Galleria immagini</h2><div className="flex flex-wrap gap-2"><Button variant="outline" asChild><Link to="/cataloghi-immagini-anteprima">Cataloghi e immagini · anteprima</Link></Button><Button onClick={() => edit(null)}><ImagePlus />Aggiungi immagine</Button></div></header><SharedImageGallery editing onChoose={edit} />
   <Dialog open={open} onOpenChange={value => { if (!busy) setOpen(value); }}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg"><DialogHeader><DialogTitle>{selected ? "Modifica immagine" : "Aggiungi immagine"}</DialogTitle></DialogHeader>
    <form className="space-y-4" onSubmit={e => { e.preventDefault(); mutation.mutate(); }}>
     {selected || base64 ? <img src={selected?.url ?? `data:image/webp;base64,${base64}`} alt="Anteprima immagine" className="mx-auto aspect-square w-40 rounded-md object-cover" /> : null}
