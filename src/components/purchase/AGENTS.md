@@ -6,3 +6,5 @@
 - Auto-confirmed rows: AutoConfirmedLines (order detail and receiving) and the list badge read goods_receipt_items.auto_confirmed_at with the user's session; labels, original same-unit order-versus-DDT difference, current quantity (load + corrections) and the «Correggi» save rule live in auto-confirm-presentation.ts; the button shows only to the buyer's administrator or operator and the DB decides again, so the screen never writes stock itself.
 
 - DDT-backed excess and shortfall drafts use the document quantity in any matching stock unit (whole pieces only); their price basis keeps that unit, never hardcoded kg. Local proposals do not write until Conferma carico; DB validates matching, document caps and final completion.
+
+- Single confirm + «Segnala un problema» preview (receive-problem-mockup.tsx, route acquisti/arrivo-merce-problema-anteprima) is isolated React state; what each problem loads, the reporting window and the non-blocking outcome live in pure receive-problem-rules.ts, so the later real wiring reuses the same decided rules instead of re-deriving them in the screen.

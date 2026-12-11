@@ -1,5 +1,9 @@
 # Roadmap
 
+## 11/12 — Arrivo merce: conferma unica e «Segnala un problema»
+- [x] Fase 1: anteprima con dati finti su pagina separata (/acquisti/arrivo-merce-problema-anteprima) con conferma unica, problemi per riga e per consegna, nota visibile al fornitore, «Correggi» dentro la riga e scheda «Cosa vede il fornitore»; 8 test delle regole e prova su 390×844 e 1280×1800.
+- [ ] Fase 2: collegamento ai dati reali (motivi nuovi, segnalazione sull'intera consegna, lettura del fornitore, conferma unica) — attende le correzioni di Andrea sull'anteprima.
+
 ## 11/12 — Conferma automatica flessibile (piano approvato)
 - [x] Esiti abbinata/differenza/eccedenza alla quantità del DDT; ripresa solo dei carichi automatici e delle righe senza carico, senza doppioni o riscritture dello storico. Interruttore e job ogni 10 minuti invariati.
 - [x] Conferma carico accetta pezzi interi in più entro il DDT e quantità in meno uguali al DDT; le righe già così ricevute non sono richieste di nuovo.
