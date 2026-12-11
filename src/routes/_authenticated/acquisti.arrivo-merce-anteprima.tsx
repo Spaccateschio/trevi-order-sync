@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/acquisti/arrivo-merce-ante
     ],
   }),
   component: () => (
-    <AppShell title="Arrivo merce" description="Anteprima con dati finti: nessun ordine, DDT o giacenza viene modificato.">
+    <AppShell title="Arrivo merce" compact>
       <ReceiveAutoConfirmMockup />
     </AppShell>
   ),

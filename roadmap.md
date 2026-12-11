@@ -1,5 +1,8 @@
 # Roadmap
 
+## 11/12 — Anteprime Arrivo merce compatte
+- [x] Ridotta solo la grafica delle due anteprime e le loro intestazioni: a 390×844 si vedono 6 righe complete (nella conferma automatica compare anche l’inizio della settima); pulsanti 36–40 px, nessuno scorrimento orizzontale. Verificate anche a 1280×1800, conferma e segnalazione simulate, foglio problema e vista fornitore; 56 test superati, build OK. Accesso aziendale simulato solo nel browser e scritture bloccate; nessun dato operativo, comportamento o migrazione modificati, nessuna pubblicazione.
+
 ## 11/12 — Arrivo merce: conferma unica e «Segnala un problema»
 - [x] Fase 1: anteprima con dati finti su pagina separata (/acquisti/arrivo-merce-problema-anteprima) con conferma unica, problemi per riga e per consegna, nota visibile al fornitore, «Correggi» dentro la riga e scheda «Cosa vede il fornitore»; 8 test delle regole e prova su 390×844 e 1280×1800.
 - [ ] Fase 2: collegamento ai dati reali (motivi nuovi, segnalazione sull'intera consegna, lettura del fornitore, conferma unica) — attende le correzioni di Andrea sull'anteprima.
