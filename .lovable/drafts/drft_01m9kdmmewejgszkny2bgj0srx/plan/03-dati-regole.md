@@ -10,7 +10,6 @@ Cosa ho trovato
 
 Cosa propongo (solo presentazione, nessun dato toccato)
 - Dopo l'invio riuscito a un fornitore, le sue schede tornano «Da acquistare —»; sotto resta «Già ordinato 5 kg · numero ordine». Vale anche al rientro, usando i fatti d'ordine già letti (`shopping_list_order_facts`).
-- Storico, ordini e quantità salvate restano intatti.
 - Da verificare come primo passo: riordinare lo stesso prodotto mentre la Lista ha ancora altro lavoro aperto. Il database protegge le quote già in ordine; se serve cambiare una regola mi fermo e te lo riporto, senza aggirarla.
 
 ### 5. «Prezzo … (indicativo)»
@@ -43,10 +42,8 @@ Cosa ho trovato
 Cosa propongo (solo presentazione, regola del database invariata)
 - Senza quantità: nessun avviso e nessun «obiettivo non indicato», su telefono e computer.
 - L'avviso resta nei due casi veri: unità mancante o quote non confrontabili.
-- Prova automatica sulla regola: senza quantità nessun avviso; con unità non confrontabili avviso presente.
 
 ## Dettagli tecnici
 - Ordine di lavoro: 8, 4, 3, 1, 6, poi 2; 5 e 7 solo dopo le risposte.
-- File previsti: `app-shell.tsx`, `ui/sonner.tsx`, `__root.tsx` (viewport), `shopping-list-card.tsx`, `shopping-mobile-card.tsx`, `catalog-entries.tsx`, `card-suppliers.tsx`, percorso della Lista (parametro del filtro), un piccolo aiuto puro con prova per avviso e conteggio.
 - Nessun comando di scrittura nuovo, nessuna funzione del database cambiata.
 - Verifica nella bozza con dati di esempio a 390 px e su computer; nessun invio reale.
