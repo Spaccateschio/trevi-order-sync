@@ -44,4 +44,4 @@ Cosa propongo (solo presentazione, regola del database invariata)
 
 ## Dettagli tecnici
 - Ordine di lavoro: 8, 4, 3, 1, 6, poi 2; 5 e 7 solo dopo le risposte.
-- Nessun comando di scrittura nuovo, nessuna funzione del database cambiata.
+- Nessun comando di scrittura nuovo, database invariato.
