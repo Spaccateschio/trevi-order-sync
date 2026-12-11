@@ -64,6 +64,37 @@ export function ProductGrid({
 }) {
   const gridRef = useRef<HTMLDivElement>(null);
   const activeRowRef = useRef<HTMLTableRowElement>(null);
+  const previousVisibility = useRef(visibility);
+  useEffect(() => {
+    const previous = previousVisibility.current;
+    previousVisibility.current = visibility;
+    const grid = gridRef.current;
+    if (!grid) return;
+    const added = Object.keys(visibility).find(id => previous[id] === false && visibility[id] !== false);
+    if (!added) return;
+    const header = Array.from(grid.querySelectorAll<HTMLElement>("th[data-column-id]")).find(element => element.dataset["columnId"] === added);
+    if (!header) return;
+    const bounds = grid.getBoundingClientRect();
+    const column = header.getBoundingClientRect();
+    if (column.right > bounds.right) grid.scrollLeft += column.right - bounds.right;
+    else if (column.left < bounds.left) grid.scrollLeft -= bounds.left - column.left;
+  }, [visibility]);
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const scrollColumns = (event: WheelEvent) => {
+      if (event.ctrlKey || event.metaKey || event.deltaX !== 0 || !event.deltaY) return;
+      const onHeader = event.target instanceof Element && Boolean(event.target.closest("thead"));
+      if (!event.shiftKey && !onHeader) return;
+      const delta = event.deltaY * (event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? grid.clientWidth : 1);
+      const next = Math.max(0, Math.min(grid.scrollWidth - grid.clientWidth, grid.scrollLeft + delta));
+      if (next === grid.scrollLeft) return;
+      event.preventDefault();
+      grid.scrollLeft = next;
+    };
+    grid.addEventListener("wheel", scrollColumns, { passive: false });
+    return () => grid.removeEventListener("wheel", scrollColumns);
+  }, []);
   useEffect(() => {
     if (!keyboardNavigation || !activeProductId) return;
     const grid = gridRef.current;
@@ -175,21 +206,27 @@ export function ProductGrid({
   }
 
   return (
-    <div ref={gridRef} tabIndex={keyboardNavigation ? -1 : undefined} onKeyDown={(event) => {
+    <div ref={gridRef} role="region" aria-label="Elenco prodotti" tabIndex={0} onKeyDown={(event) => {
+      const target = event.target;
+      const isGridFocus = target instanceof HTMLElement && (target === event.currentTarget || target.tagName === "TR");
+      if (isGridFocus && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        event.preventDefault();
+        event.currentTarget.scrollLeft += event.key === "ArrowRight" ? 160 : -160;
+        return;
+      }
       if (!keyboardNavigation || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-      const target = event.target;
       if (!(target instanceof HTMLElement) || (target !== event.currentTarget && target.tagName !== "TR")) return;
       event.preventDefault();
       event.currentTarget.focus({ preventScroll: true });
       onNavigate(event.key === "ArrowDown" ? 1 : -1);
-    }} className="hidden h-[calc(100vh-235px)] min-h-[360px] overflow-auto border border-border bg-card outline-none md:block">
-      <table className="border-separate border-spacing-0 text-xs" style={{ width: table.getTotalSize() }}>
+    }} className="hidden h-[calc(100vh-235px)] min-h-[360px] w-full min-w-0 max-w-full touch-auto overflow-auto border border-border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring md:block">
+      <table className="table-fixed border-separate border-spacing-0 text-xs" style={{ width: table.getTotalSize(), minWidth: table.getTotalSize() }}>
         <thead className="sticky top-0 z-10 bg-muted">
           {table.getHeaderGroups().map((group) => <tr key={group.id}>
             {group.headers.map((header) => {
               const sorted = header.column.getIsSorted();
-              return <th key={header.id} style={{ width: header.getSize() }} className="relative h-9 border-b border-r border-border px-2 text-left font-semibold last:border-r-0">
+              return <th key={header.id} data-column-id={header.column.id} style={{ width: header.getSize() }} className="relative h-9 border-b border-r border-border px-2 text-left font-semibold last:border-r-0">
                 {header.column.id === "select" ? flexRender(header.column.columnDef.header, header.getContext()) : <button
                   type="button"
                   draggable

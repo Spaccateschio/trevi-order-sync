@@ -1,5 +1,9 @@
 # Roadmap
 
+## 11/12 — Scorrimento orizzontale colonne prodotti
+- [x] Colonne a larghezza fissa, scorrimento orizzontale con trackpad/dito, rotellina sulle intestazioni, Shift+rotellina e frecce sinistra/destra; barre nascoste e scheda laterale conservate. Attivando una colonna viene portata subito in vista.
+- [x] Verificati su 2070×1082 e 841×1061: scorrimento con mouse/frecce, colonna Immagine portata in vista (scrittura preferenze intercettata, nessuna modifica reale), nessuna barra o overflow pagina ed errori assenti. 8 test Bun superati; nell’account disponibile tutte le righe entrano in altezza, quindi lo scorrimento verticale con righe eccedenti non è stato esercitato. Nessuna pubblicazione.
+
 ## 11/12 — Richiedi immagine e foto del catalogo fornitore
 - [x] Pulsante «Richiedi immagine» con modulo esplicitamente in anteprima, nome dalla ricerca/prodotto e dettagli facoltativi; solo stato locale, nessun invio reale.
 - [x] Corretto il filtro del catalogo singolo fornitore e della scheda articolo: include anche library_image_id, come il catalogo globale; predicato comune con 3 test. Verificati su 841×1061 e 390×844: richiesta locale, foto reali nel catalogo globale/singolo e nel dettaglio, nessun errore o scorrimento laterale; 20 test superati, nessuna modifica ai prodotti e nessuna pubblicazione.
