@@ -659,8 +659,8 @@ export function CatalogProductCard({
       return null;
     },
   });
-  const priceText = priceQuery.data
-    ? `Prezzo ${new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(priceQuery.data.net)}${priceQuery.data.unit ? ` / ${priceQuery.data.unit}` : ""} ${priceQuery.data.gross ? "lordo" : "netto"} (indicativo)`
+  // Stesso testo breve delle schede già in Lista: «Prezzo 1,10 €/kg».
+  const priceText = priceQuery.data ? `Prezzo ${shortPrice(priceQuery.data.net, priceQuery.data.unit)}`
     : priceQuery.isLoading ? "Prezzo…" : "Prezzo su richiesta";
   const rowPriceText = priceQuery.data ? shortPrice(priceQuery.data.net, priceQuery.data.unit) : priceQuery.isLoading ? "…" : null;
   const totalLine = show.lastCount ? <p>Totale inventario {stock?.stock != null ? `${formatQuantity(stock.stock)} ${stock.stockUnit ?? ""}` : stock?.total != null ? `${formatQuantity(stock.total)} ${stock.totalUnit ?? ""}` : stock?.totalReason === "um_diverse" ? "U.M. diverse" : "—"}</p> : null;

@@ -8,7 +8,7 @@
 - [x] 2: righe con ordine inviato mostrano quantità vuota e «Già ordinato … · numero ordine» (sola presentazione).
 - [ ] 1: spazio per la barra di sistema aggiunto; causa del taglio non confermata, serve la schermata di Andrea o una prova sul telefono.
 - [ ] 2: riordinare lo stesso prodotto mentre la lista ha ancora lavoro aperto resta bloccato dalle regole esistenti; decisione di Andrea.
-- [ ] 5: in attesa della risposta di Andrea su cosa nascondere del prezzo.
+- [x] 5: tolta la parola «(indicativo)»; prezzo breve uguale su tutte le schede.
 - [ ] 7: nessuna modifica; suggerimento a schermo facoltativo, se Andrea lo vuole.
 
 ## 11/12 — Arrivo merce semplificato (anteprima, dati finti)
