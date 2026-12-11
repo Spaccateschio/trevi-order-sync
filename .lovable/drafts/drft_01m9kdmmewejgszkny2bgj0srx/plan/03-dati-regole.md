@@ -28,7 +28,6 @@ Cosa propongo
 Cosa ho trovato
 - Fornitore B2B: si scelgono solo le unità pubblicate dal venditore sul suo articolo (`product_sale_units`; la predefinita è l'unità Danea `products.danea_um`). Se il venditore ha pubblicato solo kg, il cliente vede solo kg. Si sistema nella scheda prodotto del venditore, scheda Vendita; può farlo l'amministratore del fornitore.
 - Fornitore non B2B o acquisto diretto: valgono le unità di acquisto del prodotto del cliente (`product_purchase_units`, scheda prodotto → Acquisto); se non ce ne sono, quelle del collegamento prodotto–fornitore, oppure testo libero. Può cambiarle l'amministratore del cliente.
-- Arance calibro 90 / 108: quale dei due casi sia va letto sul dato reale; se la scheda mostra un fornitore B2B, è il venditore che deve aggiungere l'unità.
 
 Cosa propongo
 - Niente da correggere: le regole esistono già. Facoltativo: sotto il selettore una riga «Unità decise dal fornitore» oppure «Aggiungi unità nella scheda prodotto», così si capisce dove intervenire.
@@ -46,4 +45,3 @@ Cosa propongo (solo presentazione, regola del database invariata)
 ## Dettagli tecnici
 - Ordine di lavoro: 8, 4, 3, 1, 6, poi 2; 5 e 7 solo dopo le risposte.
 - Nessun comando di scrittura nuovo, nessuna funzione del database cambiata.
-- Verifica nella bozza con dati di esempio a 390 px e su computer; nessun invio reale.

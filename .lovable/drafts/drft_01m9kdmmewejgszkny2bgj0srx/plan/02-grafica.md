@@ -12,12 +12,11 @@ Cosa propongo
 
 ### 3. Messaggi dopo «invio ordine»
 Cosa ho trovato
-- Tutti i messaggi dell'app passano da un unico punto, senza posizione né durata impostate: escono in basso e restano circa 4 secondi. In basso ci sono già barra di navigazione e Carrello, quindi si sovrappongono.
+- Un unico punto per tutti i messaggi, mai toccato: escono in basso per circa 4 secondi, sopra barra di navigazione e Carrello.
 
 Cosa propongo
 - Messaggi in alto al centro, sotto la barra di sistema, testo breve, 2 secondi per gli esiti riusciti.
 - Gli errori restano più a lungo e si chiudono con un tocco: un errore non deve sfuggire.
-- Alternativa: lasciare tutto com'è e togliere solo gli esiti riusciti dell'invio ordine.
 
 ### 4. Scheda con quantità inserita
 Cosa ho trovato
