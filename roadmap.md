@@ -51,6 +51,12 @@
 - [x] 10/12: caricamento e rilettura delle 21 immagini approvate verificati con account super amministratore; galleria aperta dal prodotto Ananas su cellulare.
 - [ ] Scelta e salvataggio della foto sul prodotto: lasciati ad Andrea per non modificare i prodotti aziendali.
 
+## 11/12 — Ordini telefonici e Preparazione: date e stato condivisi
+- [x] Piano approvato: DDT d'origine prima del collegato; senza ora DDT, preparato acceso senza data. Nessuna scrittura a ordini, DDT o stati e nessuna pubblicazione.
+- [x] Funzione phoneOrderFacts unica per elenco/dettaglio cliente e fornitore; letture fallite mostrano Riprova. Preparazione usa solo stage riconosciuto, se manca lo tiene fuori dalle tre schede e non prende l'ordine all'apertura; Ordini clienti mostra Riprova.
+- [x] 95 prove superate con configurazione isolata (il trasformatore server interferisce con i mock); controllo autenticato su dati di esempio desktop/mobile, stato mancante simulato e Riprova verificato senza scritture.
+- [ ] Conteggi e confronto su ordini telefonici reali: i dati accessibili sono quelli separati della bozza (0 telefonici); manca accesso di sola lettura ai dati dell'app. Nessun dato reale modificato.
+
 ## 10/12 — Arrivo merce: conferma automatica e abbinamento riga per riga (bozza)
 - [x] Piano approvato con le 4 decisioni di Andrea (riga in più separata e mai sommata; conferma per riga; «Correggi» per amministratore e magazziniere senza scadenza; nessun interruttore lato cliente).
 - [x] Passo 1: anteprima con dati finti in /acquisti/arrivo-merce-anteprima, provata a schermo su cellulare e computer. Nessun dato reale, chiusura automatica spenta.

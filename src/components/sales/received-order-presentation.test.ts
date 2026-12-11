@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { initialSellerFilter, sellerOrderGroup, sellerOrderTimeline, sortSellerOrders, type SellerOrderFacts } from './received-order-presentation';
+import { phoneOrderFacts, phoneOrderTimeline } from '../purchase/phone-order-presentation';
 
 const b: SellerOrderFacts = { status: 'inviato', sent_at: 's', seen_at: null, danea_exported_at: null, delivery_date: '2026-11-28', created_at: '2026-11-27', contested: false };
 
 describe('stato unico lato fornitore', () => {
+  it('elenco e dettaglio fornitore usano gli stessi quattro fatti del cliente', () => {
+    const progress = { prepared_at: '2026-12-10T08:00:00Z', in_carico_at: '2026-12-10T09:00:00Z', consegna_stato: 'consegnato', consegna_at: '2026-12-10T10:00:00Z' };
+    const document = { prepared_at: '2026-12-10T07:00:00Z' };
+    const seller = sellerOrderTimeline({ ...b, phone_order: true, progress, phone_document: document });
+    const buyer = phoneOrderTimeline(phoneOrderFacts({ status: b.status, progress, document, contested: false }));
+    expect(seller).toEqual(buyer);
+    expect(seller.steps[0]?.reachedAt).toBe('2026-12-10T07:00:00Z');
+  });
   it('appena ricevuto è «Inviato», non «Ricevuto»', () => {
     expect(sellerOrderTimeline(b).currentLabel).toBe('Inviato');
     expect(sellerOrderTimeline({ ...b, seen_at: 'v' }).currentLabel).toBe('Inviato');

@@ -236,12 +236,12 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
     staleTime: 30_000,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("order_preparation_stage", { _order_ids: openOrderIds });
-      if (error) return new Map<string, string>();
+      if (error) throw error;
       return new Map((data ?? []).map((d) => [d.order_id, d.stage]));
     },
   });
   const phoneDocs = usePhoneOrderDocuments(allOrders.filter((o) => o.phone_order).map((o) => o.id));
-  const facts = (o: OrderRow) => ({ ...o, progress: progressQuery.data?.get(o.id) ?? null });
+  const facts = (o: OrderRow) => ({ ...o, progress: progressQuery.data?.get(o.id) ?? null, phone_document: phoneDocs.data?.get(o.id) ?? null });
   const [filterChoice, setFilterChoice] = useState<SellerOrderFilter | null>(null);
   const filter = filterChoice ?? initialSellerFilter(allOrders.map(facts));
   const orders = sortSellerOrders(allOrders.map(facts).filter((o) => matchesSellerFilter(o, filter)));
@@ -289,6 +289,7 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
         </Select>
       </div>
       {orders.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">Nessun ordine in questa scheda.</p> : null}
+      {progressQuery.isError || phoneDocs.isError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-sm"><span>Stato non disponibile</span><Button variant="outline" size="sm" disabled={progressQuery.isFetching || phoneDocs.isFetching} onClick={() => void Promise.all([progressQuery.refetch(), phoneDocs.refetch()])}>Riprova</Button></div> : null}
       <Dialog open={Boolean(cancelling)} onOpenChange={(v) => (!v ? setCancelling(null) : null)}>
         <DialogContent>
           <DialogHeader>
@@ -353,7 +354,7 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{o.number ?? "Ordine"}</span>
-                  {(() => { const t = sellerOrderTimeline(facts(o)); const dead = o.status === "annullato"; return <>
+                  {(() => { if (o.phone_order && (!phoneDocs.isSuccess || !progressQuery.isSuccess)) return <Badge variant="outline">{phoneDocs.isError || progressQuery.isError ? "Stato non disponibile" : "Caricamento stato…"}</Badge>; const t = sellerOrderTimeline(facts(o)); const dead = o.status === "annullato"; return <>
                     <Badge variant={dead ? "destructive" : "outline"} className="gap-1.5"><span className={`h-2 w-2 shrink-0 rounded-full ${t.currentColor}`} aria-hidden="true" />{t.currentLabel}</Badge>
                     {t.contested && !dead ? <Badge variant="destructive">Contestato</Badge> : null}
                     {t.notDelivered && !dead ? <Badge variant="destructive">Non consegnato</Badge> : null}
@@ -361,7 +362,7 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
                   {o.modified_at && !o.seen_at && o.status === "inviato" ? (
                     <Badge variant="outline" className="border-warning text-warning-foreground bg-warning/20">Modificato</Badge>
                   ) : null}
-                  {(() => { const stage = parsePreparationStage(stageQuery.data?.get(o.id)); return stage ? (
+                  {(() => { const stage = stageQuery.isError ? null : parsePreparationStage(stageQuery.data?.get(o.id)); return stage ? (
                     <Badge variant="outline" className={PREPARATION_STAGE_TONE[stage].badge} title="Passaggio di preparazione">{PREPARATION_STAGE_LABEL[stage]}</Badge>
                   ) : null; })()}
                   {o.phone_order ? <Badge variant="outline">Ordine telefonico</Badge> : null}
@@ -384,9 +385,10 @@ export function ReceivedOrdersPanel({ companyId }: { companyId: string }) {
                 </p>
               </div>
             </button>
+            {openOrderIds.includes(o.id) && (stageQuery.isError || (stageQuery.isSuccess && !parsePreparationStage(stageQuery.data?.get(o.id)))) ? <div role="status" className="flex flex-wrap items-center gap-2 px-4 pb-3 text-sm"><span>Stato non disponibile</span><Button variant="outline" size="sm" disabled={stageQuery.isFetching} onClick={() => void stageQuery.refetch()}>Riprova</Button></div> : null}
             {expanded ? (
               <CardContent className="space-y-3 border-t pt-3">
-                {phoneDoc ? <><OrderTimelineBar timeline={sellerOrderTimeline(facts(o))} /><PhoneOrderDocumentBlock doc={phoneDoc} /></> : null}
+                {phoneDoc ? <>{phoneDocs.isSuccess && progressQuery.isSuccess ? <OrderTimelineBar timeline={sellerOrderTimeline(facts(o))} /> : null}<PhoneOrderDocumentBlock doc={phoneDoc} /></> : null}
                 {(extrasQuery.data?.reqs ?? []).filter((r) => r.order_id === o.id).map((r) => (
                   <div key={r.id} className="space-y-2 rounded-md border border-warning bg-warning/10 p-3 text-sm">
                     <p className="font-medium">Il cliente chiede una modifica</p>

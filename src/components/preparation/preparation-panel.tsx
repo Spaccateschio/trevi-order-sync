@@ -239,12 +239,14 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
   // Solo presentazione: gli ordini già consegnati (DDT «consegnato») restano nel filtro «Arretrati».
   const { current, backlog } = splitPreparationOrders(orders);
   const scope = showBacklog ? backlog : current;
+  const unknown = scope.filter((o) => preparationStage(o) === null && preparationMatchesSearch(o, search));
   const visible = scope.filter(
     (o) =>
-      (filter === "Tutti" || preparationStatus(o) === filter) && preparationMatchesSearch(o, search),
+      preparationStage(o) !== null && (filter === "Tutti" || preparationStatus(o) === filter) && preparationMatchesSearch(o, search),
   );
   const actor = { actorMemberId: query.data?.actorMemberId ?? null, actorIsAdmin: query.data?.actorIsAdmin === true };
-  const orderLocked = Boolean(order?.readyAt || order?.exportedAt);
+  const selectedStage = order ? preparationStage(order) : null;
+  const orderLocked = selectedStage === null || Boolean(order?.readyAt || order?.exportedAt);
   const mine = order ? isPreparationMine(order, actor.actorMemberId) : false;
   // Righe e «Pronto» solo per chi ha preso l'ordine; gli altri consultano.
   const locked = orderLocked || !mine;
@@ -339,6 +341,10 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
               </Badge>
             </Button>
           </div>
+          {unknown.length > 0 ? <section aria-label="Stato non aggiornato" className="space-y-2 border-y border-border py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Stato non aggiornato ({unknown.length})</h3><Button variant="outline" size="sm" disabled={busy || query.isFetching} onClick={() => void query.refetch()}><RefreshCw className="size-4" />Riprova</Button></div>
+            {unknown.map((o) => <Button key={o.id} variant="outline" className="h-auto w-full justify-between whitespace-normal text-left" onClick={() => { setSelected(o.id); setError(null); }}><span>{o.number} · {o.customer}</span><ChevronRight className="size-4 shrink-0" /></Button>)}
+          </section> : null}
           {printIds.length > 0 && (
             <div
               data-tour="prep.stampa"
@@ -363,7 +369,7 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
             </div>
           )}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {visible.map((o) => (
+            {visible.map((o) => { const stage = preparationStage(o); if (stage === null) return null; return (
               <div key={o.id} className="relative">
                 <Checkbox
                   className="absolute left-3 top-3 z-10 bg-background"
@@ -381,7 +387,7 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
                   variant="outline"
                   className={cn(
                     "h-auto min-h-36 w-full items-start justify-start whitespace-normal p-4 pl-10 text-left",
-                    PREPARATION_STAGE_TONE[preparationStage(o)].card,
+                    PREPARATION_STAGE_TONE[stage].card,
                   )}
                   onClick={() => {
                     setSelected(o.id);
@@ -398,7 +404,7 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
                     </p>
                     <p className="break-words font-semibold">{o.customer}</p>
                     <div className="flex items-center justify-between gap-2">
-                      <Badge variant="outline" className={PREPARATION_STAGE_TONE[preparationStage(o)].badge}>
+                      <Badge variant="outline" className={PREPARATION_STAGE_TONE[stage].badge}>
                         {preparationStatus(o)}
                       </Badge>
                       <ChevronRight className="size-4 shrink-0" />
@@ -417,9 +423,9 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
                   </div>
                 </Button>
               </div>
-            ))}
+            ); })}
           </div>
-          {!visible.length && (
+          {!visible.length && !unknown.length && (
             <p className="py-8 text-sm text-muted-foreground">
               {showBacklog
                 ? backlog.length
@@ -471,9 +477,10 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
             {order.notes && (
               <p className="mt-2 whitespace-pre-wrap break-words text-sm">{order.notes}</p>
             )}
-            <Badge className={cn("mt-3", PREPARATION_STAGE_TONE[preparationStage(order)].badge)} variant="outline">
+            <Badge className={cn("mt-3", selectedStage ? PREPARATION_STAGE_TONE[selectedStage].badge : "")} variant="outline">
               {preparationStatus(order)}
             </Badge>
+            {selectedStage === null ? <div role="status" className="mt-3"><Button variant="outline" size="sm" disabled={busy || query.isFetching} onClick={() => void query.refetch()}><RefreshCw className="size-4" />Riprova</Button></div> : null}
           </header>
           {order.exportedAt && (
             <p className="border-l-2 border-warning pl-3 text-sm text-warning-foreground">
@@ -772,6 +779,7 @@ export function PreparationPanel({ memberId, userId }: { memberId: string; userI
             <Button
               disabled={
                 busy ||
+                selectedStage === null ||
                 !order ||
                 !canCompletePreparation(order, members) ||
                 reviewSnapshot?.version !== order.version ||

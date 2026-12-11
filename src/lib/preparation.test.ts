@@ -239,16 +239,18 @@ describe("Preparazione: passaggio condiviso (Da preparare / In lavorazione / Pro
     expect(preparationStage({ ...order, stage: "da_preparare" })).toBe("da_preparare");
     expect(preparationStage({ ...fresh, stage: "in_lavorazione" })).toBe("in_lavorazione");
   });
-  it("senza passaggio dal database applica la stessa regola: DDT o pronto, poi preso o riga lavorata", () => {
-    expect(preparationStage(fresh)).toBe("da_preparare");
-    expect(preparationStage({ ...fresh, hasDdt: true })).toBe("pronto");
-    expect(preparationStage({ ...fresh, readyAt: "2026-12-03T05:00:00Z" })).toBe("pronto");
-    expect(preparationStage({ ...fresh, assignedMemberId: id })).toBe("in_lavorazione");
-    expect(preparationStage({ ...fresh, lines: [{ ...line, state: "missing" }] })).toBe("in_lavorazione");
-    expect(preparationStage({ ...fresh, stage: "sconosciuto" })).toBe("da_preparare");
+  it("senza passaggio dal database non ricostruisce una scheda dai dati locali", () => {
+    expect(preparationStage(fresh)).toBeNull();
+    expect(preparationStage({ ...fresh, hasDdt: true })).toBeNull();
+    expect(preparationStage({ ...fresh, readyAt: "2026-12-03T05:00:00Z" })).toBeNull();
+    expect(preparationStage({ ...fresh, assignedMemberId: id })).toBeNull();
+    expect(preparationStage({ ...fresh, lines: [{ ...line, state: "missing" }] })).toBeNull();
+  });
+  it("un passaggio sconosciuto richiede una nuova lettura, non diventa Da preparare", () => {
+    expect(preparationStage({ ...fresh, stage: "sconosciuto" })).toBeNull();
   });
   it("lo scarico in Danea è solo un'etichetta: non cambia il passaggio", () => {
-    expect(preparationStage({ ...fresh, exportedAt: "2026-12-03T05:00:00Z" } as PreparationOrder)).toBe("da_preparare");
+    expect(preparationStage({ ...fresh, stage: "da_preparare", exportedAt: "2026-12-03T05:00:00Z" } as PreparationOrder)).toBe("da_preparare");
   });
   it("ogni passaggio ha etichetta e colore propri", () => {
     expect(PREPARATION_STAGES.map((s) => PREPARATION_STAGE_LABEL[s])).toEqual(["Da preparare", "In lavorazione", "Pronti"]);
@@ -261,6 +263,10 @@ describe("Preparazione: passaggio condiviso (Da preparare / In lavorazione / Pro
 describe("Preparazione: presa entrando nell'ordine e rilascio", () => {
   const fresh: PreparationOrder = { ...order, assignedMemberId: null, lines: [line], stage: "da_preparare" };
   const other = "00000000-0000-4000-8000-000000000002";
+  it("non prende un ordine se lo stato manca o non è riconosciuto", () => {
+    expect(preparationTakeOnOpen({ ...fresh, stage: null })).toBe(false);
+    expect(preparationTakeOnOpen({ ...fresh, stage: "sconosciuto" })).toBe(false);
+  });
   it("entrare prende solo un ordine non preso e non pronto", () => {
     expect(preparationTakeOnOpen(fresh)).toBe(true);
     expect(preparationTakeOnOpen({ ...fresh, exportedAt: "2026-12-03T05:00:00Z" } as PreparationOrder)).toBe(true); // anche scaricato da Danea

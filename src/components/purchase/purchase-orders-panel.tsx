@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { phoneOrderTimeline } from "./phone-order-presentation";
+import { phoneOrderFacts, phoneOrderTimeline } from "./phone-order-presentation";
+import { usePhoneOrderDocuments } from "./phone-order-document";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronDown, LayoutGrid, MoreHorizontal, Rows3, Copy, FilePlus2, MoreVertical, MessageSquare, Pencil, Phone, Send, Trash2, Truck } from "lucide-react";
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
@@ -160,7 +161,8 @@ export function PurchaseOrdersPanel({ companyId, initialFilter, onDetailChange }
         .order("requested_at", { ascending: false });
       const lastReq = new Map<string, { status: string; decision_note: string | null }>();
       for (const r of reqs ?? []) if (!lastReq.has(r.order_id)) lastReq.set(r.order_id, r);
-      const { data: prog } = rows.length ? await supabase.rpc("order_delivery_progress", { _order_ids: rows.map((r) => r.id) }) : { data: [] };
+      const { data: prog, error: progressError } = rows.length ? await supabase.rpc("order_delivery_progress", { _order_ids: rows.map((r) => r.id) }) : { data: [], error: null };
+      if (progressError) throw new Error(progressError.message);
       const progMap = new Map((prog ?? []).map((p) => [p.order_id, p]));
       return rows.map((r) => ({
         ...r,
@@ -171,6 +173,7 @@ export function PurchaseOrdersPanel({ companyId, initialFilter, onDetailChange }
     },
   });
   const readDdt = useServerFn(getOrdersDdtSummary);
+  const phoneDocs = usePhoneOrderDocuments((seenQuery.data ?? []).filter((o) => o.origin === "telefonico_ddt").map((o) => o.id));
   const awaitingIds = (ordersQuery.data ?? []).filter((o) => showsReceiveButton(o)).map((o) => o.order_id).sort();
   const ddtQuery = useQuery({
     queryKey: ["purchase-orders-ddt", companyId, awaitingIds.join(",")],
@@ -242,7 +245,14 @@ export function PurchaseOrdersPanel({ companyId, initialFilter, onDetailChange }
   // Presentazione: rango dello stato unico (orderTimeline) per scheda e ordinamento.
   const factsOf = (o: OrderOverviewRow) => timelineFacts.get(o.order_id) ?? { sent_at: null, seen_by_supplier_at: null, supplier_received_at: null, contested: false };
   const isPhone = (o: OrderOverviewRow) => seenQuery.data?.find((r) => r.id === o.order_id)?.origin === "telefonico_ddt";
-  const timelineOf = (o: OrderOverviewRow, status: string) => isPhone(o) ? phoneOrderTimeline({ status, confirmed_at: o.created_at, ...factsOf(o) }) : orderTimeline({ status, ...factsOf(o) });
+  const timelineOf = (o: OrderOverviewRow, status: string) => {
+    if (seenQuery.isError) return { steps: [], currentLabel: "Stato non disponibile", currentColor: "bg-muted", contested: false, notDelivered: false };
+    if (isPhone(o)) {
+      if (!seenQuery.isSuccess || !phoneDocs.isSuccess) return { steps: [], currentLabel: seenQuery.isError || phoneDocs.isError ? "Stato non disponibile" : "Caricamento stato…", currentColor: "bg-muted", contested: false, notDelivered: false };
+      return phoneOrderTimeline(phoneOrderFacts({ status, progress: seenQuery.data?.find((r) => r.id === o.order_id)?.progress, document: phoneDocs.data?.get(o.order_id), contested: factsOf(o).contested }));
+    }
+    return orderTimeline({ status, ...factsOf(o) });
+  };
   const ranked = orders.map((o) => { const t = timelineOf(o, o.status); return { o, t, cancelled: isDead(o), rank: orderStageRank(o, t, isDead(o)) }; });
   const filter: OrderListFilter = chosenFilter ?? (ordersQuery.isSuccess ? initialOrderFilter(ranked) : "in_arrivo");
   const viewMode = viewChoice ?? (isMobile ? "row" : "card");
@@ -348,6 +358,7 @@ export function PurchaseOrdersPanel({ companyId, initialFilter, onDetailChange }
       </div>
       {ordersQuery.isLoading ? <p className="text-sm text-muted-foreground">Caricamento…</p> : null}
       {ordersQuery.isError ? <p className="text-sm text-destructive">{ordersQuery.error.message}</p> : null}
+      {seenQuery.isError || phoneDocs.isError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-sm"><span>Stato non disponibile</span><Button variant="outline" size="sm" disabled={seenQuery.isFetching || phoneDocs.isFetching} onClick={() => void Promise.all([seenQuery.refetch(), phoneDocs.refetch()])}>Riprova</Button></div> : null}
       {linesQuery.isError ? <p className="text-sm text-destructive">{linesQuery.error.message}</p> : null}
       <div className={viewMode === "row" ? "grid gap-2" : "grid gap-3 md:grid-cols-2"}>
         {visibleOrders.map(order => {

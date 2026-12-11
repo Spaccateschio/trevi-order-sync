@@ -153,25 +153,20 @@ export function parsePreparationStage(value: unknown): PreparationStage | null {
   return PREPARATION_STAGES.find((stage) => stage === value) ?? null;
 }
 /**
- * Passaggio dell'ordine: quello calcolato dal database. Solo se manca (lettura vecchia o non riuscita)
- * si ricade sulla stessa regola con i dati già presenti, senza mai scrivere nulla.
+ * Only the database stage is authoritative; missing or unknown stages require a retry.
  */
 export function preparationStage(
   order: Pick<PreparationOrder, "stage" | "hasDdt" | "readyAt" | "assignedMemberId" | "lines">,
-): PreparationStage {
-  const fromDatabase = parsePreparationStage(order.stage);
-  if (fromDatabase) return fromDatabase;
-  if (order.readyAt || order.hasDdt) return "pronto";
-  return order.assignedMemberId || order.lines.some((l) => l.state !== "pending")
-    ? "in_lavorazione"
-    : "da_preparare";
+): PreparationStage | null {
+  return parsePreparationStage(order.stage);
 }
 const OPEN_ORDER_STATUSES = ["inviato", "parzialmente_consegnato"];
 /** Entrando in un ordine non ancora preso e non pronto lo si prende: è la presa che lo porta «In lavorazione». */
 export function preparationTakeOnOpen(
   order: Pick<PreparationOrder, "stage" | "hasDdt" | "readyAt" | "assignedMemberId" | "lines" | "status">,
 ) {
-  return !order.assignedMemberId && preparationStage(order) !== "pronto" && OPEN_ORDER_STATUSES.includes(order.status);
+  const stage = preparationStage(order);
+  return stage !== null && stage !== "pronto" && !order.assignedMemberId && OPEN_ORDER_STATUSES.includes(order.status);
 }
 /** Righe e «Pronto» solo per chi ha preso l'ordine (stessa guardia del database). */
 export function isPreparationMine(order: Pick<PreparationOrder, "assignedMemberId">, actorMemberId: string | null | undefined) {
@@ -198,7 +193,8 @@ export function parsePreparationTake(value: unknown): PreparationTakeResult {
   };
 }
 export function preparationStatus(order: PreparationOrder) {
-  return PREPARATION_STAGE_LABEL[preparationStage(order)];
+  const stage = preparationStage(order);
+  return stage ? PREPARATION_STAGE_LABEL[stage] : "Stato non aggiornato";
 }
 export function preparationError(message: string) {
   if (message.includes("PREP_FORBIDDEN"))

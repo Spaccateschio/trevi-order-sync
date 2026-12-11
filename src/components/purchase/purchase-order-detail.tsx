@@ -1,5 +1,5 @@
 import { OrderTimelineBar } from "./order-timeline-bar";
-import { phoneOrderTimeline } from "./phone-order-presentation";
+import { phoneOrderFacts, phoneOrderTimeline } from "./phone-order-presentation";
 import { PhoneOrderDocumentBlock, usePhoneOrderDocuments } from "./phone-order-document";
 import { orderTimeline } from "./order-list-presentation";
 import { deliveryTimelineFacts } from "@/lib/incassi/incassi-link";
@@ -121,7 +121,8 @@ export function PurchaseOrderDetail({
     queryFn: async () => {
       const { data, error } = await supabase.from("purchase_orders").select("sent_at, seen_by_supplier_at, danea_exported_at").eq("id", order.order_id).maybeSingle();
       if (error) throw new Error(error.message);
-      const { data: prog } = await supabase.rpc("order_delivery_progress", { _order_ids: [order.order_id] });
+      const { data: prog, error: progressError } = await supabase.rpc("order_delivery_progress", { _order_ids: [order.order_id] });
+      if (progressError) throw new Error(progressError.message);
       return data ? { ...data, progress: prog?.[0] ?? null } : data;
     },
   });
@@ -308,9 +309,10 @@ export function PurchaseOrderDetail({
           <span className="text-sm text-muted-foreground">da {order.shopping_list_number}</span>
         ) : null}
       </div>
-      {phoneDoc ? <OrderTimelineBar timeline={phoneOrderTimeline({ status: order.status, confirmed_at: phoneDoc.confirmed_at, contested: (deliveriesQuery.data ?? []).some((d) => d.status === "in_contestazione"), ...deliveryTimelineFacts(progressQuery.data?.progress ?? null), prepared_at: deliveryTimelineFacts(progressQuery.data?.progress ?? null).prepared_at ?? phoneDoc.prepared_at })} /> : null}
+      {progressQuery.isError || phoneDocsQuery.isError ? <div role="alert" className="flex flex-wrap items-center gap-2 text-sm"><span>Stato non disponibile</span><Button variant="outline" size="sm" disabled={progressQuery.isFetching || phoneDocsQuery.isFetching} onClick={() => void Promise.all([progressQuery.refetch(), phoneDocsQuery.refetch()])}>Riprova</Button></div> : null}
+      {phoneDoc && progressQuery.isSuccess && phoneDocsQuery.isSuccess && !deliveriesQuery.isError ? <OrderTimelineBar timeline={phoneOrderTimeline(phoneOrderFacts({ status: order.status, document: phoneDoc, progress: progressQuery.data?.progress, contested: deliveriesQuery.data?.some((d) => d.status === "in_contestazione") ?? false }))} /> : null}
       {phoneDoc ? <PhoneOrderDocumentBlock doc={phoneDoc} /> : null}
-      {!phoneDoc && !draft && progressQuery.data ? <OrderTimelineBar timeline={orderTimeline({ status: order.status, sent_at: progressQuery.data.sent_at, seen_by_supplier_at: progressQuery.data.seen_by_supplier_at, supplier_received_at: progressQuery.data.danea_exported_at, contested: (deliveriesQuery.data ?? []).some((d) => d.status === "in_contestazione"), ...deliveryTimelineFacts(progressQuery.data.progress) })} /> : null}
+      {!phoneDoc && phoneDocsQuery.isSuccess && !draft && progressQuery.isSuccess && progressQuery.data ? <OrderTimelineBar timeline={orderTimeline({ status: order.status, sent_at: progressQuery.data.sent_at, seen_by_supplier_at: progressQuery.data.seen_by_supplier_at, supplier_received_at: progressQuery.data.danea_exported_at, contested: (deliveriesQuery.data ?? []).some((d) => d.status === "in_contestazione"), ...deliveryTimelineFacts(progressQuery.data.progress) })} /> : null}
 
       {!draft ? <AutoConfirmedLines orderId={order.order_id} canCorrect={hasRole(identity.data, "amministratore") || hasRole(identity.data, "operatore")} /> : null}
 

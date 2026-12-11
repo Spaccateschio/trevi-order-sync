@@ -1,4 +1,22 @@
 import type { OrderTimeline, OrderTimelineFacts } from "./order-list-presentation";
+import { deliveryTimelineFacts } from "@/lib/incassi/incassi-link";
+
+/** Shared read-only facts: original DDT first; registration time is not preparation time. */
+export function phoneOrderFacts(input: {
+  status: string;
+  progress: Parameters<typeof deliveryTimelineFacts>[0];
+  document: Pick<PhoneOrderDocument, "prepared_at"> | null | undefined;
+  contested: boolean;
+}): PhoneOrderTimelineFacts {
+  const delivery = deliveryTimelineFacts(input.progress);
+  return {
+    ...delivery,
+    status: input.status,
+    contested: input.contested,
+    prepared_at: input.document?.prepared_at ?? delivery.prepared_at,
+    confirmed_at: null,
+  };
+}
 
 /** Phone orders (origin telefonico_ddt): the DDT exists, so the goods are already prepared. */
 export type PhoneOrderTimelineFacts = Pick<OrderTimelineFacts, "status" | "prepared_at" | "shipped_at" | "delivered_at" | "contested" | "not_delivered"> & { confirmed_at: string | null };
@@ -20,8 +38,9 @@ export function phoneOrderTimeline(f: PhoneOrderTimelineFacts): OrderTimeline {
     const v = facts[i];
     return { key, label, color: v ? color : "bg-muted", reachedAt: typeof v === "string" ? v : null, reached: Boolean(v), current: i === idx };
   });
-  let currentLabel: string = PHONE_STEPS[Math.max(idx, 0)]![1];
-  let currentColor: string = PHONE_STEPS[Math.max(idx, 0)]![2];
+  const currentStep = PHONE_STEPS[Math.max(idx, 0)] ?? PHONE_STEPS[0];
+  let currentLabel: string = currentStep[1];
+  let currentColor: string = currentStep[2];
   if (f.status === "annullato") { currentLabel = "Annullato"; currentColor = "bg-muted-foreground"; }
   else if (f.status === "parzialmente_consegnato") { currentLabel = "Ricevuto in parte"; currentColor = "bg-warning"; }
   return { steps, currentLabel, currentColor, contested: Boolean(f.contested), notDelivered: Boolean(f.not_delivered) && !f.delivered_at };
