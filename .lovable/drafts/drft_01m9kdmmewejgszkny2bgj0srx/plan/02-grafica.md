@@ -2,8 +2,8 @@
 
 ### 1. Messaggio in alto nella Home
 Cosa ho trovato
-- Il testo è «Bentornato, nome» nel riquadro scuro della Home; sopra c'è la barra scura fissa con marchio, assistenza e campanella.
-- Provato in questa bozza a 320, 390 e 768 px in un browser normale: il riquadro si vede intero. Il taglio quindi non dipende dalla larghezza.
+- Il testo è «Bentornato, nome» nel riquadro scuro sotto la barra fissa. In un browser a 320, 390 e 768 px si vede intero: il taglio non dipende dalla larghezza.
+- Già fatto il 9/12 (45e39fa0): spazio per la barra di sistema sul solo avviso «Nuova versione».
 - La barra fissa in alto non tiene conto dello spazio della barra di sistema: la barra in basso lo fa già, quella in alto no, e la pagina non dichiara di estendersi sotto la barra di sistema. Con l'app aperta dall'icona sul telefono questo è il punto più probabile del taglio. Causa non ancora confermata.
 
 Cosa propongo
@@ -12,17 +12,16 @@ Cosa propongo
 
 ### 3. Messaggi dopo «invio ordine»
 Cosa ho trovato
-- Tutti i messaggi dell'app passano da un unico punto, senza posizione né durata impostate: escono in basso e restano circa 4 secondi. In basso ci sono già barra di navigazione e Carrello, quindi si sovrappongono.
-- Lista della Spesa e Ordini ne emettono circa 180; l'invio mostra «Ordine inviato a …», «… ordini B2B inviati», «Lista completata e chiusa».
+- Un unico punto per tutti i messaggi, mai toccato: escono in basso per circa 4 secondi, sopra barra di navigazione e Carrello.
 
 Cosa propongo
 - Messaggi in alto al centro, sotto la barra di sistema, testo breve, 2 secondi per gli esiti riusciti.
 - Gli errori restano più a lungo e si chiudono con un tocco: un errore non deve sfuggire.
-- Alternativa: lasciare tutto com'è e togliere solo gli esiti riusciti dell'invio ordine.
 
 ### 4. Scheda con quantità inserita
 Cosa ho trovato
 - La quantità della scheda viene dalla bozza sul telefono (non ancora confermata) o da quella salvata sulla riga della Lista. Oggi la scheda non cambia aspetto.
+- Già presenti solo badge verdi e righe ocra nel Carrello (68d21633); le schede non cambiano.
 - Regola salvata il 22/11: lo sfondo della scheda è la tinta del fornitore, gli stati si mostrano solo su bordo e badge. Il verde del tema esiste già ed è usato per «completo».
 
 Cosa propongo
@@ -31,9 +30,8 @@ Cosa propongo
 
 ### 6. Carrello in alto
 Cosa ho trovato
-- La barra in alto ha assistenza e campanella. Il Carrello esiste solo in basso dentro la Lista.
+- Già fatto: barra Carrello in basso nella Lista con conteggio (376466e5, 4253de91) e numero nel riquadro Home (16e6da3a). Manca solo l'icona in alto, accanto ad assistenza e campanella.
 - Il numero dei prodotti con quantità salvata e non ancora ordinati è già calcolato per il riquadro «Lista della Spesa» della Home (stessa lettura, nessuna nuova). Le quantità non confermate sono nella bozza sul telefono.
-- Il filtro «Con quantità» esiste già nella Lista.
 
 Cosa propongo
 - Icona carrello accanto alla campanella (telefono e computer) con numero = prodotti salvati ancora da ordinare + bozze sul telefono, senza doppi conteggi. Nascosta a chi non ha gli Acquisti.
