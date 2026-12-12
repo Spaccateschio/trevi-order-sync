@@ -1,5 +1,10 @@
 # Roadmap
 
+## 12/12 — Pulizia anteprime Lista della Spesa (approvata)
+- [x] Eliminati solo i cinque file approvati: le route lista-spesa-anteprima e lista-spesa-testata-anteprima, compact-card-mockup.tsx, header-variants-mockup.tsx e list-header-mockup.tsx. Nessun reindirizzamento; conservati compact-card-demo-data.ts, compact-card-demo-data.test.ts, immagini, componenti condivisi e tutte le altre pagine. Nessuna migrazione, modifica ai dati o pubblicazione.
+- [x] Compilazione automatica pulita; 170 prove esistenti superate (28 Vitest, incluse le 3 demo, + 142 Bun), senza modifiche ai test. I due vecchi indirizzi rispondono HTTP 404 e mostrano «Pagina non trovata», senza reindirizzamenti né errori JavaScript. Elenco route rigenerato automaticamente: sole 46 righe rimosse relative alle due pagine; file eliminati: 552 righe, roadmap: 5 righe aggiunte. Lista vera, dati demo e immagini invariati.
+- [ ] Apertura autenticata della Lista vera: manca una sessione autorizzata; senza accesso /acquisti/lista-spesa raggiunge correttamente /auth, senza errori JavaScript. Non creati utenti o dati per rispettare il perimetro; controllo del contenuto lasciato ad Andrea.
+
 ## 11/12 — Lista della Spesa e Home dal telefono (otto punti)
 - [x] 8: «Assegnazione da verificare» e «obiettivo non indicato» non compaiono senza quantità.
 - [x] 4: schede con quantità con bordo e fascia verdi (tratteggio = bozza); tinta fornitore invariata.

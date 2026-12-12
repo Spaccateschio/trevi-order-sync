@@ -67,8 +67,6 @@ import { Route as AuthenticatedAcquistiDocumentiSaldoRouteImport } from './route
 import { Route as AuthenticatedAcquistiFornitoriRouteImport } from './routes/_authenticated/acquisti.fornitori'
 import { Route as AuthenticatedAcquistiInventarioRouteImport } from './routes/_authenticated/acquisti.inventario'
 import { Route as AuthenticatedAcquistiListaSpesaRouteImport } from './routes/_authenticated/acquisti.lista-spesa'
-import { Route as AuthenticatedAcquistiListaSpesaAnteprimaRouteImport } from './routes/_authenticated/acquisti.lista-spesa-anteprima'
-import { Route as AuthenticatedAcquistiListaSpesaTestataAnteprimaRouteImport } from './routes/_authenticated/acquisti.lista-spesa-testata-anteprima'
 import { Route as AuthenticatedAcquistiOrdiniRouteImport } from './routes/_authenticated/acquisti.ordini'
 import { Route as AuthenticatedAcquistiPannelloProdottoAnteprimaRouteImport } from './routes/_authenticated/acquisti.pannello-prodotto-anteprima'
 import { Route as AuthenticatedAcquistiPrezzoInfoAnteprimaRouteImport } from './routes/_authenticated/acquisti.prezzo-info-anteprima'
@@ -411,18 +409,6 @@ const AuthenticatedAcquistiListaSpesaRoute =
     path: '/acquisti/lista-spesa',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAcquistiListaSpesaAnteprimaRoute =
-  AuthenticatedAcquistiListaSpesaAnteprimaRouteImport.update({
-    id: '/acquisti/lista-spesa-anteprima',
-    path: '/acquisti/lista-spesa-anteprima',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAcquistiListaSpesaTestataAnteprimaRoute =
-  AuthenticatedAcquistiListaSpesaTestataAnteprimaRouteImport.update({
-    id: '/acquisti/lista-spesa-testata-anteprima',
-    path: '/acquisti/lista-spesa-testata-anteprima',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedAcquistiOrdiniRoute =
   AuthenticatedAcquistiOrdiniRouteImport.update({
     id: '/acquisti/ordini',
@@ -622,8 +608,6 @@ export interface FileRoutesByFullPath {
   '/acquisti/fornitori': typeof AuthenticatedAcquistiFornitoriRoute
   '/acquisti/inventario': typeof AuthenticatedAcquistiInventarioRoute
   '/acquisti/lista-spesa': typeof AuthenticatedAcquistiListaSpesaRoute
-  '/acquisti/lista-spesa-anteprima': typeof AuthenticatedAcquistiListaSpesaAnteprimaRoute
-  '/acquisti/lista-spesa-testata-anteprima': typeof AuthenticatedAcquistiListaSpesaTestataAnteprimaRoute
   '/acquisti/ordini': typeof AuthenticatedAcquistiOrdiniRoute
   '/acquisti/pannello-prodotto-anteprima': typeof AuthenticatedAcquistiPannelloProdottoAnteprimaRoute
   '/acquisti/prezzo-info-anteprima': typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
@@ -706,8 +690,6 @@ export interface FileRoutesByTo {
   '/acquisti/fornitori': typeof AuthenticatedAcquistiFornitoriRoute
   '/acquisti/inventario': typeof AuthenticatedAcquistiInventarioRoute
   '/acquisti/lista-spesa': typeof AuthenticatedAcquistiListaSpesaRoute
-  '/acquisti/lista-spesa-anteprima': typeof AuthenticatedAcquistiListaSpesaAnteprimaRoute
-  '/acquisti/lista-spesa-testata-anteprima': typeof AuthenticatedAcquistiListaSpesaTestataAnteprimaRoute
   '/acquisti/ordini': typeof AuthenticatedAcquistiOrdiniRoute
   '/acquisti/pannello-prodotto-anteprima': typeof AuthenticatedAcquistiPannelloProdottoAnteprimaRoute
   '/acquisti/prezzo-info-anteprima': typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
@@ -793,8 +775,6 @@ export interface FileRoutesById {
   '/_authenticated/acquisti/fornitori': typeof AuthenticatedAcquistiFornitoriRoute
   '/_authenticated/acquisti/inventario': typeof AuthenticatedAcquistiInventarioRoute
   '/_authenticated/acquisti/lista-spesa': typeof AuthenticatedAcquistiListaSpesaRoute
-  '/_authenticated/acquisti/lista-spesa-anteprima': typeof AuthenticatedAcquistiListaSpesaAnteprimaRoute
-  '/_authenticated/acquisti/lista-spesa-testata-anteprima': typeof AuthenticatedAcquistiListaSpesaTestataAnteprimaRoute
   '/_authenticated/acquisti/ordini': typeof AuthenticatedAcquistiOrdiniRoute
   '/_authenticated/acquisti/pannello-prodotto-anteprima': typeof AuthenticatedAcquistiPannelloProdottoAnteprimaRoute
   '/_authenticated/acquisti/prezzo-info-anteprima': typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
@@ -880,8 +860,6 @@ export interface FileRouteTypes {
     | '/acquisti/fornitori'
     | '/acquisti/inventario'
     | '/acquisti/lista-spesa'
-    | '/acquisti/lista-spesa-anteprima'
-    | '/acquisti/lista-spesa-testata-anteprima'
     | '/acquisti/ordini'
     | '/acquisti/pannello-prodotto-anteprima'
     | '/acquisti/prezzo-info-anteprima'
@@ -964,8 +942,6 @@ export interface FileRouteTypes {
     | '/acquisti/fornitori'
     | '/acquisti/inventario'
     | '/acquisti/lista-spesa'
-    | '/acquisti/lista-spesa-anteprima'
-    | '/acquisti/lista-spesa-testata-anteprima'
     | '/acquisti/ordini'
     | '/acquisti/pannello-prodotto-anteprima'
     | '/acquisti/prezzo-info-anteprima'
@@ -1050,8 +1026,6 @@ export interface FileRouteTypes {
     | '/_authenticated/acquisti/fornitori'
     | '/_authenticated/acquisti/inventario'
     | '/_authenticated/acquisti/lista-spesa'
-    | '/_authenticated/acquisti/lista-spesa-anteprima'
-    | '/_authenticated/acquisti/lista-spesa-testata-anteprima'
     | '/_authenticated/acquisti/ordini'
     | '/_authenticated/acquisti/pannello-prodotto-anteprima'
     | '/_authenticated/acquisti/prezzo-info-anteprima'
@@ -1510,20 +1484,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAcquistiListaSpesaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/acquisti/lista-spesa-anteprima': {
-      id: '/_authenticated/acquisti/lista-spesa-anteprima'
-      path: '/acquisti/lista-spesa-anteprima'
-      fullPath: '/acquisti/lista-spesa-anteprima'
-      preLoaderRoute: typeof AuthenticatedAcquistiListaSpesaAnteprimaRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/acquisti/lista-spesa-testata-anteprima': {
-      id: '/_authenticated/acquisti/lista-spesa-testata-anteprima'
-      path: '/acquisti/lista-spesa-testata-anteprima'
-      fullPath: '/acquisti/lista-spesa-testata-anteprima'
-      preLoaderRoute: typeof AuthenticatedAcquistiListaSpesaTestataAnteprimaRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/acquisti/ordini': {
       id: '/_authenticated/acquisti/ordini'
       path: '/acquisti/ordini'
@@ -1724,8 +1684,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAcquistiFornitoriRoute: typeof AuthenticatedAcquistiFornitoriRoute
   AuthenticatedAcquistiInventarioRoute: typeof AuthenticatedAcquistiInventarioRoute
   AuthenticatedAcquistiListaSpesaRoute: typeof AuthenticatedAcquistiListaSpesaRoute
-  AuthenticatedAcquistiListaSpesaAnteprimaRoute: typeof AuthenticatedAcquistiListaSpesaAnteprimaRoute
-  AuthenticatedAcquistiListaSpesaTestataAnteprimaRoute: typeof AuthenticatedAcquistiListaSpesaTestataAnteprimaRoute
   AuthenticatedAcquistiOrdiniRoute: typeof AuthenticatedAcquistiOrdiniRoute
   AuthenticatedAcquistiPannelloProdottoAnteprimaRoute: typeof AuthenticatedAcquistiPannelloProdottoAnteprimaRoute
   AuthenticatedAcquistiPrezzoInfoAnteprimaRoute: typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
@@ -1784,10 +1742,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAcquistiFornitoriRoute: AuthenticatedAcquistiFornitoriRoute,
   AuthenticatedAcquistiInventarioRoute: AuthenticatedAcquistiInventarioRoute,
   AuthenticatedAcquistiListaSpesaRoute: AuthenticatedAcquistiListaSpesaRoute,
-  AuthenticatedAcquistiListaSpesaAnteprimaRoute:
-    AuthenticatedAcquistiListaSpesaAnteprimaRoute,
-  AuthenticatedAcquistiListaSpesaTestataAnteprimaRoute:
-    AuthenticatedAcquistiListaSpesaTestataAnteprimaRoute,
   AuthenticatedAcquistiOrdiniRoute: AuthenticatedAcquistiOrdiniRoute,
   AuthenticatedAcquistiPannelloProdottoAnteprimaRoute:
     AuthenticatedAcquistiPannelloProdottoAnteprimaRoute,
