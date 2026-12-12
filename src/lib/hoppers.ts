@@ -8,6 +8,8 @@ export const HOPPER_RATE_PER_MINUTE = 60;
 export const HOPPER_FAIL_LIMIT = 10;
 export const HOPPER_FAIL_WINDOW_MINUTES = 10;
 export const HOPPER_ENDPOINT_PATH = "/api/public/tramogge/prossimo-ordine";
+export const HOPPER_COMMAND_ENDPOINT_PATH = "/api/public/tramogge/comando";
+export const HOPPER_TEST_DEFAULT_QUANTITY = 10;
 export const HOPPER_KEY_PATTERN = /^trm_[a-f0-9]{12}_[A-Za-z0-9]{40}$/;
 
 export const HOPPER_MANUAL_LABEL: Record<string, string> = {
@@ -216,4 +218,39 @@ export function boardConnection(lastReadAt: string | null | undefined, now: numb
   const seconds = Math.max(0, Math.round((now - new Date(lastReadAt).getTime()) / 1000));
   if (seconds <= STATION_BOARD_ONLINE_SECONDS) return { online: true, label: "Scheda collegata" };
   return { online: false, label: seconds < 3600 ? `Ultima lettura ${Math.max(1, Math.round(seconds / 60))} min fa` : `Ultima lettura ${new Date(lastReadAt).toLocaleString("it-IT")}` };
+}
+
+/** Comando di prova letto dal database (hopper_test_command_for_key): luce e suono, nessun legame con gli ordini. */
+export type HopperTestCommand = { id: string; boardCode: string; name: string; quantity: number; unit: string; durationMs: number };
+
+/** Risposta della porta dei comandi di prova: elenco fisso dei campi, null quando non c'è un comando non scaduto. */
+export function buildHopperCommandResponse(command: HopperTestCommand | null | undefined) {
+  if (!command) return { comando: null };
+  return {
+    comando: {
+      id: command.id,
+      codice_scheda: command.boardCode,
+      nome: command.name,
+      quantita: Number(command.quantity),
+      unita: command.unit,
+      durata_ms: command.durationMs,
+    },
+  };
+}
+
+/** Quantità scritta nel banco di prova: virgola o punto, maggiore di zero; altrimenti null. */
+export function parseTestQuantity(text: string) {
+  const value = Number(text.trim().replace(",", "."));
+  return Number.isFinite(value) && value > 0 && value <= 100000 ? value : null;
+}
+
+const FRUIT_ICONS: Array<[string, string]> = [
+  ["limon", "🍋"], ["cipoll", "🧅"], ["agli", "🧄"], ["kiwi", "🥝"], ["aranc", "🍊"], ["melanz", "🍆"], ["melon", "🍈"],
+  ["mela", "🍎"], ["mele", "🍎"], ["patat", "🥔"], ["pomodor", "🍅"], ["banan", "🍌"], ["carot", "🥕"], ["zucchin", "🥒"], ["pera", "🍐"], ["pere", "🍐"],
+];
+
+/** Icona del frutto ricavata dal nome (tramoggia o articolo); una cassetta generica se non riconosciuto. */
+export function hopperFruitIcon(...names: Array<string | null | undefined>) {
+  const text = names.filter(Boolean).join(" ").toLowerCase();
+  return FRUIT_ICONS.find(([key]) => text.includes(key))?.[1] ?? "📦";
 }

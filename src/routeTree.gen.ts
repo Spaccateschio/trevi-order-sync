@@ -38,6 +38,7 @@ import { Route as AuthenticatedOperativoRouteImport } from './routes/_authentica
 import { Route as AuthenticatedOrdineDaControllareAnteprimaRouteImport } from './routes/_authenticated/ordine-da-controllare-anteprima'
 import { Route as AuthenticatedTramoggeRouteImport } from './routes/_authenticated/tramogge'
 import { Route as AuthenticatedTramoggePostazioniRouteImport } from './routes/_authenticated/tramogge-postazioni'
+import { Route as AuthenticatedTramoggeProvaRouteImport } from './routes/_authenticated/tramogge-prova'
 import { Route as AuthenticatedVenditeRouteImport } from './routes/_authenticated/vendite'
 import { Route as ConsegnaTokenRouteImport } from './routes/consegna.$token'
 import { Route as InvitoCollaboratoreTokenRouteImport } from './routes/invito-collaboratore.$token'
@@ -85,6 +86,7 @@ import { Route as AuthenticatedAcquistiListaSpesaStoricoRouteImport } from './ro
 import { Route as ApiPublicDaneaOrdersRouteImport } from './routes/api/public/danea/orders'
 import { Route as ApiPublicDaneaProductsRouteImport } from './routes/api/public/danea/products'
 import { Route as ApiPublicJobsAutoCloseOrdersRouteImport } from './routes/api/public/jobs/auto-close-orders'
+import { Route as ApiPublicTramoggeComandoRouteImport } from './routes/api/public/tramogge/comando'
 import { Route as ApiPublicTramoggeProssimoOrdineRouteImport } from './routes/api/public/tramogge/prossimo-ordine'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as AuthenticatedAcquistiCatalogoSellerIdIndexRouteImport } from './routes/_authenticated/acquisti.catalogo.$sellerId.index'
@@ -247,6 +249,12 @@ const AuthenticatedTramoggePostazioniRoute =
   AuthenticatedTramoggePostazioniRouteImport.update({
     id: '/tramogge-postazioni',
     path: '/tramogge-postazioni',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTramoggeProvaRoute =
+  AuthenticatedTramoggeProvaRouteImport.update({
+    id: '/tramogge-prova',
+    path: '/tramogge-prova',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedVenditeRoute = AuthenticatedVenditeRouteImport.update({
@@ -514,6 +522,12 @@ const ApiPublicJobsAutoCloseOrdersRoute =
     path: '/api/public/jobs/auto-close-orders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicTramoggeComandoRoute =
+  ApiPublicTramoggeComandoRouteImport.update({
+    id: '/api/public/tramogge/comando',
+    path: '/api/public/tramogge/comando',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicTramoggeProssimoOrdineRoute =
   ApiPublicTramoggeProssimoOrdineRouteImport.update({
     id: '/api/public/tramogge/prossimo-ordine',
@@ -580,6 +594,7 @@ export interface FileRoutesByFullPath {
   '/ordine-da-controllare-anteprima': typeof AuthenticatedOrdineDaControllareAnteprimaRoute
   '/tramogge': typeof AuthenticatedTramoggeRoute
   '/tramogge-postazioni': typeof AuthenticatedTramoggePostazioniRoute
+  '/tramogge-prova': typeof AuthenticatedTramoggeProvaRoute
   '/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
@@ -626,6 +641,7 @@ export interface FileRoutesByFullPath {
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
   '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
+  '/api/public/tramogge/comando': typeof ApiPublicTramoggeComandoRoute
   '/api/public/tramogge/prossimo-ordine': typeof ApiPublicTramoggeProssimoOrdineRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/acquisti/catalogo/': typeof AuthenticatedAcquistiCatalogoIndexRoute
@@ -662,6 +678,7 @@ export interface FileRoutesByTo {
   '/ordine-da-controllare-anteprima': typeof AuthenticatedOrdineDaControllareAnteprimaRoute
   '/tramogge': typeof AuthenticatedTramoggeRoute
   '/tramogge-postazioni': typeof AuthenticatedTramoggePostazioniRoute
+  '/tramogge-prova': typeof AuthenticatedTramoggeProvaRoute
   '/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
@@ -708,6 +725,7 @@ export interface FileRoutesByTo {
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
   '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
+  '/api/public/tramogge/comando': typeof ApiPublicTramoggeComandoRoute
   '/api/public/tramogge/prossimo-ordine': typeof ApiPublicTramoggeProssimoOrdineRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/acquisti/catalogo': typeof AuthenticatedAcquistiCatalogoIndexRoute
@@ -747,6 +765,7 @@ export interface FileRoutesById {
   '/_authenticated/ordine-da-controllare-anteprima': typeof AuthenticatedOrdineDaControllareAnteprimaRoute
   '/_authenticated/tramogge': typeof AuthenticatedTramoggeRoute
   '/_authenticated/tramogge-postazioni': typeof AuthenticatedTramoggePostazioniRoute
+  '/_authenticated/tramogge-prova': typeof AuthenticatedTramoggeProvaRoute
   '/_authenticated/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
@@ -793,6 +812,7 @@ export interface FileRoutesById {
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
   '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
+  '/api/public/tramogge/comando': typeof ApiPublicTramoggeComandoRoute
   '/api/public/tramogge/prossimo-ordine': typeof ApiPublicTramoggeProssimoOrdineRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/_authenticated/acquisti/catalogo/': typeof AuthenticatedAcquistiCatalogoIndexRoute
@@ -832,6 +852,7 @@ export interface FileRouteTypes {
     | '/ordine-da-controllare-anteprima'
     | '/tramogge'
     | '/tramogge-postazioni'
+    | '/tramogge-prova'
     | '/vendite'
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
@@ -878,6 +899,7 @@ export interface FileRouteTypes {
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
     | '/api/public/jobs/auto-close-orders'
+    | '/api/public/tramogge/comando'
     | '/api/public/tramogge/prossimo-ordine'
     | '/lovable/email/transactional/preview'
     | '/acquisti/catalogo/'
@@ -914,6 +936,7 @@ export interface FileRouteTypes {
     | '/ordine-da-controllare-anteprima'
     | '/tramogge'
     | '/tramogge-postazioni'
+    | '/tramogge-prova'
     | '/vendite'
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
@@ -960,6 +983,7 @@ export interface FileRouteTypes {
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
     | '/api/public/jobs/auto-close-orders'
+    | '/api/public/tramogge/comando'
     | '/api/public/tramogge/prossimo-ordine'
     | '/lovable/email/transactional/preview'
     | '/acquisti/catalogo'
@@ -998,6 +1022,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ordine-da-controllare-anteprima'
     | '/_authenticated/tramogge'
     | '/_authenticated/tramogge-postazioni'
+    | '/_authenticated/tramogge-prova'
     | '/_authenticated/vendite'
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
@@ -1044,6 +1069,7 @@ export interface FileRouteTypes {
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
     | '/api/public/jobs/auto-close-orders'
+    | '/api/public/tramogge/comando'
     | '/api/public/tramogge/prossimo-ordine'
     | '/lovable/email/transactional/preview'
     | '/_authenticated/acquisti/catalogo/'
@@ -1071,6 +1097,7 @@ export interface RootRouteChildren {
   ApiPublicDaneaOrdersRoute: typeof ApiPublicDaneaOrdersRoute
   ApiPublicDaneaProductsRoute: typeof ApiPublicDaneaProductsRoute
   ApiPublicJobsAutoCloseOrdersRoute: typeof ApiPublicJobsAutoCloseOrdersRoute
+  ApiPublicTramoggeComandoRoute: typeof ApiPublicTramoggeComandoRoute
   ApiPublicTramoggeProssimoOrdineRoute: typeof ApiPublicTramoggeProssimoOrdineRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
   ApiPublicIntegrationsTreviIncassiDocumentsRoute: typeof ApiPublicIntegrationsTreviIncassiDocumentsRoute
@@ -1279,6 +1306,13 @@ declare module '@tanstack/react-router' {
       path: '/tramogge-postazioni'
       fullPath: '/tramogge-postazioni'
       preLoaderRoute: typeof AuthenticatedTramoggePostazioniRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tramogge-prova': {
+      id: '/_authenticated/tramogge-prova'
+      path: '/tramogge-prova'
+      fullPath: '/tramogge-prova'
+      preLoaderRoute: typeof AuthenticatedTramoggeProvaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/vendite': {
@@ -1610,6 +1644,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsAutoCloseOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/tramogge/comando': {
+      id: '/api/public/tramogge/comando'
+      path: '/api/public/tramogge/comando'
+      fullPath: '/api/public/tramogge/comando'
+      preLoaderRoute: typeof ApiPublicTramoggeComandoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/tramogge/prossimo-ordine': {
       id: '/api/public/tramogge/prossimo-ordine'
       path: '/api/public/tramogge/prossimo-ordine'
@@ -1675,6 +1716,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOrdineDaControllareAnteprimaRoute: typeof AuthenticatedOrdineDaControllareAnteprimaRoute
   AuthenticatedTramoggeRoute: typeof AuthenticatedTramoggeRoute
   AuthenticatedTramoggePostazioniRoute: typeof AuthenticatedTramoggePostazioniRoute
+  AuthenticatedTramoggeProvaRoute: typeof AuthenticatedTramoggeProvaRoute
   AuthenticatedVenditeRoute: typeof AuthenticatedVenditeRoute
   AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute: typeof AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute
   AuthenticatedAcquistiArrivoMerceAnteprimaRoute: typeof AuthenticatedAcquistiArrivoMerceAnteprimaRoute
@@ -1728,6 +1770,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedOrdineDaControllareAnteprimaRoute,
   AuthenticatedTramoggeRoute: AuthenticatedTramoggeRoute,
   AuthenticatedTramoggePostazioniRoute: AuthenticatedTramoggePostazioniRoute,
+  AuthenticatedTramoggeProvaRoute: AuthenticatedTramoggeProvaRoute,
   AuthenticatedVenditeRoute: AuthenticatedVenditeRoute,
   AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute:
     AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute,
@@ -1846,6 +1889,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDaneaOrdersRoute: ApiPublicDaneaOrdersRoute,
   ApiPublicDaneaProductsRoute: ApiPublicDaneaProductsRoute,
   ApiPublicJobsAutoCloseOrdersRoute: ApiPublicJobsAutoCloseOrdersRoute,
+  ApiPublicTramoggeComandoRoute: ApiPublicTramoggeComandoRoute,
   ApiPublicTramoggeProssimoOrdineRoute: ApiPublicTramoggeProssimoOrdineRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
   ApiPublicIntegrationsTreviIncassiDocumentsRoute:

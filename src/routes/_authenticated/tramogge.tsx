@@ -31,6 +31,9 @@ function TramoggePage() {
             Ogni scheda è una postazione: il preparatore la sceglie dal proprio dispositivo nella pagina Preparazione.{" "}
             <Link to="/tramogge-postazioni" className="font-medium text-foreground underline underline-offset-4">Prova le regole con dati finti</Link>
           </p>
+          <Link to="/tramogge-prova" className="inline-flex items-center rounded-xl border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground">
+            Prova tramogge: luce e suono
+          </Link>
           <HoppersPanel companyId={companyId} />
         </div>
       ) : (

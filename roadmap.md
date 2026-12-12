@@ -148,6 +148,14 @@
 - [ ] Cassa (dato e permesso «vede la cassa») e consegne del singolo trasportatore: servono dati che oggi non esistono.
 - [ ] Togliere la Home precedente (tenuta solo per il confronto) quando Andrea approva quella nuova.
 
+## 12/12 — Prova tramogge: comando luce e suono
+- [x] Pagina «Prova tramogge» (/tramogge-prova, pulsante dalla pagina Tramogge, solo amministratore con «Vendo»): un pulsante grande per tramoggia attiva, quantità (10) e unità modificabili, «Ultimo comando inviato: da chi, a che ora».
+- [x] Migrazione 0174 (solo aggiunte): hopper_test_commands, invio con controllo amministratore nel database, scadenza 15 secondi, durata 5000 ms. Nessun effetto su ordini, Preparazione o Danea.
+- [x] Porta GET /api/public/tramogge/comando: stessa chiave, sola lettura, contatore separato (60/min): 35 letture di fila senza 429, 401 senza chiave, null dopo la scadenza.
+- [x] Provato nella bozza con dati di esempio: prova annullata (.lovable/sql/tests/hopper_test_commands.*), 4 test sulle regole, clic a schermo e lettura dalla porta.
+- [ ] Da fare da Andrea dopo accettazione e pubblicazione: prova con la scheda vera su trevi srl; il programma Arduino deve ricordare l'ultimo id eseguito e scegliere luce/suono da codice_scheda.
+- [ ] Rieseguire la prova annullata su trevi srl dopo l'accettazione (oggi la tabella esiste solo nella bozza).
+
 ## 03/12 — Postazioni e coda delle tramogge
 - [x] Mockup con dati finti in /tramogge-postazioni (link dalla pagina Tramogge): postazioni, pulsante «Invia alle tramogge», coda, display e nuova risposta della porta; 10 test sulle regole. Nessuna tabella, funzione o porta reale toccata; non pubblicato.
 - [x] Mockup aggiornato alle decisioni di Andrea: postazione scelta dal dispositivo (temporanea), ordine sulla scheda solo mentre è aperto, nessuna coda, «Libera postazione» dell'amministratore, segnale ogni 15 s e liberazione dopo 2 minuti, lampadina per tramoggia; 12 test.

@@ -1,0 +1,14 @@
+Esito atteso (12/12/2026, dati di esempio della bozza; nell'app reale va rieseguito su trevi srl dopo l'accettazione):
+00_tramogge_attive_postazione: numero delle tramogge attive della postazione (bozza: 2; trevi srl: 4)
+01_nessun_comando: null
+02_comando: campi "boardCode,durationMs,id,name,quantity,unit", stesso_id true, codice_e_nome_della_tramoggia true, quantita 10, unita_del_prodotto true, durata_ms 5000, scade_dopo_secondi 15
+03_quantita_zero: "Quantità non valida"
+04_scrittura_diretta: rifiutata (row-level security oppure permission denied)
+05_ultimi_per_admin: 1, 05_righe_visibili_admin: 1
+06_non_amministratore: "Permessi insufficienti", 06_righe_visibili: 0 (oppure «non provato» se l'azienda ha solo amministratori, come trevi srl oggi)
+07_altra_azienda: "Permessi insufficienti / elenco: Permessi insufficienti / lettura scheda negata", 07_righe_visibili: 0
+08_vale_l_ultimo: tramoggia_del_secondo true, quantita 2.5, unita "cs"
+09_scaduto: null
+10_tramoggia_disattivata: null, 10_invio_a_tramoggia_spenta: "Tramoggia non attiva"
+11_contatori: comando_dopo_30 = 30, ordine = 0 (contatori separati)
+12_righe_ordine_intatte: true, 12_preparazioni_intatte: true

@@ -37,8 +37,11 @@ export type HopperAuth =
   | { ok: true; companyId: string; keyId: string }
   | { ok: false; status: 401 | 429; message: string };
 
-/** Verifica la chiave e applica i limiti: 10 chiavi sbagliate in 10 minuti per indirizzo, 60 richieste al minuto per chiave. */
-export async function authenticateHopperRequest(request: Request): Promise<HopperAuth> {
+/**
+ * Verifica la chiave e applica i limiti: 10 chiavi sbagliate in 10 minuti per indirizzo, 60 richieste al minuto per chiave.
+ * La porta dei comandi di prova usa un contatore suo («comando»): il controllo ogni 2 secondi non toglie spazio alle letture dell'ordine.
+ */
+export async function authenticateHopperRequest(request: Request, counter: "ordine" | "comando" = "ordine"): Promise<HopperAuth> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const remote = (request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for") ?? "sconosciuto").split(",")[0]!.trim().slice(0, 64);
   const failBucket = `fail:${remote}`;
@@ -62,7 +65,7 @@ export async function authenticateHopperRequest(request: Request): Promise<Hoppe
   const computed = await hashHopperKey(key, row.key_salt);
   if (!constantTimeEqual(computed, row.key_hash) || row.status !== "attivo") return reject();
 
-  const { data: hits } = await supabaseAdmin.rpc("hopper_key_touch", { _key_id: row.id });
+  const { data: hits } = await supabaseAdmin.rpc(counter === "comando" ? "hopper_command_touch" : "hopper_key_touch", { _key_id: row.id });
   if ((hits ?? 0) > HOPPER_RATE_PER_MINUTE) return { ok: false, status: 429, message: "Troppe richieste: riprova tra un minuto" };
   return { ok: true, companyId: row.company_id, keyId: row.id };
 }

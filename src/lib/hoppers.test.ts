@@ -4,10 +4,13 @@ import { NAV_ITEMS } from "./navigation";
 import {
   HOPPER_KEY_PATTERN,
   boardConnection,
+  buildHopperCommandResponse,
   buildHopperResponse,
   buildStationPortResponse,
   hopperKeyPrefix,
+  hopperFruitIcon,
   hopperLit,
+  parseTestQuantity,
   readHopperKey,
   searchArticles,
   shortCustomerName,
@@ -190,5 +193,27 @@ describe("tramogge: risposta della porta per postazione", () => {
     expect(boardConnection(null, now).online).toBe(false);
     expect(boardConnection("2026-12-04T06:59:40Z", now)).toEqual({ online: true, label: "Scheda collegata" });
     expect(boardConnection("2026-12-04T06:55:00Z", now)).toEqual({ online: false, label: "Ultima lettura 5 min fa" });
+  });
+});
+
+describe("banco di prova tramogge", () => {
+  it("risponde null senza un comando non scaduto", () => {
+    expect(buildHopperCommandResponse(null)).toEqual({ comando: null });
+  });
+  it("espone solo i campi previsti del comando", () => {
+    const extra = { id: "c1", boardCode: "T1", name: "LIMONI ESTERI", quantity: 10, unit: "kg", durationMs: 5000, createdBy: "u1", companyId: "x" };
+    expect(buildHopperCommandResponse(extra)).toEqual({
+      comando: { id: "c1", codice_scheda: "T1", nome: "LIMONI ESTERI", quantita: 10, unita: "kg", durata_ms: 5000 },
+    });
+  });
+  it("accetta quantità con virgola e rifiuta zero o testo", () => {
+    expect(parseTestQuantity("2,5")).toBe(2.5);
+    expect(parseTestQuantity("10")).toBe(10);
+    expect(parseTestQuantity("0")).toBeNull();
+    expect(parseTestQuantity("abc")).toBeNull();
+  });
+  it("sceglie l'icona dal nome e una generica se non riconosciuto", () => {
+    expect(hopperFruitIcon("LIMONI ESTERI", "LIMONI SPAGNA")).toBe("🍋");
+    expect(hopperFruitIcon("T9", "FINOCCHI")).toBe("📦");
   });
 });
