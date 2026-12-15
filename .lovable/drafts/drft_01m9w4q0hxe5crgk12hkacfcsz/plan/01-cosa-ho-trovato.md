@@ -1,6 +1,8 @@
-# Lista della Spesa: 6 correzioni dall'uso reale (15/12)
+# Lista della Spesa: correzioni dall'uso reale (15/12)
 
 Tutto quanto segue è stato letto oggi nel codice e nei dati reali, in sola lettura. Nessun dato è stato modificato.
+
+Perimetro: punti 1, 2, 3, 5 e 6. Il punto 4 (doppia conferma all'invio) è escluso: l'invio dell'ordine resta com'è oggi.
 
 ## 1. Carrello pieno dopo l'invio
 
