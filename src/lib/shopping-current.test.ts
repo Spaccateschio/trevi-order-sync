@@ -9,7 +9,7 @@ describe("card Home della Lista della Spesa", () => {
     expect(shoppingCardText(base)).toEqual({ value: "8", alert: null, description: "8 da ordinare su 11 prodotti" });
   });
   it("lista ancora vuota: «Nessuna quantità inserita»", () => {
-    expect(shoppingCardText({ ...base, state: "vuota", withQuantity: 0, toOrder: 0 })).toEqual({ value: "0", alert: null, description: "Nessuna quantità inserita" });
+    expect(shoppingCardText({ ...base, state: "vuota", withQuantity: 0, toOrder: 0 })).toEqual({ value: null, alert: null, description: "Nessuna quantità inserita" });
   });
   it("ordine già inviato: non è da acquistare, mostra fornitore e data", () => {
     const sent = { ...base, state: "ordine_inviato" as const, toOrder: 0, suppliers: ["Ortofrutta Rossi"], sentAt: "2026-12-08T21:52:36Z" };

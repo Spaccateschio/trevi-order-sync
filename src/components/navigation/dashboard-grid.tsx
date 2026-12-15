@@ -67,7 +67,8 @@ function shortcutValue(key: ModuleKey, summary: HomeSummary | undefined, loading
   if (!(key === "vendite.preparazione" || key === "acquisti.lista-spesa" || key === "vendite.consegne" || key === "impostazioni.tramogge")) return null;
   if (!summary) return loading ? "…" : "—";
   if (key === "vendite.preparazione") return homeNumber(summary.toPrepare);
-  if (key === "acquisti.lista-spesa") return homeNumber(summary.shoppingRows);
+  // Lista della Spesa: stesso numero del carrello in testata; con zero non si mostra alcun numero.
+  if (key === "acquisti.lista-spesa") return summary.shoppingRows === 0 ? null : homeNumber(summary.shoppingRows);
   if (key === "vendite.consegne") return homeNumber(summary.deliveriesInTransit);
   return summary.hopperOnline === null ? "—" : summary.hopperOnline ? "Online" : "Offline";
 }

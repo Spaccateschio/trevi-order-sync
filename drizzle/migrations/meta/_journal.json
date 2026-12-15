@@ -1226,6 +1226,13 @@
       "when": 1797056274363,
       "tag": "0174_hopper_test_commands",
       "breakpoints": true
+    },
+    {
+      "idx": 175,
+      "version": "7",
+      "when": 1797315968494,
+      "tag": "0175_shopping_cart_added_order",
+      "breakpoints": true
     }
   ]
 }

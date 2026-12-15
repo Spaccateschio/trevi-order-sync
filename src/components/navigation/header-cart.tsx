@@ -19,8 +19,8 @@ function readDraft(key: string): unknown {
   } catch { return null; }
 }
 
-/** Carrello in alto: solo lettura. Numero = prodotti salvati ancora da ordinare + bozze su questo dispositivo. */
-export function HeaderCart({ companyId, userId, className }: { companyId: string | undefined; userId: string | undefined; className?: string }) {
+/** Numero del carrello, uguale in testata e nella Home: prodotti salvati ancora da inviare + bozze su questo dispositivo. Sola lettura. */
+export function useCartCount(companyId: string | undefined, userId: string | undefined): number {
   const current = useQuery({
     queryKey: ["shopping-current-list", companyId],
     enabled: Boolean(companyId),
@@ -54,9 +54,14 @@ export function HeaderCart({ companyId, userId, className }: { companyId: string
       return (data ?? []).map((row) => row.id);
     },
   });
-  if (!companyId) return null;
   const toOrder = openId ? current.data?.toOrder ?? 0 : 0;
-  const count = headerCartCount(toOrder, draftProductCount(draft, new Set(saved.data ?? [])));
+  return headerCartCount(toOrder, draftProductCount(draft, new Set(saved.data ?? [])));
+}
+
+/** Carrello in alto: solo lettura. */
+export function HeaderCart({ companyId, userId, className }: { companyId: string | undefined; userId: string | undefined; className?: string }) {
+  const count = useCartCount(companyId, userId);
+  if (!companyId) return null;
   const label = count === 0 ? "Carrello: nessun prodotto con quantità" : `Carrello: ${count} ${count === 1 ? "prodotto" : "prodotti"} con quantità`;
   return (
     <Link to="/acquisti/lista-spesa" search={{ filtro: "con_quantita" }} aria-label={label} title={label}

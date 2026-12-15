@@ -42,6 +42,8 @@ export type RowExtras = {
   orderNumbers: string[];
   /** Quantità confermata (bloccata): data/ora, null = sbloccata. */
   lockedAt: string | null;
+  /** Momento della prima quantità (ordine di aggiunta nel carrello); null = riga salvata prima di questo dato. */
+  quantitySetAt?: string | null;
   /** Inventario modificato dopo la conferma: la riga va ricontrollata (null = tutto a posto). */
   inventoryChangedAt: string | null;
   /** Quantità contata prima della modifica che ha sbloccato la riga. */
@@ -101,7 +103,7 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
       const map = new Map<string, string>();
       for (let index = 0; index < productIds.length; index += 50) {
         const chunk = productIds.slice(index, index + 50);
-        const result = await getImageUrls({ data: { productIds: chunk, thumbnail: true } });
+        const result = await getImageUrls({ data: { productIds: chunk, thumbnail: true, suggest: true } });
         for (const image of result) map.set(image.productId, image.url);
       }
       return map;
@@ -156,7 +158,7 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
     queryFn: async () => {
       const { data, error } = await supabase
         .from("shopping_list_items")
-        .select("id, notes, quantity_locked_at, decided_unit_id, decided_unit_code, inventory_changed_at, inventory_previous_quantity")
+        .select("id, notes, quantity_locked_at, quantity_set_at, decided_unit_id, decided_unit_code, inventory_changed_at, inventory_previous_quantity")
         .in("id", itemIds);
       if (error) throw new Error(error.message);
       return new Map(
@@ -165,6 +167,7 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
           {
             itemNotes: (row.notes as string | null) ?? null,
             lockedAt: row.quantity_locked_at as string | null,
+            quantitySetAt: (row.quantity_set_at as string | null) ?? null,
             unitId: (row.decided_unit_id as string | null) ?? null,
             unitCode: (row.decided_unit_code as string | null) ?? null,
             inventoryChangedAt: (row.inventory_changed_at as string | null) ?? null,
@@ -265,6 +268,7 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
         orderSent: orderState === "ordinato" && suppliers.length > 0 && suppliers.every((supplier) => sentOrders.has(`${row.product_id}|${supplier.linkId}`)),
         orderNumbers: [...new Set(suppliers.flatMap((supplier) => sentOrders.get(`${row.product_id}|${supplier.linkId}`) ?? []))],
         lockedAt: locksQuery.data?.get(row.item_id)?.lockedAt ?? null,
+        quantitySetAt: locksQuery.data?.get(row.item_id)?.quantitySetAt ?? null,
         inventoryChangedAt: locksQuery.data?.get(row.item_id)?.inventoryChangedAt ?? null,
         inventoryPreviousQuantity: locksQuery.data?.get(row.item_id)?.inventoryPreviousQuantity ?? null,
         decidedUnitId: locksQuery.data?.get(row.item_id)?.unitId ?? null,

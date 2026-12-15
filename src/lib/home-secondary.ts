@@ -108,7 +108,7 @@ export function topProductCriterion(top: HomeTopProduct, period: HomePeriod) {
 /** Numero grande di una card di «Le tue attività». value null = nessun numero (parla la riga); «—» = dato assente, mai «0» al suo posto.
  *  description = riga sempre visibile sotto il titolo; alert = avviso al posto del numero. */
 export type ActivityStat = { value: string | null; caption: string | null; line: string | null; description?: string | null; alert?: string | null };
-export type ActivityData = { toPrepare: number | null; shoppingItems: number | null; shopping?: ShoppingCurrent | null; pending: number | null; unreported: number | null; hoppers: HomeHoppers | null };
+export type ActivityData = { toPrepare: number | null; shoppingItems: number | null; shopping?: ShoppingCurrent | null; /** Numero del carrello in testata (salvati da inviare + bozze sul dispositivo). */ cartCount?: number | null; pending: number | null; unreported: number | null; hoppers: HomeHoppers | null };
 
 /** null per le attività senza un dato proprio: restano con lo stile di sempre. */
 export function activityStat(key: string, data: ActivityData): ActivityStat | null {
@@ -119,7 +119,14 @@ export function activityStat(key: string, data: ActivityData): ActivityStat | nu
     case "acquisti.lista-spesa": {
       // Stessa lista e stessa regola della pagina: mai un numero per una lista già ordinata o passata.
       const card = shoppingCardText(data.shopping ?? null);
-      if (card) return { value: card.value, caption: card.value === null ? null : "Da ordinare", line: null, description: card.description, alert: card.alert };
+      if (card) {
+        // Stesso numero del carrello in testata; con zero nessun numero, solo la riga.
+        const cart = data.cartCount ?? null;
+        const value = card.alert ? null : cart === null ? card.value : cart > 0 ? String(cart) : null;
+        const sameAsList = data.shopping?.state === "corrente" && cart === data.shopping.toOrder;
+        const description = cart !== null && cart > 0 && !card.alert && !sameAsList ? `${cart} ${cart === 1 ? "prodotto" : "prodotti"} con quantità da inviare` : card.description;
+        return { value, caption: value === null ? null : "Da ordinare", line: null, description, alert: card.alert };
+      }
       return { value: count(data.shoppingItems), caption: "Da acquistare", line: null, description: shoppingInfo(data.shoppingItems) };
     }
     case "vendite.consegne":

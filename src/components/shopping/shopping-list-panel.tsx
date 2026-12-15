@@ -99,6 +99,7 @@ import {
   setShoppingListDirectQuota,
   setShoppingListItemNotes,
   setShoppingListItemQuantityLock,
+  setShoppingCartAddedOrder,
 } from "@/lib/shopping-list.functions";
 import { autoAssignOverrides, parseCatalogDestination, quotaCartError, type CatalogDestination } from "@/lib/catalog-destination";
 import { autoAssignItem, ITEM_COLUMNS, readMemories, type AutoAssignItemRow, type PlannedWrite } from "@/lib/shopping-auto-assign";
@@ -112,7 +113,7 @@ import { EntryCartDock } from "@/components/entry-cart/entry-cart-dock";
 import { SupplierOrdersDialog } from "@/components/shopping/supplier-orders-dialog";
 import { SupplierLegend, SupplierTintFrame, useSupplierColors } from "@/components/suppliers/supplier-color";
 import type { ProductSupplierTone } from "@/lib/supplier-color";
-import { clearEntryCartDraft, entryCartStorageKey, shoppingCardQuantityLocked, readEntryCartDraft, saveEntryCartInGroups, writeEntryCartDraft, type EntryCartLine, type EntryCartMissing, type EntryCartProgress } from "@/lib/local-entry-cart";
+import { cartKeepsSavedRow, clearEntryCartDraft, entryCartStorageKey, shoppingCardQuantityLocked, sortCartByAdded, syncCartAddedAt, readEntryCartDraft, saveEntryCartInGroups, writeEntryCartDraft, type EntryCartLine, type EntryCartMissing, type EntryCartProgress } from "@/lib/local-entry-cart";
 
 /** Prodotto contato non ancora in Lista, mostrato con la stessa card: nessun dato della Lista inventato. */
 function pendingOverviewRow(row: CountedRow): OverviewRow {
@@ -180,7 +181,14 @@ type ShoppingLocalDraft = {
   catalogValues: Record<string, CatalogDraftValue>;
   catalogNotBuying: string[];
   errors: Record<string, string>;
+  /** Momento di aggiunta al carrello per riga (millisecondi); assente nelle bozze più vecchie. */
+  addedAt?: Record<string, number>;
 };
+
+function numberRecord(value: unknown): Record<string, number> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => typeof entry[1] === "number" && Number.isFinite(entry[1])));
+}
 
 function stringRecord(value: unknown): Record<string, string> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
@@ -211,7 +219,7 @@ function parseShoppingLocalDraft(value: unknown): ShoppingLocalDraft | null {
   return {
     edits: stringRecord(raw["edits"]), unitEdits: units, evalValues: stringRecord(raw["evalValues"]), catalogValues,
     catalogNotBuying: Array.isArray(raw["catalogNotBuying"]) ? raw["catalogNotBuying"].filter((key): key is string => typeof key === "string") : [],
-    errors: stringRecord(raw["errors"]),
+    errors: stringRecord(raw["errors"]), addedAt: numberRecord(raw["addedAt"]),
   };
 }
 
@@ -235,6 +243,7 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
   const runQuantity = useServerFn(setShoppingListItemQuantity);
   const runRemove = useServerFn(removeShoppingListItem);
   const runLock = useServerFn(setShoppingListItemQuantityLock);
+  const runCartOrder = useServerFn(setShoppingCartAddedOrder);
   const runItemNotes = useServerFn(setShoppingListItemNotes);
   // Note libere del prodotto: solo Liste aperte; nessun tocco a quantità, quote o ordini.
   const itemNotesMutation = useMutation({
@@ -303,6 +312,8 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
     return () => observer.disconnect();
   });
   const [cartErrors, setCartErrors] = useState<Record<string, string>>({});
+  // Ordine di aggiunta al carrello: solo sul dispositivo finché non si conferma.
+  const [cartAddedAt, setCartAddedAt] = useState<Record<string, number>>({});
   const [cartSaving, setCartSaving] = useState(false);
   const [cartProgress, setCartProgress] = useState<EntryCartProgress>(null);
   const [cartReviewSignal] = useState(0);
@@ -460,6 +471,7 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
   const acceptsDrafts = !listDownloaded && shoppingListAcceptsDrafts(list);
   const loadedDraftKey = useRef<string | null>(null);
   const skipDraftWriteRef = useRef(false);
+  const skipAddedSyncRef = useRef(false);
   const clearShoppingDraft = useCallback(() => {
     skipDraftWriteRef.current = true;
     if (draftStorageKey) clearEntryCartDraft(window.localStorage, draftStorageKey);
@@ -470,12 +482,14 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
     setCatalogDrafts(new Set());
     setCatalogNotBuying(new Set());
     setCartErrors({});
+    setCartAddedAt({});
     setUnlockedIds(new Set());
   }, [draftStorageKey]);
   useEffect(() => {
     if (!draftStorageKey) return;
     loadedDraftKey.current = draftStorageKey;
     skipDraftWriteRef.current = true;
+    skipAddedSyncRef.current = true;
     if (!acceptsDrafts) {
       clearShoppingDraft();
       return;
@@ -487,15 +501,27 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
     setCatalogValues(restored?.catalogValues ?? {});
     setCatalogNotBuying(new Set(restored?.catalogNotBuying ?? []));
     setCartErrors(restored?.errors ?? {});
+    setCartAddedAt(restored?.addedAt ?? {});
     setOnlyMissing(false);
   }, [draftStorageKey, acceptsDrafts, clearShoppingDraft]);
   useEffect(() => {
     if (!acceptsDrafts || !draftStorageKey || loadedDraftKey.current !== draftStorageKey) return;
     if (skipDraftWriteRef.current) { skipDraftWriteRef.current = false; return; }
     writeEntryCartDraft<ShoppingLocalDraft>(window.localStorage, draftStorageKey, {
-      edits, unitEdits, evalValues, catalogValues, catalogNotBuying: [...catalogNotBuying], errors: cartErrors,
+      edits, unitEdits, evalValues, catalogValues, catalogNotBuying: [...catalogNotBuying], errors: cartErrors, addedAt: cartAddedAt,
     });
-  }, [acceptsDrafts, draftStorageKey, edits, unitEdits, evalValues, catalogValues, catalogNotBuying, cartErrors]);
+  }, [acceptsDrafts, draftStorageKey, edits, unitEdits, evalValues, catalogValues, catalogNotBuying, cartErrors, cartAddedAt]);
+  // Chi riceve ora una quantità si accoda in fondo; cambiare solo il numero non sposta la riga.
+  useEffect(() => {
+    const active = [
+      ...Object.entries(edits).filter(([, raw]) => raw.trim()).map(([id]) => `list:${id}`),
+      ...Object.entries(evalValues).filter(([, raw]) => raw.trim()).map(([id]) => `pending:${id}`),
+      ...Object.entries(catalogValues).filter(([key, draft]) => draft.raw.trim() && !catalogNotBuying.has(key)).map(([key]) => `catalog:${key}`),
+    ];
+    // Nel passaggio in cui la bozza viene riletta i valori sono ancora quelli vecchi: si aspetta il successivo.
+    if (skipAddedSyncRef.current) { skipAddedSyncRef.current = false; return; }
+    setCartAddedAt((current) => syncCartAddedAt(current, active, Date.now()));
+  }, [edits, evalValues, catalogValues, catalogNotBuying, draftStorageKey, acceptsDrafts, clearShoppingDraft]);
   const currentList =
     linkedList ?? lists.find((row) => row.status === "aperta") ?? lists.find((row) => row.status === "confermata") ?? null;
   const ready = shoppingReadyState(list, selectionReady ? list?.archive_id ?? archivesQuery.data?.[0]?.id ?? "" : "");
@@ -1761,6 +1787,12 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
     },
   });
 
+  // Momento della prima quantità salvata (dal database): una riga già salvata non cambia posizione se la si modifica.
+  const savedAddedAt = (itemId: string) => {
+    const at = extras.get(itemId)?.quantitySetAt;
+    const time = at ? Date.parse(at) : NaN;
+    return Number.isFinite(time) ? time : null;
+  };
   const cartLines = useMemo<EntryCartLine[]>(() => {
     const result: EntryCartLine[] = [];
     for (const row of allRows) {
@@ -1771,6 +1803,8 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
       result.push({
         id: `list:${row.item_id}`, productId: row.product_id, label: row.description ?? row.code,
         detail: row.code, quantity: raw,
+        // Una riga già salvata che cambia solo numero resta dov'è.
+        addedAt: savedAddedAt(row.item_id) ?? (Number(row.decided_quantity ?? 0) > 0 ? null : cartAddedAt[`list:${row.item_id}`] ?? null),
         unitCode: unitEdits[row.item_id]?.unitCode ?? extras.get(row.item_id)?.decidedUnitCode ?? row.unit_code,
         ...(() => {
           const saved = (extras.get(row.item_id)?.suppliers ?? []).map((supplier) => supplier.name);
@@ -1783,17 +1817,17 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
     for (const entry of pendingEntries) {
       const raw = evalValues[entry.row.product_id];
       if (raw === undefined || !raw.trim()) continue;
-      result.push({ id: `pending:${entry.row.product_id}`, productId: entry.row.product_id, label: entry.row.description ?? entry.row.code, detail: entry.row.code, quantity: raw, unitCode: entry.row.unit_code,
+      result.push({ id: `pending:${entry.row.product_id}`, addedAt: cartAddedAt[`pending:${entry.row.product_id}`] ?? null, productId: entry.row.product_id, label: entry.row.description ?? entry.row.code, detail: entry.row.code, quantity: raw, unitCode: entry.row.unit_code,
         supplierNames: catalog.entries.find((p) => p.ownProductId === entry.row.product_id)?.supplierNames ?? [], noSupplierReason: "nessun fornitore collegato" });
     }
     for (const entry of availableCatalog) {
       const draft = catalogValues[entry.key];
       if (!draft?.raw.trim() || catalogNotBuying.has(entry.key)) continue;
-      result.push({ id: `catalog:${entry.key}`, productId: entry.ownProductId ?? entry.key, label: entry.description ?? entry.code, detail: entry.code, quantity: draft.raw, unitCode: draft.unit ?? entry.defaultUnit ?? entry.unitCodes[0] ?? null,
+      result.push({ id: `catalog:${entry.key}`, addedAt: cartAddedAt[`catalog:${entry.key}`] ?? null, productId: entry.ownProductId ?? entry.key, label: entry.description ?? entry.code, detail: entry.code, quantity: draft.raw, unitCode: draft.unit ?? entry.defaultUnit ?? entry.unitCodes[0] ?? null,
         ...(draft.dest ? { supplierNames: draft.dest.labels, noSupplierReason: draft.dest.labels.length ? null : "nessun fornitore spuntato" } : { supplierNames: entry.supplierNames }) });
     }
-    return result;
-  }, [allRows, edits, unitEdits, extras, pendingEntries, evalValues, availableCatalog, catalogValues, catalogNotBuying, cartProposalQuery.data, catalog.entries]);
+    return sortCartByAdded(result);
+  }, [allRows, edits, unitEdits, extras, pendingEntries, evalValues, availableCatalog, catalogValues, catalogNotBuying, cartProposalQuery.data, catalog.entries, cartAddedAt]);
   // Quote divise nella bozza: somma diversa o quota vuota bloccano solo quel prodotto.
   const quotaErrors = new Map(cartLines.flatMap((line) => {
     if (!line.id.startsWith("catalog:")) return [];
@@ -1802,8 +1836,9 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
   }));
   const invalidCartIds = new Set([...cartLines.filter((line) => !line.quantity.trim() ? !line.id.startsWith("list:") : parseQuantity(line.quantity) === null).map((line) => line.id), ...quotaErrors.keys()]);
   const displayedCartLines = cartLines.map((line) => ({ ...line, error: cartErrors[line.id] ?? quotaErrors.get(line.id) ?? (invalidCartIds.has(line.id) ? "Quantità non valida" : null) }));
-  const confirmedCartLines = useMemo<EntryCartLine[]>(() => allRows.filter((row) =>
-    row.decided_quantity !== null && Number(row.decided_quantity) > 0 && !excludedQuery.data?.has(row.item_id),
+  // Carrello = solo ciò che è ancora da inviare: le righe già in ordini inviati restano in lista con «Già ordinato».
+  const confirmedCartLines = useMemo<EntryCartLine[]>(() => sortCartByAdded(allRows.filter((row) =>
+    cartKeepsSavedRow({ decidedQuantity: row.decided_quantity, excluded: Boolean(excludedQuery.data?.has(row.item_id)), orderSent: Boolean(extras.get(row.item_id)?.orderSent) }),
   ).map((row) => {
     const suppliers = extras.get(row.item_id)?.suppliers ?? [];
     return {
@@ -1812,12 +1847,19 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
       supplierNames: suppliers.map((supplier) => supplier.name),
       supplierDetails: suppliers.map((supplier) => `${supplier.name} · ${supplier.purchaseQuantity === null ? "—" : qty(supplier.purchaseQuantity)} ${supplier.purchaseUnitCode ?? ""}`),
       ordered: (extras.get(row.item_id)?.orderState ?? "da_ordinare") !== "da_ordinare",
+      addedAt: savedAddedAt(row.item_id),
     };
-  }), [allRows, extras, excludedQuery.data]);
+  })), [allRows, extras, excludedQuery.data]);
   const cartMissing = useMemo<EntryCartMissing[]>(() => [
-    ...missingEntries.map((entry) => ({ id: entry.row.item_id, label: entry.row.description ?? entry.row.code, detail: entry.row.code })),
-    ...missingCatalog.map((entry) => ({ id: `catalog:${entry.key}`, label: entry.description ?? entry.code, detail: entry.code })),
-  ], [missingEntries, missingCatalog]);
+    ...missingEntries.map((entry) => ({
+      id: entry.row.item_id, label: entry.row.description ?? entry.row.code, detail: entry.row.code,
+      cartId: entry.kind === "pending" ? `pending:${entry.row.product_id}` : `list:${entry.row.item_id}`,
+      unitCode: entry.kind === "pending" ? entry.row.unit_code : extras.get(entry.row.item_id)?.decidedUnitCode ?? entry.row.unit_code,
+      favorite: Boolean(entry.extra?.isFavorite),
+    })),
+    // Fuori lista sono «mancanti» solo i preferiti (catalogProductRequiresQuantity).
+    ...missingCatalog.map((entry) => ({ id: `catalog:${entry.key}`, label: entry.description ?? entry.code, detail: entry.code, cartId: `catalog:${entry.key}`, unitCode: entry.defaultUnit ?? entry.unitCodes[0] ?? null, favorite: true })),
+  ], [missingEntries, missingCatalog, extras]);
   const changeCartQuantity = (id: string, quantity: string) => {
     setCartErrors((current) => { const next = { ...current }; delete next[id]; return next; });
     if (id.startsWith("list:")) {
@@ -1887,6 +1929,7 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
     setCartSaving(true);
     setCartProgress({ done: 0, total: lines.length });
     trackPlatformUsageClick("lista-spesa", "confirm-cart");
+    const addedOrder: { itemId: string; addedAt: string }[] = [];
     try {
       const errors = await saveEntryCartInGroups({
         lines, keyOf: (line) => line.id, groupSize: 4,
@@ -1901,6 +1944,7 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
             await commitQuantity(itemId, { quantity, ...unitEdits[itemId] });
             const error = commitErrors.current.get(itemId);
             if (error) throw new Error(error);
+            if (savedAddedAt(itemId) === null && line.addedAt) addedOrder.push({ itemId, addedAt: new Date(line.addedAt).toISOString() });
             setUnitEdits((current) => { const next = { ...current }; delete next[itemId]; return next; });
             return;
           }
@@ -1922,9 +1966,12 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
             await commitQuantity(added.itemId, { quantity, unitId: await addedItemUnitId(added.itemId, line.unitCode), unitCode: line.unitCode, ...(dest ? { dest } : {}) });
             const error = commitErrors.current.get(added.itemId);
             if (error) throw new Error(error);
+            if (line.addedAt) addedOrder.push({ itemId: added.itemId, addedAt: new Date(line.addedAt).toISOString() });
           });
         },
       });
+      // L'ordine di aggiunta vale anche sugli altri dispositivi; se non si riesce a scriverlo il salvataggio resta valido.
+      if (addedOrder.length) await runCartOrder({ data: { items: addedOrder } }).catch(() => undefined);
       const nextErrors = { ...initialErrors, ...errors };
       setCartErrors(nextErrors);
       const successfulCatalog = lines.filter((line) => line.id.startsWith("catalog:") && !nextErrors[line.id]).map((line) => line.id.slice(8));
@@ -2733,6 +2780,7 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
       {acceptsDrafts && (ready.canPrepare || previewMode || displayedCartLines.length) ? <EntryCartDock
         supplierTone={supplierColors.toneByName}
         areaLabel="Lista della Spesa"
+        cartLayout="da-inviare"
         lines={displayedCartLines}
         confirmedLines={confirmedCartLines}
         reviewSignal={cartReviewSignal}

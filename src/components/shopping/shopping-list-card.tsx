@@ -2,7 +2,7 @@ import { ShoppingQuantityEditor } from "./shopping-quantity-editor";
 import { ShoppingMobileCard } from "./shopping-mobile-card";
 import { QUANTITY_LOOK_CLASS, quantityLook, sentOrderNote, showAssignmentWarning } from "./card-quantity-look";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Check, ChevronDown, ChevronRight, ChevronUp, Copy, Lock, MoreVertical, Package, Plus, Star, StickyNote, Trash2, TriangleAlert, Truck, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, ChevronUp, Copy, Lock, MoreVertical, Plus, Star, StickyNote, Trash2, TriangleAlert, Truck, X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { readCardBundle, readCardDirectQuota, readCardPreference } from "@/lib/shopping-card-reads";
 import { useEffect, useState, type ReactNode } from "react";
@@ -33,6 +33,7 @@ import {
 import { evaluationBadge, type EvaluationBadgeStatus } from "@/lib/card-labels";
 import { dateTimeShort, qty } from "@/lib/inventory";
 import { type OverviewRow } from "@/lib/shopping-list";
+import { ProductPlaceholderIcon } from "@/components/products/product-placeholder-icon";
 import { chooseListDestinations, deselectedFor, proposedSupplierNames, type SupplierMemory } from "@/lib/supplier-memory";
 import { pickFromCardReads, supplierBriefText } from "@/lib/supplier-brief";
 import { confirmedQuantityForSupplier, factsFromRow, rowLabel } from "@/lib/supplier-selection";
@@ -351,7 +352,7 @@ export function ShoppingListCard({
       <img src={extra.imageUrl} alt="" loading="lazy" className={cn("shrink-0 rounded-sm border border-border object-cover", cls)} />
     ) : (
       <span className={cn("flex shrink-0 items-center justify-center rounded-sm border border-border bg-muted", cls)}>
-        <Package className="size-4 text-muted-foreground" aria-hidden="true" />
+        <ProductPlaceholderIcon category={extra?.category} />
       </span>
     );
 

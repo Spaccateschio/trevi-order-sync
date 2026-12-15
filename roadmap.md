@@ -1,5 +1,15 @@
 # Roadmap
 
+## 15/12 — Lista della Spesa: correzioni dall'uso reale (piano approvato, punto 4 escluso)
+- [x] 1: barra, Carrello e riepilogo contano solo ciò che è ancora da inviare; le righe già in ordini inviati restano in lista con «Già ordinato».
+- [x] 2: carrello nell'ordine di aggiunta (nuovo dato sulla riga + bozza del dispositivo); cambiare solo la quantità non sposta la riga. Una migrazione solo additiva, applicata all'app solo all'accettazione della bozza.
+- [x] 3: dove manca la foto, immagine di galleria adatta al nome solo a schermo (nessun collegamento salvato) e icona neutra per categoria. Non verificata a vista: i dati di esempio della bozza non hanno immagini di galleria; regola coperta da test.
+- [ ] 4: ESCLUSO su indicazione di Andrea: invio ordine invariato (stessi passaggi e testi). Non riproporre.
+- [x] 5: finestra Carrello con «Da inviare» e «Preferiti senza quantità» a scomparsa (chiuso di default) con aggiunta rapida; Inventario invariato.
+- [x] 6: card Home «Lista della Spesa» con lo stesso numero del carrello in testata, nessun numero a zero. Il vecchio conteggio di tutte le liste aperte era solo nella Home precedente (/home-anteprima), ora allineato.
+- [x] Prove: 35 test Vitest + 18 Bun; nell'app con l'utente di esempio della bozza a 1280×1800 e 390×844: carrello a zero con ordine già inviato, ordine di aggiunta, preferiti, salvataggio, ricarica, Home = testata. Nessun invio, nessun dato reale toccato.
+- [ ] Da vedere con Andrea sull'app reale dopo l'accettazione: righe inviate dentro una lista ancora aperta (caso ALDER), foto proposte su trevi srl, e quale numero vedeva nella casella se il problema resta.
+
 ## 12/12 — Pulizia anteprime Lista della Spesa (approvata)
 - [x] Eliminati solo i cinque file approvati: le route lista-spesa-anteprima e lista-spesa-testata-anteprima, compact-card-mockup.tsx, header-variants-mockup.tsx e list-header-mockup.tsx. Nessun reindirizzamento; conservati compact-card-demo-data.ts, compact-card-demo-data.test.ts, immagini, componenti condivisi e tutte le altre pagine. Nessuna migrazione, modifica ai dati o pubblicazione.
 - [x] Compilazione automatica pulita; 170 prove esistenti superate (28 Vitest, incluse le 3 demo, + 142 Bun), senza modifiche ai test. I due vecchi indirizzi rispondono HTTP 404 e mostrano «Pagina non trovata», senza reindirizzamenti né errori JavaScript. Elenco route rigenerato automaticamente: sole 46 righe rimosse relative alle due pagine; file eliminati: 552 righe, roadmap: 5 righe aggiunte. Lista vera, dati demo e immagini invariati.

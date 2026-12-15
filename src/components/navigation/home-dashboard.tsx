@@ -14,6 +14,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { activeCompany, useIdentity } from "@/hooks/use-identity";
+import { useCartCount } from "@/components/navigation/header-cart";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
@@ -57,6 +58,8 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
   const memberId = company?.memberId;
   const capabilities = { sells: Boolean(company?.capabilities.sells), buys: Boolean(company?.capabilities.buys) };
   const queryClient = useQueryClient();
+  // Stesso numero del carrello in testata (solo per chi acquista).
+  const cartCount = useCartCount(capabilities.buys ? company?.companyId : undefined, identity?.userId);
   const [period, setPeriod] = useState<HomePeriod>("oggi");
   const [target, setTarget] = useState<Target | null>(null);
   const [customizing, setCustomizing] = useState(false);
@@ -117,7 +120,7 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
   const layout = draft ?? secondary?.layout ?? null;
   const activityOptions = defaultActivities({ sells: true, buys: true }).flatMap((key) => authorized.find((item) => item.key === key && item.to) ?? []);
   const resolved = resolveHome(layout, blocks, capabilities, activityOptions.map((item) => item.key));
-  const activityData = { toPrepare: summary?.toPrepare ?? null, shoppingItems: secondary?.shoppingItems ?? null, shopping: secondary?.shopping ?? null, pending: summary?.deliveriesPending ?? null,
+  const activityData = { toPrepare: summary?.toPrepare ?? null, shoppingItems: secondary?.shoppingItems ?? null, shopping: secondary?.shopping ?? null, cartCount: capabilities.buys && secondary?.shopping ? cartCount : null, pending: summary?.deliveriesPending ?? null,
     unreported: summary?.deliveriesUnreported ?? null, hoppers: secondary?.hoppers ?? null };
   // Da quale lettura dipende il numero di ogni card: finché arriva si mostra un segnaposto, mai «0».
   const activityLoading: Partial<Record<ModuleKey, boolean>> = {

@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-import { productImageSource } from "@/lib/image-library";
+import { productImageSource, proposedLibraryImage } from "@/lib/image-library";
 import { decodeBase64, parseWebp, sha256 } from "@/lib/image-upload";
 
 const BUCKET = "product-images";
@@ -18,7 +18,8 @@ const uploadSchema = z.object({
 });
 
 const productSchema = z.object({ productId: z.string().uuid() });
-const urlsSchema = z.object({ productIds: z.array(z.string().uuid()).min(1).max(50), thumbnail: z.boolean() });
+/** `suggest`: per i prodotti senza alcuna foto propone a schermo un'immagine di galleria adatta al nome (nessuna scrittura). */
+const urlsSchema = z.object({ productIds: z.array(z.string().uuid()).min(1).max(50), thumbnail: z.boolean(), suggest: z.boolean().optional() });
 
 async function getAuthorizedProduct(
   context: { supabase: any; userId: string },
@@ -62,7 +63,7 @@ export const getProductImageUrls = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: allowedProducts, error: productError } = await context.supabase
       .from("products")
-      .select("id,library_image_id,prefer_library_image")
+      .select("id,description,library_image_id,prefer_library_image")
       .in("id", data.productIds);
     if (productError) throw new Error(productError.message);
     const allowedIds = (allowedProducts ?? []).map((row: { id: string }) => row.id);
@@ -177,11 +178,29 @@ export const getProductImageUrls = createServerFn({ method: "POST" })
       }
     }
 
+    // Ultima fonte, solo a schermo: immagine di galleria adatta al nome. Non viene salvato nulla sul prodotto.
+    const proposed = new Set<string>();
+    if (data.suggest) {
+      const covered = new Set(rows.map((row) => row.product_id));
+      const uncovered = (allowedProducts ?? []).filter((product) => !covered.has(product.id));
+      if (uncovered.length) {
+        const { data: gallery } = await context.supabase.from("shared_product_images").select("id,name,category,keywords,image_path").order("name").order("id").limit(1000);
+        const items = (gallery ?? []).map((item) => ({ ...item, keywords: item.keywords ?? [] }));
+        for (const product of uncovered) {
+          const match = proposedLibraryImage(items, product.description);
+          if (!match) continue;
+          const id = `${match.id}:proposta:${product.id}`;
+          proposed.add(id);
+          rows.push({ id, product_id: product.id, image_path: match.image_path, thumbnail_path: match.image_path, bucket: "shared-product-images" });
+        }
+      }
+    }
+
     return Promise.all(rows.map(async (image) => {
       const path = data.thumbnail ? image.thumbnail_path : image.image_path;
       const { data: signed, error: signError } = await supabaseAdmin.storage.from(image.bucket ?? BUCKET).createSignedUrl(path, 600);
       if (signError) throw new Error("Impossibile visualizzare l’immagine");
-      return { id: image.id, productId: image.product_id, url: signed.signedUrl, source: image.bucket === "shared-product-images" ? "libreria" : "propria" };
+      return { id: image.id, productId: image.product_id, url: signed.signedUrl, source: proposed.has(image.id) ? "proposta" : image.bucket === "shared-product-images" ? "libreria" : "propria" };
     }));
   });
 

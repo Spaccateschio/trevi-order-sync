@@ -11,6 +11,8 @@ export type EntryCartLine = {
   noSupplierReason?: string | null;
   /** Prodotto già in un ordine (salvato o inviato): non torna nel passaggio verso gli ordini. */
   ordered?: boolean;
+  /** Momento in cui il prodotto ha ricevuto la quantità (millisecondi); null = prima che il dato esistesse. */
+  addedAt?: number | null;
   error?: string | null;
 };
 
@@ -18,7 +20,53 @@ export type EntryCartMissing = {
   id: string;
   label: string;
   detail?: string;
+  /** Chiave della riga nel carrello: scrivere qui una quantità porta il prodotto tra quelli da inviare. */
+  cartId?: string;
+  unitCode?: string | null;
+  /** Prodotto preferito dell'azienda (stessa stella dell'Inventario). */
+  favorite?: boolean;
 };
+
+/**
+ * Carrello della Lista: conta solo ciò che è ancora da inviare. Una riga con quantità salvata,
+ * non esclusa e non interamente in ordini già inviati; le righe inviate restano solo in lista.
+ */
+export function cartKeepsSavedRow(row: { decidedQuantity: number | string | null | undefined; excluded: boolean; orderSent: boolean }) {
+  const quantity = row.decidedQuantity === null || row.decidedQuantity === undefined ? NaN : Number(row.decidedQuantity);
+  return Number.isFinite(quantity) && quantity > 0 && !row.excluded && !row.orderSent;
+}
+
+/**
+ * Momento di aggiunta delle bozze sul dispositivo: chi è già presente conserva il suo, chi entra ora si accoda
+ * nell'ordine ricevuto, chi non ha più quantità esce. Cambiare solo il numero non sposta la riga.
+ */
+export function syncCartAddedAt(previous: Readonly<Record<string, number>>, activeIds: readonly string[], now: number): Record<string, number> {
+  const next: Record<string, number> = {};
+  let last = Math.max(now - 1, ...Object.values(previous));
+  let changed = false;
+  for (const id of activeIds) {
+    const known = previous[id];
+    if (known !== undefined) { next[id] = known; continue; }
+    last += 1;
+    next[id] = last;
+    changed = true;
+  }
+  if (!changed && Object.keys(previous).length === Object.keys(next).length) return previous as Record<string, number>;
+  return next;
+}
+
+/** Carrello nell'ordine di aggiunta: il primo aggiunto in alto; senza momento noto resta prima, nell'ordine di lista. */
+export function sortCartByAdded<T extends Pick<EntryCartLine, "addedAt">>(lines: readonly T[]): T[] {
+  return lines
+    .map((line, index) => ({ line, index }))
+    .sort((a, b) => (a.line.addedAt ?? -Infinity) - (b.line.addedAt ?? -Infinity) || a.index - b.index)
+    .map((entry) => entry.line);
+}
+
+/** Passo dei tasti − / + del carrello: una unità, mai sotto zero e senza code decimali. */
+export function stepCartQuantity(current: number | null, step: number): number {
+  return Math.max(0, Math.round(((current ?? 0) + step) * 1000) / 1000);
+}
 
 export type EntryCartProgress = { done: number; total: number } | null;
 

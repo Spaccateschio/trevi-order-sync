@@ -117,3 +117,45 @@ describe("card modificabili fino all'ordine", () => {
     expect(entryCartReviewLines(drafts, confirmed).map((line) => line.id)).toEqual(["list:a", "list:b"]);
   });
 });
+
+describe("carrello: solo da inviare, nell'ordine di aggiunta", () => {
+  it("una riga già in un ordine inviato non conta nel carrello", async () => {
+    const { cartKeepsSavedRow } = await import("./local-entry-cart");
+    expect(cartKeepsSavedRow({ decidedQuantity: 8, excluded: false, orderSent: true })).toBe(false);
+    expect(cartKeepsSavedRow({ decidedQuantity: 8, excluded: false, orderSent: false })).toBe(true);
+    expect(cartKeepsSavedRow({ decidedQuantity: null, excluded: false, orderSent: false })).toBe(false);
+    expect(cartKeepsSavedRow({ decidedQuantity: 3, excluded: true, orderSent: false })).toBe(false);
+  });
+
+  it("il primo aggiunto sta in alto e cambiare solo la quantità non sposta la riga", async () => {
+    const { syncCartAddedAt, sortCartByAdded } = await import("./local-entry-cart");
+    const first = syncCartAddedAt({}, ["list:b"], 1000);
+    const second = syncCartAddedAt(first, ["list:a", "list:b"], 2000);
+    // «a» precede «b» nella lista ma è stato aggiunto dopo: resta sotto.
+    const lines = [{ id: "list:a", addedAt: second["list:a"] ?? null }, { id: "list:b", addedAt: second["list:b"] ?? null }];
+    expect(sortCartByAdded(lines).map((line) => line.id)).toEqual(["list:b", "list:a"]);
+    // Stesse righe, quantità diversa: stesso oggetto, nessun nuovo momento.
+    expect(syncCartAddedAt(second, ["list:a", "list:b"], 9000)).toBe(second);
+  });
+
+  it("una riga svuotata esce e, se torna, si accoda in fondo", async () => {
+    const { syncCartAddedAt } = await import("./local-entry-cart");
+    const both = syncCartAddedAt(syncCartAddedAt({}, ["x"], 10), ["x", "y"], 20);
+    const emptied = syncCartAddedAt(both, ["y"], 30);
+    expect(emptied).toEqual({ y: both["y"] });
+    const back = syncCartAddedAt(emptied, ["y", "x"], 40);
+    expect(back["x"]!).toBeGreaterThan(back["y"]!);
+  });
+
+  it("le righe salvate prima di questo dato restano in testa, nell'ordine di lista", async () => {
+    const { sortCartByAdded } = await import("./local-entry-cart");
+    expect(sortCartByAdded([{ id: "nuova", addedAt: 5 }, { id: "vecchia1", addedAt: null }, { id: "vecchia2" }]).map((line) => line.id)).toEqual(["vecchia1", "vecchia2", "nuova"]);
+  });
+
+  it("i tasti − e + non scendono sotto zero", async () => {
+    const { stepCartQuantity } = await import("./local-entry-cart");
+    expect(stepCartQuantity(null, 1)).toBe(1);
+    expect(stepCartQuantity(2.5, 1)).toBe(3.5);
+    expect(stepCartQuantity(0.5, -1)).toBe(0);
+  });
+});

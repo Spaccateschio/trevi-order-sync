@@ -133,6 +133,20 @@ export const setShoppingListItemQuantityLock = createServerFn({ method: "POST" }
     return { ok: true };
   });
 
+/** Ordine di aggiunta nel carrello: scrive solo il momento della prima quantità, su liste aperte dell'azienda dell'utente. */
+export const setShoppingCartAddedOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ items: z.array(z.object({ itemId: z.string().uuid(), addedAt: z.string().datetime() })).min(1).max(2000) }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc("set_shopping_cart_added_order", {
+      _items: data.items.map((item) => ({ item_id: item.itemId, added_at: item.addedAt })),
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 /** Spunta fornitore SOLO per questa Lista: togliere la conserva come «tolta» (mai in ordini), rimettere la riattiva. */
 export const setShoppingListSupplierSelection = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

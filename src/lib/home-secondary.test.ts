@@ -65,3 +65,13 @@ it("card «Le tue attività»: numero grande vero, mai «0» al posto di un dato
   // Le altre attività non hanno un numero: restano con lo stile di sempre.
   expect(activityStat("vendite.clienti", data)).toBeNull();
 });
+
+it("card Lista della Spesa: stesso numero del carrello in testata, nessun numero a zero", () => {
+  const base = { toPrepare: null, shoppingItems: 0, pending: null, unreported: null, hoppers: null };
+  const shopping = { state: "ordine_inviato" as const, listId: "L1", deliveryDate: null, today: "2026-12-15", total: 8, withQuantity: 8, toOrder: 0, suppliers: ["Trevi"], sentAt: null };
+  // Tutte le righe già inviate: nessun numero.
+  expect(activityStat("acquisti.lista-spesa", { ...base, shopping, cartCount: 0 })?.value).toBeNull();
+  // Tre prodotti scritti sul dispositivo per il prossimo acquisto: 3, come in testata.
+  expect(activityStat("acquisti.lista-spesa", { ...base, shopping, cartCount: 3 })?.value).toBe("3");
+  expect(activityStat("acquisti.lista-spesa", { ...base, shopping: { ...shopping, state: "corrente", toOrder: 4 }, cartCount: 4 })?.description).toBe("4 da ordinare su 8 prodotti");
+});

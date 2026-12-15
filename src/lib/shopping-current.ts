@@ -83,7 +83,8 @@ export function shoppingCardText(current: ShoppingCurrent | null): ShoppingCardT
       return { value: null, alert: `Lista ${when} da chiudere`, description: day ? `Consegna del ${shortDate(day)} già passata` : "Consegna già passata" };
     }
     case "vuota":
-      return { value: "0", alert: null, description: "Nessuna quantità inserita" };
+      // Con zero non si mostra alcun numero: parla la riga.
+      return { value: null, alert: null, description: "Nessuna quantità inserita" };
     case "corrente":
       return { value: String(current.toOrder), alert: null, description: `${current.toOrder} da ordinare su ${plural(current.total, "prodotto", "prodotti")}` };
   }

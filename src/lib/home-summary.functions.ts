@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { STATION_BOARD_ONLINE_SECONDS } from "@/lib/hoppers";
+import { parseShoppingCurrent, shoppingCurrentOpensList } from "@/lib/shopping-current";
 import { dailyCounts, dailyDeliveries, issueLabel, lastRomeDays, parseDocLines, romeDay, topProducts, type HomeDeliveredDoc, type HomeSummary } from "@/lib/home-summary";
 
 const PAGE = 1000;
@@ -51,16 +52,12 @@ export const getHomeSummary = createServerFn({ method: "POST" })
     };
 
     const shoppingRows = async () => {
-      const { data: lists, error } = await db.from("shopping_lists").select("id").eq("company_id", companyId).eq("status", "aperta");
+      // Stesso numero del carrello in testata: prodotti con quantità ancora da inviare nella lista corrente.
+      const { data: current, error } = await db.rpc("shopping_current_list", { _company_id: companyId });
       if (error) return null;
-      const ids = (lists ?? []).map((l) => l.id);
-      if (!ids.length) return 0;
-      const { count, error: itemsError } = await db
-        .from("shopping_list_items")
-        .select("id", { count: "exact", head: true })
-        .in("list_id", ids)
-        .gt("decided_quantity", 0);
-      return itemsError ? null : (count ?? 0);
+      const parsed = parseShoppingCurrent(current);
+      if (!parsed) return null;
+      return shoppingCurrentOpensList(parsed) ? parsed.toOrder : 0;
     };
 
     const inTransit = async () => {

@@ -10,7 +10,7 @@ import { catalogConfirmAction, createConfirmationGuard } from "./shopping-quanti
 import { defaultUnitCode } from "@/lib/supplier-selection";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronDown, ChevronUp, ImageOff, MoreVertical, Plus, Star, Truck } from "lucide-react";
+import { ChevronDown, ChevronUp, MoreVertical, Plus, Star, Truck } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AddSupplierInline } from "./add-supplier-inline";
 import { CatalogDestinationPicker } from "./catalog-destination-picker";
@@ -40,6 +40,7 @@ import {
   manageCompanyProductFavorite,
 } from "@/lib/inventory-count.functions";
 import { getProductImageUrls } from "@/lib/product-images.functions";
+import { ProductPlaceholderIcon } from "@/components/products/product-placeholder-icon";
 import { addShoppingListItems } from "@/lib/shopping-list.functions";
 import { cn } from "@/lib/utils";
 import { readCardB2BPrice, readCardDaneaCost } from "@/lib/shopping-card-reads";
@@ -274,7 +275,7 @@ export function useCatalogImages(visible: CatalogEntry[]) {
     staleTime: 8 * 60 * 1000,
     queryFn: async () => {
       const map = new Map<string, string>();
-      if (ownIds.length) for (const i of await getOwn({ data: { productIds: ownIds, thumbnail: true } })) if (i.url) map.set(`own:${i.productId}`, i.url);
+      if (ownIds.length) for (const i of await getOwn({ data: { productIds: ownIds, thumbnail: true, suggest: true } })) if (i.url) map.set(`own:${i.productId}`, i.url);
       for (const [sellerCompanyId, productIds] of bySeller) {
         try {
           for (const i of await getCatalog({ data: { sellerCompanyId, productIds, thumbnail: true } })) map.set(`cat:${i.productId}`, i.url);
@@ -592,7 +593,7 @@ export function CatalogProductCard({
     <img src={imageUrl} alt="" loading="lazy" className={cn("shrink-0 rounded object-cover", layout === "card" ? "size-11" : "size-9")} />
   ) : (
     <div className={cn("flex shrink-0 items-center justify-center rounded bg-muted text-muted-foreground", layout === "card" ? "size-11" : "size-9")}>
-      <ImageOff className="size-4" aria-hidden="true" />
+      <ProductPlaceholderIcon category={entry.category} />
     </div>
   );
   // 0 abilita «Conferma» solo per la decisione «Non acquistare»: l'aggiunta richiede sempre una quantità > 0.

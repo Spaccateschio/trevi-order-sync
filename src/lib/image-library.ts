@@ -49,6 +49,15 @@ export function suggestLibraryImages<T extends Pick<LibraryEntry, "name" | "cate
     .map((entry) => entry.item);
 }
 
+/**
+ * Immagine di galleria da mostrare a schermo per un prodotto senza foto: la prima dei suggerimenti per nome.
+ * Solo presentazione: non collega nulla al prodotto, e una foto scelta a mano la sostituisce sempre.
+ */
+export function proposedLibraryImage<T extends Pick<LibraryEntry, "name" | "category" | "keywords">>(items: T[], productName: string | null | undefined): T | null {
+  if (!productName?.trim()) return null;
+  return suggestLibraryImages(items, productName, 1)[0] ?? null;
+}
+
 /** Parole chiave: separate da virgola, senza doppioni, in minuscolo, al massimo LIBRARY_KEYWORDS_MAX. */
 export function parseKeywords(text: string): string[] {
   const seen = new Set<string>();
