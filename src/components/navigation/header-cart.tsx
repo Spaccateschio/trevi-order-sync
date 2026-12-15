@@ -9,6 +9,7 @@ import { entryCartStorageKey } from "@/lib/local-entry-cart";
 import { parseShoppingCurrent, shoppingCurrentOpensList } from "@/lib/shopping-current";
 import { NEXT_PURCHASE } from "@/components/shopping/shopping-list-selection";
 import { cn } from "@/lib/utils";
+import { headerAttentionClass } from "./header-attention";
 
 function readDraft(key: string): unknown {
   try {
@@ -71,7 +72,7 @@ export function HeaderCart({ companyId, userId, className }: { companyId: string
   return (
     <Link to="/acquisti/lista-spesa" search={{ filtro: "con_quantita" }} aria-label={label} title={label}
       className={cn("relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-primary", className)}>
-      <ShoppingCart className="navigation-icon-motion h-5 w-5" aria-hidden="true" />
+      <ShoppingCart className={cn("h-5 w-5", headerAttentionClass(count))} aria-hidden="true" />
       {count > 0 ? <span key={`badge-${motion.revision}`} aria-hidden="true" className="header-cart-badge-motion absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-success px-1 text-[10px] font-bold leading-none text-success-foreground">{count > 99 ? "99+" : count}</span> : null}
     </Link>
   );

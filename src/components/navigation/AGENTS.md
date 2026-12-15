@@ -9,3 +9,4 @@
 - Home activity cards always show a description under the title (ActivityStat.description, falling back to the page description); the Lista della Spesa card reads shopping_current_list inside home_secondary and renders it through shoppingCardText (src/lib/shopping-current.ts), the same rule the page uses to pick its list.
 
 - Header cart (HeaderCart) is read-only: count = shopping_current_list.toOrder of the list the page would open + device drafts (draftProductCount in src/lib/header-cart.ts, saved rows never counted twice); it links to the Lista with ?filtro=con_quantita and is hidden without access to Lista della Spesa.
+- Header attention uses headerAttentionClass for unread notifications and cart products only; both share subtle header-bell-motion so empty indicators stay still. Home animation is independent.

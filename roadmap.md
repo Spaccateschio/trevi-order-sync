@@ -752,3 +752,7 @@
 - [ ] Inventario: il tocco sulla foto non è stato provato a schermo (solo Lista della Spesa)
 - [ ] Ordine «come in magazzino» in Lista della Spesa e Inventario: rimandato da Andrea («più avanti»); da decidere come nasce la posizione
 - [ ] Scelta dell'ordine (alfabetico / di aggiunta) anche nell'elenco di Lista e Inventario: da fare insieme all'ordine di magazzino
+
+## 15/12 — Movimento motivato nella barra superiore
+- [x] Notifiche non lette e carrello con prodotti: stessa oscillazione leggera con pausa; vuoti fermi. Logo e Assistenza fermi, Dashboard e barra inferiore invariate.
+- [x] Verifica in browser a 402 e 1280 px con conteggi simulati solo nella memoria della pagina: vuoto → attivo → vuoto, rispetto di «riduci movimento»; 5 test superati, nessuna scrittura sui dati.
