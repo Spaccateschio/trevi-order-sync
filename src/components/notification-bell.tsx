@@ -63,7 +63,7 @@ export function NotificationBell({ companyId, className }: { companyId: string |
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger asChild>
       <Button variant="ghost" size="icon" aria-label={`Notifiche${unread.length ? `: ${unread.length} non lette` : ""}`} className={cn("relative", className)}>
-        <Bell className="h-5 w-5" />
+        <Bell className={cn("h-5 w-5", unread.length > 0 && "header-bell-motion")} />
         {unread.length ? <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">{unread.length > 99 ? "99+" : unread.length}</span> : null}
       </Button>
     </PopoverTrigger>

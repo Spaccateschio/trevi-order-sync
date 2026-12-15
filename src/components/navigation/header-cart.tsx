@@ -61,13 +61,18 @@ export function useCartCount(companyId: string | undefined, userId: string | und
 /** Carrello in alto: solo lettura. */
 export function HeaderCart({ companyId, userId, className }: { companyId: string | undefined; userId: string | undefined; className?: string }) {
   const count = useCartCount(companyId, userId);
+  // Solo identità grafica: riavvia le animazioni all'aumento, mai a ogni render o diminuzione.
+  const [motion, setMotion] = useState({ count, revision: 0 });
+  if (motion.count !== count) {
+    setMotion({ count, revision: motion.revision + (count > motion.count ? 1 : 0) });
+  }
   if (!companyId) return null;
   const label = count === 0 ? "Carrello: nessun prodotto con quantità" : `Carrello: ${count} ${count === 1 ? "prodotto" : "prodotti"} con quantità`;
   return (
     <Link to="/acquisti/lista-spesa" search={{ filtro: "con_quantita" }} aria-label={label} title={label}
       className={cn("relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-primary", className)}>
-      <ShoppingCart className="h-5 w-5" aria-hidden="true" />
-      {count > 0 ? <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-success px-1 text-[10px] font-bold leading-none text-success-foreground">{count > 99 ? "99+" : count}</span> : null}
+      <ShoppingCart key={`icon-${motion.revision}`} className={cn("h-5 w-5", count > 0 && "header-cart-motion")} aria-hidden="true" />
+      {count > 0 ? <span key={`badge-${motion.revision}`} aria-hidden="true" className="header-cart-badge-motion absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-success px-1 text-[10px] font-bold leading-none text-success-foreground">{count > 99 ? "99+" : count}</span> : null}
     </Link>
   );
 }

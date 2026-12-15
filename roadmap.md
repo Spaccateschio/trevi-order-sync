@@ -1,5 +1,10 @@
 # Roadmap
 
+## 15/12 — Animazioni campanella e carrello (solo grafica, nessuna pubblicazione)
+- [x] Campanella sopra zero: oscillazione ±6°; carrello sopra zero: ±4° e massimo 1 px. Movimento di 0,9 s ogni 6 s, badge carrello 1→1,08→1 ogni 3 s; badge campanella invariato.
+- [x] Riavvio grafico del carrello solo quando aumenta il conteggio; nessun timer JavaScript aggiunto. A zero e con «riduci movimento» tutto fermo. Dati, conteggi, navigazione e resto della testata invariati.
+- [x] Collaudo browser: 16 combinazioni con valori di esempio 0/1/3/100, a 390×844 e 1280×800, con e senza «riduci movimento»; verificati movimento/riposo CSS, badge «99+», riavvio all'aumento e stabilità al render/diminuzione. Componenti reali montati in un banco di prova nel browser con cache in memoria, non nella pagina aziendale autenticata. Nessuna scrittura sui dati; 3 test esistenti sui conteggi superati e compilazione OK.
+
 ## 15/12 — Lista della Spesa: correzioni dall'uso reale (piano approvato, punto 4 escluso)
 - [x] 1: barra, Carrello e riepilogo contano solo ciò che è ancora da inviare; le righe già in ordini inviati restano in lista con «Già ordinato».
 - [x] 2: carrello nell'ordine di aggiunta (nuovo dato sulla riga + bozza del dispositivo); cambiare solo la quantità non sposta la riga. Una migrazione solo additiva, applicata all'app solo all'accettazione della bozza.
