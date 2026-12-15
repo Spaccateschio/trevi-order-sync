@@ -158,4 +158,11 @@ describe("carrello: solo da inviare, nell'ordine di aggiunta", () => {
     expect(stepCartQuantity(2.5, 1)).toBe(3.5);
     expect(stepCartQuantity(0.5, -1)).toBe(0);
   });
+
+  it("ordina il carrello in ordine alfabetico solo quando viene scelto", async () => {
+    const { sortCartLines } = await import("./local-entry-cart");
+    const lines = [{ label: "Zucchine", addedAt: 1 }, { label: "aglio", addedAt: 2 }, { label: "Èrbe", addedAt: 3 }];
+    expect(sortCartLines(lines, "aggiunta").map((line) => line.label)).toEqual(["Zucchine", "aglio", "Èrbe"]);
+    expect(sortCartLines(lines, "alfabetico").map((line) => line.label)).toEqual(["aglio", "Èrbe", "Zucchine"]);
+  });
 });

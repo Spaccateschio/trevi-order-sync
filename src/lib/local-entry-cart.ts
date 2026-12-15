@@ -63,6 +63,41 @@ export function sortCartByAdded<T extends Pick<EntryCartLine, "addedAt">>(lines:
     .map((entry) => entry.line);
 }
 
+export type CartSortMode = "aggiunta" | "alfabetico";
+
+const CART_SORT_KEY = "entry-cart-sort";
+
+/** Ordine scelto per il carrello: ordine di aggiunta (predefinito) oppure alfabetico per nome. Solo presentazione. */
+export function sortCartLines<T extends Pick<EntryCartLine, "addedAt" | "label">>(lines: readonly T[], mode: CartSortMode): T[] {
+  if (mode === "alfabetico") return sortCartByLabel(lines);
+  return sortCartByAdded(lines);
+}
+
+/** Ordine alfabetico per nome, senza distinguere maiuscole e accenti; a parità resta l'ordine ricevuto. */
+export function sortCartByLabel<T extends { label: string }>(lines: readonly T[]): T[] {
+  return lines
+    .map((line, index) => ({ line, index }))
+    .sort((a, b) => a.line.label.localeCompare(b.line.label, "it", { sensitivity: "base", numeric: true }) || a.index - b.index)
+    .map((entry) => entry.line);
+}
+
+/** Scelta dell'ordine ricordata sul dispositivo (mai condivisa né salvata nel database). */
+export function readCartSortMode(): CartSortMode {
+  try {
+    return typeof window !== "undefined" && window.localStorage.getItem(CART_SORT_KEY) === "alfabetico" ? "alfabetico" : "aggiunta";
+  } catch {
+    return "aggiunta";
+  }
+}
+
+export function writeCartSortMode(mode: CartSortMode): void {
+  try {
+    window.localStorage.setItem(CART_SORT_KEY, mode);
+  } catch {
+    // Dispositivo senza memoria locale: la scelta vale solo per questa apertura.
+  }
+}
+
 /** Passo dei tasti − / + del carrello: una unità, mai sotto zero e senza code decimali. */
 export function stepCartQuantity(current: number | null, step: number): number {
   return Math.max(0, Math.round(((current ?? 0) + step) * 1000) / 1000);

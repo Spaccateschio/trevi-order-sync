@@ -10,7 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { SupplierDot, supplierToneStyle } from "@/components/suppliers/supplier-color";
 import type { SupplierColorCode } from "@/lib/supplier-color";
 import { parseQuantity } from "@/lib/inventory";
-import { sortCartByAdded, stepCartQuantity, confirmedLinesWithoutDrafts, entryCartLinesBySupplier, entryCartReviewLines, entryCartMetrics, type EntryCartLine, type EntryCartMissing, type EntryCartProgress } from "@/lib/local-entry-cart";
+import { readCartSortMode, sortCartByLabel, sortCartLines, writeCartSortMode, type CartSortMode, stepCartQuantity, confirmedLinesWithoutDrafts, entryCartLinesBySupplier, entryCartReviewLines, entryCartMetrics, type EntryCartLine, type EntryCartMissing, type EntryCartProgress } from "@/lib/local-entry-cart";
 
 export function EntryCartDock({
   areaLabel,
@@ -99,9 +99,17 @@ export function EntryCartDock({
   const reviewMetrics = useMemo(() => entryCartMetrics(reviewLines), [reviewLines]);
   const draftIds = useMemo(() => new Set(lines.map((line) => line.id)), [lines]);
   // Carrello: un solo elenco «Da inviare» nell'ordine di aggiunta (nuove quantità e quantità salvate non ancora inviate).
-  const toSendLines = useMemo(() => sortCartByAdded([...visibleConfirmedLines, ...lines]), [lines, visibleConfirmedLines]);
-  const favoriteMissing = useMemo(() => missing.filter((item) => item.favorite), [missing]);
-  const [favoritesOpen, setFavoritesOpen] = useState(false);
+  // L'ordine (di aggiunta o alfabetico) è una scelta del dispositivo: sola presentazione.
+  const [sortMode, setSortMode] = useState<CartSortMode>("aggiunta");
+  useEffect(() => { setSortMode(readCartSortMode()); }, []);
+  const chooseSort = (mode: CartSortMode) => { setSortMode(mode); writeCartSortMode(mode); };
+  const toSendLines = useMemo(() => sortCartLines([...visibleConfirmedLines, ...lines], sortMode), [lines, visibleConfirmedLines, sortMode]);
+  const favoriteMissing = useMemo(() => {
+    const favorites = missing.filter((item) => item.favorite);
+    return sortMode === "alfabetico" ? sortCartByLabel(favorites) : favorites;
+  }, [missing, sortMode]);
+  // Preferiti senza quantità: per primi e aperti, così si vede subito cosa manca; si possono richiudere.
+  const [favoritesOpen, setFavoritesOpen] = useState(true);
   // Numero in scrittura tra i preferiti: entra nel carrello solo uscendo dal campo, così il campo non si sposta mentre si digita.
   const [favoriteTyping, setFavoriteTyping] = useState<Record<string, string>>({});
   // Barra: solo i prodotti ancora da inviare (le righe già in ordini inviati non arrivano qui).
@@ -146,28 +154,12 @@ export function EntryCartDock({
         </DialogHeader>
         <div className="min-h-0 space-y-4 overflow-y-auto pr-1">
           {sendLayout ? <>
-          <section aria-label="Prodotti da inviare">
-            <h3 className="mb-2 text-sm font-semibold">Da inviare ({toSendLines.length})</h3>
-            {toSendLines.length ? <ul className="space-y-2">{toSendLines.map((line) => {
-              const draft = draftIds.has(line.id);
-              const value = parseQuantity(line.quantity);
-              return <li key={line.id} className={toneLi(line.supplierNames, !line.quantity.trim())} style={supplierToneStyle(tone(line.supplierNames?.[0]))}>
-                <div className="flex items-start gap-2">
-                  <div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">{line.label}</p>{line.detail ? <p className="text-xs text-muted-foreground">{line.detail}</p> : null}</div>
-                  {draft ? <Button type="button" size="icon" variant="ghost" className="size-8 shrink-0" disabled={saving} onClick={() => onRemove(line.id)} aria-label={`Togli ${line.label} dal carrello`}><Trash2 className="size-4" /></Button> : null}
-                </div>
-                <div className="mt-2 flex items-center gap-2">
-                  <Button type="button" size="icon" variant="outline" className="size-9 shrink-0" disabled={saving || value === null || value <= 1} onClick={() => onQuantityChange(line.id, String(stepCartQuantity(value, -1)))} aria-label={`Diminuisci ${line.label}`}><Minus className="size-4" /></Button>
-                  <Input inputMode="decimal" className="h-9 min-w-0 text-right text-base font-semibold" value={line.quantity} disabled={saving} onFocus={(event) => event.target.select()} onChange={(event) => onQuantityChange(line.id, event.target.value)} aria-label={draft ? `Quantità nel carrello di ${line.label}` : `Modifica quantità confermata di ${line.label}`} />
-                  <Button type="button" size="icon" variant="outline" className="size-9 shrink-0" disabled={saving} onClick={() => onQuantityChange(line.id, String(stepCartQuantity(value, 1)))} aria-label={`Aumenta ${line.label}`}><Plus className="size-4" /></Button>
-                  <span className="w-12 shrink-0 text-sm font-semibold">{line.unitCode ?? "—"}</span>
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">{line.supplierDetails?.length ? line.supplierDetails.join(" · ") : line.supplierNames?.length ? line.supplierNames.join(" · ") : null}{line.supplierDetails?.length || line.supplierNames?.length ? " · " : ""}{draft ? "da confermare" : "salvata"}</p>
-                {line.error ? <p className="mt-2 flex items-start gap-1 text-xs text-destructive" role="alert"><AlertTriangle className="mt-0.5 size-3.5 shrink-0" />{line.error}</p> : null}
-              </li>;
-            })}</ul> : <p className="text-sm text-muted-foreground">Nessun prodotto da inviare.</p>}
-          </section>
-          <Collapsible open={favoritesOpen} onOpenChange={setFavoritesOpen} className="border-t border-border pt-3">
+          <div className="flex items-center gap-2" role="group" aria-label="Ordine dei prodotti nel carrello">
+            <span className="text-xs text-muted-foreground">Ordine</span>
+            <Button type="button" size="sm" variant={sortMode === "aggiunta" ? "default" : "outline"} className="h-8" aria-pressed={sortMode === "aggiunta"} onClick={() => chooseSort("aggiunta")}>Di aggiunta</Button>
+            <Button type="button" size="sm" variant={sortMode === "alfabetico" ? "default" : "outline"} className="h-8" aria-pressed={sortMode === "alfabetico"} onClick={() => chooseSort("alfabetico")}>Alfabetico</Button>
+          </div>
+          <Collapsible open={favoritesOpen} onOpenChange={setFavoritesOpen} >
             <CollapsibleTrigger asChild>
               <button type="button" className="flex w-full items-center justify-between gap-2 rounded-md px-1 py-1.5 text-left text-sm font-semibold hover:bg-muted">
                 <span>Preferiti senza quantità ({favoriteMissing.length})</span>
@@ -196,6 +188,27 @@ export function EntryCartDock({
               })}</ul> : <p className="mt-2 text-sm text-muted-foreground">Tutti i preferiti hanno una quantità.</p>}
             </CollapsibleContent>
           </Collapsible>
+          <section aria-label="Prodotti da inviare" className="border-t border-border pt-3">
+            <h3 className="mb-2 text-sm font-semibold">Da inviare ({toSendLines.length})</h3>
+            {toSendLines.length ? <ul className="space-y-2">{toSendLines.map((line) => {
+              const draft = draftIds.has(line.id);
+              const value = parseQuantity(line.quantity);
+              return <li key={line.id} className={toneLi(line.supplierNames, !line.quantity.trim())} style={supplierToneStyle(tone(line.supplierNames?.[0]))}>
+                <div className="flex items-start gap-2">
+                  <div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">{line.label}</p>{line.detail ? <p className="text-xs text-muted-foreground">{line.detail}</p> : null}</div>
+                  {draft ? <Button type="button" size="icon" variant="ghost" className="size-8 shrink-0" disabled={saving} onClick={() => onRemove(line.id)} aria-label={`Togli ${line.label} dal carrello`}><Trash2 className="size-4" /></Button> : null}
+                </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <Button type="button" size="icon" variant="outline" className="size-9 shrink-0" disabled={saving || value === null || value <= 1} onClick={() => onQuantityChange(line.id, String(stepCartQuantity(value, -1)))} aria-label={`Diminuisci ${line.label}`}><Minus className="size-4" /></Button>
+                  <Input inputMode="decimal" className="h-9 min-w-0 text-right text-base font-semibold" value={line.quantity} disabled={saving} onFocus={(event) => event.target.select()} onChange={(event) => onQuantityChange(line.id, event.target.value)} aria-label={draft ? `Quantità nel carrello di ${line.label}` : `Modifica quantità confermata di ${line.label}`} />
+                  <Button type="button" size="icon" variant="outline" className="size-9 shrink-0" disabled={saving} onClick={() => onQuantityChange(line.id, String(stepCartQuantity(value, 1)))} aria-label={`Aumenta ${line.label}`}><Plus className="size-4" /></Button>
+                  <span className="w-12 shrink-0 text-sm font-semibold">{line.unitCode ?? "—"}</span>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">{line.supplierDetails?.length ? line.supplierDetails.join(" · ") : line.supplierNames?.length ? line.supplierNames.join(" · ") : null}{line.supplierDetails?.length || line.supplierNames?.length ? " · " : ""}{draft ? "da confermare" : "salvata"}</p>
+                {line.error ? <p className="mt-2 flex items-start gap-1 text-xs text-destructive" role="alert"><AlertTriangle className="mt-0.5 size-3.5 shrink-0" />{line.error}</p> : null}
+              </li>;
+            })}</ul> : <p className="text-sm text-muted-foreground">Nessun prodotto da inviare.</p>}
+          </section>
           </> : <>
           {!lines.length && visibleConfirmedLines.length ? <p className="rounded-md border border-success/40 bg-success/10 p-2 text-sm font-medium" role="status">Queste sono le quantità confermate nella Lista. Nessun ordine è stato inviato.</p> : null}
           <section aria-label="Articoli mancanti">

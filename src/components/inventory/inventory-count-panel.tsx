@@ -113,6 +113,9 @@ import {
   type InventoryProgress,
 } from "@/lib/inventory-count.functions";
 import { getProductImageUrls } from "@/lib/product-images.functions";
+import { proposedLibraryImageId } from "@/lib/proposed-image";
+import { ProposedPhotoButton } from "@/components/products/proposed-photo-button";
+import { ProductPlaceholderIcon } from "@/components/products/product-placeholder-icon";
 import { cn } from "@/lib/utils";
 import {
   buildInventoryPrintHtml, cardPercentage, failedFilters, findSearchElsewhere, isFavoriteCard, selectInventoryCards, summarizeCards,
@@ -1315,10 +1318,15 @@ export function InventoryCountPanel({
     queryKey: ["inventory-count-images", imageProductIds],
     enabled: imageProductIds.length > 0,
     staleTime: 8 * 60 * 1000,
-    queryFn: () => getImageUrls({ data: { productIds: imageProductIds, thumbnail: true } }),
+    queryFn: () => getImageUrls({ data: { productIds: imageProductIds, thumbnail: true, suggest: true } }),
   });
   const imageUrls = useMemo(
     () => new Map((imagesQuery.data ?? []).filter((image) => image && image.productId).map((image) => [image.productId, image.url])),
+    [imagesQuery.data],
+  );
+  // Foto solo proposte dalla galleria: un tocco sulla card le salva sul prodotto.
+  const proposedImages = useMemo(
+    () => new Map((imagesQuery.data ?? []).flatMap((image) => { const id = image ? proposedLibraryImageId(image) : null; return id ? [[image.productId, id] as const] : []; })),
     [imagesQuery.data],
   );
 
@@ -2272,6 +2280,7 @@ export function InventoryCountPanel({
             loadError={sessionId ? allRowsQuery.isError : catalogPreviewQuery.isError}
             onRetryLoad={() => { void (sessionId ? allRowsQuery.refetch() : catalogPreviewQuery.refetch()); }}
             imageUrls={sessionId ? imageUrls : previewImages}
+            proposedImages={sessionId ? proposedImages : undefined}
             drafts={sessionId ? drafts : draftFirst}
             productView={effectiveProductView}
             workFilter={workFilter}
@@ -3056,6 +3065,7 @@ function PhysicalCount({
   loadError,
   onRetryLoad,
   imageUrls,
+  proposedImages,
   drafts,
   productView,
   workFilter,
@@ -3132,6 +3142,7 @@ function PhysicalCount({
   loadError: boolean;
   onRetryLoad: () => void;
   imageUrls: Map<string, string>;
+  proposedImages?: Map<string, string> | undefined;
   drafts: Record<string, string>;
   productView: ProductView;
   workFilter: WorkFilter;
@@ -3597,6 +3608,7 @@ function PhysicalCount({
                       companyId={companyId}
                       row={row}
                       imageUrl={imageUrls.get(row.product_id)}
+                      proposedImageId={proposedImages?.get(row.product_id)}
                       value={drafts[rowKey(row)] ?? ""}
                       isAdmin={isAdmin}
                       actionsEnabled={sessionActive}
@@ -3729,6 +3741,7 @@ const ProductCard = memo(function ProductCard({
   companyId,
   row,
   imageUrl,
+  proposedImageId,
   value,
   isAdmin,
   actionsEnabled,
@@ -3751,6 +3764,7 @@ const ProductCard = memo(function ProductCard({
   companyId: string;
   row: InventoryCountRow;
   imageUrl: string | undefined;
+  proposedImageId?: string | undefined;
   value: string;
   isAdmin: boolean;
   actionsEnabled: boolean;
@@ -3913,11 +3927,13 @@ const ProductCard = memo(function ProductCard({
           ) : null}
         </div>
         <div className={rowLayout ? "hidden" : "col-start-1 row-start-2 flex min-w-0 items-start gap-2"}>
-          {imageUrl ? (
+          {imageUrl && proposedImageId ? (
+            <ProposedPhotoButton productId={row.product_id} imageId={proposedImageId} url={imageUrl} productName={name} className="size-10 @[340px]:size-12" />
+          ) : imageUrl ? (
             <img src={imageUrl} alt="" loading="lazy" className="size-10 shrink-0 rounded-sm border border-border object-cover @[340px]:size-12" />
           ) : (
             <span className="flex size-10 shrink-0 items-center justify-center rounded-sm border border-border bg-muted @[340px]:size-12">
-              <Package className="size-5 text-muted-foreground" aria-hidden="true" />
+              <ProductPlaceholderIcon category={row.category} className="size-5" />
             </span>
           )}
           <div className="min-w-0 flex-1">
@@ -4224,6 +4240,7 @@ const ProductCard = memo(function ProductCard({
   && previous.layout === next.layout
   && previous.deferred === next.deferred
   && previous.imageUrl === next.imageUrl
+  && previous.proposedImageId === next.proposedImageId
   && previous.isAdmin === next.isAdmin
   && previous.actionsEnabled === next.actionsEnabled
   && previous.supplier === next.supplier

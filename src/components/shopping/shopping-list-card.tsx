@@ -34,6 +34,7 @@ import { evaluationBadge, type EvaluationBadgeStatus } from "@/lib/card-labels";
 import { dateTimeShort, qty } from "@/lib/inventory";
 import { type OverviewRow } from "@/lib/shopping-list";
 import { ProductPlaceholderIcon } from "@/components/products/product-placeholder-icon";
+import { ProposedPhotoButton } from "@/components/products/proposed-photo-button";
 import { chooseListDestinations, deselectedFor, proposedSupplierNames, type SupplierMemory } from "@/lib/supplier-memory";
 import { pickFromCardReads, supplierBriefText } from "@/lib/supplier-brief";
 import { confirmedQuantityForSupplier, factsFromRow, rowLabel } from "@/lib/supplier-selection";
@@ -348,7 +349,9 @@ export function ShoppingListCard({
   const equivalent = otherUnit && target !== null && decidedOption?.factor ? target * decidedOption.factor : null;
 
   const image = (cls: string) =>
-    extra?.imageUrl ? (
+    extra?.imageUrl && extra.proposedImageId ? (
+      <ProposedPhotoButton productId={row.product_id} imageId={extra.proposedImageId} url={extra.imageUrl} productName={row.description ?? row.code} className={cls} />
+    ) : extra?.imageUrl ? (
       <img src={extra.imageUrl} alt="" loading="lazy" className={cn("shrink-0 rounded-sm border border-border object-cover", cls)} />
     ) : (
       <span className={cn("flex shrink-0 items-center justify-center rounded-sm border border-border bg-muted", cls)}>

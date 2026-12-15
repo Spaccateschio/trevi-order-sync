@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getFavoriteProductIds } from "@/lib/inventory-count.functions";
 import { getProductImageUrls } from "@/lib/product-images.functions";
+import { proposedLibraryImageId } from "@/lib/proposed-image";
 import type { OverviewRow } from "@/lib/shopping-list";
 import type { ProductNotePreference, SupplierNote } from "@/lib/product-notes";
 import { fetchNotePreferences, fetchSupplierNotes } from "@/lib/product-notes-reads";
@@ -31,6 +32,8 @@ export type OrderState = "ordinato" | "in_parte" | "da_ordinare";
 export type RowExtras = {
   category: string | null;
   imageUrl: string | null;
+  /** Immagine di galleria solo proposta a schermo: un tocco sulla card la salva sul prodotto. */
+  proposedImageId?: string | null;
   isFavorite: boolean;
   suppliers: RowSupplier[];
   /** Fornitori tolti volontariamente in questa Lista (salvati nel database). */
@@ -100,11 +103,11 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
     enabled: productIds.length > 0,
     staleTime: 8 * 60 * 1000,
     queryFn: async () => {
-      const map = new Map<string, string>();
+      const map = new Map<string, { url: string; proposedImageId: string | null }>();
       for (let index = 0; index < productIds.length; index += 50) {
         const chunk = productIds.slice(index, index + 50);
         const result = await getImageUrls({ data: { productIds: chunk, thumbnail: true, suggest: true } });
-        for (const image of result) map.set(image.productId, image.url);
+        for (const image of result) map.set(image.productId, { url: image.url, proposedImageId: proposedLibraryImageId(image) });
       }
       return map;
     },
@@ -260,7 +263,8 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
         : suppliers.length > 0 && hits === suppliers.length ? "ordinato" : hits > 0 ? "in_parte" : "da_ordinare";
       map.set(row.item_id, {
         category: productsQuery.data?.get(row.product_id) ?? null,
-        imageUrl: imagesQuery.data?.get(row.product_id) ?? null,
+        imageUrl: imagesQuery.data?.get(row.product_id)?.url ?? null,
+        proposedImageId: imagesQuery.data?.get(row.product_id)?.proposedImageId ?? null,
         isFavorite: favoritesQuery.data?.has(row.product_id) ?? false,
         suppliers,
         deselectedLinks: deselectedByItem.get(row.item_id) ?? [],
