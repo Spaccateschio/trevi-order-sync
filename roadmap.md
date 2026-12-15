@@ -1,8 +1,9 @@
 # Roadmap
 
 ## 15/12 — Movimento visibile nelle barre e nei menu
+- [x] Dopo la schermata di Andrea: movimento delle icone reso più ampio e riconoscibile (5 px di sollevamento, rotazione e ingrandimento); animato anche il solo simbolo TF nella testata, nome e contenuti fermi. «Riduci movimento» continua a spegnere tutto.
 - [x] Campanella e carrello animati anche a zero; icone del menu laterale sul computer, della barra mobile e del menu amministratore con lo stesso movimento della Dashboard. Testi, conteggi e dati invariati; «riduci movimento» rispettato.
-- [x] Verifica autenticata: 8 icone visibili su computer e 7 su cellulare cambiano effettivamente trasformazione; con «riduci movimento» sono tutte ferme. Tre test sul conteggio carrello superati. L'area amministratore non è raggiungibile con l'account di verifica, quindi il suo menu è controllato solo nel codice.
+- [x] Verifica autenticata aggiornata: 9 elementi visibili su computer e 8 su cellulare cambiano effettivamente trasformazione, compreso TF; con «riduci movimento» sono tutti fermi, nessun errore nel browser. L'area amministratore non è raggiungibile con l'account di verifica: il suo menu è controllato nel codice e usa la stessa animazione.
 
 ## 15/12 — Animazioni campanella e carrello (solo grafica, nessuna pubblicazione)
 - [x] Campanella sopra zero: oscillazione ±6°; carrello sopra zero: ±4° e massimo 1 px. Movimento di 0,9 s ogni 6 s, badge carrello 1→1,08→1 ogni 3 s; badge campanella invariato.

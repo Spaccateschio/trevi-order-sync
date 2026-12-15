@@ -445,9 +445,30 @@ html, body {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.home-icon-slide,
-.navigation-icon-motion {
+@keyframes navigation-icon-bounce {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  20% { transform: translate(-2px, -5px) rotate(-18deg) scale(1.22); }
+  40% { transform: translate(0, 1px) rotate(10deg) scale(1.06); }
+  60% { transform: translate(2px, -4px) rotate(18deg) scale(1.18); }
+  80% { transform: translate(0, 0) rotate(-8deg) scale(1.05); }
+}
+@keyframes navigation-logo-float {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  30% { transform: translateY(-4px) rotate(-8deg) scale(1.12); }
+  60% { transform: translateY(1px) rotate(7deg) scale(1.06); }
+}
+.home-icon-slide {
   animation: home-icon-slide 1.8s ease-in-out infinite;
+}
+.navigation-icon-motion {
+  animation: navigation-icon-bounce 1.6s ease-in-out infinite;
+}
+.navigation-logo-motion {
+  animation: navigation-logo-float 2.2s ease-in-out infinite;
+}
+.home-icon-slide,
+.navigation-icon-motion,
+.navigation-logo-motion {
   transform-box: fill-box;
   transform-origin: center;
   will-change: transform;
@@ -493,5 +514,5 @@ html, body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-icon-slide, .navigation-icon-motion, .home-chart-card { animation: none; }
+  .home-icon-slide, .navigation-icon-motion, .navigation-logo-motion, .home-chart-card { animation: none; }
 }
