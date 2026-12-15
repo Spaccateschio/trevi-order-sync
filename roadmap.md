@@ -747,6 +747,7 @@
 ## 15/12 sera — Carrello e foto: correzioni di Andrea (bozza, non pubblicata)
 - [x] Finestra Carrello: «Preferiti senza quantità» per primi e aperti, poi «Da inviare»
 - [x] Ordine nel carrello a scelta: di aggiunta o alfabetico (ricordato sul dispositivo)
+- [x] Barra in basso sul cellulare: icone fisse, senza movimento (Andrea 15/12); il movimento resta solo nella barra superiore
 - [x] Foto proposta dalla galleria sulle card di Lista della Spesa e Inventario: un tocco la salva sul prodotto (solo amministratori, regola esistente)
 - [ ] Inventario: il tocco sulla foto non è stato provato a schermo (solo Lista della Spesa)
 - [ ] Ordine «come in magazzino» in Lista della Spesa e Inventario: rimandato da Andrea («più avanti»); da decidere come nasce la posizione
