@@ -36,6 +36,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-cart-action-foreground: var(--cart-action-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
@@ -119,6 +120,7 @@
   /* ocra */
   --accent: oklch(0.74 0.128 76);
   --accent-foreground: oklch(0.24 0.045 265);
+  --cart-action-foreground: oklch(0 0 0);
 
   --secondary: oklch(0.95 0.014 85);
   --secondary-foreground: oklch(0.28 0.062 265);

@@ -130,10 +130,10 @@ export function EntryCartDock({
             <span className="flex shrink-0 items-center gap-1.5 text-xs font-bold"><ShoppingCart className="size-4" /> CARRELLO</span>
             <span className="min-w-0 truncate text-[11px] font-normal text-sidebar-foreground/75">{barMetrics.products} {barMetrics.products === 1 ? "prodotto" : "prodotti"} · {barMetrics.suppliers} {barMetrics.suppliers === 1 ? "fornitore" : "fornitori"}</span>
           </Button>
-          <Button type="button" className="h-10 shrink-0 px-3" disabled={saving || confirmDisabled || !lines.length} onClick={requestConfirm}>
+          <Button type="button" className={`h-10 shrink-0 px-3${sendLayout ? " bg-accent text-cart-action-foreground hover:bg-accent/90 hover:text-cart-action-foreground" : ""}`} disabled={saving || confirmDisabled || !lines.length} onClick={requestConfirm}>
             <CheckCheck /> {saving ? "Salvataggio…" : online ? (lines.length ? "CONFERMA" : visibleConfirmedLines.length ? "SALVATO" : "CONFERMA") : "RIPROVA"}
           </Button>
-          {secondaryAction ? <Button type="button" variant="outline" className={`hidden h-10 shrink-0 sm:inline-flex${secondaryAction.highlight ? " border-accent bg-accent font-bold text-accent-foreground hover:bg-accent/90" : ""}`} disabled={secondaryAction.highlight ? secondaryAction.disabled : saving || secondaryAction.disabled} onClick={secondaryAction.onClick}>{secondaryAction.label}</Button> : null}
+          {secondaryAction ? <Button type="button" variant="outline" className={`hidden h-10 shrink-0 sm:inline-flex${sendLayout ? " border-accent bg-accent font-bold text-cart-action-foreground hover:bg-accent/90 hover:text-cart-action-foreground" : secondaryAction.highlight ? " border-accent bg-accent font-bold text-accent-foreground hover:bg-accent/90" : ""}`} disabled={secondaryAction.highlight ? secondaryAction.disabled : saving || secondaryAction.disabled} onClick={secondaryAction.onClick}>{secondaryAction.label}</Button> : null}
         </div>
       </div>
     </div>
