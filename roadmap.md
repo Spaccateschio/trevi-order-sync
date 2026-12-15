@@ -1,5 +1,9 @@
 # Roadmap
 
+## 15/12 — Movimento visibile nelle barre e nei menu
+- [x] Campanella e carrello animati anche a zero; icone del menu laterale sul computer, della barra mobile e del menu amministratore con lo stesso movimento della Dashboard. Testi, conteggi e dati invariati; «riduci movimento» rispettato.
+- [x] Verifica autenticata: 8 icone visibili su computer e 7 su cellulare cambiano effettivamente trasformazione; con «riduci movimento» sono tutte ferme. Tre test sul conteggio carrello superati. L'area amministratore non è raggiungibile con l'account di verifica, quindi il suo menu è controllato solo nel codice.
+
 ## 15/12 — Animazioni campanella e carrello (solo grafica, nessuna pubblicazione)
 - [x] Campanella sopra zero: oscillazione ±6°; carrello sopra zero: ±4° e massimo 1 px. Movimento di 0,9 s ogni 6 s, badge carrello 1→1,08→1 ogni 3 s; badge campanella invariato.
 - [x] Riavvio grafico del carrello solo quando aumenta il conteggio; nessun timer JavaScript aggiunto. A zero e con «riduci movimento» tutto fermo. Dati, conteggi, navigazione e resto della testata invariati.

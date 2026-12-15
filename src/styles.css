@@ -445,7 +445,8 @@ html, body {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.home-icon-slide {
+.home-icon-slide,
+.navigation-icon-motion {
   animation: home-icon-slide 1.8s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: center;
@@ -492,5 +493,5 @@ html, body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-icon-slide, .home-chart-card { animation: none; }
+  .home-icon-slide, .navigation-icon-motion, .home-chart-card { animation: none; }
 }

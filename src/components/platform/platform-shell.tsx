@@ -137,7 +137,7 @@ export function PlatformShell({ children }: { children?: ReactNode }) {
             aria-label="Esci dall'area riservata"
             className="shrink-0 text-primary-foreground hover:bg-primary-foreground/10"
           >
-            <LogOut className="h-4 w-4" aria-hidden />
+            <LogOut className="navigation-icon-motion h-4 w-4" aria-hidden />
           </Button>
         </div>
         <nav aria-label="Menu dell'area piattaforma" className="mx-auto max-w-6xl px-2 pb-2">
@@ -149,7 +149,7 @@ export function PlatformShell({ children }: { children?: ReactNode }) {
                 return (
                   <li key={group.label} className="min-w-0">
                     <Link to={only.to} aria-current={isActive(only) ? "page" : undefined} className={cn(NAV_ENTRY, tone(isActive(only)))}>
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                      <Icon className="navigation-icon-motion h-4 w-4 shrink-0" aria-hidden />
                       <span className="max-w-full truncate">{only.label}</span>
                     </Link>
                   </li>
@@ -161,7 +161,7 @@ export function PlatformShell({ children }: { children?: ReactNode }) {
                 <li key={group.label} className="min-w-0">
                   <DropdownMenu>
                     <DropdownMenuTrigger className={cn(NAV_ENTRY, "group", tone(current !== undefined))}>
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                      <Icon className="navigation-icon-motion h-4 w-4 shrink-0" aria-hidden />
                       <span className="max-w-full truncate">{group.label}</span>
                       <ChevronDown className="hidden h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none sm:block" aria-hidden />
                     </DropdownMenuTrigger>
@@ -172,7 +172,7 @@ export function PlatformShell({ children }: { children?: ReactNode }) {
                         return (
                           <DropdownMenuItem key={item.to} asChild className={cn("min-h-11 cursor-pointer gap-3 text-base", active && "bg-accent/30 font-semibold")}>
                             <Link to={item.to} aria-current={active ? "page" : undefined}>
-                              <ItemIcon className="h-4 w-4 shrink-0" aria-hidden />
+                              <ItemIcon className="navigation-icon-motion h-4 w-4 shrink-0" aria-hidden />
                               {item.label}
                             </Link>
                           </DropdownMenuItem>
