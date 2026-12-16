@@ -797,3 +797,7 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [x] Galleria immagini: elenco gestito di settori, categorie e sottocategorie con menu a tendina e aggiunta di nuove voci; «Parole chiave» rinominate «Tag» (16/12). Da provare con l'account super amministratore.
 - [x] Galleria, caricamento massivo: anteprima «Carica più immagini» con sezione «Da sistemare» (/caricamento-immagini-anteprima), solo dimostrativa (16/12).
 - [ ] Aspetta Andrea: approvare l'anteprima per collegare caricamento massivo, coda salvata e riconoscimento automatico delle foto.
+
+## 16/12 — Locali (più destinazioni, stessa partita IVA)
+- [x] Anteprima con una scheda per locale in Inventario e Lista della Spesa, riepilogo e ordini con indirizzo del locale (/acquisti/locali-anteprima), solo dimostrativa.
+- [ ] Aspetta Andrea: approvare l'anteprima prima di collegare locali, conteggi, giacenze e liste ai dati veri.

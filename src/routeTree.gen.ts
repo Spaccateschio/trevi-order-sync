@@ -72,6 +72,7 @@ import { Route as AuthenticatedAcquistiDocumentiSaldoRouteImport } from './route
 import { Route as AuthenticatedAcquistiFornitoriRouteImport } from './routes/_authenticated/acquisti.fornitori'
 import { Route as AuthenticatedAcquistiInventarioRouteImport } from './routes/_authenticated/acquisti.inventario'
 import { Route as AuthenticatedAcquistiListaSpesaRouteImport } from './routes/_authenticated/acquisti.lista-spesa'
+import { Route as AuthenticatedAcquistiLocaliAnteprimaRouteImport } from './routes/_authenticated/acquisti.locali-anteprima'
 import { Route as AuthenticatedAcquistiOrdiniRouteImport } from './routes/_authenticated/acquisti.ordini'
 import { Route as AuthenticatedAcquistiPannelloProdottoAnteprimaRouteImport } from './routes/_authenticated/acquisti.pannello-prodotto-anteprima'
 import { Route as AuthenticatedAcquistiPrezzoInfoAnteprimaRouteImport } from './routes/_authenticated/acquisti.prezzo-info-anteprima'
@@ -444,6 +445,12 @@ const AuthenticatedAcquistiListaSpesaRoute =
     path: '/acquisti/lista-spesa',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAcquistiLocaliAnteprimaRoute =
+  AuthenticatedAcquistiLocaliAnteprimaRouteImport.update({
+    id: '/acquisti/locali-anteprima',
+    path: '/acquisti/locali-anteprima',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAcquistiOrdiniRoute =
   AuthenticatedAcquistiOrdiniRouteImport.update({
     id: '/acquisti/ordini',
@@ -654,6 +661,7 @@ export interface FileRoutesByFullPath {
   '/acquisti/fornitori': typeof AuthenticatedAcquistiFornitoriRoute
   '/acquisti/inventario': typeof AuthenticatedAcquistiInventarioRoute
   '/acquisti/lista-spesa': typeof AuthenticatedAcquistiListaSpesaRoute
+  '/acquisti/locali-anteprima': typeof AuthenticatedAcquistiLocaliAnteprimaRoute
   '/acquisti/ordini': typeof AuthenticatedAcquistiOrdiniRoute
   '/acquisti/pannello-prodotto-anteprima': typeof AuthenticatedAcquistiPannelloProdottoAnteprimaRoute
   '/acquisti/prezzo-info-anteprima': typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
@@ -742,6 +750,7 @@ export interface FileRoutesByTo {
   '/acquisti/fornitori': typeof AuthenticatedAcquistiFornitoriRoute
   '/acquisti/inventario': typeof AuthenticatedAcquistiInventarioRoute
   '/acquisti/lista-spesa': typeof AuthenticatedAcquistiListaSpesaRoute
+  '/acquisti/locali-anteprima': typeof AuthenticatedAcquistiLocaliAnteprimaRoute
   '/acquisti/ordini': typeof AuthenticatedAcquistiOrdiniRoute
   '/acquisti/pannello-prodotto-anteprima': typeof AuthenticatedAcquistiPannelloProdottoAnteprimaRoute
   '/acquisti/prezzo-info-anteprima': typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
@@ -833,6 +842,7 @@ export interface FileRoutesById {
   '/_authenticated/acquisti/fornitori': typeof AuthenticatedAcquistiFornitoriRoute
   '/_authenticated/acquisti/inventario': typeof AuthenticatedAcquistiInventarioRoute
   '/_authenticated/acquisti/lista-spesa': typeof AuthenticatedAcquistiListaSpesaRoute
+  '/_authenticated/acquisti/locali-anteprima': typeof AuthenticatedAcquistiLocaliAnteprimaRoute
   '/_authenticated/acquisti/ordini': typeof AuthenticatedAcquistiOrdiniRoute
   '/_authenticated/acquisti/pannello-prodotto-anteprima': typeof AuthenticatedAcquistiPannelloProdottoAnteprimaRoute
   '/_authenticated/acquisti/prezzo-info-anteprima': typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
@@ -924,6 +934,7 @@ export interface FileRouteTypes {
     | '/acquisti/fornitori'
     | '/acquisti/inventario'
     | '/acquisti/lista-spesa'
+    | '/acquisti/locali-anteprima'
     | '/acquisti/ordini'
     | '/acquisti/pannello-prodotto-anteprima'
     | '/acquisti/prezzo-info-anteprima'
@@ -1012,6 +1023,7 @@ export interface FileRouteTypes {
     | '/acquisti/fornitori'
     | '/acquisti/inventario'
     | '/acquisti/lista-spesa'
+    | '/acquisti/locali-anteprima'
     | '/acquisti/ordini'
     | '/acquisti/pannello-prodotto-anteprima'
     | '/acquisti/prezzo-info-anteprima'
@@ -1102,6 +1114,7 @@ export interface FileRouteTypes {
     | '/_authenticated/acquisti/fornitori'
     | '/_authenticated/acquisti/inventario'
     | '/_authenticated/acquisti/lista-spesa'
+    | '/_authenticated/acquisti/locali-anteprima'
     | '/_authenticated/acquisti/ordini'
     | '/_authenticated/acquisti/pannello-prodotto-anteprima'
     | '/_authenticated/acquisti/prezzo-info-anteprima'
@@ -1601,6 +1614,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAcquistiListaSpesaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/acquisti/locali-anteprima': {
+      id: '/_authenticated/acquisti/locali-anteprima'
+      path: '/acquisti/locali-anteprima'
+      fullPath: '/acquisti/locali-anteprima'
+      preLoaderRoute: typeof AuthenticatedAcquistiLocaliAnteprimaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/acquisti/ordini': {
       id: '/_authenticated/acquisti/ordini'
       path: '/acquisti/ordini'
@@ -1809,6 +1829,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAcquistiFornitoriRoute: typeof AuthenticatedAcquistiFornitoriRoute
   AuthenticatedAcquistiInventarioRoute: typeof AuthenticatedAcquistiInventarioRoute
   AuthenticatedAcquistiListaSpesaRoute: typeof AuthenticatedAcquistiListaSpesaRoute
+  AuthenticatedAcquistiLocaliAnteprimaRoute: typeof AuthenticatedAcquistiLocaliAnteprimaRoute
   AuthenticatedAcquistiOrdiniRoute: typeof AuthenticatedAcquistiOrdiniRoute
   AuthenticatedAcquistiPannelloProdottoAnteprimaRoute: typeof AuthenticatedAcquistiPannelloProdottoAnteprimaRoute
   AuthenticatedAcquistiPrezzoInfoAnteprimaRoute: typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
@@ -1868,6 +1889,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAcquistiFornitoriRoute: AuthenticatedAcquistiFornitoriRoute,
   AuthenticatedAcquistiInventarioRoute: AuthenticatedAcquistiInventarioRoute,
   AuthenticatedAcquistiListaSpesaRoute: AuthenticatedAcquistiListaSpesaRoute,
+  AuthenticatedAcquistiLocaliAnteprimaRoute:
+    AuthenticatedAcquistiLocaliAnteprimaRoute,
   AuthenticatedAcquistiOrdiniRoute: AuthenticatedAcquistiOrdiniRoute,
   AuthenticatedAcquistiPannelloProdottoAnteprimaRoute:
     AuthenticatedAcquistiPannelloProdottoAnteprimaRoute,
