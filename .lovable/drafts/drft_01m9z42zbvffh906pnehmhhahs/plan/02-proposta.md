@@ -42,10 +42,8 @@ Messaggio al primo accesso, in una fascia non invasiva che non blocca il lavoro:
 
 > «Per gestire e migliorare il servizio raccogliamo dati su come viene usata la piattaforma (pagine aperte e comandi usati, con il solo ruolo) e dati di mercato (articoli, quantità, prezzi, zone). Li leggiamo solo in forma aggregata e anonima: nessuno vede cosa fa la tua azienda, cosa compra o vende, né i tuoi prezzi. I dati d'uso sono conservati per 13 mesi. Leggi l'Informativa privacy.» Pulsanti: «Ho capito e accetto» · «Leggi l'informativa».
 
-Alla registrazione: lo stesso testo con una casella da spuntare.
+Alla registrazione: stesso testo con casella da spuntare. Prova salvata: data e ora, versione del testo, utente.
 
 Pagina «Informativa privacy»: chi tratta i dati, dati anagrafici e di contatto, dati d'uso e di mercato aggregati, soglia di 5 aziende, durata, chi può vederli, come chiedere accesso o cancellazione, statistiche del sito, versione e data del testo.
-
-Prova del consenso: data e ora, versione del testo e utente.
 
 Revisione legale necessaria prima del lancio pubblico: il testo del consenso, l'informativa, la scelta fra «consenso» e semplice «presa visione», cosa succede a chi non accetta, la durata di conservazione. Io propongo i testi, non posso garantirne la validità legale.

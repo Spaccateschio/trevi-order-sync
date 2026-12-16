@@ -24,11 +24,11 @@ Due cose che non tornano nelle pagine reali (non le tocco senza il tuo ok):
 ## 2. Dati d'uso: cosa c'è e cosa manca
 
 Già raccolti:
-- Pagine aperte, clic, tempo sulla pagina, errori: `platform_usage_events`, senza utente né azienda, solo per 6 pagine aziendali (Lista della Spesa, Ordini clienti, Inventario, Prodotti, Preparazione, Catalogo) e 5 della piattaforma.
-- Ordini e righe: `purchase_orders` (`created_at`, `sent_at`, `status`, `origin`, `company_id`, `relation_id`) e `purchase_order_items` (`product_name`, `product_code`, `ordered_quantity`, `unit_code`, `unit_cost`, `price_unit_code`).
-- Consegnato: `supplier_delivery_documents` (`doc_date`, `seller_company_id`, `buyer_company_id`, `lines`).
-- Zone: `companies` (`city`, `province`, `postal_code`, `delivery_city`, `delivery_province`) e `addresses` (`city`, `province`).
-- Danea: `danea_sync_runs` (`outcome`, `finished_at`, `error_message`), `danea_sync_issues`, `danea_auth_failures`.
+- Pagine aperte, clic, tempo sulla pagina, errori: `platform_usage_events`, senza utente né azienda, solo per 6 pagine aziendali e 5 della piattaforma.
+- Ordini e righe: `purchase_orders` (`created_at`, `status`, `company_id`, `relation_id`) e `purchase_order_items` (`product_name`, `ordered_quantity`, `unit_code`, `unit_cost`).
+- Consegnato: `supplier_delivery_documents` (`doc_date`, `lines`).
+- Zone: `companies` (`city`, `province`, `delivery_province`) e `addresses`.
+- Danea: `danea_sync_runs` (`outcome`, `finished_at`), `danea_sync_issues`, `danea_auth_failures`.
 - Nuovi utenti: `profiles.created_at`.
 
 Mancano:

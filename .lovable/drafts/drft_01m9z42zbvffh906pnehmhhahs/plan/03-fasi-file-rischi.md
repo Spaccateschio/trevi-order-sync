@@ -19,14 +19,14 @@ File della Fase 1 (nessuna tabella toccata):
 - `src/components/platform/platform-home-demo-data.ts` e relativo test: nuovi dati finti e regole pure (soglia, confronto periodi).
 - `platform-home-mockup.tsx`, `platform-home-mockup-sections.tsx`: nuova Home.
 - Nuovi: `platform-home-detail-mockup.tsx`, `platform-market-rules.ts` (+ test), `consent-preview.tsx`, rotte `piattaforma-anteprima_.dettaglio.$vista.tsx` e `informativa-privacy-anteprima.tsx`.
-- Non toccati: `piattaforma.index.tsx`, `platform-shell.tsx`, `platform.functions.ts`, le pagine reali.
+- Non toccati: `piattaforma.index.tsx`, `platform-shell.tsx`, le pagine reali.
 
 Fase 2, tutto additivo e da riapprovare:
 - Tabella nuova `platform_consents` (`user_id`, `text_version`, `accepted_at`, `source`), con sicurezza a livello di riga: ognuno legge solo il proprio, scrittura solo tramite funzione `record_platform_consent`. È per utente, quindi uso `user_id = auth.uid()` invece della regola per azienda.
 - `platform_usage_events`: due colonne nuove facoltative (`role`, `company_type`) e funzione di pulizia programmata oltre 13 mesi.
 - Funzioni di sola lettura SECURITY DEFINER con `search_path = public`, riservate al super amministratore, che restituiscono solo aggregati e applicano la soglia 5 nel database: `platform_home_snapshot`, `platform_orders_trend`, `platform_market_products`, `platform_market_prices`, `platform_market_zones`, `platform_market_sellers`. Ognuna scrive in `platform_audit_log`.
 - «Accessi»: propongo di contare le visite anonime già raccolte invece di creare uno storico degli accessi per persona.
-- Avvisi e assistenza della piattaforma: servono tabelle nuove; in Fase 2 le righe corrispondenti della Home restano «non ancora disponibile» finché non decidi di costruirle.
+- Avvisi e assistenza: servono tabelle nuove; fino ad allora quelle righe della Home restano «non ancora disponibile».
 
 ## 7. Rischi
 
@@ -34,7 +34,7 @@ Fase 2, tutto additivo e da riapprovare:
 - Incrociando più filtri (articolo, zona, periodo) si può risalire a un'azienda: per questo la soglia va applicata nel database a ogni combinazione, non sullo schermo.
 - Prezzi con unità di misura diverse non sono confrontabili: la media sarà per articolo e unità, mai mescolata.
 - Lo stesso articolo ha nomi diversi fra fornitori: il raggruppamento sarà approssimativo e va dichiarato.
-- Tracciare più pagine cambia cosa viene raccolto: va fatto solo dopo il consenso reale.
+- Tracciare più pagine va fatto solo dopo il consenso reale.
 
 ## 8. Cosa serve da te
 
