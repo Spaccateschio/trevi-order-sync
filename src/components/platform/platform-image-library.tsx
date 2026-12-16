@@ -13,7 +13,7 @@ import { getPlatformAccess } from "@/lib/platform.functions";
 import { saveSharedImage } from "@/lib/shared-images.functions";
 import { optimizeSharedImage } from "@/lib/shared-image-optimization";
 import { categoryChoiceError, parseKeywords } from "@/lib/image-library";
-import { categoryChoiceFromNames, EMPTY_CATEGORY_CHOICE, ImageCategoryFields, useImageCategories } from "./image-category-fields";
+import { categoryChoiceFromNames, EMPTY_CATEGORY_CHOICE, ImageCategoryFields, lastCategoryChoice, rememberCategoryChoice, useImageCategories } from "./image-category-fields";
 
 export function PlatformImageLibrary() {
  const access = useQuery({ queryKey: ["platform-access"], queryFn: () => getPlatformAccess() });
@@ -24,9 +24,9 @@ export function PlatformImageLibrary() {
  const categories = useImageCategories(); const rows = categories.data ?? [];
  const nameOf = (id: string) => rows.find(row => row.id === id)?.name ?? "";
  const choiceError = categoryChoiceError(rows, choice.sectorId, choice.categoryId, choice.subcategoryId);
- const mutation = useMutation({ mutationFn: () => save({ data: { id: selected?.id ?? null, name, sector: nameOf(choice.sectorId), category: nameOf(choice.categoryId), subcategory: nameOf(choice.subcategoryId), keywords: parseKeywords(keywords), imageBase64: base64 } }), onSuccess: async () => { await client.invalidateQueries({ queryKey: ["shared-images"] }); setOpen(false); toast.success("Immagine salvata nella galleria"); }, onError: (error: Error) => toast.error(error.message) });
+ const mutation = useMutation({ mutationFn: () => save({ data: { id: selected?.id ?? null, name, sector: nameOf(choice.sectorId), category: nameOf(choice.categoryId), subcategory: nameOf(choice.subcategoryId), keywords: parseKeywords(keywords), imageBase64: base64 } }), onSuccess: async () => { rememberCategoryChoice(nameOf(choice.sectorId), nameOf(choice.categoryId), nameOf(choice.subcategoryId)); await client.invalidateQueries({ queryKey: ["shared-images"] }); setOpen(false); toast.success("Immagine salvata nella galleria"); }, onError: (error: Error) => toast.error(error.message) });
  const busy = optimizing || mutation.isPending;
- function edit(image: SharedImage | null) { setSelected(image); setName(image?.name ?? ""); setChoice(image ? categoryChoiceFromNames(rows, image.sector, image.category, image.subcategory) : EMPTY_CATEGORY_CHOICE); setKeywords(image?.keywords.join(", ") ?? ""); setBase64(null); setOpen(true); }
+ function edit(image: SharedImage | null) { setSelected(image); setName(image?.name ?? ""); setChoice(image ? categoryChoiceFromNames(rows, image.sector, image.category, image.subcategory) : lastCategoryChoice(rows)); setKeywords(image?.keywords.join(", ") ?? ""); setBase64(null); setOpen(true); }
  if (access.isPending) return <Loader2 className="h-6 w-6 animate-spin" />;
  if (access.data?.isSuper !== true) return <p role="alert">Accesso riservato al super amministratore.</p>;
  return <section className="space-y-5"><header className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">Galleria immagini</h2><div className="flex flex-wrap gap-2"><Button variant="outline" asChild><Link to="/cataloghi-immagini-anteprima">Cataloghi e immagini · anteprima</Link></Button><Button onClick={() => edit(null)}><ImagePlus />Aggiungi immagine</Button></div></header><SharedImageGallery editing onChoose={edit} />

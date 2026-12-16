@@ -27,6 +27,23 @@ export function categoryChoiceFromNames(rows: readonly LibraryCategory[], sector
   return { sectorId, categoryId, subcategoryId: categoryId ? pick(categoryId, subcategory) : "" };
 }
 
+const LAST_CHOICE_KEY = "platform-image-library:last-category";
+
+/** Ultima scelta salvata su questo dispositivo: solo una comodità di compilazione, mai un dato condiviso. */
+export function rememberCategoryChoice(sector: string | null, category: string | null, subcategory: string | null) {
+  try { window.localStorage.setItem(LAST_CHOICE_KEY, JSON.stringify({ sector, category, subcategory })); } catch { /* memoria del browser non disponibile */ }
+}
+
+/** Da chiamare solo in un gestore di eventi (legge la memoria del browser). Voci non più in elenco restano vuote. */
+export function lastCategoryChoice(rows: readonly LibraryCategory[]): CategoryChoice {
+  try {
+    const saved: unknown = JSON.parse(window.localStorage.getItem(LAST_CHOICE_KEY) ?? "null");
+    if (!saved || typeof saved !== "object") return EMPTY_CATEGORY_CHOICE;
+    const text = (key: string) => { const value = (saved as Record<string, unknown>)[key]; return typeof value === "string" ? value : null; };
+    return categoryChoiceFromNames(rows, text("sector"), text("category") ?? "", text("subcategory"));
+  } catch { return EMPTY_CATEGORY_CHOICE; }
+}
+
 type LevelProps = { id: string; label: string; addLabel: string; placeholder: string; options: LibraryCategory[]; value: string; optional?: boolean; parentId: string | null; locked: boolean; disabled: boolean; onChange: (id: string) => void };
 
 function Level({ id, label, addLabel, placeholder, options, value, optional = false, parentId, locked, disabled, onChange }: LevelProps) {
