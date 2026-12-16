@@ -4,22 +4,16 @@ Solo piano: nessuna modifica al codice, nessuna migrazione e nessuna pubblicazio
 
 ## 1. Stato attuale, pagina per pagina (verificato nel codice e nella struttura dati)
 
-| Pagina | Stato | Da dove arriva il dato |
-|---|---|---|
-| /piattaforma (Pannello) | Reale | `getPlatformStats`: conteggi su `companies` (`id`, `status='attivo'`), `profiles` (`id`), `purchase_orders` (`created_at` da inizio mese e da oggi). Ultime attività: `listPlatformEvents` su `platform_audit_log` (`actor_user_id`, `section`, `action`, `details`, `created_at`, ultime 200) |
-| /piattaforma/aziende e scheda azienda | Reale | `listPlatformCompanies`: `companies` (`legal_name`, `city`, `status`, `can_buy`, `can_sell`, `created_at`), `company_members.company_id`, `purchase_orders` (`company_id`, `created_at`) |
-| /piattaforma/utenti | Reale | `listPlatformUsers`: `profiles` (`user_id`, `first_name`, `last_name`, `status`), `company_members`, `company_member_roles` (`member_id`, `role`), email e ultimo accesso dagli account |
-| /piattaforma/richieste-vendo | Reale | funzione `platform_sell_requests` e `decide_company_sell_request` su `company_sell_requests` (`status`, `origin`, `decided_at`) |
-| /piattaforma/registro | Reale | `platform_audit_log` |
-| /piattaforma/statistiche | Reale | funzione `platform_usage_snapshot` su `platform_usage_events` (`occurred_at`, `event_type`, `page_key`, `element_key`, `area`, `device`, `visit_id`, `metric_value`) |
-| /piattaforma/team | Reale | `platform_team_members` + `manage_platform_team_member` |
-| /piattaforma/libreria-immagini | Reale | `shared_product_images` |
-| /piattaforma/analisi | Finto | `platform-analytics-demo-data.ts` |
-| /piattaforma/abbonamenti | Finto | `subscription-demo-data.ts` |
-| /piattaforma/pannello-anteprima, registro-anteprima, ordini-anteprima | Finto | `platform-control-demo-data.ts` |
-| /piattaforma-anteprima | Finto | `platform-home-demo-data.ts` |
-| /piattaforma/icone-app | Finto | solo stato della pagina, nulla salvato |
-| /piattaforma/assistenza, /impostazioni | Finto | `platform-mock-data.ts`; non esiste una tabella di assistenza |
+Reali:
+- /piattaforma (Pannello): `getPlatformStats` conta `companies` (`status='attivo'`), `profiles`, `purchase_orders.created_at` (mese e oggi); attività da `platform_audit_log` (`actor_user_id`, `section`, `action`, `details`, `created_at`).
+- Aziende e scheda: `companies` (`legal_name`, `city`, `status`, `can_buy`, `can_sell`, `created_at`), `company_members.company_id`, `purchase_orders.company_id`.
+- Utenti: `profiles` (`user_id`, `first_name`, `last_name`, `status`), `company_members`, `company_member_roles.role`, email e ultimo accesso dagli account.
+- Richieste Vendo: funzione `platform_sell_requests` su `company_sell_requests`.
+- Registro: `platform_audit_log`. Team: `platform_team_members`. Libreria immagini: `shared_product_images`.
+- Statistiche: funzione `platform_usage_snapshot` su `platform_usage_events` (`occurred_at`, `event_type`, `page_key`, `element_key`, `area`, `device`, `visit_id`, `metric_value`).
+
+Finte (solo dati di esempio nel codice, nulla salvato):
+- Analisi (`platform-analytics-demo-data.ts`), Abbonamenti (`subscription-demo-data.ts`), pannello-anteprima, registro-anteprima e ordini-anteprima (`platform-control-demo-data.ts`), /piattaforma-anteprima (`platform-home-demo-data.ts`), Icone dell'app, Assistenza e Impostazioni (`platform-mock-data.ts`; non esiste una tabella di assistenza).
 
 Le pagine finte sono oggi nascoste dal menu (`platform-demo-visibility.ts`).
 

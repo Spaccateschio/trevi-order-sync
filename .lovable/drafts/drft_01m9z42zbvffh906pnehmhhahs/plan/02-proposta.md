@@ -24,20 +24,17 @@ Pagine di dettaglio: Sincronizzazione Danea, Avvisi, Ordini nel tempo, Aziende e
 
 Menu: Pannello, Aziende, Richieste Vendo, Utenti, Assistenza; tutto il resto sotto «Altro» (Analisi, Registro, Team interno, Impostazioni, Libreria immagini, Icone, Abbonamenti). In Fase 1 questo menu compare solo nell'anteprima.
 
-Stile: riquadri con numeri, grafici, spiegazioni chiuse che si aprono con un tocco, movimento leggero solo dove segnala qualcosa.
-
 ## 4. Regole di riservatezza applicate
 
 - Dati anagrafici e di contatto solo nelle schede azienda e utente.
 - Comportamento, acquisti, vendite e prezzi solo aggregati e anonimi: nessun elenco per azienda, nessun passaggio dal grafico al singolo cliente o documento.
-- Soglia 5: ogni media, classifica o confronto vale solo con almeno 5 aziende distinte; sotto compare «dati insufficienti». Vale anche per zone e articoli, e si ricalcola a ogni filtro, così restringere il periodo non può isolare un'azienda. Sostituisce la regola del 2/12 («sotto 3 venditori solo avviso»).
+- Soglia 5: ogni media, classifica o confronto vale solo con almeno 5 aziende distinte; sotto compare «dati insufficienti». Si ricalcola a ogni filtro, così restringere il periodo non può isolare un'azienda. Sostituisce la regola del 2/12 («sotto 3 venditori solo avviso»).
 - «Fornitori più attivi» mostra quanti fornitori e come si distribuisce l'attività, non la classifica con i nomi: una classifica nominativa direbbe chi vende quanto.
 - Liste ordini: solo ora, acquirente e fornitore; nessun importo né riga prodotto.
-- Mai il listino o il prezzo di un singolo fornitore o cliente.
 - 3 EMME ROMA SRL esclusa dai calcoli, con interruttore «Includi aziende di prova».
 - Uso dell'app: solo ruolo, tipo azienda, pagina e azione; mai testi cercati, contenuti, utente o azienda.
 - Conservazione proposta: 13 mesi per gli eventi d'uso, poi cancellazione automatica ogni notte.
-- Ogni apertura di una pagina di analisi viene scritta nel registro della piattaforma, con la frase italiana corrispondente.
+- Ogni apertura di una pagina di analisi viene scritta nel registro della piattaforma.
 
 ## 5. Consenso e informativa (testo proposto, da far rivedere)
 
