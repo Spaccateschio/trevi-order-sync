@@ -662,3 +662,14 @@ insert into purchase_order_items (id, company_id, order_id, product_id, ordered_
 insert into supplier_delivery_documents (id, source, external_id, seller_company_id, doc_type, doc_number, doc_date, customer_code, purchase_order_id, buyer_company_id, link_status, consegna_stato, consegna_at, consegna_registrata_at, lines) values ('72ad7759-ffe8-450f-b68b-c16395dbe1ff','trevi_incassi','prova-auto-017d34d2-18','01000000-0000-4000-8000-000000000001','ddt','PA18',now()::date,'C001','3fc07e16-cf7f-4a78-a4ac-c513be5f4eeb','01000000-0000-4000-8000-000000000002','collegato','consegnato',now() - interval '2 hours',now() - interval '2 hours',$j$[{"code": "AKR", "description": "Riga prova", "qty": 10, "um": "kg", "um_normalized": "kg", "price": 3.5, "needs_review": false}, {"code": "AKR", "description": "Riga prova", "qty": 4, "um": "kg", "um_normalized": "kg", "price": 3.5, "needs_review": false}]$j$::jsonb);
 -- Banco di prova tramogge: le tramogge di esempio stanno sulla «Postazione 1», quella della chiave di esempio.
 UPDATE hoppers SET station_id = '2a000000-0000-4000-8000-000000000001' WHERE company_id = '01000000-0000-4000-8000-000000000001' AND station_id IS NULL;
+
+-- ===== Area amministratore: accesso di esempio (dati inventati) =====
+-- Super amministratore di esempio senza azienda: admin@example.com, stessa password demo. Serve per aprire /piattaforma e le sue anteprime in una bozza.
+INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new) VALUES
+('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000005', 'authenticated', 'authenticated', 'admin@example.com', extensions.crypt('demo-home-2026!', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Amministratore Piattaforma"}', now() + interval '3 minutes', now(), '', '', '', '');
+INSERT INTO auth.identities (id, user_id, provider, provider_id, identity_data, created_at, updated_at) VALUES
+(gen_random_uuid(), '00000000-0000-4000-8000-000000000005', 'email', '00000000-0000-4000-8000-000000000005', '{"email":"admin@example.com","email_verified":true,"sub":"00000000-0000-4000-8000-000000000005"}', now(), now());
+INSERT INTO public.profiles (id, user_id, first_name, last_name) VALUES
+('02000000-0000-4000-8000-000000000005', '00000000-0000-4000-8000-000000000005', 'Amministratore', 'Piattaforma');
+INSERT INTO public.platform_team_members (id, user_id, is_super, status) VALUES
+('2c000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', true, 'attivo');

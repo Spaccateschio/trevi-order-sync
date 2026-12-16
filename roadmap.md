@@ -756,3 +756,14 @@
 ## 15/12 — Movimento motivato nella barra superiore
 - [x] Notifiche non lette e carrello con prodotti: stessa oscillazione leggera con pausa; vuoti fermi. Logo e Assistenza fermi, Dashboard e barra inferiore invariate.
 - [x] Verifica in browser a 402 e 1280 px con conteggi simulati solo nella memoria della pagina: vuoto → attivo → vuoto, rispetto di «riduci movimento»; 5 test superati, nessuna scrittura sui dati.
+
+## 16/12 — Area amministratore: Home, mercato, agenda, Incassi e marketing (bozza, solo anteprima con dati finti)
+Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guardare prima della successiva.
+- [x] Parte 1: Home a tre domande, menu ridotto con «Tutto», pagine di dettaglio con grafici (periodo 7/30/90 giorni e 12 mesi, confronto), soglia 5 aziende, consenso e informativa in bozza — /piattaforma-anteprima
+- [ ] Parte 2: Post-it privati e Calendario
+- [ ] Parte 3: Incassi (andamento, saldo, stato), senza collegamento a Trevi Incassi
+- [ ] Parte 4: Instagram, Facebook, Offerte e coupon
+- [ ] Parte 5: Assistenti marketing e analisi (sola interfaccia)
+- [ ] Fase 2, solo dopo il «collega» di Andrea: dati veri in sola lettura, consenso reale, tabelle nuove
+- [ ] Da Andrea: ragione sociale e contatto del titolare per l'informativa; revisione legale di consenso e informativa; conferma dei 13 mesi; Incassi di Trevi o di tutte le aziende; destinatari dei coupon
+- [ ] Segnalato, non toccato: in Aziende «ultima attività» uguale per tutte; in Utenti il ruolo resta probabilmente vuoto

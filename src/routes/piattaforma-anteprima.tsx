@@ -1,13 +1,10 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
-import { useEffect } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 
-import { PlatformShell } from "@/components/platform/platform-shell";
-import { getPlatformAccess } from "@/lib/platform.functions";
+import { HomePreview } from "@/components/platform/preview/home-preview";
+import { PlatformPreviewShell } from "@/components/platform/preview/preview-shell";
 
 const TITLE = "Anteprima nuovo Pannello — Amministrazione piattaforma";
-const DESCRIPTION = "Proposta del nuovo Pannello della piattaforma con dati finti: cose da fare, numeri di oggi, ordini della settimana e ultime attività.";
+const DESCRIPTION = "Proposta della nuova Home della piattaforma con dati finti: cosa richiede attenzione, come sta andando oggi e cosa succede nel mercato.";
 
 export const Route = createFileRoute("/piattaforma-anteprima")({
   head: () => ({
@@ -24,18 +21,7 @@ export const Route = createFileRoute("/piattaforma-anteprima")({
   component: PlatformHomePreviewPage,
 });
 
-/** Stesso controllo d'accesso dell'area piattaforma: l'anteprima resta riservata al team interno. */
+/** Anteprima isolata: stesso controllo d'accesso dell'area piattaforma (dentro il guscio), solo dati finti. */
 function PlatformHomePreviewPage() {
-  const navigate = useNavigate();
-  const { data: access, isLoading, isError } = useQuery({ queryKey: ["platform-access"], queryFn: () => getPlatformAccess(), retry: false });
-
-  useEffect(() => {
-    if (isError || (!isLoading && access && !access.isAdmin)) void navigate({ to: "/piattaforma-accesso", replace: true });
-  }, [isError, isLoading, access, navigate]);
-
-  if (isLoading || !access) {
-    return <div className="flex min-h-screen items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" aria-label="Caricamento" /></div>;
-  }
-  if (!access.isAdmin) return null;
-  return <PlatformShell />;
+  return <PlatformPreviewShell section={null}>{({ isSuper }) => <HomePreview isSuper={isSuper} />}</PlatformPreviewShell>;
 }

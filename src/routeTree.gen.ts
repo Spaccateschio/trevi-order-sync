@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CataloghiImmaginiAnteprimaRouteImport } from './routes/cataloghi-immagini-anteprima'
 import { Route as DiventaFornitoreRouteImport } from './routes/diventa-fornitore'
+import { Route as InformativaPrivacyAnteprimaRouteImport } from './routes/informativa-privacy-anteprima'
 import { Route as PiattaformaRouteImport } from './routes/piattaforma'
 import { Route as PiattaformaAccessoRouteImport } from './routes/piattaforma-accesso'
 import { Route as PiattaformaAnteprimaRouteImport } from './routes/piattaforma-anteprima'
@@ -43,6 +44,7 @@ import { Route as AuthenticatedVenditeRouteImport } from './routes/_authenticate
 import { Route as ConsegnaTokenRouteImport } from './routes/consegna.$token'
 import { Route as InvitoCollaboratoreTokenRouteImport } from './routes/invito-collaboratore.$token'
 import { Route as InvitoTokenRouteImport } from './routes/invito.$token'
+import { Route as PiattaformaAnteprimaSezioneRouteImport } from './routes/piattaforma-anteprima_.$sezione'
 import { Route as PiattaformaIndexRouteImport } from './routes/piattaforma.index'
 import { Route as PiattaformaAbbonamentiRouteImport } from './routes/piattaforma.abbonamenti'
 import { Route as PiattaformaAnalisiRouteImport } from './routes/piattaforma.analisi'
@@ -119,6 +121,12 @@ const DiventaFornitoreRoute = DiventaFornitoreRouteImport.update({
   path: '/diventa-fornitore',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InformativaPrivacyAnteprimaRoute =
+  InformativaPrivacyAnteprimaRouteImport.update({
+    id: '/informativa-privacy-anteprima',
+    path: '/informativa-privacy-anteprima',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PiattaformaRoute = PiattaformaRouteImport.update({
   id: '/piattaforma',
   path: '/piattaforma',
@@ -278,6 +286,12 @@ const InvitoTokenRoute = InvitoTokenRouteImport.update({
   path: '/invito/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PiattaformaAnteprimaSezioneRoute =
+  PiattaformaAnteprimaSezioneRouteImport.update({
+    id: '/piattaforma-anteprima_/$sezione',
+    path: '/piattaforma-anteprima/$sezione',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PiattaformaIndexRoute = PiattaformaIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -570,6 +584,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
+  '/informativa-privacy-anteprima': typeof InformativaPrivacyAnteprimaRoute
   '/piattaforma': typeof PiattaformaRouteWithChildren
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
   '/piattaforma-anteprima': typeof PiattaformaAnteprimaRoute
@@ -599,6 +614,7 @@ export interface FileRoutesByFullPath {
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
+  '/piattaforma-anteprima/$sezione': typeof PiattaformaAnteprimaSezioneRoute
   '/piattaforma/abbonamenti': typeof PiattaformaAbbonamentiRoute
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
@@ -655,6 +671,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
+  '/informativa-privacy-anteprima': typeof InformativaPrivacyAnteprimaRoute
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
   '/piattaforma-anteprima': typeof PiattaformaAnteprimaRoute
   '/registrazione-fornitore-anteprima': typeof RegistrazioneFornitoreAnteprimaRoute
@@ -683,6 +700,7 @@ export interface FileRoutesByTo {
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
+  '/piattaforma-anteprima/$sezione': typeof PiattaformaAnteprimaSezioneRoute
   '/piattaforma/abbonamenti': typeof PiattaformaAbbonamentiRoute
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
@@ -741,6 +759,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
+  '/informativa-privacy-anteprima': typeof InformativaPrivacyAnteprimaRoute
   '/piattaforma': typeof PiattaformaRouteWithChildren
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
   '/piattaforma-anteprima': typeof PiattaformaAnteprimaRoute
@@ -770,6 +789,7 @@ export interface FileRoutesById {
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
+  '/piattaforma-anteprima_/$sezione': typeof PiattaformaAnteprimaSezioneRoute
   '/piattaforma/abbonamenti': typeof PiattaformaAbbonamentiRoute
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
@@ -828,6 +848,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cataloghi-immagini-anteprima'
     | '/diventa-fornitore'
+    | '/informativa-privacy-anteprima'
     | '/piattaforma'
     | '/piattaforma-accesso'
     | '/piattaforma-anteprima'
@@ -857,6 +878,7 @@ export interface FileRouteTypes {
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
     | '/invito/$token'
+    | '/piattaforma-anteprima/$sezione'
     | '/piattaforma/abbonamenti'
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
@@ -913,6 +935,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cataloghi-immagini-anteprima'
     | '/diventa-fornitore'
+    | '/informativa-privacy-anteprima'
     | '/piattaforma-accesso'
     | '/piattaforma-anteprima'
     | '/registrazione-fornitore-anteprima'
@@ -941,6 +964,7 @@ export interface FileRouteTypes {
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
     | '/invito/$token'
+    | '/piattaforma-anteprima/$sezione'
     | '/piattaforma/abbonamenti'
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
@@ -998,6 +1022,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cataloghi-immagini-anteprima'
     | '/diventa-fornitore'
+    | '/informativa-privacy-anteprima'
     | '/piattaforma'
     | '/piattaforma-accesso'
     | '/piattaforma-anteprima'
@@ -1027,6 +1052,7 @@ export interface FileRouteTypes {
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
     | '/invito/$token'
+    | '/piattaforma-anteprima_/$sezione'
     | '/piattaforma/abbonamenti'
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
@@ -1085,6 +1111,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CataloghiImmaginiAnteprimaRoute: typeof CataloghiImmaginiAnteprimaRoute
   DiventaFornitoreRoute: typeof DiventaFornitoreRoute
+  InformativaPrivacyAnteprimaRoute: typeof InformativaPrivacyAnteprimaRoute
   PiattaformaRoute: typeof PiattaformaRouteWithChildren
   PiattaformaAccessoRoute: typeof PiattaformaAccessoRoute
   PiattaformaAnteprimaRoute: typeof PiattaformaAnteprimaRoute
@@ -1093,6 +1120,7 @@ export interface RootRouteChildren {
   ConsegnaTokenRoute: typeof ConsegnaTokenRoute
   InvitoCollaboratoreTokenRoute: typeof InvitoCollaboratoreTokenRoute
   InvitoTokenRoute: typeof InvitoTokenRoute
+  PiattaformaAnteprimaSezioneRoute: typeof PiattaformaAnteprimaSezioneRoute
   ApiPublicVersioneRoute: typeof ApiPublicVersioneRoute
   ApiPublicDaneaOrdersRoute: typeof ApiPublicDaneaOrdersRoute
   ApiPublicDaneaProductsRoute: typeof ApiPublicDaneaProductsRoute
@@ -1138,6 +1166,13 @@ declare module '@tanstack/react-router' {
       path: '/diventa-fornitore'
       fullPath: '/diventa-fornitore'
       preLoaderRoute: typeof DiventaFornitoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/informativa-privacy-anteprima': {
+      id: '/informativa-privacy-anteprima'
+      path: '/informativa-privacy-anteprima'
+      fullPath: '/informativa-privacy-anteprima'
+      preLoaderRoute: typeof InformativaPrivacyAnteprimaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/piattaforma': {
@@ -1341,6 +1376,13 @@ declare module '@tanstack/react-router' {
       path: '/invito/$token'
       fullPath: '/invito/$token'
       preLoaderRoute: typeof InvitoTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/piattaforma-anteprima_/$sezione': {
+      id: '/piattaforma-anteprima_/$sezione'
+      path: '/piattaforma-anteprima/$sezione'
+      fullPath: '/piattaforma-anteprima/$sezione'
+      preLoaderRoute: typeof PiattaformaAnteprimaSezioneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/piattaforma/': {
@@ -1877,6 +1919,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CataloghiImmaginiAnteprimaRoute: CataloghiImmaginiAnteprimaRoute,
   DiventaFornitoreRoute: DiventaFornitoreRoute,
+  InformativaPrivacyAnteprimaRoute: InformativaPrivacyAnteprimaRoute,
   PiattaformaRoute: PiattaformaRouteWithChildren,
   PiattaformaAccessoRoute: PiattaformaAccessoRoute,
   PiattaformaAnteprimaRoute: PiattaformaAnteprimaRoute,
@@ -1885,6 +1928,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConsegnaTokenRoute: ConsegnaTokenRoute,
   InvitoCollaboratoreTokenRoute: InvitoCollaboratoreTokenRoute,
   InvitoTokenRoute: InvitoTokenRoute,
+  PiattaformaAnteprimaSezioneRoute: PiattaformaAnteprimaSezioneRoute,
   ApiPublicVersioneRoute: ApiPublicVersioneRoute,
   ApiPublicDaneaOrdersRoute: ApiPublicDaneaOrdersRoute,
   ApiPublicDaneaProductsRoute: ApiPublicDaneaProductsRoute,
