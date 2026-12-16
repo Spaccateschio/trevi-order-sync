@@ -1,5 +1,9 @@
 # Roadmap
 
+## 16/12 — Menu e post-it coerenti entrando in Aziende
+- [x] Super amministratore: stessa cornice della Home sulle pagine operative, post-it conservati in memoria, Aziende/Richieste/Utenti evidenziati; elenco compatto e blocco demo invariati. Team con permessi limitati invariato.
+- [x] Compilazione OK; browser a 1280×1800 e 390×844: menu Home, post-it e selezione Aziende, passaggio al Registro attività e chiusura di Tutto. Accesso e liste simulati solo nella cache del browser, nessuna scrittura reale.
+
 ## 16/12 — Azienda e Magazzino/Zone cambiano davvero sezione
 - [x] Riprodotto con account disponibile: URL magazzino ma Dati generali ancora selezionato. Schede sincronizzate all’indirizzo anche per ritorno ad Azienda e cronologia; nessuna modifica ai dati.
 - [x] 4 test superati; collaudo autenticato a 1280×1800 e 390×844: Magazzino, Azienda, Preferenze, ricarica e Indietro/Avanti, anche dalla card Impostazioni su computer; nessuna scrittura o errore JavaScript.

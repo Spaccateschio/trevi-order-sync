@@ -27,6 +27,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getPlatformAccess, type PlatformSection } from "@/lib/platform.functions";
 import { cn } from "@/lib/utils";
 import { isPlatformDemoPath } from "./platform-demo-visibility";
+import { PlatformPreviewShell } from "./preview/preview-shell";
 
 type NavItem = {
   to: string;
@@ -95,6 +96,19 @@ export function PlatformShell({ children }: { children?: ReactNode }) {
   }
 
   if (!access.isAdmin) return null;
+
+  // The super administrator keeps the Home frame on every operational page.
+  // Team members retain their permission-filtered navigation below.
+  if (access.isSuper) {
+    return <PlatformPreviewShell section={null} operational>{() =>
+      isPlatformDemoPath(pathname) ? (
+        <div className="space-y-4">
+          <h1 className="font-display text-xl font-semibold">Sezione non ancora disponibile</h1>
+          <Button asChild variant="outline"><Link to="/piattaforma">Torna al pannello</Link></Button>
+        </div>
+      ) : (children ?? <Outlet />)
+    }</PlatformPreviewShell>;
+  }
 
   const canSee = (item: NavItem) =>
     !isPlatformDemoPath(item.to) &&

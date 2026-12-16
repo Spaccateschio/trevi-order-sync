@@ -24,7 +24,7 @@ const SECTION_ICONS: Record<PreviewSection, Icon> = {
   "ordini-nuovi": ClipboardList, registro: ScrollText, avvisi: Bell, assistenza: LifeBuoy, sincronizzazione: RefreshCw, consenso: FileCheck2, calendario: CalendarDays, "post-it": StickyNote,
 };
 const REAL_PAGES = [
-  { to: "/piattaforma/registro", label: "Registro (vecchia pagina)", icon: ScrollText },
+  { to: "/piattaforma/registro", label: "Registro attività", icon: ScrollText },
   { to: "/piattaforma/team", label: "Team interno", icon: UsersRound },
   { to: "/piattaforma/libreria-immagini", label: "Libreria immagini", icon: Images },
   { to: "/piattaforma/statistiche", label: "Statistiche di oggi", icon: TrendingUp },
@@ -75,7 +75,7 @@ function AllMenu({ current, isSuper }: { current: PreviewSection | null; isSuper
           ))}
           <GroupTitle>Altro · pagine vere</GroupTitle>
           <ul>{REAL_PAGES.map((page) => (
-            <li key={page.to}><Link to={page.to} className={cn(MENU_LINK, FOCUS)}><page.icon className="h-5 w-5 shrink-0" aria-hidden />{page.label}</Link></li>
+            <li key={page.to}><Link to={page.to} onClick={() => setOpen(false)} className={cn(MENU_LINK, FOCUS)}><page.icon className="h-5 w-5 shrink-0" aria-hidden />{page.label}</Link></li>
           ))}</ul>
         </nav>
       </SheetContent>
@@ -84,7 +84,7 @@ function AllMenu({ current, isSuper }: { current: PreviewSection | null; isSuper
 }
 
 /** Guscio del nuovo Pannello: stesso controllo d'accesso dell'area piattaforma e menu ridotto; la Home canonica è /piattaforma. */
-export function PlatformPreviewShell({ section, children }: { section: PreviewSection | null; children: (access: { isSuper: boolean }) => ReactNode }) {
+export function PlatformPreviewShell({ section, children, operational = false }: { section: PreviewSection | null; children: (access: { isSuper: boolean }) => ReactNode; operational?: boolean }) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { data: access, isLoading, isError } = useQuery({ queryKey: ["platform-access"], queryFn: () => getPlatformAccess(), retry: false });
@@ -98,6 +98,7 @@ export function PlatformPreviewShell({ section, children }: { section: PreviewSe
   }
   if (!access.isAdmin) return null;
   const home = ["/piattaforma", "/piattaforma-anteprima"].includes(pathname.replace(/\/+$/, ""));
+  const pageActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
   return (
     <div className="min-h-screen bg-background pb-24 sm:pb-8">
@@ -105,16 +106,16 @@ export function PlatformPreviewShell({ section, children }: { section: PreviewSe
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
           <div className="min-w-0">
             <p className="truncate font-display text-xl font-semibold">Amministrazione piattaforma</p>
-            <p className="truncate text-sm text-sidebar-foreground/75">Nuovo Pannello · dati veri in sola lettura</p>
+            <p className="truncate text-sm text-sidebar-foreground/75">{operational ? "Trevi Fruit — area riservata" : "Nuovo Pannello · dati veri in sola lettura"}</p>
           </div>
           <Badge className="shrink-0 bg-sidebar-primary text-sidebar-primary-foreground">In prova</Badge>
         </div>
         <nav aria-label="Menu piattaforma" className="fixed inset-x-0 bottom-0 z-20 border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] sm:static sm:border-t-0 sm:pb-2">
           <ul className="mx-auto grid max-w-6xl grid-cols-6 gap-0.5 px-1 py-1 sm:flex sm:gap-1 sm:px-3 sm:py-0">
             <li className="min-w-0"><Link to="/piattaforma" aria-current={home ? "page" : undefined} className={cn(NAV_ITEM, FOCUS, home ? ACTIVE : IDLE)}><LayoutDashboard className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />Pannello</Link></li>
-            <li className="min-w-0"><Link to="/piattaforma/aziende" className={cn(NAV_ITEM, FOCUS, IDLE)}><Building2 className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />Aziende</Link></li>
-            <li className="min-w-0"><Link to="/piattaforma/richieste-vendo" aria-label="Richieste Vendo" className={cn(NAV_ITEM, FOCUS, IDLE)}><ClipboardList className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden /><span className="sm:hidden">Richieste</span><span className="hidden sm:inline">Richieste Vendo</span></Link></li>
-            <li className="min-w-0"><Link to="/piattaforma/utenti" className={cn(NAV_ITEM, FOCUS, IDLE)}><Users className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />Utenti</Link></li>
+            <li className="min-w-0"><Link to="/piattaforma/aziende" aria-current={pageActive("/piattaforma/aziende") ? "page" : undefined} className={cn(NAV_ITEM, FOCUS, pageActive("/piattaforma/aziende") ? ACTIVE : IDLE)}><Building2 className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />Aziende</Link></li>
+            <li className="min-w-0"><Link to="/piattaforma/richieste-vendo" aria-current={pageActive("/piattaforma/richieste-vendo") ? "page" : undefined} aria-label="Richieste Vendo" className={cn(NAV_ITEM, FOCUS, pageActive("/piattaforma/richieste-vendo") ? ACTIVE : IDLE)}><ClipboardList className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden /><span className="sm:hidden">Richieste</span><span className="hidden sm:inline">Richieste Vendo</span></Link></li>
+            <li className="min-w-0"><Link to="/piattaforma/utenti" aria-current={pageActive("/piattaforma/utenti") ? "page" : undefined} className={cn(NAV_ITEM, FOCUS, pageActive("/piattaforma/utenti") ? ACTIVE : IDLE)}><Users className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />Utenti</Link></li>
             <li className="min-w-0"><Link to="/piattaforma-anteprima/$sezione" params={{ sezione: "assistenza" }} aria-current={section === "assistenza" ? "page" : undefined} className={cn(NAV_ITEM, FOCUS, section === "assistenza" ? ACTIVE : IDLE)}><LifeBuoy className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />Assistenza</Link></li>
             <li className="min-w-0"><AllMenu current={section} isSuper={access.isSuper} /></li>
           </ul>
