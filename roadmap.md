@@ -772,3 +772,11 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [x] Parti 2-5 e Fase 2: riorganizzate nei tre blocchi del 16/12 in cima a questo elenco (Blocco 1 completato in anteprima; blocchi 2 e 3 pianificati).
 - [ ] Da Andrea: ragione sociale e contatto del titolare per l'informativa; revisione legale di consenso e informativa; conferma dei 13 mesi; Incassi di Trevi o di tutte le aziende; destinatari dei coupon
 - [ ] Segnalato, non toccato: in Aziende «ultima attività» uguale per tutte; in Utenti il ruolo resta probabilmente vuoto
+
+## Area amministratore: dati veri (16/12)
+- [x] Letture reali in sola lettura per Home, Mercato, Ordini nuovi, Sincronizzazione e Registro del nuovo Pannello; soglia 5 aziende nel database; aziende di prova escluse con interruttore.
+- [x] Consenso reale (fascia, casella alla registrazione, informativa), tracciamento solo con consenso, pulizia notturna a 13 mesi.
+- [x] Prove: 38 test delle regole, letture come super amministratore e come utente normale (respinto), browser a 1280 e 390 px.
+- [ ] Aspetta Andrea: accettare la bozza (porta nell'app le migrazioni 0176–0179), dati del titolare e revisione legale del testo.
+- [ ] Aspetta Andrea: correggere i due errori noti di Aziende («ultima attività» uguale per tutte) e Utenti (ruolo vuoto).
+- [ ] Non costruito: assistenza e avvisi (nessuna fonte), andamento del prezzo per articolo, Home tra le pagine contate.

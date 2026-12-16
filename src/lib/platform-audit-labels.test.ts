@@ -6,11 +6,15 @@ const names = { actor: "Marco Rossi", person: "Luca Bianchi", company: "Bar Auro
 const text = (section: string, action: string, details: unknown = {}) => describeAuditEvent({ section, action, details }, names).text;
 
 describe("traduzione del registro piattaforma", () => {
-  it("copre le sei azioni esistenti", () => {
+  it("copre le azioni esistenti", () => {
     expect(TRANSLATED_AUDIT_KEYS.sort()).toEqual([
-      "aziende/sell_request.approved", "aziende/sell_request.rejected",
+      "analisi/aperta", "aziende/sell_request.approved", "aziende/sell_request.rejected",
       "team/aggiungi_membro", "team/disattiva_membro", "team/modifica_membro", "team/riattiva_membro",
     ]);
+  });
+  it("apertura delle analisi dice quale pagina, senza inventarla", () => {
+    expect(text("analisi", "aperta", { sezione: "prezzi" })).toBe("Marco Rossi ha aperto le analisi: Prezzi medi");
+    expect(text("analisi", "aperta", { sezione: "sconosciuta" })).toBe("Marco Rossi ha aperto le analisi");
   });
   it("aggiungi_membro", () => expect(text("team", "aggiungi_membro")).toBe("Marco Rossi ha aggiunto Luca Bianchi al team"));
   it("modifica_membro", () => expect(text("team", "modifica_membro")).toBe("Marco Rossi ha modificato i permessi di Luca Bianchi"));

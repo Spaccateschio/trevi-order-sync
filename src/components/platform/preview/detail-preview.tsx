@@ -1,17 +1,25 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ScrollText } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import {
+  getPlatformActivity, getPlatformHomeToday, getPlatformHomeTodo, getPlatformMarketPrices, getPlatformMarketProducts,
+  getPlatformMarketSellers, getPlatformMarketUsage, getPlatformMarketZones, getPlatformRecentOrders,
+} from "@/lib/platform-analytics.functions";
+import { describeAuditEvent } from "@/lib/platform-audit-labels";
+import { listPlatformCompanies, listPlatformEvents, listPlatformUsers } from "@/lib/platform.functions";
+import { getPlatformUsagePageLabel, type PlatformUsagePageKey } from "@/lib/platform-usage";
 import { cn } from "@/lib/utils";
-import { markAlertsRead, PLATFORM_HOME_DEMO, type PlatformAlert, type PreviewView, type SupportTicket, type TicketStatus } from "../platform-home-demo-data";
-import { AlertsView, SupportView, SyncView } from "../platform-home-mockup-sections";
-import { Delta, euro, Explain, Insufficient, number, RankBars, ThresholdNote, TrendChart } from "./charts";
+import { Delta, euro, Explain, HiddenNote, Insufficient, number, RankBars, ReadState, ThresholdNote, TrendChart, Unavailable } from "./charts";
 import { CalendarPreview } from "./calendar-preview";
 import type { CalendarView } from "./calendar-rules";
 import { ConsentPreview } from "./consent-preview";
-import { DEMO_PRODUCTS, DEMO_USAGE_ROLES, priceRows, priceTrend, productRanking, sellerBands, trend, usagePages, zoneRanking } from "./market-demo-data";
-import { comparePeriods, guard, PERIOD_LABEL, PERIODS, type Comparison, type Period } from "./market-rules";
+import { guardedComparison, liveTrend, shares, USAGE_KIND_LABELS, USAGE_ROLE_LABELS, whenLabel, type LiveTrend } from "./market-live";
+import { useAnalysisLog, useIncludeTest, type AnalysisSection } from "./market-live-hooks";
+import { PERIOD_LABEL, PERIODS, type Comparison, type Period } from "./market-rules";
 import { PREVIEW_SECTIONS, type PreviewSection } from "./preview-sections";
 import { NotesPreview } from "./sticky-notes";
 
@@ -71,183 +79,293 @@ function Row({ name, note, value, comparison }: { name: string; note?: string; v
   );
 }
 
-function Orders({ period }: { period: Period }) {
-  const data = trend("ordini", period);
-  const sellers = trend("fornitori", period, "media");
-  const perDay = Math.round(data.total / period);
+type MarketProps = { period: Period; includeTest: boolean };
+const INSUFFICIENT = "dati insufficienti";
+
+function useActivity({ period, includeTest }: MarketProps) {
+  return useQuery({ queryKey: ["platform-activity", period, includeTest], queryFn: () => getPlatformActivity({ data: { days: period, includeTest } }) });
+}
+
+function TrendKpi({ label, trend }: { label: string; trend: LiveTrend | null }) {
+  return trend
+    ? <Kpi label={label} value={number(trend.total)} comparison={trend.comparison} {...(trend.before !== null ? { before: number(trend.before) } : {})} />
+    : <Kpi label={label} value={INSUFFICIENT} />;
+}
+
+function TrendCard({ title, sub, trend, label, tall = false }: { title: string; sub?: string; trend: LiveTrend | null; label: string; tall?: boolean }) {
+  return <ChartCard title={title} {...(sub ? { sub } : {})}>{trend ? <TrendChart points={trend.points} label={label} {...(tall ? { className: "h-72" } : {})} /> : <Insufficient />}</ChartCard>;
+}
+
+function Orders(props: MarketProps) {
+  const activity = useActivity(props);
+  if (!activity.data) return <ReadState loading={activity.isLoading} error={activity.isError} />;
+  const data = liveTrend(activity.data.series, props.period, (day) => day.orders);
+  const sellers = liveTrend(activity.data.series, props.period, (day) => day.sellers, "media");
+  const perDay = data ? Math.round(data.total / props.period) : null;
   return (
     <>
       <ul className="grid gap-2 sm:grid-cols-3">
-        <Kpi label="Ordini nel periodo" value={number(data.total)} comparison={data.comparison} before={number(data.before)} />
-        <Kpi label="Media al giorno" value={number(perDay)} comparison={comparePeriods(perDay, Math.round(data.before / period))} />
-        <Kpi label="Fornitori con ordini al giorno" value={number(sellers.total)} comparison={sellers.comparison} before={number(sellers.before)} />
+        <TrendKpi label="Ordini nel periodo" trend={data} />
+        <Kpi label="Media al giorno" value={perDay === null ? INSUFFICIENT : number(perDay)} {...(data && perDay !== null ? { comparison: guardedComparison(perDay, data.before === null ? null : Math.round(data.before / props.period)) } : {})} />
+        <TrendKpi label="Fornitori con ordini al giorno (media)" trend={sellers} />
       </ul>
-      <ChartCard title="Andamento degli ordini" sub="Tutti gli ordini creati, tutte le aziende insieme"><TrendChart points={data.points} label="Ordini nel tempo" className="h-72" /></ChartCard>
-      <Explain><p>La linea scura è il periodo scelto, quella ocra lo stesso numero di giorni subito prima.</p><p>Qui si contano solo gli ordini: nessun importo, nessun prodotto e nessun nome di azienda.</p></Explain>
+      <TrendCard title="Andamento degli ordini" sub="Ordini inviati, tutte le aziende insieme" trend={data} label="Ordini nel tempo" tall />
+      <ThresholdNote />
+      <Explain><p>La linea scura è il periodo scelto, quella ocra lo stesso numero di giorni subito prima.</p><p>Qui si contano solo gli ordini inviati (non le bozze e non gli annullati): nessun importo, nessun prodotto e nessun nome di azienda.</p></Explain>
     </>
   );
 }
 
-function Companies({ period }: { period: Period }) {
-  const active = trend("aziende", period, "media");
-  const users = trend("utenti", period);
+function Companies(props: MarketProps) {
+  const activity = useActivity(props);
+  if (!activity.data) return <ReadState loading={activity.isLoading} error={activity.isError} />;
+  const active = liveTrend(activity.data.series, props.period, (day) => day.companies, "media");
+  const users = liveTrend(activity.data.series, props.period, (day) => day.users);
   return (
     <>
       <ul className="grid gap-2 sm:grid-cols-2">
-        <Kpi label="Aziende attive al giorno (media)" value={number(active.total)} comparison={active.comparison} before={number(active.before)} />
-        <Kpi label="Nuovi utenti nel periodo" value={number(users.total)} comparison={users.comparison} before={number(users.before)} />
+        <TrendKpi label="Aziende con ordini al giorno (media)" trend={active} />
+        <TrendKpi label="Nuovi utenti nel periodo" trend={users} />
       </ul>
-      <ChartCard title="Aziende attive" sub="Aziende con almeno un ordine o un accesso nel giorno"><TrendChart points={active.points} label="Aziende attive nel tempo" /></ChartCard>
-      <ChartCard title="Nuovi utenti"><TrendChart points={users.points} label="Nuovi utenti nel tempo" /></ChartCard>
-      <Explain><p>Sono conteggi: per vedere chi è un'azienda o un utente si usano le schede Aziende e Utenti, con i soli dati anagrafici e di contatto.</p></Explain>
+      <TrendCard title="Aziende al lavoro" sub="Aziende con almeno un ordine inviato nel giorno, come acquirente o come fornitore" trend={active} label="Aziende con ordini nel tempo" />
+      <TrendCard title="Nuovi utenti" trend={users} label="Nuovi utenti nel tempo" />
+      <Explain><p>Sono conteggi: per vedere chi è un'azienda o un utente si usano le schede Aziende e Utenti, con i soli dati anagrafici e di contatto.</p><p>Gli accessi non sono legati all'azienda, quindi «al lavoro» significa «ha inviato o ricevuto un ordine».</p></Explain>
     </>
   );
 }
 
-function Products({ period }: { period: Period }) {
-  const rows = productRanking(period);
-  const shown = rows.filter((row) => row.shown.ok);
+function Products({ period, includeTest }: MarketProps) {
+  const query = useQuery({ queryKey: ["platform-market-products", { days: period, includeTest }], queryFn: () => getPlatformMarketProducts({ data: { days: period, includeTest } }) });
+  if (!query.data) return <ReadState loading={query.isLoading} error={query.isError} />;
+  const rows = query.data.rows;
+  const compare = rows.every((row) => row.previous_lines !== null);
   return (
     <>
       <ChartCard title="Articoli più ordinati" sub="Righe d'ordine nel periodo scelto e nel precedente">
-        {shown.length === 0 ? <Insufficient /> : <RankBars rows={shown.map((row) => ({ label: row.name, attuale: row.orderLines, precedente: row.previousLines }))} label="Articoli più ordinati con confronto" />}
+        {rows.length === 0 ? <Insufficient /> : <RankBars rows={rows.slice(0, 12).map((row) => ({ label: row.name, attuale: row.lines, ...(compare && row.previous_lines !== null ? { precedente: row.previous_lines } : {}) }))} label="Articoli più ordinati" />}
       </ChartCard>
-      <Rows head={["Articolo", "Righe d'ordine", "Confronto"]}>
-        {rows.map((row) => row.shown.ok
-          ? <Row key={row.id} name={row.name} note={`${number(row.quantity)} ${row.unit} in tutto`} value={number(row.orderLines)} comparison={comparePeriods(row.orderLines, row.previousLines)} />
-          : <Row key={row.id} name={row.name} value={<Insufficient />} />)}
-      </Rows>
+      {rows.length > 0 && (
+        <Rows head={["Articolo", "Righe d'ordine", "Confronto"]}>
+          {rows.map((row) => <Row key={`${row.name}|${row.unit}`} name={row.name} note={`${number(row.quantity)} ${row.unit} in tutto · ${row.companies} aziende`} value={number(row.lines)} comparison={guardedComparison(row.lines, row.previous_lines)} />)}
+        </Rows>
+      )}
+      <HiddenNote count={query.data.hidden} what="articoli" />
       <ThresholdNote />
-      <Explain><p>La classifica conta quante volte un articolo è stato ordinato, perché chili, casse e pezzi non si possono sommare fra loro.</p><p>Articoli con nomi diversi fra fornitori vengono avvicinati per nome: il raggruppamento è approssimativo.</p></Explain>
+      <Explain><p>La classifica conta quante volte un articolo è stato ordinato, perché chili, casse e pezzi non si possono sommare fra loro.</p><p>Gli articoli sono raggruppati per nome scritto sulla riga d'ordine: nomi diversi restano righe diverse.</p></Explain>
     </>
   );
 }
 
-function Prices({ period }: { period: Period }) {
-  const rows = priceRows(period);
-  const available = rows.filter((row) => row.shown.ok);
-  const [productId, setProductId] = useState(available[0]?.id ?? "");
-  const selected = available.find((row) => row.id === productId) ?? available[0];
-  const product = DEMO_PRODUCTS.find((item) => item.id === selected?.id);
+function Prices({ period, includeTest }: MarketProps) {
+  const query = useQuery({ queryKey: ["platform-market-prices", { days: period, includeTest }], queryFn: () => getPlatformMarketPrices({ data: { days: period, includeTest } }) });
+  if (!query.data) return <ReadState loading={query.isLoading} error={query.isError} />;
+  const rows = query.data.rows;
   return (
     <>
-      <ChartCard title="Andamento del prezzo medio" sub="Media di tutte le aziende che hanno trattato l'articolo">
-        {selected && product ? (
-          <>
-            <Select value={selected.id} onValueChange={setProductId}>
-              <SelectTrigger aria-label="Articolo" className="min-h-11 w-full text-base sm:w-72"><SelectValue /></SelectTrigger>
-              <SelectContent>{available.map((row) => <SelectItem key={row.id} value={row.id} className="min-h-11 text-base">{row.name} · €/{row.unit}</SelectItem>)}</SelectContent>
-            </Select>
-            <p className="mt-3 flex flex-wrap items-center gap-2"><span className="font-display text-3xl font-bold tabular-nums text-foreground">{euro(selected.price)}</span><span className="text-base text-muted-foreground">al {selected.unit}</span><Delta comparison={comparePeriods(selected.price, selected.previous)} /></p>
-            <TrendChart points={priceTrend(product, period)} label={`Prezzo medio di ${selected.name}`} className="mt-2" zoom />
-          </>
-        ) : <Insufficient />}
-      </ChartCard>
-      <Rows head={["Articolo", "Prezzo medio", "Confronto"]}>
-        {rows.map((row) => row.shown.ok
-          ? <Row key={row.id} name={row.name} note={`prima ${euro(row.previous)}`} value={`${euro(row.shown.value)}/${row.unit}`} comparison={comparePeriods(row.price, row.previous)} />
-          : <Row key={row.id} name={row.name} value={<Insufficient />} />)}
-      </Rows>
+      {rows.length === 0 ? <div className={CARD}><Insufficient /></div> : (
+        <Rows head={["Articolo", "Prezzo medio", "Confronto"]}>
+          {rows.map((row) => (
+            <Row key={`${row.name}|${row.unit}`} name={row.name}
+              note={[row.previous !== null ? `prima ${euro(row.previous)}` : null, row.ordered !== null ? `ordinato indicativo ${euro(row.ordered)}` : null, `${row.companies} aziende`, row.few_sellers ? "pochi venditori" : null].filter(Boolean).join(" · ")}
+              value={`${euro(row.price)}/${row.unit}`} comparison={guardedComparison(row.price, row.previous)} />
+          ))}
+        </Rows>
+      )}
+      <HiddenNote count={query.data.hidden} what="articoli" />
+      <div className={CARD}><p className="text-base font-semibold text-foreground">Andamento nel tempo per articolo</p><Unavailable className="mt-1">non ancora disponibile: ogni punto del grafico richiede almeno 5 aziende</Unavailable></div>
       <ThresholdNote />
-      <Explain><p>Il prezzo è una media pesata sulle quantità, per articolo e per unità di misura: unità diverse non vengono mai mescolate.</p><p>Non compare mai il listino o il prezzo di un singolo fornitore o cliente.</p></Explain>
+      <Explain><p>Il prezzo è quello dei documenti di consegna, media pesata sulle quantità, per articolo e per unità di misura: unità diverse non vengono mai mescolate.</p><p>«Ordinato indicativo» è la media dei prezzi scritti sulle righe d'ordine. «Pochi venditori» avvisa che la media nasce da meno di 3 fornitori.</p><p>Non compare mai il listino o il prezzo di un singolo fornitore o cliente.</p></Explain>
     </>
   );
 }
 
-function Zones({ period }: { period: Period }) {
-  const rows = zoneRanking(period);
-  const shown = rows.filter((row) => row.shown.ok);
+function Zones({ period, includeTest }: MarketProps) {
+  const query = useQuery({ queryKey: ["platform-market-zones", { days: period, includeTest }], queryFn: () => getPlatformMarketZones({ data: { days: period, includeTest } }) });
+  if (!query.data) return <ReadState loading={query.isLoading} error={query.isError} />;
+  const rows = query.data.rows;
+  const compare = rows.every((row) => row.previous_orders !== null);
   return (
     <>
-      <ChartCard title="Ordini per provincia" sub="Periodo scelto e periodo precedente">
-        {shown.length === 0 ? <Insufficient /> : <RankBars rows={shown.map((row) => ({ label: row.name, attuale: row.orders, precedente: row.previousOrders }))} label="Ordini per provincia con confronto" />}
+      <ChartCard title="Ordini per provincia" sub="Provincia di consegna dell'azienda acquirente">
+        {rows.length === 0 ? <Insufficient /> : <RankBars rows={rows.map((row) => ({ label: row.zone, attuale: row.orders, ...(compare && row.previous_orders !== null ? { precedente: row.previous_orders } : {}) }))} label="Ordini per provincia" />}
       </ChartCard>
-      <Rows head={["Provincia", "Ordini", "Confronto"]}>
-        {rows.map((row) => row.shown.ok
-          ? <Row key={row.id} name={row.name} note={`${row.companies} aziende attive`} value={number(row.orders)} comparison={comparePeriods(row.orders, row.previousOrders)} />
-          : <Row key={row.id} name={row.name} value={<Insufficient />} />)}
-      </Rows>
+      {rows.length > 0 && (
+        <Rows head={["Provincia", "Ordini", "Confronto"]}>
+          {rows.map((row) => <Row key={row.zone} name={row.zone} note={`${row.companies} aziende`} value={number(row.orders)} comparison={guardedComparison(row.orders, row.previous_orders)} />)}
+        </Rows>
+      )}
+      <HiddenNote count={query.data.hidden} what="zone" />
       <ThresholdNote />
     </>
   );
 }
 
-function Sellers({ period }: { period: Period }) {
-  const active = trend("fornitori", period, "media");
-  const bands = sellerBands(period);
-  const visible = bands.filter((band) => guard(band.companies, band.companies).ok);
-  const total = bands.reduce((count, band) => count + band.companies, 0);
+function Sellers(props: MarketProps) {
+  const activity = useActivity(props);
+  const query = useQuery({ queryKey: ["platform-market-sellers", { days: props.period, includeTest: props.includeTest }], queryFn: () => getPlatformMarketSellers({ data: { days: props.period, includeTest: props.includeTest } }) });
+  if (!query.data || !activity.data) return <ReadState loading={query.isLoading || activity.isLoading} error={query.isError || activity.isError} />;
+  const active = liveTrend(activity.data.series, props.period, (day) => day.sellers, "media");
+  const { total, bands } = query.data;
   return (
     <>
       <ul className="grid gap-2 sm:grid-cols-2">
-        <Kpi label="Fornitori con ordini al giorno (media)" value={number(active.total)} comparison={active.comparison} before={number(active.before)} />
-        <Kpi label="Fornitori con ordini nel periodo" value={guard(total, total).ok ? number(total) : "dati insufficienti"} />
+        <TrendKpi label="Fornitori con ordini al giorno (media)" trend={active} />
+        <Kpi label="Fornitori con ordini nel periodo" value={total === null ? INSUFFICIENT : number(total)} />
       </ul>
-      <ChartCard title="Fornitori attivi nel tempo"><TrendChart points={active.points} label="Fornitori attivi nel tempo" /></ChartCard>
+      <TrendCard title="Fornitori attivi nel tempo" trend={active} label="Fornitori attivi nel tempo" />
       <ChartCard title="Come si distribuisce l'attività" sub="Quanti fornitori per fascia di ordini ricevuti">
-        {visible.length > 0 && <RankBars rows={visible.map((band) => ({ label: band.label.replace(/ \([^)]*\)/g, ""), attuale: band.companies }))} label="Fornitori per fascia di attività" />}
-        <ul className="mt-2 divide-y divide-border">
-          {bands.map((band) => <li key={band.label} className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-1 text-base text-foreground"><span className="min-w-0">{band.label}</span>{guard(band.companies, band.companies).ok ? <span className="shrink-0 font-semibold tabular-nums">{band.companies} fornitori</span> : <Insufficient className="shrink-0" />}</li>)}
-        </ul>
+        {total === null ? <Insufficient /> : (
+          <>
+            <RankBars rows={bands.map((band) => ({ label: band.label.replace(/ \([^)]*\)/g, ""), attuale: band.sellers }))} label="Fornitori per fascia di attività" />
+            <ul className="mt-2 divide-y divide-border">
+              {bands.map((band) => <li key={band.label} className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-1 text-base text-foreground"><span className="min-w-0">{band.label}</span><span className="shrink-0 font-semibold tabular-nums">{band.sellers} fornitori</span></li>)}
+            </ul>
+          </>
+        )}
       </ChartCard>
       <ThresholdNote />
-      <Explain><p>Qui non c'è una classifica con i nomi: direbbe quanto vende ogni fornitore. Si vede solo quanti sono e come si distribuisce il lavoro.</p><p>Una fascia con meno di 5 fornitori viene unita a quella vicina, così non si può ricavare per differenza dal totale.</p></Explain>
+      <Explain><p>Qui non c'è una classifica con i nomi: direbbe quanto vende ogni fornitore. Si vede solo quanti sono e come si distribuisce il lavoro.</p><p>Una fascia con meno di 5 fornitori viene unita a quella vicina, così non si può ricavare per differenza dal totale.</p><p>Si contano solo i fornitori che sono aziende della piattaforma.</p></Explain>
     </>
   );
 }
 
-function Usage({ period }: { period: Period }) {
-  const visits = trend("visite", period);
-  const pages = usagePages(period).sort((a, b) => b.views - a.views);
-  const stops = [...pages].sort((a, b) => b.exit - a.exit);
+function Usage(props: MarketProps) {
+  const activity = useActivity(props);
+  const query = useQuery({ queryKey: ["platform-market-usage", props.period], queryFn: () => getPlatformMarketUsage({ data: { days: props.period } }) });
+  if (!query.data || !activity.data) return <ReadState loading={query.isLoading || activity.isLoading} error={query.isError || activity.isError} />;
+  const visits = liveTrend(activity.data.series, props.period, (day) => day.visits);
+  const label = (key: string) => getPlatformUsagePageLabel(key as PlatformUsagePageKey);
+  const pages = query.data.pages;
+  const stops = [...pages].sort((a, b) => b.exit_percent - a.exit_percent);
+  const roles = shares(query.data.roles.map((row) => ({ label: USAGE_ROLE_LABELS[row.role] ?? row.role, visits: row.visits })));
+  const kinds = shares(query.data.kinds.map((row) => ({ label: USAGE_KIND_LABELS[row.kind] ?? row.kind, visits: row.visits })));
   return (
     <>
       <ul className="grid gap-2 sm:grid-cols-2">
-        <Kpi label="Visite nel periodo" value={number(visits.total)} comparison={visits.comparison} before={number(visits.before)} />
-        <Kpi label="Pagina dove ci si ferma di più" value={stops[0]?.label ?? "—"} />
+        <Kpi label="Visite nel periodo" value={number(query.data.visits)} comparison={guardedComparison(query.data.visits, query.data.previous_visits)} before={number(query.data.previous_visits)} />
+        <Kpi label="Pagina dove ci si ferma di più" value={stops[0] ? label(stops[0].page_key) : "—"} />
       </ul>
-      <ChartCard title="Visite nel tempo"><TrendChart points={visits.points} label="Visite nel tempo" /></ChartCard>
-      <ChartCard title="Pagine più usate" sub="Aperture nel periodo"><RankBars rows={pages.map((page) => ({ label: page.label, attuale: page.views }))} label="Pagine più aperte" /></ChartCard>
-      <ChartCard title="Dove si fermano" sub="Su 100 visite, quante finiscono su quella pagina"><RankBars rows={stops.map((page) => ({ label: page.label, attuale: page.exit }))} label="Pagine dove finisce la visita" /></ChartCard>
-      <Rows head={["Pagina", "Tempo medio", "Si fermano"]}>
-        {pages.map((page) => (
-          <li key={page.id} className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 py-2 text-base text-foreground">
-            <span className="min-w-0 truncate font-semibold">{page.label}</span>
-            <span className="text-right tabular-nums">{Math.floor(page.seconds / 60)} min {page.seconds % 60} s</span>
-            <span className="w-24 text-right tabular-nums">{page.exit}%</span>
-          </li>
-        ))}
-      </Rows>
-      <ChartCard title="Chi usa l'app" sub="Quota delle visite per ruolo"><RankBars rows={DEMO_USAGE_ROLES.map((row) => ({ label: row.role, attuale: row.share }))} label="Visite per ruolo" /></ChartCard>
-      <Explain><p>Si registrano solo il ruolo, la pagina e il comando usato: mai l'utente, l'azienda, i testi cercati o i contenuti.</p><p>I dati d'uso verrebbero conservati per 13 mesi e poi cancellati da soli.</p></Explain>
+      {pages.length === 0 ? <div className={CARD}><Unavailable>nessuna visita registrata nel periodo: si contano solo gli utenti che hanno accettato l'informativa</Unavailable></div> : (
+        <>
+          <TrendCard title="Visite nel tempo" trend={visits} label="Visite nel tempo" />
+          <ChartCard title="Pagine più usate" sub="Aperture nel periodo"><RankBars rows={pages.map((page) => ({ label: label(page.page_key), attuale: page.views }))} label="Pagine più aperte" /></ChartCard>
+          <ChartCard title="Dove si fermano" sub="Su 100 visite, quante finiscono su quella pagina"><RankBars rows={stops.map((page) => ({ label: label(page.page_key), attuale: page.exit_percent }))} label="Pagine dove finisce la visita" /></ChartCard>
+          <Rows head={["Pagina", "Tempo medio", "Si fermano"]}>
+            {pages.map((page) => (
+              <li key={page.page_key} className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 py-2 text-base text-foreground">
+                <span className="min-w-0 truncate font-semibold">{label(page.page_key)}</span>
+                <span className="text-right tabular-nums">{Math.floor(page.seconds / 60)} min {page.seconds % 60} s</span>
+                <span className="w-24 text-right tabular-nums">{page.exit_percent}%</span>
+              </li>
+            ))}
+          </Rows>
+          <ChartCard title="Chi usa l'app" sub="Quota delle visite per ruolo">{roles.length > 0 ? <RankBars rows={roles.map((row) => ({ label: row.label, attuale: row.share }))} label="Visite per ruolo" /> : <Unavailable />}</ChartCard>
+          <ChartCard title="Che tipo di azienda" sub="Quota delle visite per tipo di azienda">{kinds.length > 0 ? <RankBars rows={kinds.map((row) => ({ label: row.label, attuale: row.share }))} label="Visite per tipo di azienda" /> : <Unavailable />}</ChartCard>
+        </>
+      )}
+      <Explain><p>Si registrano solo il ruolo, il tipo di azienda, la pagina e il comando usato: mai l'utente, l'azienda, i testi cercati o i contenuti.</p><p>Si contano solo gli utenti che hanno accettato l'informativa. I dati d'uso sono conservati per 13 mesi e poi cancellati da soli, ogni notte.</p><p>Un ruolo con meno di 5 visite finisce in «Altri». La Home non è ancora tra le pagine contate.</p></Explain>
     </>
   );
 }
 
-function ControlSection({ section }: { section: "avvisi" | "assistenza" | "sincronizzazione" }) {
-  const navigate = useNavigate();
-  const demo = PLATFORM_HOME_DEMO;
-  const [alerts, setAlerts] = useState<PlatformAlert[]>(() => demo.alerts.map((alert) => ({ ...alert })));
-  const [tickets, setTickets] = useState<SupportTicket[]>(() => demo.tickets.map((ticket) => ({ ...ticket, messages: [...ticket.messages] })));
-  const home = () => void navigate({ to: "/piattaforma-anteprima" });
-  const open = (view: PreviewView) => (view === "pannello" ? home() : void navigate({ to: "/piattaforma-anteprima/$sezione", params: { sezione: view } }));
-  const reply = (id: string, text: string) => setTickets((current) => current.map((ticket) => ticket.id === id
-    ? { ...ticket, status: ticket.status === "aperta" ? "in_lavorazione" : ticket.status, messages: [...ticket.messages, { id: `${id}-${ticket.messages.length + 1}`, from: "team", who: "Andrea Amato", text, when: "adesso" }] }
-    : ticket));
-  const setStatus = (id: string, status: TicketStatus) => setTickets((current) => current.map((ticket) => (ticket.id === id ? { ...ticket, status } : ticket)));
-  if (section === "avvisi") return <AlertsView alerts={alerts} showSources={false} onBack={home} onRead={(ids) => setAlerts((current) => markAlertsRead(current, ids))} onOpenView={open} />;
-  if (section === "assistenza") return <SupportView tickets={tickets} showSources={false} onBack={home} onReply={reply} onStatus={setStatus} />;
-  return <SyncView sync={demo.sync} showSources={false} onBack={home} />;
+function RecentOrders({ includeTest }: { includeTest: boolean }) {
+  const query = useQuery({ queryKey: ["platform-recent-orders", includeTest], queryFn: () => getPlatformRecentOrders({ data: { includeTest } }) });
+  if (!query.data) return <ReadState loading={query.isLoading} error={query.isError} />;
+  const now = new Date();
+  return (
+    <>
+      {query.data.length === 0 ? <div className={CARD}><p className="text-base text-muted-foreground">Nessun ordine inviato.</p></div> : (
+        <div className={CARD}>
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-x-4 border-b border-border pb-2 text-sm font-semibold text-muted-foreground"><span className="w-24">Ora</span><span>Acquirente</span><span>Fornitore</span></div>
+          <ul className="divide-y divide-border">
+            {query.data.map((order, index) => (
+              <li key={`${order.sent_at}-${index}`} className="grid min-h-11 grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-4 py-2 text-base text-foreground">
+                <span className="w-24 tabular-nums text-muted-foreground">{whenLabel(order.sent_at, now)}</span>
+                <span className="min-w-0 break-words font-semibold">{order.buyer}</span>
+                <span className="min-w-0 break-words">{order.seller ?? "—"}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <Explain><p>Gli ultimi 100 ordini inviati: solo quando, chi ha ordinato e a chi. Nessun importo e nessuna riga d'ordine.</p></Explain>
+    </>
+  );
 }
 
-const MARKET: Record<string, (props: { period: Period }) => ReactNode> = {
+/** Registro reale: ogni riga tradotta dall'unica tabella di frasi; un'azione non tradotta mostra il nome tecnico leggibile. */
+function Registry() {
+  const events = useQuery({ queryKey: ["platform-events"], queryFn: () => listPlatformEvents() });
+  const users = useQuery({ queryKey: ["platform-users"], queryFn: () => listPlatformUsers() });
+  const companies = useQuery({ queryKey: ["platform-companies"], queryFn: () => listPlatformCompanies() });
+  if (!events.data) return <ReadState loading={events.isLoading} error={events.isError} />;
+  const userName = new Map((users.data ?? []).map((user) => [user.id, user.name]));
+  const companyName = new Map((companies.data ?? []).map((company) => [company.id, company.name]));
+  const text = (value: unknown) => (typeof value === "string" ? value : null);
+  const now = new Date();
+  return (
+    <>
+      {events.data.length === 0 ? <div className={CARD}><p className="text-base text-muted-foreground">Nessuna azione registrata.</p></div> : (
+        <ul className={cn(CARD, "divide-y divide-border py-1")}>
+          {events.data.map((event) => {
+            const details = event.details !== null && typeof event.details === "object" && !Array.isArray(event.details) ? (event.details as Record<string, unknown>) : {};
+            const described = describeAuditEvent(event, {
+              actor: event.actor_user_id ? (userName.get(event.actor_user_id) ?? null) : null,
+              person: userName.get(text(details["user_id"]) ?? "") ?? null,
+              company: companyName.get(text(details["company_id"]) ?? "") ?? null,
+            });
+            return (
+              <li key={event.id} className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 py-2">
+                <span className="min-w-0"><span className="block break-words text-base text-foreground">{described.text}</span>{described.reason && <span className="block text-sm text-muted-foreground">Motivo: {described.reason}</span>}</span>
+                <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{whenLabel(event.created_at, now)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <Explain><p>Le ultime 200 azioni compiute nell'area amministratore, comprese le aperture delle analisi.</p></Explain>
+    </>
+  );
+}
+
+function SyncStatus({ includeTest }: { includeTest: boolean }) {
+  const todo = useQuery({ queryKey: ["platform-home-todo"], queryFn: () => getPlatformHomeTodo() });
+  const today = useQuery({ queryKey: ["platform-home-today", includeTest], queryFn: () => getPlatformHomeToday({ data: { includeTest } }) });
+  if (!todo.data || !today.data) return <ReadState loading={todo.isLoading || today.isLoading} error={todo.isError || today.isError} />;
+  return (
+    <>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        <Kpi label="Ultimo invio Danea riuscito" value={whenLabel(today.data.danea_last_ok_at, new Date())} />
+        <Kpi label="Invii non riusciti (24 ore)" value={number(todo.data.danea_failed_24h)} />
+        <Kpi label="Articoli con problemi (24 ore)" value={number(todo.data.danea_issues_24h)} />
+        <Kpi label="Accessi rifiutati (24 ore)" value={number(todo.data.danea_auth_failures_24h)} />
+      </ul>
+      <Explain><p>Sono solo conteggi di tutta la piattaforma. Il dettaglio di ogni invio resta nella pagina Danea dell'azienda interessata.</p></Explain>
+    </>
+  );
+}
+
+const MARKET: Record<string, (props: MarketProps) => ReactNode> = {
   ordini: Orders, aziende: Companies, articoli: Products, prezzi: Prices, zone: Zones, fornitori: Sellers, uso: Usage,
+};
+const LOGGED: Partial<Record<PreviewSection, AnalysisSection>> = {
+  ordini: "ordini", aziende: "aziende", articoli: "articoli", prezzi: "prezzi", zone: "zone", fornitori: "fornitori", uso: "uso", "ordini-nuovi": "ordini-nuovi",
 };
 
 export function DetailPreview({ section, period, view, isSuper }: { section: PreviewSection; period: Period; view: CalendarView; isSuper: boolean }) {
   const meta = PREVIEW_SECTIONS[section];
-  if (section === "avvisi" || section === "assistenza" || section === "sincronizzazione") return <ControlSection section={section} />;
+  const [includeTest, setIncludeTest] = useIncludeTest();
+  useAnalysisLog(isSuper ? (LOGGED[section] ?? null) : null);
   const Market = MARKET[section];
+  const reads = Boolean(Market) || section === "ordini-nuovi" || section === "sincronizzazione";
+  if (section === "registro") {
+    return (
+      <div className="animate-in fade-in slide-in-from-bottom-2 space-y-4 duration-300 motion-reduce:animate-none">
+        <div><Link to="/piattaforma-anteprima" className={BACK}><ArrowLeft className="h-5 w-5" aria-hidden />Torna al Pannello</Link><h2 className="mt-1 font-display text-2xl font-bold text-foreground">{meta.title}</h2></div>
+        <Registry />
+      </div>
+    );
+  }
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 space-y-4 duration-300 motion-reduce:animate-none">
       <div>
@@ -256,13 +374,18 @@ export function DetailPreview({ section, period, view, isSuper }: { section: Pre
           <h2 className="font-display text-2xl font-bold text-foreground">{meta.title}</h2>
           {meta.market && isSuper && <PeriodPicker section={section} period={period} />}
         </div>
+        {reads && isSuper && section !== "uso" && (
+          <div className="mt-2 flex min-h-11 items-center gap-2"><Switch id="detail-test" checked={includeTest} onCheckedChange={setIncludeTest} /><Label htmlFor="detail-test" className="text-sm">Includi aziende di prova</Label></div>
+        )}
       </div>
-      {section === "consenso" ? <ConsentPreview /> : section === "calendario" ? <CalendarPreview view={view} /> : section === "post-it" ? <NotesPreview /> : !isSuper ? (
-        <p className={cn(CARD, "text-base text-foreground")}>Le analisi di mercato sono riservate al super amministratore.</p>
-      ) : Market ? (
+      {section === "consenso" ? <ConsentPreview /> : section === "calendario" ? <CalendarPreview view={view} /> : section === "post-it" ? <NotesPreview /> : section === "avvisi" || section === "assistenza" ? (
+        <div className={CARD}><p className="text-base font-semibold text-foreground">{meta.title}</p><Unavailable className="mt-1">non ancora disponibile: questa area non ha ancora dati reali</Unavailable></div>
+      ) : !isSuper ? (
+        <p className={cn(CARD, "text-base text-foreground")}>Questi numeri sono riservati al super amministratore.</p>
+      ) : section === "ordini-nuovi" ? <RecentOrders includeTest={includeTest} /> : section === "sincronizzazione" ? <SyncStatus includeTest={includeTest} /> : Market ? (
         <>
-          <Market key={period} period={period} />
-          <p className="flex items-start gap-2 text-sm text-muted-foreground"><ScrollText className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />Nella versione vera ogni apertura di questa pagina viene scritta nel registro della piattaforma.</p>
+          <Market key={`${period}-${includeTest}`} period={period} includeTest={includeTest} />
+          <p className="flex items-start gap-2 text-sm text-muted-foreground"><ScrollText className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />Ogni apertura di questa pagina viene scritta nel registro della piattaforma.</p>
         </>
       ) : null}
     </div>

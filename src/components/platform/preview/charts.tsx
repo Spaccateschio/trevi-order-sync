@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown, EyeOff } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown, CircleDashed, EyeOff, Loader2, TriangleAlert } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 
@@ -31,6 +31,22 @@ export function Delta({ comparison, className }: { comparison: Comparison; class
 
 export function Insufficient({ className }: { className?: string }) {
   return <span className={cn("inline-flex items-center gap-1 text-sm text-muted-foreground", className)}><EyeOff className="h-4 w-4 shrink-0" aria-hidden />dati insufficienti</span>;
+}
+
+/** Riquadro senza fonte reale: non si inventa nulla. */
+export function Unavailable({ className, children = "non ancora disponibile" }: { className?: string; children?: ReactNode }) {
+  return <span className={cn("inline-flex items-center gap-1 text-sm text-muted-foreground", className)}><CircleDashed className="h-4 w-4 shrink-0" aria-hidden />{children}</span>;
+}
+
+/** Stato di una lettura: attesa o errore, sempre con testo. */
+export function ReadState({ loading, error }: { loading: boolean; error: boolean }) {
+  if (error) return <p role="alert" className="flex items-center gap-2 text-base text-destructive"><TriangleAlert className="h-5 w-5 shrink-0" aria-hidden />Lettura non riuscita. Ricarica la pagina.</p>;
+  if (loading) return <p className="flex items-center gap-2 text-base text-muted-foreground"><Loader2 className="h-5 w-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />Caricamento…</p>;
+  return null;
+}
+
+export function HiddenNote({ count, what }: { count: number; what: string }) {
+  return count > 0 ? <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground"><EyeOff className="h-4 w-4 shrink-0" aria-hidden />{count} {what} sotto la soglia: dati insufficienti.</p> : null;
 }
 
 export function ThresholdNote() {

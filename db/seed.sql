@@ -673,3 +673,79 @@ INSERT INTO public.profiles (id, user_id, first_name, last_name) VALUES
 ('02000000-0000-4000-8000-000000000005', '00000000-0000-4000-8000-000000000005', 'Amministratore', 'Piattaforma');
 INSERT INTO public.platform_team_members (id, user_id, is_super, status) VALUES
 ('2c000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005', true, 'attivo');
+
+-- ===== Analisi dell'area amministratore: aziende, ordini, documenti e visite inventati per provare soglia (5 aziende), grafici e confronti =====
+SET LOCAL session_replication_role = replica;
+INSERT INTO companies (id, legal_name, vat_number, email, city, province, can_buy) VALUES
+('01000000-0000-4000-8000-000000000101', 'Trattoria Da Lino Srl', '04410010581', 'ordini@dalino.example.com', 'Roma', 'RM', true),
+('01000000-0000-4000-8000-000000000102', 'Osteria del Ponte Snc', '04410020582', 'ordini@osteriaponte.example.com', 'Roma', 'RM', true),
+('01000000-0000-4000-8000-000000000103', 'Hotel Belvedere Spa', '04410030583', 'cucina@belvedere.example.com', 'Roma', 'RM', true),
+('01000000-0000-4000-8000-000000000104', 'Pizzeria La Brace Sas', '04410040584', 'ordini@labrace.example.com', 'Roma', 'RM', true),
+('01000000-0000-4000-8000-000000000105', 'Mensa San Carlo Coop', '04410050585', 'acquisti@sancarlo.example.com', 'Roma', 'RM', true),
+('01000000-0000-4000-8000-000000000106', 'Alimentari Fratelli Neri', '04410060586', 'ordini@fratellineri.example.com', 'Terni', 'TR', true),
+('01000000-0000-4000-8000-000000000107', '3 EMME ROMA SRL', '04410070587', 'prova@3emme.example.com', 'Roma', 'RM', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO platform_test_companies (company_id, note) VALUES ('01000000-0000-4000-8000-000000000107', 'Azienda di prova') ON CONFLICT DO NOTHING;
+INSERT INTO danea_archives (id, company_id, name, is_default)
+SELECT ('05000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid, ('01000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid, 'Catalogo principale', true
+FROM generate_series(1, 7) c ON CONFLICT (id) DO NOTHING;
+INSERT INTO inventory_locations (id, company_id, name, code, is_default)
+SELECT ('07000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid, ('01000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid, 'Magazzino', 'MAG1', true
+FROM generate_series(1, 7) c ON CONFLICT (id) DO NOTHING;
+INSERT INTO supplier_records (id, buyer_company_id, archive_id, legal_name, vat_number, city, province)
+SELECT ('09000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid, ('01000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid,
+       ('05000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid, 'Trevi Fruit Srl', '02847610965', 'Spoleto', 'PG'
+FROM generate_series(1, 7) c ON CONFLICT (id) DO NOTHING;
+INSERT INTO supplier_customer_relations (id, seller_company_id, buyer_company_id, status, accepted_at, decided_at, supplier_record_id)
+SELECT ('15000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid, '01000000-0000-4000-8000-000000000001', ('01000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid,
+       'attivo', now(), now(), ('09000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid
+FROM generate_series(1, 7) c ON CONFLICT (id) DO NOTHING;
+INSERT INTO products (id, company_id, archive_id, code, description, category, danea_um)
+SELECT ('10000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid, ('01000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid,
+       ('05000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid, 'ESE-01', 'Articolo di esempio', 'Ortofrutta', 'kg'
+FROM generate_series(1, 7) c ON CONFLICT (id) DO NOTHING;
+INSERT INTO purchase_orders (id, company_id, archive_id, supplier_record_id, relation_id, destination_location_id, number, status, sent_at, delivery_date)
+SELECT ('14000000-0000-4000-8000-0001' || lpad(c::text, 2, '0') || lpad(d::text, 6, '0'))::uuid, ('01000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid,
+       ('05000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid, ('09000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid,
+       ('15000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid, ('07000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid,
+       'ESE-' || c || '-' || lpad(d::text, 3, '0'), 'inviato', now() - make_interval(days => d, mins => c * 7), (now() - make_interval(days => d - 1))::date
+FROM generate_series(1, 7) c CROSS JOIN generate_series(0, 59) d
+WHERE (d + c) % 3 = 0 OR (d < 30 AND (d + c) % 5 = 0)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO purchase_order_items (id, order_id, company_id, product_id, ordered_quantity, unit_code, purchase_quantity, purchase_unit_code, unit_cost, price_unit_code, product_name, product_code)
+SELECT ('17000000-0000-4000-8000-1' || lpad(c::text, 2, '0') || lpad(d::text, 3, '0') || lpad(a.k::text, 6, '0'))::uuid,
+       ('14000000-0000-4000-8000-0001' || lpad(c::text, 2, '0') || lpad(d::text, 6, '0'))::uuid, ('01000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid,
+       ('10000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid, a.qty + (d % 4), a.unit, a.qty + (d % 4), a.unit,
+       a.price + c * 0.02 - CASE WHEN d >= 30 THEN 0.1 ELSE 0 END, a.unit, a.name, 'ESE-' || a.k
+FROM generate_series(1, 7) c CROSS JOIN generate_series(0, 59) d
+CROSS JOIN (VALUES (1, 'Limoni', 'kg', 10, 1.50), (2, 'Zucchine', 'kg', 6, 1.90), (3, 'Patate', 'kg', 15, 0.80), (4, 'Ananas', 'pz', 2, 2.40), (5, 'Insalata gentile', 'cs', 1, 7.80)) AS a(k, name, unit, qty, price)
+WHERE ((d + c) % 3 = 0 OR (d < 30 AND (d + c) % 5 = 0))
+  AND (a.k <= 3 OR (a.k = 4 AND c <= 2) OR (a.k = 5 AND c <> 6 AND d % 2 = 0))
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO supplier_delivery_documents (source, external_id, seller_company_id, doc_type, doc_number, doc_date, customer_code, buyer_company_id, link_status, consegna_stato, consegna_at, lines)
+SELECT 'trevi_incassi', 'esempio-analisi-' || c || '-' || d, '01000000-0000-4000-8000-000000000001', 'ddt', (20000 + c * 100 + d)::text, (now() - make_interval(days => d))::date, 'E0' || c,
+       ('01000000-0000-4000-8000-0000000001' || lpad(c::text, 2, '0'))::uuid, 'da_controllare', 'consegnato', now() - make_interval(days => d),
+       jsonb_build_array(
+         jsonb_build_object('code', 'LIM01', 'description', 'Limoni', 'qty', 10 + d % 4, 'um', 'kg', 'price', round(1.50 + c * 0.02 - CASE WHEN d >= 30 THEN 0.1 ELSE 0 END, 2)),
+         jsonb_build_object('code', 'ZUC06', 'description', 'Zucchine', 'qty', 6 + d % 3, 'um', 'kg', 'price', round(1.90 + c * 0.01 + CASE WHEN d >= 30 THEN 0.15 ELSE 0 END, 2)),
+         jsonb_build_object('code', 'PAT01', 'description', 'Patate', 'qty', 15, 'um', 'kg', 'price', 0.80))
+FROM generate_series(1, 7) c CROSS JOIN generate_series(0, 59) d
+WHERE (d + c) % 3 = 0
+ON CONFLICT (source, external_id) DO NOTHING;
+INSERT INTO platform_usage_events (occurred_at, event_type, page_key, area, device, visit_id, metric_value, role, company_kind)
+SELECT now() - make_interval(days => v.g % 45, mins => p.n * 4), p.kind, p.page, 'aziende', CASE WHEN v.g % 3 = 0 THEN 'computer' ELSE 'smartphone' END, v.id,
+       CASE WHEN p.kind = 'page_engagement' THEN 40000 + (v.g % 7) * 15000 END,
+       CASE v.g % 4 WHEN 0 THEN 'amministratore' WHEN 1 THEN 'operatore' WHEN 2 THEN 'operatore' ELSE NULL END,
+       CASE WHEN v.g % 4 = 3 THEN NULL WHEN v.g % 5 = 0 THEN 'vende' ELSE 'compra' END
+FROM (SELECT g, md5('esempio-visita-' || g)::uuid AS id FROM generate_series(1, 90) g) v
+CROSS JOIN (VALUES (1, 'page_view', 'lista-spesa'), (2, 'page_engagement', 'lista-spesa'), (3, 'page_view', 'catalogo'), (4, 'page_view', 'ordini-clienti'), (5, 'page_view', 'inventario')) AS p(n, kind, page)
+WHERE (p.n <= 2 OR (p.n = 3 AND v.g % 2 = 0) OR (p.n = 4 AND v.g % 3 = 0) OR (p.n = 5 AND v.g % 5 = 0))
+  AND NOT EXISTS (SELECT 1 FROM platform_usage_events e WHERE e.visit_id = v.id);
+INSERT INTO company_sell_requests (id, company_id, requested_by, status, origin, created_at) VALUES
+('2d000000-0000-4000-8000-000000000001', '01000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000001', 'in_attesa', 'azienda', now() - interval '2 days')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO danea_sync_runs (id, company_id, mode, outcome, archive_id, source, imported_by, received_count, started_at, finished_at, error_message) VALUES
+('2e000000-0000-4000-8000-000000000001', '01000000-0000-4000-8000-000000000001', 'full', 'completato', '05000000-0000-4000-8000-000000000001', 'manuale', '00000000-0000-4000-8000-000000000001', 120, now() - interval '15 hours 2 minutes', now() - interval '15 hours', NULL),
+('2e000000-0000-4000-8000-000000000002', '01000000-0000-4000-8000-000000000001', 'full', 'fallito', '05000000-0000-4000-8000-000000000001', 'manuale', '00000000-0000-4000-8000-000000000001', 0, now() - interval '3 hours 1 minute', now() - interval '3 hours', 'Esempio: invio interrotto')
+ON CONFLICT (id) DO NOTHING;
+SET LOCAL session_replication_role = origin;

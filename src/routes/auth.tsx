@@ -4,12 +4,14 @@ import { toast } from "sonner";
 
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { inviteUrl, readInviteToken, rememberInviteToken } from "@/lib/invite-token";
 import { validatePhone } from "@/lib/phone";
+import { CONSENT_SIGNUP_KEY, CONSENT_TEXT, CONSENT_VERSION } from "@/lib/platform-consent";
 import { sharedOrderId } from "@/lib/b2b-order-sharing";
 
 type Modo = "accesso" | "registrazione";
@@ -52,6 +54,7 @@ function AuthPage() {
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
+  const [usageConsent, setUsageConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
 
@@ -118,6 +121,13 @@ function AuthPage() {
           },
         });
         if (error) throw error;
+        // Il consenso si salva al primo accesso, quando l'utente è collegato: qui si ricorda solo la scelta su questo dispositivo.
+        try {
+          if (usageConsent) window.localStorage.setItem(CONSENT_SIGNUP_KEY, CONSENT_VERSION);
+          else window.localStorage.removeItem(CONSENT_SIGNUP_KEY);
+        } catch {
+          // memoria non disponibile: la fascia comparirà al primo accesso
+        }
         setSentTo(email);
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -277,6 +287,16 @@ function AuthPage() {
                       onChange={(e) => setPasswordConfirm(e.target.value)}
                       autoComplete="new-password"
                     />
+                  </div>
+                ) : null}
+
+                {mode === "registrazione" ? (
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 rounded-lg border border-border p-3">
+                    <Checkbox id="usageConsent" checked={usageConsent} onCheckedChange={(value) => setUsageConsent(value === true)} className="mt-1 h-5 w-5" />
+                    <Label htmlFor="usageConsent" className="text-sm font-normal leading-6 text-foreground">
+                      {CONSENT_TEXT} Facoltativo: puoi registrarti anche senza.{" "}
+                      <Link to="/informativa-privacy" target="_blank" className="font-semibold underline underline-offset-4">Leggi l'Informativa privacy</Link>
+                    </Label>
                   </div>
                 ) : null}
 

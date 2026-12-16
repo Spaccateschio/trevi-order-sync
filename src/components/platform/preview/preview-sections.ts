@@ -1,4 +1,4 @@
-/** Sezioni dell'anteprima /piattaforma-anteprima: una pagina con indirizzo proprio per ogni dettaglio. Solo presentazione. */
+/** Sezioni del nuovo Pannello /piattaforma-anteprima: una pagina con indirizzo proprio per ogni dettaglio. Solo presentazione. */
 export const PREVIEW_SECTIONS = {
   ordini: { title: "Ordini nel tempo", group: "mercato", market: true },
   aziende: { title: "Aziende e utenti", group: "mercato", market: true },
@@ -7,6 +7,8 @@ export const PREVIEW_SECTIONS = {
   zone: { title: "Zone", group: "mercato", market: true },
   fornitori: { title: "Fornitori attivi", group: "mercato", market: true },
   uso: { title: "Uso dell'app", group: "mercato", market: true },
+  "ordini-nuovi": { title: "Ordini nuovi", group: "controllo", market: false },
+  registro: { title: "Registro", group: "controllo", market: false },
   avvisi: { title: "Avvisi", group: "controllo", market: false },
   assistenza: { title: "Assistenza", group: "controllo", market: false },
   sincronizzazione: { title: "Sincronizzazione Danea", group: "controllo", market: false },

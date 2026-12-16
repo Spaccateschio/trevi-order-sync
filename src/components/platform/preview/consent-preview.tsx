@@ -5,12 +5,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { CONSENT_TEXT, CONSENT_VERSION, USAGE_RETENTION_MONTHS } from "@/lib/platform-consent";
 import { Explain } from "./charts";
 
-/** Testo proposto, non ancora rivisto da un legale: cambiare il testo significa cambiare la versione. */
-export const CONSENT_VERSION = "bozza 1 · 16/12/2026";
-export const USAGE_RETENTION_MONTHS = 13;
-export const CONSENT_TEXT = `Per gestire e migliorare il servizio raccogliamo dati su come viene usata la piattaforma (pagine aperte e comandi usati, con il solo ruolo) e dati di mercato (articoli, quantità, prezzi, zone). Li leggiamo solo in forma aggregata e anonima: nessuno vede cosa fa la tua azienda, cosa compra o vende, né i tuoi prezzi. I dati d'uso sono conservati per ${USAGE_RETENTION_MONTHS} mesi.`;
+export { CONSENT_TEXT, CONSENT_VERSION, USAGE_RETENTION_MONTHS };
 
 export const LEGAL_CHECKS = [
   "Il testo del consenso e dell'informativa.",
@@ -28,7 +26,7 @@ export function ConsentPreview() {
 
   return (
     <div className="space-y-5">
-      <p className="rounded-xl border border-dashed border-border bg-card p-3 text-sm font-semibold text-foreground">Anteprima: il messaggio non compare ancora agli utenti e nessuna accettazione viene salvata.</p>
+      <p className="rounded-xl border border-dashed border-border bg-card p-3 text-sm font-semibold text-foreground">In questa bozza la fascia vera è attiva per chi entra nell'app. Questa pagina resta una dimostrazione: qui nessuna accettazione viene salvata.</p>
 
       <section aria-labelledby="consent-first" className="space-y-2">
         <h3 id="consent-first" className="font-display text-xl font-bold text-foreground">Al primo accesso</h3>

@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CataloghiImmaginiAnteprimaRouteImport } from './routes/cataloghi-immagini-anteprima'
 import { Route as DiventaFornitoreRouteImport } from './routes/diventa-fornitore'
+import { Route as InformativaPrivacyRouteImport } from './routes/informativa-privacy'
 import { Route as InformativaPrivacyAnteprimaRouteImport } from './routes/informativa-privacy-anteprima'
 import { Route as PiattaformaRouteImport } from './routes/piattaforma'
 import { Route as PiattaformaAccessoRouteImport } from './routes/piattaforma-accesso'
@@ -119,6 +120,11 @@ const CataloghiImmaginiAnteprimaRoute =
 const DiventaFornitoreRoute = DiventaFornitoreRouteImport.update({
   id: '/diventa-fornitore',
   path: '/diventa-fornitore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InformativaPrivacyRoute = InformativaPrivacyRouteImport.update({
+  id: '/informativa-privacy',
+  path: '/informativa-privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InformativaPrivacyAnteprimaRoute =
@@ -584,6 +590,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
+  '/informativa-privacy': typeof InformativaPrivacyRoute
   '/informativa-privacy-anteprima': typeof InformativaPrivacyAnteprimaRoute
   '/piattaforma': typeof PiattaformaRouteWithChildren
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
@@ -671,6 +678,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
+  '/informativa-privacy': typeof InformativaPrivacyRoute
   '/informativa-privacy-anteprima': typeof InformativaPrivacyAnteprimaRoute
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
   '/piattaforma-anteprima': typeof PiattaformaAnteprimaRoute
@@ -759,6 +767,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
+  '/informativa-privacy': typeof InformativaPrivacyRoute
   '/informativa-privacy-anteprima': typeof InformativaPrivacyAnteprimaRoute
   '/piattaforma': typeof PiattaformaRouteWithChildren
   '/piattaforma-accesso': typeof PiattaformaAccessoRoute
@@ -848,6 +857,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cataloghi-immagini-anteprima'
     | '/diventa-fornitore'
+    | '/informativa-privacy'
     | '/informativa-privacy-anteprima'
     | '/piattaforma'
     | '/piattaforma-accesso'
@@ -935,6 +945,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cataloghi-immagini-anteprima'
     | '/diventa-fornitore'
+    | '/informativa-privacy'
     | '/informativa-privacy-anteprima'
     | '/piattaforma-accesso'
     | '/piattaforma-anteprima'
@@ -1022,6 +1033,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cataloghi-immagini-anteprima'
     | '/diventa-fornitore'
+    | '/informativa-privacy'
     | '/informativa-privacy-anteprima'
     | '/piattaforma'
     | '/piattaforma-accesso'
@@ -1111,6 +1123,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CataloghiImmaginiAnteprimaRoute: typeof CataloghiImmaginiAnteprimaRoute
   DiventaFornitoreRoute: typeof DiventaFornitoreRoute
+  InformativaPrivacyRoute: typeof InformativaPrivacyRoute
   InformativaPrivacyAnteprimaRoute: typeof InformativaPrivacyAnteprimaRoute
   PiattaformaRoute: typeof PiattaformaRouteWithChildren
   PiattaformaAccessoRoute: typeof PiattaformaAccessoRoute
@@ -1166,6 +1179,13 @@ declare module '@tanstack/react-router' {
       path: '/diventa-fornitore'
       fullPath: '/diventa-fornitore'
       preLoaderRoute: typeof DiventaFornitoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/informativa-privacy': {
+      id: '/informativa-privacy'
+      path: '/informativa-privacy'
+      fullPath: '/informativa-privacy'
+      preLoaderRoute: typeof InformativaPrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/informativa-privacy-anteprima': {
@@ -1919,6 +1939,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CataloghiImmaginiAnteprimaRoute: CataloghiImmaginiAnteprimaRoute,
   DiventaFornitoreRoute: DiventaFornitoreRoute,
+  InformativaPrivacyRoute: InformativaPrivacyRoute,
   InformativaPrivacyAnteprimaRoute: InformativaPrivacyAnteprimaRoute,
   PiattaformaRoute: PiattaformaRouteWithChildren,
   PiattaformaAccessoRoute: PiattaformaAccessoRoute,

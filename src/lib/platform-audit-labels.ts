@@ -31,7 +31,21 @@ export type AuditDescription = {
 type Parts = { actor: string; person: string; company: string; details: Record<string, unknown> };
 type Entry = { kind: AuditKind; sentence: (parts: Parts) => string; usesReason?: true; note?: string };
 
+/** Nomi delle pagine di analisi, come li scrive log_platform_analysis_view in details.sezione. */
+const ANALYSIS_SECTIONS: Record<string, string> = {
+  pannello: "Pannello", ordini: "Ordini nel tempo", aziende: "Aziende e utenti", articoli: "Articoli più venduti", prezzi: "Prezzi medi",
+  zone: "Zone", fornitori: "Fornitori attivi", uso: "Uso dell'app", "ordini-nuovi": "Ordini nuovi",
+};
+
 const TABLE: Record<string, Entry> = {
+  "analisi/aperta": {
+    kind: "altro",
+    sentence: (p) => {
+      const section = p.details["sezione"];
+      const label = typeof section === "string" ? ANALYSIS_SECTIONS[section] : undefined;
+      return `${p.actor} ha aperto le analisi${label ? `: ${label}` : ""}`;
+    },
+  },
   "team/aggiungi_membro": {
     kind: "team",
     sentence: (p) => `${p.actor} ha aggiunto ${p.person} al team`,

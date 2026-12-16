@@ -21,10 +21,10 @@ const ACTIVE = "bg-accent text-accent-foreground";
 
 const SECTION_ICONS: Record<PreviewSection, Icon> = {
   ordini: ShoppingCart, aziende: Building2, articoli: BarChart3, prezzi: Tag, zone: MapPin, fornitori: Truck, uso: MousePointerClick,
-  avvisi: Bell, assistenza: LifeBuoy, sincronizzazione: RefreshCw, consenso: FileCheck2, calendario: CalendarDays, "post-it": StickyNote,
+  "ordini-nuovi": ClipboardList, registro: ScrollText, avvisi: Bell, assistenza: LifeBuoy, sincronizzazione: RefreshCw, consenso: FileCheck2, calendario: CalendarDays, "post-it": StickyNote,
 };
 const REAL_PAGES = [
-  { to: "/piattaforma/registro", label: "Registro", icon: ScrollText },
+  { to: "/piattaforma/registro", label: "Registro (vecchia pagina)", icon: ScrollText },
   { to: "/piattaforma/team", label: "Team interno", icon: UsersRound },
   { to: "/piattaforma/libreria-immagini", label: "Libreria immagini", icon: Images },
   { to: "/piattaforma/statistiche", label: "Statistiche di oggi", icon: TrendingUp },
@@ -57,7 +57,7 @@ function AllMenu({ current, isSuper }: { current: PreviewSection | null; isSuper
       <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-sm">
         <SheetHeader>
           <SheetTitle className="font-display text-2xl">Tutte le aree</SheetTitle>
-          <SheetDescription>Anteprima: le voci «in arrivo» fanno parte dei prossimi blocchi.</SheetDescription>
+          <SheetDescription>Le voci «in arrivo» fanno parte dei prossimi blocchi.</SheetDescription>
         </SheetHeader>
         <nav aria-label="Tutte le aree" className="px-2 pb-6">
           {isSuper && <><GroupTitle>Mercato</GroupTitle><ul>{sections("mercato").map(entry)}</ul></>}
@@ -83,7 +83,7 @@ function AllMenu({ current, isSuper }: { current: PreviewSection | null; isSuper
   );
 }
 
-/** Guscio dell'anteprima: stesso controllo d'accesso dell'area piattaforma, menu ridotto e avviso «dati finti» sempre visibile. */
+/** Guscio del nuovo Pannello: stesso controllo d'accesso dell'area piattaforma e menu ridotto; il vecchio Pannello resta al suo indirizzo. */
 export function PlatformPreviewShell({ section, children }: { section: PreviewSection | null; children: (access: { isSuper: boolean }) => ReactNode }) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -105,11 +105,11 @@ export function PlatformPreviewShell({ section, children }: { section: PreviewSe
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
           <div className="min-w-0">
             <p className="truncate font-display text-xl font-semibold">Amministrazione piattaforma</p>
-            <p className="truncate text-sm text-sidebar-foreground/75">Anteprima · tutti i numeri sono finti</p>
+            <p className="truncate text-sm text-sidebar-foreground/75">Nuovo Pannello · dati veri in sola lettura</p>
           </div>
-          <Badge className="shrink-0 bg-sidebar-primary text-sidebar-primary-foreground">Anteprima</Badge>
+          <Badge className="shrink-0 bg-sidebar-primary text-sidebar-primary-foreground">In prova</Badge>
         </div>
-        <nav aria-label="Menu piattaforma (anteprima)" className="fixed inset-x-0 bottom-0 z-20 border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] sm:static sm:border-t-0 sm:pb-2">
+        <nav aria-label="Menu piattaforma" className="fixed inset-x-0 bottom-0 z-20 border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] sm:static sm:border-t-0 sm:pb-2">
           <ul className="mx-auto grid max-w-6xl grid-cols-6 gap-0.5 px-1 py-1 sm:flex sm:gap-1 sm:px-3 sm:py-0">
             <li className="min-w-0"><Link to="/piattaforma-anteprima" aria-current={home ? "page" : undefined} className={cn(NAV_ITEM, FOCUS, home ? ACTIVE : IDLE)}><LayoutDashboard className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />Pannello</Link></li>
             <li className="min-w-0"><Link to="/piattaforma/aziende" className={cn(NAV_ITEM, FOCUS, IDLE)}><Building2 className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />Aziende</Link></li>

@@ -35,7 +35,7 @@ function dayLabel(index: number, monthly: boolean): string {
     : date.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", timeZone: "UTC" });
 }
 
-export type TrendPoint = { label: string; attuale: number; precedente: number };
+export type TrendPoint = { label: string; attuale: number; precedente: number | null };
 
 /** mode «somma» per i conteggi (ordini, visite), «media» per le presenze (aziende attive al giorno). */
 export function trend(key: SeriesKey, period: Period, mode: "somma" | "media" = "somma") {
