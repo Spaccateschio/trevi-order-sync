@@ -7,10 +7,13 @@ import { cn } from "@/lib/utils";
 import { markAlertsRead, PLATFORM_HOME_DEMO, type PlatformAlert, type PreviewView, type SupportTicket, type TicketStatus } from "../platform-home-demo-data";
 import { AlertsView, SupportView, SyncView } from "../platform-home-mockup-sections";
 import { Delta, euro, Explain, Insufficient, number, RankBars, ThresholdNote, TrendChart } from "./charts";
+import { CalendarPreview } from "./calendar-preview";
+import type { CalendarView } from "./calendar-rules";
 import { ConsentPreview } from "./consent-preview";
 import { DEMO_PRODUCTS, DEMO_USAGE_ROLES, priceRows, priceTrend, productRanking, sellerBands, trend, usagePages, zoneRanking } from "./market-demo-data";
 import { comparePeriods, guard, PERIOD_LABEL, PERIODS, type Comparison, type Period } from "./market-rules";
 import { PREVIEW_SECTIONS, type PreviewSection } from "./preview-sections";
+import { NotesPreview } from "./sticky-notes";
 
 const FOCUS = "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 const CARD = "rounded-xl border border-border bg-card p-4";
@@ -41,7 +44,7 @@ function Kpi({ label, value, comparison, before }: { label: string; value: strin
 
 function ChartCard({ title, sub, children }: { title: string; sub?: string; children: ReactNode }) {
   return (
-    <section className={CARD}>
+    <section className={cn(CARD, "home-chart-card")}>
       <h3 className="font-display text-xl font-bold text-foreground">{title}</h3>
       {sub && <p className="text-sm text-muted-foreground">{sub}</p>}
       <div className="mt-3">{children}</div>
@@ -241,7 +244,7 @@ const MARKET: Record<string, (props: { period: Period }) => ReactNode> = {
   ordini: Orders, aziende: Companies, articoli: Products, prezzi: Prices, zone: Zones, fornitori: Sellers, uso: Usage,
 };
 
-export function DetailPreview({ section, period, isSuper }: { section: PreviewSection; period: Period; isSuper: boolean }) {
+export function DetailPreview({ section, period, view, isSuper }: { section: PreviewSection; period: Period; view: CalendarView; isSuper: boolean }) {
   const meta = PREVIEW_SECTIONS[section];
   if (section === "avvisi" || section === "assistenza" || section === "sincronizzazione") return <ControlSection section={section} />;
   const Market = MARKET[section];
@@ -254,7 +257,7 @@ export function DetailPreview({ section, period, isSuper }: { section: PreviewSe
           {meta.market && isSuper && <PeriodPicker section={section} period={period} />}
         </div>
       </div>
-      {section === "consenso" ? <ConsentPreview /> : !isSuper ? (
+      {section === "consenso" ? <ConsentPreview /> : section === "calendario" ? <CalendarPreview view={view} /> : section === "post-it" ? <NotesPreview /> : !isSuper ? (
         <p className={cn(CARD, "text-base text-foreground")}>Le analisi di mercato sono riservate al super amministratore.</p>
       ) : Market ? (
         <>

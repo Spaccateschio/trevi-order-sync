@@ -5,7 +5,9 @@ import { useState, type ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { headerAttentionClass } from "@/components/navigation/header-attention";
 import { cn } from "@/lib/utils";
+import { UpcomingDeadlines } from "./calendar-preview";
 import { Delta, Insufficient, number, euro, RankBars, TrendChart } from "./charts";
 import { DEMO_DANEA, priceRows, productRanking, sellerBands, today, trend, usagePages, zoneRanking } from "./market-demo-data";
 import { comparePeriods, guard, type Period } from "./market-rules";
@@ -40,7 +42,7 @@ function TaskRow({ task }: { task: Task }) {
     <>
       <span className="flex h-14 min-w-14 items-center justify-center rounded-xl bg-sidebar px-2 font-display text-3xl font-bold tabular-nums text-sidebar-primary">{task.count}</span>
       <span className="min-w-0">
-        <span className="flex items-center gap-2 text-lg font-semibold leading-6 text-foreground"><task.icon className="h-5 w-5 shrink-0" aria-hidden /><span className="min-w-0">{task.label}</span></span>
+        <span className="flex items-center gap-2 text-lg font-semibold leading-6 text-foreground"><task.icon className={cn("h-5 w-5 shrink-0", headerAttentionClass(task.count))} aria-hidden /><span className="min-w-0">{task.label}</span></span>
         <span className="block text-sm text-muted-foreground">{task.detail}</span>
       </span>
       <span className="col-span-2 flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-base font-semibold text-primary-foreground sm:col-span-1">{task.action}<ArrowRight className="h-4 w-4" aria-hidden /></span>
@@ -70,7 +72,7 @@ function Tile({ section, icon: Icon, label, value, sub, alert = false, wide = fa
 
 function MarketCard({ section, title, sub, children }: { section: PreviewSection; title: string; sub: string; children: ReactNode }) {
   return (
-    <li className="min-w-0 rounded-xl border border-border bg-card p-4">
+    <li className="home-chart-card min-w-0 rounded-xl border border-border bg-card p-4">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0"><h3 className="font-display text-xl font-bold text-foreground">{title}</h3><p className="text-sm text-muted-foreground">{sub}</p></div>
         <Link to="/piattaforma-anteprima/$sezione" params={{ sezione: section }} aria-label={`Apri il dettaglio: ${title}`} className={cn("flex min-h-11 shrink-0 items-center gap-1 rounded-md px-2 text-sm font-semibold text-foreground underline-offset-4 hover:underline", FOCUS)}>Dettaglio<ArrowRight className="h-4 w-4" aria-hidden /></Link>
@@ -112,6 +114,7 @@ export function HomePreview({ isSuper }: { isSuper: boolean }) {
             <div><p className="text-xl font-bold text-foreground">Tutto a posto</p><p className="text-base text-muted-foreground">Nessuna richiesta, avviso o problema da guardare adesso.</p></div>
           </div>
         ) : <ul className="grid gap-2 lg:grid-cols-2">{tasks.map((task) => <TaskRow key={task.key} task={task} />)}</ul>}
+        <UpcomingDeadlines />
       </Question>
 
       <Question step="b" title="Come sta andando oggi">
@@ -122,7 +125,7 @@ export function HomePreview({ isSuper }: { isSuper: boolean }) {
           <Tile section="uso" icon={MousePointerClick} label="Visite" value={number(visits.value)} sub={`ieri ${number(visits.yesterday)}`} />
           <Tile section="sincronizzazione" icon={RefreshCw} label="Ultimo aggiornamento Danea" value={DEMO_DANEA.last} sub={DEMO_DANEA.detail} alert={DEMO_DANEA.alert} wide />
         </ul>
-        <div className="mt-3 rounded-xl border border-border bg-card p-4">
+        <div className="home-chart-card mt-3 rounded-xl border border-border bg-card p-4">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
             <div className="min-w-0">
               <h3 className="font-display text-xl font-bold text-foreground">Ordini</h3>

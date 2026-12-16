@@ -11,6 +11,8 @@ export const PREVIEW_SECTIONS = {
   assistenza: { title: "Assistenza", group: "controllo", market: false },
   sincronizzazione: { title: "Sincronizzazione Danea", group: "controllo", market: false },
   consenso: { title: "Consenso e informativa", group: "controllo", market: false },
+  calendario: { title: "Calendario", group: "agenda", market: false },
+  "post-it": { title: "Post-it", group: "agenda", market: false },
 } as const;
 
 export type PreviewSection = keyof typeof PREVIEW_SECTIONS;
@@ -19,9 +21,8 @@ export function toPreviewSection(value: string): PreviewSection | null {
   return value in PREVIEW_SECTIONS ? (value as PreviewSection) : null;
 }
 
-/** Aree del piano non ancora costruite: visibili nel menu come «in arrivo», senza pagina. */
+/** Aree dei blocchi 2 (denaro) e 3 (marketing), non ancora costruite: visibili nel menu come «in arrivo», senza pagina. */
 export const UPCOMING_GROUPS = [
-  { label: "Agenda", items: ["Calendario", "Post-it"] },
-  { label: "Incassi", items: ["Andamento, saldo e stato"] },
-  { label: "Marketing", items: ["Instagram", "Facebook", "Offerte e coupon", "Assistenti"] },
+  { label: "Incassi e offerte", items: ["Incassi", "Abbonamenti", "Coupon e buoni", "Offerte"] },
+  { label: "Marketing", items: ["Instagram", "Facebook", "Assistenti"] },
 ] as const;

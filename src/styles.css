@@ -516,3 +516,98 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .home-icon-slide, .navigation-icon-motion, .navigation-logo-motion, .home-chart-card { animation: none; }
 }
+
+/* Scrivania dell'area amministratore: post-it e calendario. Solo transform e opacità, nessun timer. */
+:root {
+  --note-giallo: oklch(0.93 0.11 98);
+  --note-rosa: oklch(0.9 0.07 350);
+  --note-verde: oklch(0.91 0.09 150);
+  --note-azzurro: oklch(0.9 0.06 230);
+  --note-arancio: oklch(0.89 0.1 62);
+  --note-ink: oklch(0.24 0.045 265);
+  --desk-note-w: 9.5rem;
+  --desk-note-h: 8.75rem;
+}
+.dark {
+  --note-giallo: oklch(0.86 0.1 98);
+  --note-rosa: oklch(0.83 0.07 350);
+  --note-verde: oklch(0.84 0.09 150);
+  --note-azzurro: oklch(0.83 0.06 230);
+  --note-arancio: oklch(0.82 0.1 62);
+}
+.desk-note[data-color="giallo"], .desk-note-swatch[data-color="giallo"] { background-color: var(--note-giallo); }
+.desk-note[data-color="rosa"], .desk-note-swatch[data-color="rosa"] { background-color: var(--note-rosa); }
+.desk-note[data-color="verde"], .desk-note-swatch[data-color="verde"] { background-color: var(--note-verde); }
+.desk-note[data-color="azzurro"], .desk-note-swatch[data-color="azzurro"] { background-color: var(--note-azzurro); }
+.desk-note[data-color="arancio"], .desk-note-swatch[data-color="arancio"] { background-color: var(--note-arancio); }
+.desk-note-swatch { color: var(--note-ink); }
+.desk-surface { height: 20rem; }
+@media (min-width: 640px) { .desk-surface { height: 13rem; } }
+.desk-note {
+  width: var(--desk-note-w);
+  height: var(--desk-note-h);
+  color: var(--note-ink);
+  transform: rotate(var(--note-tilt, 0deg));
+  transform-origin: 50% 0;
+  box-shadow: 0 6px 14px -6px color-mix(in oklab, var(--note-ink) 45%, transparent);
+  touch-action: none;
+  user-select: none;
+  transition: transform 0.15s ease-out;
+}
+.desk-note[data-dragging] { transform: rotate(0deg) scale(1.05); cursor: grabbing; }
+.desk-note-done { background-color: color-mix(in oklab, var(--note-ink) 12%, transparent); }
+.desk-note-done:hover { background-color: color-mix(in oklab, var(--note-ink) 22%, transparent); }
+@keyframes desk-note-drop {
+  0% { opacity: 0; transform: translateY(-48px) rotate(calc(var(--note-tilt, 0deg) - 10deg)) scale(1.08); }
+  60% { opacity: 1; transform: translateY(5px) rotate(calc(var(--note-tilt, 0deg) + 3deg)) scale(1); }
+  80% { transform: translateY(-2px) rotate(calc(var(--note-tilt, 0deg) - 1deg)); }
+  100% { opacity: 1; transform: translateY(0) rotate(var(--note-tilt, 0deg)); }
+}
+@keyframes desk-note-leave {
+  0% { opacity: 1; transform: rotate(var(--note-tilt, 0deg)); }
+  30% { transform: translateY(-6px) rotate(calc(var(--note-tilt, 0deg) - 6deg)); }
+  100% { opacity: 0; transform: translateY(40px) rotate(calc(var(--note-tilt, 0deg) + 14deg)) scale(0.9); }
+}
+.desk-note-drop { animation: desk-note-drop 0.55s ease-out backwards; }
+.desk-note-leave { animation: desk-note-leave 0.35s ease-in forwards; pointer-events: none; }
+
+@keyframes desk-calendar-slide-a { from { opacity: 0; transform: translateX(var(--desk-slide-from, 14px)); } to { opacity: 1; transform: translateX(0); } }
+@keyframes desk-calendar-slide-b { from { opacity: 0; transform: translateX(var(--desk-slide-from, 14px)); } to { opacity: 1; transform: translateX(0); } }
+.desk-calendar-slide-a { animation: desk-calendar-slide-a 0.25s ease-out; }
+.desk-calendar-slide-b { animation: desk-calendar-slide-b 0.25s ease-out; }
+@keyframes desk-day-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.6; }
+}
+@keyframes desk-today-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.08); opacity: 0.35; }
+}
+.desk-day-marked::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  z-index: 11;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 9999px;
+  background-color: var(--destructive);
+  pointer-events: none;
+  animation: desk-day-pulse 2.6s ease-in-out infinite;
+}
+.desk-day-today::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  border: 2px solid var(--primary);
+  border-radius: 0.5rem;
+  pointer-events: none;
+  animation: desk-today-pulse 2.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk-note, .desk-note-drop, .desk-note-leave, .desk-calendar-slide-a, .desk-calendar-slide-b { animation: none; transition: none; }
+  .desk-day-marked::after, .desk-day-today::before { animation: none; }
+}

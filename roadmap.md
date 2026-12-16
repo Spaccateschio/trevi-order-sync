@@ -1,5 +1,14 @@
 # Roadmap
 
+## 16/12 — Area amministratore a blocchi (piano approvato, tutto in anteprima con dati finti)
+- [x] Blocco 1 base: Home a tre domande, menu ridotto, dettagli con grafici e soglia 5, consenso e informativa in bozza.
+- [x] Blocco 1 base: post-it privati su ogni pagina (colori, storti, trascinabili con dito, mouse e tastiera, data facoltativa, «Fatto» con archivio e «Riapri»), pagina Post-it.
+- [x] Blocco 1 base: Calendario con viste mese, settimana ed elenco; scadenze, cose da fare e promemoria; i post-it con data compaiono da soli; «Prossime scadenze» nella Home.
+- [x] Blocco 1 base: animazioni solo CSS (icone «Da fare adesso» solo sopra zero, entrata dei riquadri dei grafici, caduta dei post-it, cambio mese e segni del calendario), ferme con «riduci movimento»; animazione interna dei grafici spenta.
+- [ ] Collegamento reale del Blocco 1: aspetta il «collega» di Andrea, ragione sociale e contatto del titolare, revisione legale di consenso e informativa, conferma dei 13 mesi.
+- [ ] Blocco 2 denaro (Incassi, abbonamenti, coupon, buoni, offerte): solo pianificato, aspetta la richiesta di Andrea.
+- [ ] Blocco 3 marketing (Instagram, Facebook, assistenti): solo pianificato, aspetta la richiesta di Andrea; pubblicazione automatica solo con collegamenti ufficiali Meta attivati da lui.
+
 ## 15/12 — Movimento visibile nelle barre e nei menu
 - [x] Dopo la schermata di Andrea: movimento delle icone reso più ampio e riconoscibile (5 px di sollevamento, rotazione e ingrandimento); animato anche il solo simbolo TF nella testata, nome e contenuti fermi. «Riduci movimento» continua a spegnere tutto.
 - [x] Campanella e carrello animati anche a zero; icone del menu laterale sul computer, della barra mobile e del menu amministratore con lo stesso movimento della Dashboard. Testi, conteggi e dati invariati; «riduci movimento» rispettato.
@@ -760,10 +769,6 @@
 ## 16/12 — Area amministratore: Home, mercato, agenda, Incassi e marketing (bozza, solo anteprima con dati finti)
 Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guardare prima della successiva.
 - [x] Parte 1: Home a tre domande, menu ridotto con «Tutto», pagine di dettaglio con grafici (periodo 7/30/90 giorni e 12 mesi, confronto), soglia 5 aziende, consenso e informativa in bozza — /piattaforma-anteprima
-- [ ] Parte 2: Post-it privati e Calendario
-- [ ] Parte 3: Incassi (andamento, saldo, stato), senza collegamento a Trevi Incassi
-- [ ] Parte 4: Instagram, Facebook, Offerte e coupon
-- [ ] Parte 5: Assistenti marketing e analisi (sola interfaccia)
-- [ ] Fase 2, solo dopo il «collega» di Andrea: dati veri in sola lettura, consenso reale, tabelle nuove
+- [x] Parti 2-5 e Fase 2: riorganizzate nei tre blocchi del 16/12 in cima a questo elenco (Blocco 1 completato in anteprima; blocchi 2 e 3 pianificati).
 - [ ] Da Andrea: ragione sociale e contatto del titolare per l'informativa; revisione legale di consenso e informativa; conferma dei 13 mesi; Incassi di Trevi o di tutte le aziende; destinatari dei coupon
 - [ ] Segnalato, non toccato: in Aziende «ultima attività» uguale per tutte; in Utenti il ruolo resta probabilmente vuoto

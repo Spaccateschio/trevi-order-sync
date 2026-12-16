@@ -54,9 +54,9 @@ const trendConfig = {
   precedente: { label: "Periodo precedente", color: "var(--chart-1)" },
 } satisfies ChartConfig;
 
-/** «zoom» adatta la scala ai valori (prezzi): senza, la scala parte da zero (conteggi). */
+/** I grafici compaiono già disegnati: il movimento è solo l'entrata CSS del riquadro (home-chart-card), mai quello della libreria.
+ * «zoom» adatta la scala ai valori (prezzi): senza, la scala parte da zero (conteggi). */
 export function TrendChart({ points, className, label, zoom = false }: { points: TrendPoint[]; className?: string; label: string; zoom?: boolean }) {
-  const reduced = useReducedMotion();
   return (
     <figure aria-label={label}>
       <ChartContainer config={trendConfig} className={cn("aspect-auto h-56 w-full", className)}>
@@ -65,8 +65,8 @@ export function TrendChart({ points, className, label, zoom = false }: { points:
           <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={24} />
           <YAxis width={36} tickLine={false} axisLine={false} allowDecimals domain={zoom ? ["auto", "auto"] : [0, "auto"]} />
           <ChartTooltip content={<ChartTooltipContent />} />
-          <Line dataKey="precedente" stroke="var(--color-precedente)" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={!reduced} animationDuration={500} />
-          <Line dataKey="attuale" stroke="var(--color-attuale)" strokeWidth={3} dot={points.length <= 13} isAnimationActive={!reduced} animationDuration={500} />
+          <Line dataKey="precedente" stroke="var(--color-precedente)" strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
+          <Line dataKey="attuale" stroke="var(--color-attuale)" strokeWidth={3} dot={points.length <= 13} isAnimationActive={false} />
         </LineChart>
       </ChartContainer>
       <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
@@ -86,7 +86,6 @@ export type RankRow = { label: string; attuale: number; precedente?: number };
 
 /** Classifica a barre orizzontali; con «precedente» mostra il confronto barra per barra. */
 export function RankBars({ rows, label, compact = false }: { rows: RankRow[]; label: string; compact?: boolean }) {
-  const reduced = useReducedMotion();
   const compare = rows.some((row) => row.precedente !== undefined);
   const height = Math.max(120, rows.length * (compare ? 52 : 38) + 16);
   return (
@@ -97,8 +96,8 @@ export function RankBars({ rows, label, compact = false }: { rows: RankRow[]; la
           <XAxis type="number" hide />
           <YAxis type="category" dataKey="label" width={compact ? 96 : 128} tickLine={false} axisLine={false} />
           <ChartTooltip cursor={{ fill: "var(--muted)", opacity: 0.5 }} content={<ChartTooltipContent />} />
-          <Bar dataKey="attuale" fill="var(--color-attuale)" radius={4} maxBarSize={18} isAnimationActive={!reduced} animationDuration={500} />
-          {compare && <Bar dataKey="precedente" fill="var(--color-precedente)" radius={4} maxBarSize={10} isAnimationActive={!reduced} animationDuration={500} />}
+          <Bar dataKey="attuale" fill="var(--color-attuale)" radius={4} maxBarSize={18} isAnimationActive={false} />
+          {compare && <Bar dataKey="precedente" fill="var(--color-precedente)" radius={4} maxBarSize={10} isAnimationActive={false} />}
         </BarChart>
       </ChartContainer>
     </figure>

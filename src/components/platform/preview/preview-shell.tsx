@@ -1,8 +1,8 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
-  BarChart3, Bell, Building2, ClipboardList, FileCheck2, LayoutDashboard, LayoutGrid, LifeBuoy, Loader2, MapPin, RefreshCw,
-  ScrollText, ShoppingCart, Tag, TrendingUp, Truck, Users, UsersRound, Images, MousePointerClick,
+  BarChart3, Bell, Building2, CalendarDays, ClipboardList, FileCheck2, LayoutDashboard, LayoutGrid, LifeBuoy, Loader2, MapPin, RefreshCw,
+  ScrollText, ShoppingCart, StickyNote, Tag, TrendingUp, Truck, Users, UsersRound, Images, MousePointerClick,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -11,6 +11,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { getPlatformAccess } from "@/lib/platform.functions";
 import { cn } from "@/lib/utils";
 import { PREVIEW_SECTIONS, UPCOMING_GROUPS, type PreviewSection } from "./preview-sections";
+import { StickyDesk } from "./sticky-notes";
 
 type Icon = typeof LayoutDashboard;
 const FOCUS = "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
@@ -20,7 +21,7 @@ const ACTIVE = "bg-accent text-accent-foreground";
 
 const SECTION_ICONS: Record<PreviewSection, Icon> = {
   ordini: ShoppingCart, aziende: Building2, articoli: BarChart3, prezzi: Tag, zone: MapPin, fornitori: Truck, uso: MousePointerClick,
-  avvisi: Bell, assistenza: LifeBuoy, sincronizzazione: RefreshCw, consenso: FileCheck2,
+  avvisi: Bell, assistenza: LifeBuoy, sincronizzazione: RefreshCw, consenso: FileCheck2, calendario: CalendarDays, "post-it": StickyNote,
 };
 const REAL_PAGES = [
   { to: "/piattaforma/registro", label: "Registro", icon: ScrollText },
@@ -36,7 +37,7 @@ function GroupTitle({ children }: { children: ReactNode }) {
 
 function AllMenu({ current, isSuper }: { current: PreviewSection | null; isSuper: boolean }) {
   const [open, setOpen] = useState(false);
-  const sections = (group: "mercato" | "controllo") =>
+  const sections = (group: "mercato" | "controllo" | "agenda") =>
     (Object.keys(PREVIEW_SECTIONS) as PreviewSection[]).filter((key) => PREVIEW_SECTIONS[key].group === group && key !== "assistenza");
   const entry = (key: PreviewSection) => {
     const Icon = SECTION_ICONS[key];
@@ -56,10 +57,12 @@ function AllMenu({ current, isSuper }: { current: PreviewSection | null; isSuper
       <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-sm">
         <SheetHeader>
           <SheetTitle className="font-display text-2xl">Tutte le aree</SheetTitle>
-          <SheetDescription>Anteprima: le voci «in arrivo» verranno costruite nelle prossime parti.</SheetDescription>
+          <SheetDescription>Anteprima: le voci «in arrivo» fanno parte dei prossimi blocchi.</SheetDescription>
         </SheetHeader>
         <nav aria-label="Tutte le aree" className="px-2 pb-6">
           {isSuper && <><GroupTitle>Mercato</GroupTitle><ul>{sections("mercato").map(entry)}</ul></>}
+          <GroupTitle>Agenda</GroupTitle>
+          <ul>{sections("agenda").map(entry)}</ul>
           <GroupTitle>Controllo</GroupTitle>
           <ul>{sections("controllo").map(entry)}</ul>
           {UPCOMING_GROUPS.map((group) => (
@@ -117,7 +120,10 @@ export function PlatformPreviewShell({ section, children }: { section: PreviewSe
           </ul>
         </nav>
       </header>
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-5">{children({ isSuper: access.isSuper })}</main>
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-5">
+        {section !== "post-it" && <StickyDesk pageKey={section ?? "pannello"} />}
+        {children({ isSuper: access.isSuper })}
+      </main>
     </div>
   );
 }
