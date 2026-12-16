@@ -9,6 +9,7 @@ describe("traduzione del registro piattaforma", () => {
   it("copre le azioni esistenti", () => {
     expect(TRANSLATED_AUDIT_KEYS.sort()).toEqual([
       "analisi/aperta", "aziende/sell_request.approved", "aziende/sell_request.rejected",
+      "impostazioni/galleria_immagini_salvata",
       "team/aggiungi_membro", "team/disattiva_membro", "team/modifica_membro", "team/riattiva_membro",
     ]);
   });
@@ -29,6 +30,12 @@ describe("traduzione del registro piattaforma", () => {
     expect(d.text).toBe("Richiesta di vendita rifiutata a Bar Aurora");
     expect(d.reason).toBe("Partita IVA non valida");
     expect(d.kind).toBe("vendita");
+  });
+  it("galleria_immagini_salvata porta il nome dell'immagine", () => {
+    expect(describeAuditEvent({ section: "impostazioni", action: "galleria_immagini_salvata", details: { name: "Lattuga", image_id: "x" } }, names).text)
+      .toBe("Marco Rossi ha salvato un'immagine nella galleria: Lattuga");
+    expect(describeAuditEvent({ section: "impostazioni", action: "galleria_immagini_salvata", details: {} }, names).text)
+      .toBe("Marco Rossi ha salvato un'immagine nella galleria");
   });
   it("un'azione non tradotta mostra il nome tecnico leggibile, mai vuoto", () => {
     const d = describeAuditEvent({ section: "aziende", action: "sell_request.expired", details: null }, names);

@@ -20,3 +20,5 @@
 - The admin area is built in blocks, one at a time, each as a mockup first: 1 base (Home, charts, notes, calendar, motion, consent), 2 money (Incassi, subscriptions, coupons, offers), 3 marketing (Instagram, Facebook, assistants that prepare while Andrea approves). Blocks 2 and 3 stay «in arrivo» in the menu until Andrea asks for them.
 
 - Canonical admin Home is /piattaforma: its layout uses PlatformPreviewShell and index renders HomePreview with existing live analytics/access checks; other operational pages retain PlatformShell. Keep the prior dashboard exported for compatibility and preview aliases reachable, but the new shell’s Home link always returns to /piattaforma.
+
+- Operational admin lists (Aziende, Registro, Statistiche) stay compact: one bordered list with divided rows, explanations inside Hint. Aziende groups (Compro / Vendo / Compro e vendo, non-overlapping) come from platform-company-profile.ts and live in ?tipo=; Registro wording comes only from platform-audit-labels, never raw JSON.

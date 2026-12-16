@@ -4,11 +4,19 @@ import { ChevronRight, Loader2 } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  COMPANY_PROFILE_FILTERS,
+  COMPANY_PROFILE_LABELS,
+  companyProfileFilter,
+  companyProfileSearch,
+  matchesCompanyProfile,
+} from "@/lib/platform-company-profile";
 import { listPlatformCompanies } from "@/lib/platform.functions";
 
 export const Route = createFileRoute("/piattaforma/aziende")({
+  validateSearch: (search: Record<string, unknown>) => companyProfileSearch(search["tipo"]),
   head: () => ({
     meta: [
       { title: "Aziende — Amministrazione piattaforma" },
@@ -47,6 +55,9 @@ function formatDate(value: string | null) {
 
 function PlatformCompanies() {
   const [query, setQuery] = useState("");
+  const { tipo } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const filter = companyProfileFilter(tipo);
   const { data: companies, isLoading } = useQuery({
     queryKey: ["platform-companies"],
     queryFn: () => listPlatformCompanies(),
@@ -60,52 +71,72 @@ function PlatformCompanies() {
     );
   }
 
-  const filtered = companies.filter((c) =>
-    c.name.toLowerCase().includes(query.toLowerCase()),
+  const filtered = companies.filter(
+    (c) => matchesCompanyProfile(c, filter) && c.name.toLowerCase().includes(query.toLowerCase()),
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-xl font-semibold">Aziende ({companies.length})</h1>
+    <div className="space-y-3">
+      <div className="grid gap-2 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,18rem)] lg:items-center">
+        <h1 className="font-display text-xl font-semibold">Aziende</h1>
+        <Tabs
+          value={filter}
+          onValueChange={(value) => void navigate({ to: ".", search: companyProfileSearch(value) })}
+        >
+          <TabsList className="grid h-auto w-full grid-cols-2 sm:inline-grid sm:w-auto sm:grid-cols-4">
+            {COMPANY_PROFILE_FILTERS.map((key) => (
+              <TabsTrigger key={key} value={key} className="gap-1.5">
+                {COMPANY_PROFILE_LABELS[key]}
+                <span className="tabular-nums text-muted-foreground">
+                  {companies.filter((c) => matchesCompanyProfile(c, key)).length}
+                </span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <Input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Cerca azienda…"
+          aria-label="Cerca azienda"
+          className="h-9"
+        />
       </div>
-      <Input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Cerca azienda…"
-        aria-label="Cerca azienda"
-      />
-      <ul className="space-y-2">
-        {filtered.map((company) => (
-          <li key={company.id}>
-            <Link to="/piattaforma/aziende/$aziendaId" params={{ aziendaId: company.id }}>
-              <Card className="transition-colors hover:border-accent">
-                <CardContent className="flex items-center gap-3 py-4">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium">{company.name}</p>
-                      <Badge variant={STATUS_VARIANTS[company.status] ?? "secondary"}>
+      {filtered.length > 0 && (
+        <ul className="divide-y divide-border overflow-hidden rounded-xl border bg-card shadow-sm">
+          {filtered.map((company) => (
+            <li key={company.id}>
+              <Link
+                to="/piattaforma/aziende/$aziendaId"
+                params={{ aziendaId: company.id }}
+                className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-1.5 transition-colors hover:bg-muted/60 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring sm:grid-cols-[minmax(0,1fr)_auto_auto]"
+              >
+                <span className="min-w-0">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="truncate text-sm font-medium">{company.name}</span>
+                    {company.status !== "attivo" && (
+                      <Badge variant={STATUS_VARIANTS[company.status] ?? "secondary"} className="shrink-0">
                         {STATUS_LABELS[company.status] ?? company.status}
                       </Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      {company.city} · {company.profile} · {company.users} utenti ·{" "}
-                      {company.ordersMonth} ordini/mese
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Registrata il {formatDate(company.registeredAt)}
-                    </p>
-                  </div>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
-                </CardContent>
-              </Card>
-            </Link>
-          </li>
-        ))}
-      </ul>
+                    )}
+                  </span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {[company.city, company.profile].filter(Boolean).join(" · ")} · dal{" "}
+                    {formatDate(company.registeredAt)}
+                  </span>
+                </span>
+                <span className="hidden shrink-0 text-right text-xs tabular-nums text-muted-foreground sm:block">
+                  {company.users} {company.users === 1 ? "utente" : "utenti"} · {company.ordersMonth} ordini nel mese
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       {filtered.length === 0 && (
         <p className="py-8 text-center text-sm text-muted-foreground">
-          Nessuna azienda trovata per «{query}».
+          {query ? `Nessuna azienda trovata per «${query}».` : "Nessuna azienda in questo gruppo."}
         </p>
       )}
     </div>

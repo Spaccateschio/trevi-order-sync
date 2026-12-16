@@ -151,6 +151,8 @@ export const listPlatformCompanies = createServerFn({ method: "GET" })
       name: c.legal_name,
       city: c.city ?? "",
       profile: c.can_buy && c.can_sell ? "Compra e vende" : c.can_sell ? "Vende" : "Compra",
+      canBuy: c.can_buy === true,
+      canSell: c.can_sell === true,
       status: c.status as string,
       users: usersByCompany.get(c.id) ?? 0,
       ordersMonth: ordersByCompany.get(c.id) ?? 0,

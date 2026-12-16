@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   BarChart3,
-  CalendarDays,
   Eye,
   Lightbulb,
   Loader2,
@@ -22,6 +21,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { Hint } from "@/components/platform/image-library-shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -158,7 +158,7 @@ export function PlatformUsagePanel() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -178,25 +178,19 @@ export function PlatformUsagePanel() {
         </Button>
       </div>
 
-      <div role="note" className="rounded-lg border border-accent/50 bg-accent/10 px-4 py-3 text-sm">
-        <span className="font-medium">Raccolta anonima interna.</span>{" "}
-        <span className="text-muted-foreground">
+      <Hint label="Come vengono raccolti i dati">
+        <p>
+          Raccolta anonima interna.{" "}
           {snapshot?.collectionStartedAt
             ? `Dati dal ${new Date(snapshot.collectionStartedAt).toLocaleDateString("it-IT")}. `
             : "La raccolta inizia con il primo utilizzo registrato. "}
           Nessun nome, azienda o contenuto operativo viene salvato. Lo storico precedente resta disponibile in Analytics.
-        </span>
-      </div>
+        </p>
+      </Hint>
 
       <Card>
-        <CardHeader className="pb-4">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <CalendarDays className="h-4 w-4 text-muted-foreground" aria-hidden />
-            Filtra le statistiche
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="space-y-1.5 text-sm">
+        <CardContent className="grid grid-cols-2 gap-2 p-3 lg:grid-cols-4">
+          <label className="space-y-1 text-xs">
             <span className="font-medium">Area</span>
             <Select
               value={filters.area}
@@ -214,7 +208,7 @@ export function PlatformUsagePanel() {
               </SelectContent>
             </Select>
           </label>
-          <label className="space-y-1.5 text-sm">
+          <label className="space-y-1 text-xs">
             <span className="font-medium">Periodo</span>
             <Select
               value={String(filters.period)}
@@ -231,7 +225,7 @@ export function PlatformUsagePanel() {
               </SelectContent>
             </Select>
           </label>
-          <label className="space-y-1.5 text-sm">
+          <label className="space-y-1 text-xs">
             <span className="font-medium">Dispositivo</span>
             <Select
               value={filters.device}
@@ -248,7 +242,7 @@ export function PlatformUsagePanel() {
               </SelectContent>
             </Select>
           </label>
-          <label className="space-y-1.5 text-sm">
+          <label className="space-y-1 text-xs">
             <span className="font-medium">Pagina</span>
             <Select
               value={filters.page}
@@ -281,43 +275,43 @@ export function PlatformUsagePanel() {
         </div>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1">
                 <CardTitle className="text-sm font-medium">Pagine viste</CardTitle>
                 <Eye className="h-4 w-4 text-muted-foreground" aria-hidden />
               </CardHeader>
-              <CardContent className="space-y-1">
+              <CardContent className="space-y-0.5 p-3 pt-0">
                 <p className="font-display text-2xl font-bold">{number.format(snapshot.totals.views)}</p>
                 <ChangeBadge value={platformUsagePercentChange(snapshot.totals.views, snapshot.previousTotals.views)} />
               </CardContent>
             </Card>
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1">
                 <CardTitle className="text-sm font-medium">Clic totali</CardTitle>
                 <MousePointerClick className="h-4 w-4 text-muted-foreground" aria-hidden />
               </CardHeader>
-              <CardContent className="space-y-1">
+              <CardContent className="space-y-0.5 p-3 pt-0">
                 <p className="font-display text-2xl font-bold">{number.format(snapshot.totals.clicks)}</p>
                 <ChangeBadge value={platformUsagePercentChange(snapshot.totals.clicks, snapshot.previousTotals.clicks)} />
               </CardContent>
             </Card>
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1">
                 <CardTitle className="text-sm font-medium">Pagina più aperta</CardTitle>
                 <BarChart3 className="h-4 w-4 text-muted-foreground" aria-hidden />
               </CardHeader>
-              <CardContent className="space-y-1">
+              <CardContent className="space-y-0.5 p-3 pt-0">
                 <p className="truncate font-display text-lg font-bold">{topPage?.label ?? "Nessuna pagina"}</p>
                 <p className="text-xs text-muted-foreground">{number.format(topPage?.views ?? 0)} aperture nel periodo</p>
               </CardContent>
             </Card>
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1">
                 <CardTitle className="text-sm font-medium">Uso da smartphone</CardTitle>
                 <Smartphone className="h-4 w-4 text-muted-foreground" aria-hidden />
               </CardHeader>
-              <CardContent className="space-y-1">
+              <CardContent className="space-y-0.5 p-3 pt-0">
                 <p className="font-display text-2xl font-bold">{smartphoneShare}%</p>
                 <p className="text-xs text-muted-foreground">delle pagine viste nel filtro attuale</p>
               </CardContent>
@@ -325,12 +319,12 @@ export function PlatformUsagePanel() {
           </div>
 
           <Card>
-            <CardHeader>
+            <CardHeader className="p-4 pb-2">
               <CardTitle className="text-base">Andamento nel tempo</CardTitle>
               <CardDescription>Pagine viste e clic giornalieri reali nel periodo scelto.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <ChartContainer config={trendConfig} className="h-[280px] w-full aspect-none">
+            <CardContent className="p-4 pt-0">
+              <ChartContainer config={trendConfig} className="h-[190px] w-full aspect-none">
                 <LineChart data={daily} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                   <CartesianGrid vertical={false} />
                   <XAxis dataKey="label" tickLine={false} axisLine={false} minTickGap={32} tickMargin={8} />
@@ -349,12 +343,12 @@ export function PlatformUsagePanel() {
 
           <div className="grid gap-4 xl:grid-cols-2">
             <Card>
-              <CardHeader>
+              <CardHeader className="p-4 pb-2">
                 <CardTitle className="text-base">Pagine più visitate</CardTitle>
                 <CardDescription>Confronta dove si concentra l’attività reale.</CardDescription>
               </CardHeader>
-              <CardContent>
-                <ChartContainer config={pageConfig} className="h-[300px] w-full aspect-none">
+              <CardContent className="p-4 pt-0">
+                <ChartContainer config={pageConfig} className="h-[220px] w-full aspect-none">
                   <BarChart data={topPages} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 8 }}>
                     <CartesianGrid horizontal={false} />
                     <XAxis type="number" hide allowDecimals={false} />
@@ -367,12 +361,12 @@ export function PlatformUsagePanel() {
             </Card>
 
             <Card>
-              <CardHeader>
+              <CardHeader className="p-4 pb-2">
                 <CardTitle className="text-base">Elementi più cliccati</CardTitle>
                 <CardDescription>I comandi misurati, con nomi leggibili.</CardDescription>
               </CardHeader>
-              <CardContent>
-                <ChartContainer config={clickConfig} className="h-[300px] w-full aspect-none">
+              <CardContent className="p-4 pt-0">
+                <ChartContainer config={clickConfig} className="h-[220px] w-full aspect-none">
                   <BarChart data={topElements} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 8 }}>
                     <CartesianGrid horizontal={false} />
                     <XAxis type="number" hide allowDecimals={false} />
@@ -391,7 +385,7 @@ export function PlatformUsagePanel() {
           </div>
 
           <Card>
-            <CardHeader>
+            <CardHeader className="p-4 pb-2">
               <CardTitle className="flex items-center gap-2 text-base">
                 <Lightbulb className="h-4 w-4 text-accent" aria-hidden />
                 Cosa migliorare nell’esperienza utente
@@ -400,9 +394,9 @@ export function PlatformUsagePanel() {
                 Suggerimenti pratici calcolati dai dati: sono ipotesi di miglioramento da verificare, non cause dimostrate.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-3 md:grid-cols-3">
+            <CardContent className="grid gap-2 p-4 pt-0 md:grid-cols-3">
               {advice.map((item) => (
-                <div key={item.id} className="rounded-lg bg-muted p-4">
+                <div key={item.id} className="rounded-lg bg-muted p-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-medium">{item.title}</p>
                     {!item.sufficient && <Badge variant="outline">Dati insufficienti</Badge>}

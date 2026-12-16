@@ -46,6 +46,13 @@ const TABLE: Record<string, Entry> = {
       return `${p.actor} ha aperto le analisi${label ? `: ${label}` : ""}`;
     },
   },
+  "impostazioni/galleria_immagini_salvata": {
+    kind: "altro",
+    sentence: (p) => {
+      const name = p.details["name"];
+      return `${p.actor} ha salvato un'immagine nella galleria${typeof name === "string" && name.trim() !== "" ? `: ${name.trim()}` : ""}`;
+    },
+  },
   "team/aggiungi_membro": {
     kind: "team",
     sentence: (p) => `${p.actor} ha aggiunto ${p.person} al team`,
