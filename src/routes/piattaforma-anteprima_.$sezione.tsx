@@ -40,7 +40,7 @@ function PlatformPreviewDetailPage() {
       {({ isSuper }) => section ? <DetailPreview section={section} period={toPeriod(periodo)} view={toCalendarView(vista)} isSuper={isSuper} /> : (
         <div className="space-y-3">
           <h1 className="font-display text-2xl font-bold text-foreground">Questa pagina non esiste</h1>
-          <Link to="/piattaforma-anteprima" className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-base font-semibold text-primary-foreground">Torna al Pannello</Link>
+          <Link to="/piattaforma" className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-base font-semibold text-primary-foreground">Torna al Pannello</Link>
         </div>
       )}
     </PlatformPreviewShell>
