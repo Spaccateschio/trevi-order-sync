@@ -1,0 +1,40 @@
+## 6. Fasi
+
+Fase 1 (dopo la tua approvazione di questo piano), solo dati finti:
+- Nuova Home a tre domande in /piattaforma-anteprima, con menu ridotto e «Altro».
+- Pagine di dettaglio con indirizzo proprio e filtri periodo, con casi «dati insufficienti» visibili.
+- Anteprima del messaggio di consenso e della pagina Informativa privacy, senza salvare nulla.
+- Prove automatiche su soglia 5 e confronto fra periodi.
+
+Fase 2 (solo dopo il tuo «collega»), un passo alla volta:
+Pannello, Registro e Ordini con dati veri in sola lettura; consenso reale; uso dell'app con ruolo e scadenza; analisi di mercato con soglia 5; per ultima la sostituzione del vecchio Pannello, solo quando lo dici tu.
+
+## Dettagli tecnici
+
+File della Fase 1 (nessuna tabella toccata):
+- `src/components/platform/platform-home-demo-data.ts` e relativo test: nuovi dati finti e regole pure (soglia, confronto periodi).
+- `platform-home-mockup.tsx`, `platform-home-mockup-sections.tsx`: nuova Home.
+- Nuovi: `platform-home-detail-mockup.tsx`, `platform-market-rules.ts` (+ test), `consent-preview.tsx`, rotte `piattaforma-anteprima_.dettaglio.$vista.tsx` e `informativa-privacy-anteprima.tsx`.
+- Non toccati: `piattaforma.index.tsx`, `platform-shell.tsx`, le pagine reali.
+
+Fase 2, tutto additivo e da riapprovare:
+- Tabella nuova `platform_consents` (`user_id`, `text_version`, `accepted_at`, `source`), con sicurezza a livello di riga: ognuno legge solo il proprio, scrittura solo tramite funzione `record_platform_consent`. È per utente, quindi uso `user_id = auth.uid()` invece della regola per azienda.
+- `platform_usage_events`: due colonne nuove facoltative (`role`, `company_type`) e funzione di pulizia programmata oltre 13 mesi.
+- Funzioni di sola lettura SECURITY DEFINER con `search_path = public`, riservate al super amministratore, che restituiscono solo aggregati e applicano la soglia 5 nel database: `platform_home_snapshot`, `platform_orders_trend`, `platform_market_products`, `platform_market_prices`, `platform_market_zones`, `platform_market_sellers`. Ognuna scrive in `platform_audit_log`.
+- «Accessi»: propongo di contare le visite anonime già raccolte invece di creare uno storico degli accessi per persona.
+- Avvisi e assistenza: servono tabelle nuove; fino ad allora quelle righe della Home restano «non ancora disponibile».
+
+## 7. Rischi
+
+- Con poche aziende attive la soglia 5 lascerà molti riquadri su «dati insufficienti»: è corretto, ma la Home vera sarà più vuota dell'anteprima.
+- Incrociando più filtri (articolo, zona, periodo) si può risalire a un'azienda: per questo la soglia va applicata nel database a ogni combinazione, non sullo schermo.
+- Prezzi con unità diverse non si confrontano: media per articolo e unità.
+- Lo stesso articolo ha nomi diversi fra fornitori: il raggruppamento sarà approssimativo e va dichiarato.
+- Tracciare più pagine va fatto solo dopo il consenso reale.
+
+## 8. Cosa serve da te
+
+1. Approvazione di questo piano per partire con la Fase 1.
+2. Ragione sociale e contatto del titolare da scrivere nell'informativa (in anteprima metto un segnaposto).
+3. Chi non accetta: propongo che continui a usare l'app e che per lui non si raccolgano i dati d'uso. Da confermare con il legale.
+4. Conferma dei 13 mesi di conservazione e un legale che riveda consenso e informativa prima del lancio pubblico.
