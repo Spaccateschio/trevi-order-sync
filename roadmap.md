@@ -1,5 +1,9 @@
 # Roadmap
 
+## 16/12 — Azienda e Magazzino/Zone cambiano davvero sezione
+- [x] Riprodotto con account disponibile: URL magazzino ma Dati generali ancora selezionato. Schede sincronizzate all’indirizzo anche per ritorno ad Azienda e cronologia; nessuna modifica ai dati.
+- [x] 4 test superati; collaudo autenticato a 1280×1800 e 390×844: Magazzino, Azienda, Preferenze, ricarica e Indietro/Avanti, anche dalla card Impostazioni su computer; nessuna scrittura o errore JavaScript.
+
 ## 16/12 — Pannello nuovo sul link principale richiesto da Andrea
 - [x] /piattaforma mostra la nuova Home con dati reali e menu ridotto; vecchio pannello conservato nel codice, altre pagine e autorizzazioni invariate.
 - [x] Compilazione OK e 23 test superati; browser: account non amministratore respinto sul link canonico. Ritorni al Pannello aggiornati nel codice.

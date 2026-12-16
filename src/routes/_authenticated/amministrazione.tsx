@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { companySettingsSearch, companySettingsSection } from "@/lib/company-settings-section";
 import { AppShell, PlaceholderCard } from "@/components/app-shell";
 import { AddressManager } from "@/components/companies/address-manager";
 import { DeliveryPreferencesForm } from "@/components/company/delivery-preferences-form";
@@ -19,10 +20,7 @@ import {
 } from "@/hooks/use-identity";
 
 export const Route = createFileRoute("/_authenticated/amministrazione")({
-  validateSearch: (search: Record<string, unknown>): { sezione?: "magazzino" | "preferenze" } =>
-    search["sezione"] === "magazzino" || search["sezione"] === "preferenze"
-      ? { sezione: search["sezione"] as "magazzino" | "preferenze" }
-      : {},
+  validateSearch: (search: Record<string, unknown>) => companySettingsSearch(search["sezione"]),
   head: () => ({
     meta: [
       { title: "Azienda — Trevi Fruit" },
@@ -44,6 +42,7 @@ export const Route = createFileRoute("/_authenticated/amministrazione")({
 
 function Amministrazione() {
   const { sezione } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const { data: identity } = useIdentity();
   const allowed = hasRole(identity, "amministratore");
   const company = activeCompany(identity);
@@ -55,7 +54,7 @@ function Amministrazione() {
       description="Profilo di utilizzo, persone e rapporti commerciali della tua azienda."
     >
       {allowed && company ? (
-        <Tabs defaultValue={sezione ?? "generali"} className="space-y-4">
+        <Tabs value={companySettingsSection(sezione)} onValueChange={(value) => void navigate({ to: ".", search: companySettingsSearch(value) })} className="space-y-4">
           <TabsList className="max-w-full justify-start overflow-x-auto">
             <TabsTrigger value="generali">Dati generali</TabsTrigger>
             <TabsTrigger value="profilo">Profilo</TabsTrigger>
