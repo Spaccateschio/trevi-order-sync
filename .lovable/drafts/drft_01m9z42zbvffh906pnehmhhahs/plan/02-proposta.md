@@ -18,7 +18,7 @@
     Come si muovono gli utenti (pagine più usate, dove si fermano)
 ```
 
-Ogni numero e ogni grafico apre una pagina di dettaglio con indirizzo proprio, filtro periodo (7, 30, 90 giorni, 12 mesi) e confronto col periodo precedente. Nessun pulsante porta a una scheda che è già la stessa voce di menu.
+Ogni numero e grafico apre una pagina di dettaglio propria, con filtro periodo (7, 30, 90 giorni, 12 mesi) e confronto col periodo precedente; nessun pulsante duplica una voce di menu.
 
 Pagine di dettaglio: Sincronizzazione Danea, Avvisi, Ordini nel tempo, Aziende e utenti nel tempo, Articoli, Prezzi, Zone, Fornitori attivi, Uso dell'app.
 
@@ -44,7 +44,7 @@ Messaggio al primo accesso, in una fascia non invasiva che non blocca il lavoro:
 
 Alla registrazione: lo stesso testo con una casella da spuntare.
 
-Pagina «Informativa privacy» (indirizzo pubblico /informativa-privacy): chi tratta i dati, quali dati anagrafici e di contatto, dati d'uso e di mercato aggregati, soglia minima di 5 aziende, durata, chi può vederli, come chiedere accesso o cancellazione, hosting e statistiche del sito, versione e data del testo.
+Pagina «Informativa privacy»: chi tratta i dati, dati anagrafici e di contatto, dati d'uso e di mercato aggregati, soglia di 5 aziende, durata, chi può vederli, come chiedere accesso o cancellazione, statistiche del sito, versione e data del testo.
 
 Prova del consenso: data e ora, versione del testo e utente.
 

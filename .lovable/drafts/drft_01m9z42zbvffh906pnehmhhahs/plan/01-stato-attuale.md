@@ -1,6 +1,6 @@
 # Home piattaforma e analisi di mercato
 
-Solo piano: nessuna modifica al codice, nessuna migrazione e nessuna pubblicazione finché non approvi. Tutto additivo: il Pannello attuale e le altre pagine restano come sono.
+Nessuna modifica, migrazione o pubblicazione finché non approvi. Tutto additivo: il Pannello attuale resta com'è.
 
 ## 1. Stato attuale, pagina per pagina (verificato nel codice e nella struttura dati)
 
@@ -34,7 +34,7 @@ Già raccolti:
 Mancano:
 - Ruolo e tipo azienda (compra/vende) negli eventi d'uso: deciso il 2/12, non ancora presente nella tabella.
 - Storico degli accessi: esiste solo l'ultimo accesso di ogni utente, non quanti accessi al giorno.
-- Le altre pagine dell'app (Home, Ordini fornitore, Consegne, Impostazioni e così via) non sono tracciate.
+- Le altre pagine dell'app non sono tracciate.
 - Assistenza e avvisi della piattaforma: nessuna tabella.
 - Consenso e informativa: nel codice non esiste oggi alcuna accettazione di termini o privacy, né una pagina informativa. Quindi nessuno «ha già accettato»: il messaggio riguarderà tutti gli utenti.
 - Scadenza dei dati d'uso: oggi non vengono mai cancellati.
