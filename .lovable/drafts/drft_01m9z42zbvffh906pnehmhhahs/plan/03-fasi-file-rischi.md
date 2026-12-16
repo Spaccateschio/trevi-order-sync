@@ -7,11 +7,7 @@ Fase 1 (dopo la tua approvazione di questo piano), solo dati finti:
 - Prove automatiche su soglia 5 e confronto fra periodi.
 
 Fase 2 (solo dopo il tuo «collega»), un passo alla volta:
-1. Pannello, Registro e Ordini con dati veri in sola lettura.
-2. Consenso reale e informativa.
-3. Uso dell'app con ruolo e tipo azienda, più pagine tracciate, scadenza a 13 mesi.
-4. Analisi di mercato aggregate con soglia 5.
-5. Sostituzione del vecchio Pannello, solo quando lo dici tu.
+Pannello, Registro e Ordini con dati veri in sola lettura; consenso reale; uso dell'app con ruolo e scadenza; analisi di mercato con soglia 5; per ultima la sostituzione del vecchio Pannello, solo quando lo dici tu.
 
 ## Dettagli tecnici
 
@@ -32,7 +28,7 @@ Fase 2, tutto additivo e da riapprovare:
 
 - Con poche aziende attive la soglia 5 lascerà molti riquadri su «dati insufficienti»: è corretto, ma la Home vera sarà più vuota dell'anteprima.
 - Incrociando più filtri (articolo, zona, periodo) si può risalire a un'azienda: per questo la soglia va applicata nel database a ogni combinazione, non sullo schermo.
-- Prezzi con unità di misura diverse non sono confrontabili: la media sarà per articolo e unità, mai mescolata.
+- Prezzi con unità diverse non si confrontano: media per articolo e unità.
 - Lo stesso articolo ha nomi diversi fra fornitori: il raggruppamento sarà approssimativo e va dichiarato.
 - Tracciare più pagine va fatto solo dopo il consenso reale.
 
@@ -41,5 +37,4 @@ Fase 2, tutto additivo e da riapprovare:
 1. Approvazione di questo piano per partire con la Fase 1.
 2. Ragione sociale e contatto del titolare da scrivere nell'informativa (in anteprima metto un segnaposto).
 3. Chi non accetta: propongo che continui a usare l'app e che per lui non si raccolgano i dati d'uso. Da confermare con il legale.
-4. Conferma dei 13 mesi di conservazione.
-5. Un legale che riveda consenso e informativa prima del lancio pubblico.
+4. Conferma dei 13 mesi di conservazione e un legale che riveda consenso e informativa prima del lancio pubblico.

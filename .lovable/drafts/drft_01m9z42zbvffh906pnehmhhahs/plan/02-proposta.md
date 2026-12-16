@@ -29,7 +29,7 @@ Menu: Pannello, Aziende, Richieste Vendo, Utenti, Assistenza; tutto il resto sot
 - Dati anagrafici e di contatto solo nelle schede azienda e utente.
 - Comportamento, acquisti, vendite e prezzi solo aggregati e anonimi: nessun elenco per azienda, nessun passaggio dal grafico al singolo cliente o documento.
 - Soglia 5: ogni media, classifica o confronto vale solo con almeno 5 aziende distinte; sotto compare «dati insufficienti». Si ricalcola a ogni filtro, così restringere il periodo non può isolare un'azienda. Sostituisce la regola del 2/12 («sotto 3 venditori solo avviso»).
-- «Fornitori più attivi» mostra quanti fornitori e come si distribuisce l'attività, non la classifica con i nomi: una classifica nominativa direbbe chi vende quanto.
+- «Fornitori più attivi»: quanti sono e come si distribuisce l'attività, senza classifica con i nomi.
 - Liste ordini: solo ora, acquirente e fornitore; nessun importo né riga prodotto.
 - 3 EMME ROMA SRL esclusa dai calcoli, con interruttore «Includi aziende di prova».
 - Uso dell'app: solo ruolo, tipo azienda, pagina e azione; mai testi cercati, contenuti, utente o azienda.
