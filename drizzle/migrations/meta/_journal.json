@@ -1261,6 +1261,13 @@
       "when": 1797420825183,
       "tag": "0179_platform_usage_consent_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 180,
+      "version": "7",
+      "when": 1797451343693,
+      "tag": "0180_shared_image_categories",
+      "breakpoints": true
     }
   ]
 }

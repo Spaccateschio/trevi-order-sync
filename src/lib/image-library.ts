@@ -8,18 +8,36 @@ export const LIBRARY_KEYWORDS_MAX = 10;
 export const ALL_CATEGORIES = "tutte";
 
 export type LibraryEntry = { id: string; name: string; category: string; keywords: string[]; checksum: string };
+/** Voce dell'elenco gestito: senza genitore è un settore, sotto un settore è una categoria, sotto una categoria è una sottocategoria. */
+export type LibraryCategory = { id: string; name: string; parentId: string | null };
+
+/** Voci figlie di un genitore (null = settori), in ordine alfabetico. */
+export function categoryChildren(rows: readonly LibraryCategory[], parentId: string | null): LibraryCategory[] {
+  return rows.filter((row) => row.parentId === parentId).sort((a, b) => a.name.localeCompare(b.name, "it"));
+}
+
+/** Settore e categoria sono obbligatori e presi dall'elenco; la sottocategoria è facoltativa ma deve appartenere alla categoria scelta. */
+export function categoryChoiceError(rows: readonly LibraryCategory[], sectorId: string, categoryId: string, subcategoryId: string): string | null {
+  const find = (id: string) => rows.find((row) => row.id === id);
+  const sector = find(sectorId);
+  if (!sector || sector.parentId !== null) return "Scegli un settore.";
+  const category = find(categoryId);
+  if (!category || category.parentId !== sector.id) return "Scegli una categoria.";
+  if (subcategoryId && find(subcategoryId)?.parentId !== category.id) return "Scegli una sottocategoria della categoria indicata.";
+  return null;
+}
 export type StoredFile = { id: string; checksum: string; byteSize: number };
 export type ProductImageState = { ownPhoto: boolean; libraryImageId: string | null; preferLibrary: boolean };
 export type ProductImageSource = "propria" | "libreria" | "nessuna";
 
 const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
-/** Ricerca: ogni parola cercata deve comparire in nome, categoria o parole chiave. */
-export function searchLibrary<T extends Pick<LibraryEntry, "name" | "category" | "keywords">>(items: T[], query: string, category: string): T[] {
+/** Ricerca: ogni parola cercata deve comparire in nome, settore, categoria, sottocategoria o tag. */
+export function searchLibrary<T extends Pick<LibraryEntry, "name" | "category" | "keywords"> & { subcategory?: string | null; sector?: string | null }>(items: T[], query: string, category: string): T[] {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   return items.filter((item) => {
     if (category !== ALL_CATEGORIES && item.category !== category) return false;
-    const haystack = normalize([item.name, item.category, ...item.keywords].join(" "));
+    const haystack = normalize([item.name, item.category, item.subcategory ?? "", item.sector ?? "", ...item.keywords].join(" "));
     return words.every((word) => haystack.includes(word));
   });
 }

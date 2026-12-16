@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  ALL_CATEGORIES, checkEntry, duplicateGroups, findLibraryDuplicate, importPreview, linkedProducts, parseKeywords, productImageSource, searchLibrary, suggestLibraryImages,
+  ALL_CATEGORIES, categoryChildren, categoryChoiceError, checkEntry, duplicateGroups, findLibraryDuplicate, importPreview, linkedProducts, parseKeywords, productImageSource, searchLibrary, suggestLibraryImages,
 } from "./image-library";
 
 const items = [
@@ -84,5 +84,31 @@ describe("sostituzione e dati dell'immagine", () => {
     expect(checkEntry("Mela", "Pesce", ["Frutta"])).toBe("Scegli una categoria.");
     expect(checkEntry("Mela", "Frutta", ["Frutta"])).toBeNull();
     expect(parseKeywords(" Mele, rossa ,mele,, ")).toEqual(["mele", "rossa"]);
+  });
+});
+
+describe("settore, categoria e sottocategoria dall'elenco", () => {
+  const rows = [
+    { id: "s1", name: "Alimentari", parentId: null },
+    { id: "s2", name: "Ferramenta", parentId: null },
+    { id: "c1", name: "Frutta e verdura", parentId: "s1" },
+    { id: "c2", name: "Carne", parentId: "s1" },
+    { id: "u2", name: "Verdura", parentId: "c1" },
+    { id: "u1", name: "Frutta", parentId: "c1" },
+  ];
+  it("mostra solo le voci del livello scelto, in ordine alfabetico", () => {
+    expect(categoryChildren(rows, null).map((row) => row.name)).toEqual(["Alimentari", "Ferramenta"]);
+    expect(categoryChildren(rows, "c1").map((row) => row.name)).toEqual(["Frutta", "Verdura"]);
+    expect(categoryChildren(rows, "s2")).toEqual([]);
+  });
+  it("settore e categoria sono obbligatori, la sottocategoria no", () => {
+    expect(categoryChoiceError(rows, "", "", "")).toBe("Scegli un settore.");
+    expect(categoryChoiceError(rows, "s1", "", "")).toBe("Scegli una categoria.");
+    expect(categoryChoiceError(rows, "s1", "c2", "")).toBeNull();
+    expect(categoryChoiceError(rows, "s1", "c1", "u1")).toBeNull();
+  });
+  it("rifiuta una categoria di un altro settore e una sottocategoria di un'altra categoria", () => {
+    expect(categoryChoiceError(rows, "s2", "c1", "")).toBe("Scegli una categoria.");
+    expect(categoryChoiceError(rows, "s1", "c2", "u1")).toBe("Scegli una sottocategoria della categoria indicata.");
   });
 });

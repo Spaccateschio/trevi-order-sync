@@ -6976,6 +6976,39 @@ export type Database = {
           },
         ]
       }
+      shared_image_categories: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          parent_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          parent_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          parent_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_image_categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "shared_image_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shared_product_images: {
         Row: {
           byte_size: number
@@ -6986,6 +7019,8 @@ export type Database = {
           image_path: string
           keywords: string[]
           name: string
+          sector: string | null
+          subcategory: string | null
           updated_at: string
           uploaded_by: string
         }
@@ -6999,6 +7034,8 @@ export type Database = {
           image_path: string
           keywords?: string[]
           name: string
+          sector?: string | null
+          subcategory?: string | null
           updated_at?: string
           uploaded_by: string
         }
@@ -7011,6 +7048,8 @@ export type Database = {
           image_path?: string
           keywords?: string[]
           name?: string
+          sector?: string | null
+          subcategory?: string | null
           updated_at?: string
           uploaded_by?: string
         }
@@ -10555,6 +10594,10 @@ export type Database = {
         }
         Returns: Json
       }
+      manage_shared_image_category: {
+        Args: { _name: string; _parent_id?: string }
+        Returns: string
+      }
       manage_shared_product_image: {
         Args: {
           _bytes?: number
@@ -10564,6 +10607,8 @@ export type Database = {
           _keywords: string[]
           _name: string
           _path?: string
+          _sector?: string
+          _subcategory?: string
         }
         Returns: string
       }

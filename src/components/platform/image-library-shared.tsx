@@ -105,7 +105,7 @@ export function EntryFields({ value, onChange }: { value: EntryDraft; onChange: 
         </Select>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor={`${id}-keywords`}>Parole chiave</Label>
+        <Label htmlFor={`${id}-keywords`}>Tag</Label>
         <Input id={`${id}-keywords`} className="min-h-11" placeholder="separate da virgola" value={value.keywords} onChange={(e) => onChange({ ...value, keywords: e.target.value })} />
       </div>
     </div>

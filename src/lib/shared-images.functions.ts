@@ -4,23 +4,24 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { decodeBase64, parseWebp, sha256 } from "@/lib/image-upload";
 
 // PostgreSQL accepts NULL for these arguments; generated RPC types omit SQL nullability.
-type LibraryRpcClient = { rpc: (name: "manage_shared_product_image" | "select_product_library_image", args: Record<string, unknown>) => Promise<{ data: string | null; error: { code: string; message: string } | null }> };
+type LibraryRpcClient = { rpc: (name: "manage_shared_product_image" | "select_product_library_image" | "manage_shared_image_category", args: Record<string, unknown>) => Promise<{ data: string | null; error: { code: string; message: string } | null }> };
 const BUCKET = "shared-product-images";
-const fields = z.object({ name: z.string().trim().min(1).max(60), category: z.string().trim().min(1).max(60), keywords: z.array(z.string().trim().min(1).max(60)).max(10) });
+const fields = z.object({ name: z.string().trim().min(1).max(60), sector: z.string().trim().min(1).max(60), category: z.string().trim().min(1).max(60), subcategory: z.string().trim().max(60), keywords: z.array(z.string().trim().min(1).max(60)).max(10) });
 export const listSharedImages = createServerFn({ method: "POST" })
  .middleware([requireSupabaseAuth])
  .inputValidator((value: unknown) => z.object({ search: z.string().max(100), category: z.string().max(60), page: z.number().int().min(0).max(10000) }).parse(value))
  .handler(async ({ data, context }) => {
-  let query = context.supabase.from("shared_product_images").select("id,name,category,keywords,image_path,byte_size", { count: "exact" }).order("name").order("id");
+  let query = context.supabase.from("shared_product_images").select("id,name,sector,category,subcategory,keywords,image_path,byte_size", { count: "exact" }).order("name").order("id");
   const clean = data.search.replace(/[%_(),]/g, " ").trim();
   if (clean) query = query.ilike("name", `%${clean}%`);
-  if (data.category.trim()) query = query.ilike("category", `%${data.category.replace(/[%_]/g, " ").trim()}%`);
+  const group = data.category.replace(/[%_(),."\\]/g, " ").trim();
+  if (group) query = query.or(`category.ilike.%${group}%,subcategory.ilike.%${group}%,sector.ilike.%${group}%`);
   const { data: rows, error, count } = await query.range(data.page * 24, data.page * 24 + 23);
   if (error) throw new Error(error.message);
   const items = await Promise.all((rows ?? []).map(async (row) => {
    const { data: signed, error: signingError } = await context.supabase.storage.from(BUCKET).createSignedUrl(row.image_path, 600);
    if (signingError || !signed) throw new Error("Impossibile aprire la galleria immagini");
-   return { id: row.id, name: row.name, category: row.category, keywords: row.keywords, byteSize: row.byte_size, url: signed.signedUrl };
+   return { id: row.id, name: row.name, sector: row.sector, category: row.category, subcategory: row.subcategory, keywords: row.keywords, byteSize: row.byte_size, url: signed.signedUrl };
   }));
   return { items, total: count ?? 0 };
  });
@@ -49,11 +50,30 @@ export const saveSharedImage = createServerFn({ method: "POST" })
    const { error: uploadError } = await supabaseAdmin.storage.from(BUCKET).upload(path, bytes, { contentType: "image/webp", upsert: false });
    if (uploadError) throw new Error("Impossibile caricare l’immagine");
   }
-  const { data: id, error } = await (context.supabase as unknown as LibraryRpcClient).rpc("manage_shared_product_image", { _id: data.id, _name: data.name, _category: data.category, _keywords: data.keywords, _path: path, _checksum: checksum, _bytes: byteSize });
+  const { data: id, error } = await (context.supabase as unknown as LibraryRpcClient).rpc("manage_shared_product_image", { _id: data.id, _name: data.name, _category: data.category, _keywords: data.keywords, _path: path, _checksum: checksum, _bytes: byteSize, _sector: data.sector, _subcategory: data.subcategory || null });
   if (error) {
    if (path) await supabaseAdmin.storage.from(BUCKET).remove([path]);
    throw new Error(error.code === "23505" ? "Questa immagine è già nella galleria" : error.message);
   }
+  return { id };
+ });
+
+/** Elenco gestito di settori, categorie e sottocategorie: lettura per chi vede la galleria. */
+export const listSharedImageCategories = createServerFn({ method: "GET" })
+ .middleware([requireSupabaseAuth])
+ .handler(async ({ context }) => {
+  const { data: rows, error } = await context.supabase.from("shared_image_categories").select("id,name,parent_id").order("name").order("id").limit(1000);
+  if (error) throw new Error(error.message);
+  return (rows ?? []).map((row) => ({ id: row.id, name: row.name, parentId: row.parent_id }));
+ });
+
+/** Aggiunta di una voce: il database verifica il super amministratore, i tre livelli e i doppioni. */
+export const addSharedImageCategory = createServerFn({ method: "POST" })
+ .middleware([requireSupabaseAuth])
+ .inputValidator((value: unknown) => z.object({ name: z.string().trim().min(1).max(60), parentId: z.string().uuid().nullable() }).parse(value))
+ .handler(async ({ data, context }) => {
+  const { data: id, error } = await (context.supabase as unknown as LibraryRpcClient).rpc("manage_shared_image_category", { _name: data.name, _parent_id: data.parentId });
+  if (error || !id) throw new Error(error?.code === "23505" ? "Questa voce esiste già" : error?.message ?? "Impossibile aggiungere la voce");
   return { id };
  });
 

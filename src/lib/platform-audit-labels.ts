@@ -53,6 +53,14 @@ const TABLE: Record<string, Entry> = {
       return `${p.actor} ha salvato un'immagine nella galleria${typeof name === "string" && name.trim() !== "" ? `: ${name.trim()}` : ""}`;
     },
   },
+  "impostazioni/galleria_categoria_aggiunta": {
+    kind: "altro",
+    sentence: (p) => {
+      const name = p.details["name"];
+      const level = ["un settore", "una categoria", "una sottocategoria"][Number(p.details["level"])] ?? "una voce";
+      return `${p.actor} ha aggiunto ${level} alla galleria${typeof name === "string" && name.trim() !== "" ? `: ${name.trim()}` : ""}`;
+    },
+  },
   "team/aggiungi_membro": {
     kind: "team",
     sentence: (p) => `${p.actor} ha aggiunto ${p.person} al team`,

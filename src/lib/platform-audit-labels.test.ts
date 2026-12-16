@@ -9,13 +9,17 @@ describe("traduzione del registro piattaforma", () => {
   it("copre le azioni esistenti", () => {
     expect(TRANSLATED_AUDIT_KEYS.sort()).toEqual([
       "analisi/aperta", "aziende/sell_request.approved", "aziende/sell_request.rejected",
-      "impostazioni/galleria_immagini_salvata",
+      "impostazioni/galleria_categoria_aggiunta", "impostazioni/galleria_immagini_salvata",
       "team/aggiungi_membro", "team/disattiva_membro", "team/modifica_membro", "team/riattiva_membro",
     ]);
   });
   it("apertura delle analisi dice quale pagina, senza inventarla", () => {
     expect(text("analisi", "aperta", { sezione: "prezzi" })).toBe("Marco Rossi ha aperto le analisi: Prezzi medi");
     expect(text("analisi", "aperta", { sezione: "sconosciuta" })).toBe("Marco Rossi ha aperto le analisi");
+  });
+  it("galleria_categoria_aggiunta dice il livello e il nome", () => {
+    expect(text("impostazioni", "galleria_categoria_aggiunta", { name: "Ferramenta", level: 0 })).toBe("Marco Rossi ha aggiunto un settore alla galleria: Ferramenta");
+    expect(text("impostazioni", "galleria_categoria_aggiunta", { name: "Insalata", level: 2 })).toBe("Marco Rossi ha aggiunto una sottocategoria alla galleria: Insalata");
   });
   it("aggiungi_membro", () => expect(text("team", "aggiungi_membro")).toBe("Marco Rossi ha aggiunto Luca Bianchi al team"));
   it("modifica_membro", () => expect(text("team", "modifica_membro")).toBe("Marco Rossi ha modificato i permessi di Luca Bianchi"));
