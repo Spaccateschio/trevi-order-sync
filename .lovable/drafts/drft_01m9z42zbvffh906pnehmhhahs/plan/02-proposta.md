@@ -1,49 +1,57 @@
-## 3. Proposta della Home (tre domande, in ordine)
+## 3. Home (tre domande)
 
 ```text
-[A] Cosa richiede la tua attenzione adesso?
-    Richieste Vendo da approvare  3  -> pagina Richieste Vendo
-    Assistenza aperta             2  -> pagina Assistenza
-    Errori Danea                  1  -> dettaglio Sincronizzazione
-    Avvisi non letti              4  -> pagina Avvisi
-    (se vuoto: «Tutto a posto»)
-
+[A] Cosa richiede la tua attenzione adesso?   numero + pulsante verso pagina vera
+    Richieste Vendo | Assistenza aperta | Errori Danea | Avvisi non letti
+    (vuoto: «Tutto a posto»)
 [B] Come sta andando oggi
     Aziende attive | Ordini di oggi | Nuovi utenti | Visite | Ultimo Danea
     Grafico ordini 7/30 giorni con periodo precedente
-
 [C] Cosa succede nel mercato
-    Articoli più venduti | Prezzo medio per articolo
-    Volumi per zona      | Fornitori più attivi (solo conteggio, senza nomi)
-    Come si muovono gli utenti (pagine più usate, dove si fermano)
+    Articoli più venduti | Prezzo medio | Zone | Fornitori attivi | Uso dell'app
+Post-it sopra la pagina, come su una scrivania
 ```
 
-Ogni numero e grafico apre una pagina di dettaglio propria, con filtro periodo (7, 30, 90 giorni, 12 mesi) e confronto col periodo precedente; nessun pulsante duplica una voce di menu.
+## 4. Menu
 
-Pagine di dettaglio: Sincronizzazione Danea, Avvisi, Ordini nel tempo, Aziende e utenti nel tempo, Articoli, Prezzi, Zone, Fornitori attivi, Uso dell'app.
+Barra fissa: Pannello, Aziende, Richieste Vendo, Utenti, Assistenza, più «Tutto». «Tutto» apre un pannello a gruppi:
+- Mercato: Ordini, Articoli e prezzi, Zone, Fornitori, Uso dell'app
+- Agenda: Calendario, Post-it
+- Incassi
+- Marketing: Instagram, Facebook, Offerte e coupon, Assistenti
+- Altro: Registro, Team, Impostazioni, Libreria immagini, Icone, Abbonamenti
 
-Menu: Pannello, Aziende, Richieste Vendo, Utenti, Assistenza; tutto il resto sotto «Altro» (Analisi, Registro, Team interno, Impostazioni, Libreria immagini, Icone, Abbonamenti). In Fase 1 questo menu compare solo nell'anteprima.
+In Fase 1 questo menu compare solo nell'anteprima.
 
-## 4. Regole di riservatezza applicate
+## 5. Pagine nuove (tutte anteprima)
+
+- Grafici veri in ogni dettaglio: andamento ordini, aziende attive, articoli più venduti, prezzi medi, zone, uso pagine. Periodo 7, 30, 90 giorni, 12 mesi e confronto col periodo precedente. Linee, barre e classifiche con la libreria grafica già nel progetto.
+- Post-it: su Home e su ogni pagina dell'area. Colorati, leggermente storti e sovrapposti, trascinabili col dito e col mouse, con titolo, testo, colore e data facoltativa; «Fatto» li chiude, con archivio dei fatti. Privati di chi li scrive. Scelte mie: ogni post-it ricorda la pagina dove è nato e si può appuntare su tutte; un pulsante li raccoglie in un angolo per non coprire i numeri; con «riduci movimento» restano dritti.
+- Calendario: mese, settimana ed elenco; scadenze, cose da fare, promemoria; i post-it con data compaiono qui. Privato come i post-it.
+- Incassi: andamento, saldo e stato con dati finti, nessun collegamento a Trevi Incassi.
+- Instagram e Facebook, pagine separate: campagne già impostate (bozze di annunci, pubblico, budget simulato, calendario post, risultati finti). Nessun account collegato, nessuna spesa, nessuna pubblicazione.
+- Offerte e coupon: codice, valore, scadenza, numero di utilizzi, offerte per periodo. «Chi lo ha usato» solo come conteggio e distribuzione aggregata.
+- Assistenti (interfaccia sola): assistente marketing che propone testi e idee, assistente analisi che spiega i numeri in italiano. In Fase 1 risposte di esempio già scritte, nessuna chiamata reale. In Fase 2 riceveranno solo aggregati già filtrati dalla soglia, mai dati di singole aziende.
+
+## 6. Riservatezza
 
 - Dati anagrafici e di contatto solo nelle schede azienda e utente.
-- Comportamento, acquisti, vendite e prezzi solo aggregati e anonimi: nessun elenco per azienda, nessun passaggio dal grafico al singolo cliente o documento.
-- Soglia 5: ogni media, classifica o confronto vale solo con almeno 5 aziende distinte; sotto compare «dati insufficienti». Si ricalcola a ogni filtro, così restringere il periodo non può isolare un'azienda. Sostituisce la regola del 2/12 («sotto 3 venditori solo avviso»).
-- «Fornitori più attivi»: quanti sono e come si distribuisce l'attività, senza classifica con i nomi.
-- Liste ordini: solo ora, acquirente e fornitore; nessun importo né riga prodotto.
-- 3 EMME ROMA SRL esclusa dai calcoli, con interruttore «Includi aziende di prova».
-- Uso dell'app: solo ruolo, tipo azienda, pagina e azione; mai testi cercati, contenuti, utente o azienda.
-- Conservazione proposta: 13 mesi per gli eventi d'uso, poi cancellazione automatica ogni notte.
-- Ogni apertura di una pagina di analisi viene scritta nel registro della piattaforma.
+- Comportamento, acquisti, vendite, prezzi e uso dei coupon solo aggregati e anonimi; nessun passaggio dal grafico al singolo cliente o documento.
+- Soglia 5 aziende distinte per ogni media, classifica o confronto, ricalcolata a ogni filtro; sotto: «dati insufficienti». Sostituisce la regola del 2/12 (soglia 3 con solo avviso).
+- «Fornitori attivi»: quanti sono e come si distribuisce l'attività, senza classifica con i nomi.
+- Liste ordini: solo ora, acquirente e fornitore. 3 EMME ROMA SRL esclusa, con interruttore.
+- Uso dell'app: solo ruolo, tipo azienda, pagina e azione. Conservazione proposta 13 mesi, poi cancellazione automatica.
+- Ogni apertura delle analisi scritta nel registro della piattaforma.
+- Il pubblico delle campagne non si costruisce con i dati dei clienti senza un consenso specifico.
 
-## 5. Consenso e informativa (testo proposto, da far rivedere)
+## 7. Consenso e informativa (testo proposto)
 
-Messaggio al primo accesso, in una fascia non invasiva che non blocca il lavoro:
+Fascia non invasiva al primo accesso, casella alla registrazione:
 
-> «Per gestire e migliorare il servizio raccogliamo dati su come viene usata la piattaforma (pagine aperte e comandi usati, con il solo ruolo) e dati di mercato (articoli, quantità, prezzi, zone). Li leggiamo solo in forma aggregata e anonima: nessuno vede cosa fa la tua azienda, cosa compra o vende, né i tuoi prezzi. I dati d'uso sono conservati per 13 mesi. Leggi l'Informativa privacy.» Pulsanti: «Ho capito e accetto» · «Leggi l'informativa».
+> «Per gestire e migliorare il servizio raccogliamo dati su come viene usata la piattaforma (pagine aperte e comandi usati, con il solo ruolo) e dati di mercato (articoli, quantità, prezzi, zone). Li leggiamo solo in forma aggregata e anonima: nessuno vede cosa fa la tua azienda, cosa compra o vende, né i tuoi prezzi. I dati d'uso sono conservati per 13 mesi. Leggi l'Informativa privacy.»
 
-Alla registrazione: stesso testo con casella da spuntare. Prova salvata: data e ora, versione del testo, utente.
+Prova salvata: data e ora, versione del testo, utente. Pagina «Informativa privacy» con titolare, dati raccolti, soglia, durata, diritti, versione.
 
-Pagina «Informativa privacy»: chi tratta i dati, dati anagrafici e di contatto, dati d'uso e di mercato aggregati, soglia di 5 aziende, durata, chi può vederli, come chiedere accesso o cancellazione, statistiche del sito, versione e data del testo.
-
-Revisione legale necessaria prima del lancio pubblico: il testo del consenso, l'informativa, la scelta fra «consenso» e semplice «presa visione», cosa succede a chi non accetta, la durata di conservazione. Io propongo i testi, non posso garantirne la validità legale.
+Da far verificare prima del lancio (non è consulenza certa):
+- Legale: testo di consenso e informativa, consenso o presa visione, cosa succede a chi non accetta, durata, comunicazioni promozionali, uso dei dati per la pubblicità e regole delle piattaforme social.
+- Legale e commercialista: regole su promozioni e operazioni a premio, trattamento fiscale e IVA di coupon e buoni, condizioni e scadenze da dichiarare.

@@ -1,40 +1,43 @@
-## 6. Fasi
+## 8. Fasi
 
-Fase 1 (dopo la tua approvazione di questo piano), solo dati finti:
-- Nuova Home a tre domande in /piattaforma-anteprima, con menu ridotto e «Altro».
-- Pagine di dettaglio con indirizzo proprio e filtri periodo, con casi «dati insufficienti» visibili.
-- Anteprima del messaggio di consenso e della pagina Informativa privacy, senza salvare nulla.
-- Prove automatiche su soglia 5 e confronto fra periodi.
+Fase 1, dati finti e stato locale, una parte alla volta e ognuna da guardare prima della successiva:
+1. Home a tre domande, menu nuovo, dettagli con grafici, consenso e informativa in anteprima.
+2. Post-it e Calendario.
+3. Incassi.
+4. Instagram, Facebook, Offerte e coupon.
+5. Assistenti.
 
-Fase 2 (solo dopo il tuo «collega»), un passo alla volta:
-Pannello, Registro e Ordini con dati veri in sola lettura; consenso reale; uso dell'app con ruolo e scadenza; analisi di mercato con soglia 5; per ultima la sostituzione del vecchio Pannello, solo quando lo dici tu.
+Fase 2, solo dopo il tuo «collega», un passo alla volta: Pannello, Registro e Ordini veri in sola lettura; consenso reale; post-it e calendario salvati; uso dell'app con ruolo e scadenza; mercato con soglia 5; poi, ciascuno con approvazione propria, Incassi, coupon, social e assistenti. Sostituzione del vecchio Pannello solo quando lo dici tu.
 
 ## Dettagli tecnici
 
-File della Fase 1 (nessuna tabella toccata):
-- `src/components/platform/platform-home-demo-data.ts` e relativo test: nuovi dati finti e regole pure (soglia, confronto periodi).
-- `platform-home-mockup.tsx`, `platform-home-mockup-sections.tsx`: nuova Home.
-- Nuovi: `platform-home-detail-mockup.tsx`, `platform-market-rules.ts` (+ test), `consent-preview.tsx`, rotte `piattaforma-anteprima_.dettaglio.$vista.tsx` e `informativa-privacy-anteprima.tsx`.
-- Non toccati: `piattaforma.index.tsx`, `platform-shell.tsx`, le pagine reali.
+Fase 1, nessuna tabella toccata:
+- Aggiornati: `platform-home-demo-data.ts` (+ test), `platform-home-mockup.tsx`, `platform-home-mockup-sections.tsx`, `src/routes/piattaforma-anteprima.tsx`.
+- Nuovi in `src/components/platform/preview/`: guscio e menu dell'anteprima, `market-rules.ts` (soglia e confronto periodi, + test), `detail-charts.tsx`, `sticky-notes.tsx` e `sticky-notes-rules.ts` (+ test), `calendar-preview.tsx`, `incassi-preview.tsx`, `marketing-social-preview.tsx`, `offers-preview.tsx` e `coupon-rules.ts` (+ test), `assistants-preview.tsx`, `consent-preview.tsx`, dati finti in file separati.
+- Rotte nuove: `piattaforma-anteprima_.$sezione.tsx` (una pagina per sezione e dettaglio) e `informativa-privacy-anteprima.tsx`.
+- Non toccati: `piattaforma.index.tsx`, `platform-shell.tsx`, `platform.functions.ts`, le pagine reali.
 
 Fase 2, tutto additivo e da riapprovare:
-- Tabella nuova `platform_consents` (`user_id`, `text_version`, `accepted_at`, `source`), con sicurezza a livello di riga: ognuno legge solo il proprio, scrittura solo tramite funzione `record_platform_consent`. È per utente, quindi uso `user_id = auth.uid()` invece della regola per azienda.
-- `platform_usage_events`: due colonne nuove facoltative (`role`, `company_type`) e funzione di pulizia programmata oltre 13 mesi.
-- Funzioni di sola lettura SECURITY DEFINER con `search_path = public`, riservate al super amministratore, che restituiscono solo aggregati e applicano la soglia 5 nel database: `platform_home_snapshot`, `platform_orders_trend`, `platform_market_products`, `platform_market_prices`, `platform_market_zones`, `platform_market_sellers`. Ognuna scrive in `platform_audit_log`.
-- «Accessi»: propongo di contare le visite anonime già raccolte invece di creare uno storico degli accessi per persona.
-- Avvisi e assistenza: servono tabelle nuove; fino ad allora quelle righe della Home restano «non ancora disponibile».
+- `platform_consents` (`user_id`, `text_version`, `accepted_at`): lettura propria, scrittura via funzione.
+- `platform_sticky_notes` (`user_id`, `title`, `body`, `color`, `due_date`, `page_key`, `position`, `done_at`) e `platform_calendar_items`: sicurezza per riga `user_id = auth.uid()`, nessuna lettura per team o amministratori. Sono tabelle per utente, quindi non uso la regola per azienda.
+- `platform_usage_events`: colonne facoltative `role`, `company_type`; pulizia programmata oltre 13 mesi.
+- Funzioni di sola lettura SECURITY DEFINER con `search_path = public`, solo super amministratore, solo aggregati, soglia applicata nel database, scrittura in `platform_audit_log`: `platform_home_snapshot`, `platform_orders_trend`, `platform_market_products`, `platform_market_prices`, `platform_market_zones`, `platform_market_sellers`.
+- Coupon, campagne e assistenti: tabelle e collegamenti definiti in piani separati. Per gli assistenti userò il servizio AI di Lovable; la disponibilità dei modelli Claude va verificata allora.
+- «Visite» al posto di uno storico degli accessi per persona. Prezzi: consegnato da DDT, ordinato indicativo accanto.
 
-## 7. Rischi
+## 9. Rischi
 
-- Con poche aziende attive la soglia 5 lascerà molti riquadri su «dati insufficienti»: è corretto, ma la Home vera sarà più vuota dell'anteprima.
-- Incrociando più filtri (articolo, zona, periodo) si può risalire a un'azienda: per questo la soglia va applicata nel database a ogni combinazione, non sullo schermo.
-- Prezzi con unità diverse non si confrontano: media per articolo e unità.
-- Lo stesso articolo ha nomi diversi fra fornitori: il raggruppamento sarà approssimativo e va dichiarato.
-- Tracciare più pagine va fatto solo dopo il consenso reale.
+- Con poche aziende la soglia 5 lascerà molti riquadri su «dati insufficienti»: la Home vera sarà più vuota dell'anteprima.
+- Filtri incrociati possono isolare un'azienda: la soglia va applicata nel database a ogni combinazione.
+- Prezzi con unità diverse e articoli con nomi diversi fra fornitori: medie per articolo e unità, raggruppamento approssimativo e dichiarato.
+- Post-it trascinabili possono coprire i contenuti su cellulare: per questo si raccolgono in un angolo.
+- L'area diventa ampia: molte pagine finte possono essere scambiate per vere, quindi ogni anteprima porta l'etichetta «Anteprima» e resta fuori dal menu reale.
+- Le campagne e i coupon in anteprima non provano costi, regole o risultati reali.
 
-## 8. Cosa serve da te
+## 10. Cosa serve da te
 
-1. Approvazione di questo piano per partire con la Fase 1.
-2. Ragione sociale e contatto del titolare da scrivere nell'informativa (in anteprima metto un segnaposto).
-3. Chi non accetta: propongo che continui a usare l'app e che per lui non si raccolgano i dati d'uso. Da confermare con il legale.
-4. Conferma dei 13 mesi di conservazione e un legale che riveda consenso e informativa prima del lancio pubblico.
+1. Approvazione del piano per partire dalla parte 1 della Fase 1.
+2. Ragione sociale e contatto del titolare per l'informativa (in anteprima metto un segnaposto).
+3. Chi non accetta: propongo che usi comunque l'app senza raccolta dei suoi dati d'uso; da confermare col legale, insieme ai 13 mesi.
+4. Incassi: mostrerà i conti di Trevi o quelli di tutte le aziende? Nel secondo caso valgono le stesse regole di aggregazione. Serve solo per la Fase 2.
+5. Coupon: a chi sono destinati (sconto sull'abbonamento Vendo o sugli acquisti fra aziende)? In anteprima mostro il primo caso.
