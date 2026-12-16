@@ -361,7 +361,7 @@ export function DetailPreview({ section, period, view, isSuper }: { section: Pre
   if (section === "registro") {
     return (
       <div className="animate-in fade-in slide-in-from-bottom-2 space-y-4 duration-300 motion-reduce:animate-none">
-        <div><Link to="/piattaforma-anteprima" className={BACK}><ArrowLeft className="h-5 w-5" aria-hidden />Torna al Pannello</Link><h2 className="mt-1 font-display text-2xl font-bold text-foreground">{meta.title}</h2></div>
+        <div><Link to="/piattaforma" className={BACK}><ArrowLeft className="h-5 w-5" aria-hidden />Torna al Pannello</Link><h2 className="mt-1 font-display text-2xl font-bold text-foreground">{meta.title}</h2></div>
         <Registry />
       </div>
     );
@@ -369,7 +369,7 @@ export function DetailPreview({ section, period, view, isSuper }: { section: Pre
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 space-y-4 duration-300 motion-reduce:animate-none">
       <div>
-        <Link to="/piattaforma-anteprima" className={BACK}><ArrowLeft className="h-5 w-5" aria-hidden />Torna al Pannello</Link>
+        <Link to="/piattaforma" className={BACK}><ArrowLeft className="h-5 w-5" aria-hidden />Torna al Pannello</Link>
         <div className="mt-1 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <h2 className="font-display text-2xl font-bold text-foreground">{meta.title}</h2>
           {meta.market && isSuper && <PeriodPicker section={section} period={period} />}

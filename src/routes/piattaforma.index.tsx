@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Building2, Loader2, ShoppingCart, Users } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getPlatformStats, listPlatformEvents } from "@/lib/platform.functions";
+import { HomePreview } from "@/components/platform/preview/home-preview";
+import { getPlatformAccess, getPlatformStats, listPlatformEvents } from "@/lib/platform.functions";
 
 export const Route = createFileRoute("/piattaforma/")({
   head: () => ({
@@ -22,10 +23,16 @@ export const Route = createFileRoute("/piattaforma/")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: PlatformDashboard,
+  component: PlatformHome,
 });
 
-function PlatformDashboard() {
+function PlatformHome() {
+  const { data: access } = useQuery({ queryKey: ["platform-access"], queryFn: () => getPlatformAccess(), retry: false });
+  return access?.isAdmin ? <HomePreview isSuper={access.isSuper} /> : null;
+}
+
+/** Previous dashboard retained for compatibility; the canonical Home now uses live analytics. */
+export function PlatformDashboard() {
   const { data: stats, isLoading } = useQuery({
     queryKey: ["platform-stats"],
     queryFn: () => getPlatformStats(),

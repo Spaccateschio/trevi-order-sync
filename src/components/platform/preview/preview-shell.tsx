@@ -83,7 +83,7 @@ function AllMenu({ current, isSuper }: { current: PreviewSection | null; isSuper
   );
 }
 
-/** Guscio del nuovo Pannello: stesso controllo d'accesso dell'area piattaforma e menu ridotto; il vecchio Pannello resta al suo indirizzo. */
+/** Guscio del nuovo Pannello: stesso controllo d'accesso dell'area piattaforma e menu ridotto; la Home canonica è /piattaforma. */
 export function PlatformPreviewShell({ section, children }: { section: PreviewSection | null; children: (access: { isSuper: boolean }) => ReactNode }) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -97,7 +97,7 @@ export function PlatformPreviewShell({ section, children }: { section: PreviewSe
     return <div className="flex min-h-screen items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" aria-label="Caricamento" /></div>;
   }
   if (!access.isAdmin) return null;
-  const home = pathname.replace(/\/+$/, "") === "/piattaforma-anteprima";
+  const home = ["/piattaforma", "/piattaforma-anteprima"].includes(pathname.replace(/\/+$/, ""));
 
   return (
     <div className="min-h-screen bg-background pb-24 sm:pb-8">
@@ -111,7 +111,7 @@ export function PlatformPreviewShell({ section, children }: { section: PreviewSe
         </div>
         <nav aria-label="Menu piattaforma" className="fixed inset-x-0 bottom-0 z-20 border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] sm:static sm:border-t-0 sm:pb-2">
           <ul className="mx-auto grid max-w-6xl grid-cols-6 gap-0.5 px-1 py-1 sm:flex sm:gap-1 sm:px-3 sm:py-0">
-            <li className="min-w-0"><Link to="/piattaforma-anteprima" aria-current={home ? "page" : undefined} className={cn(NAV_ITEM, FOCUS, home ? ACTIVE : IDLE)}><LayoutDashboard className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />Pannello</Link></li>
+            <li className="min-w-0"><Link to="/piattaforma" aria-current={home ? "page" : undefined} className={cn(NAV_ITEM, FOCUS, home ? ACTIVE : IDLE)}><LayoutDashboard className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />Pannello</Link></li>
             <li className="min-w-0"><Link to="/piattaforma/aziende" className={cn(NAV_ITEM, FOCUS, IDLE)}><Building2 className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />Aziende</Link></li>
             <li className="min-w-0"><Link to="/piattaforma/richieste-vendo" aria-label="Richieste Vendo" className={cn(NAV_ITEM, FOCUS, IDLE)}><ClipboardList className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden /><span className="sm:hidden">Richieste</span><span className="hidden sm:inline">Richieste Vendo</span></Link></li>
             <li className="min-w-0"><Link to="/piattaforma/utenti" className={cn(NAV_ITEM, FOCUS, IDLE)}><Users className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden />Utenti</Link></li>

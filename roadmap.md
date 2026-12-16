@@ -1,5 +1,10 @@
 # Roadmap
 
+## 16/12 — Pannello nuovo sul link principale richiesto da Andrea
+- [x] /piattaforma mostra la nuova Home con dati reali e menu ridotto; vecchio pannello conservato nel codice, altre pagine e autorizzazioni invariate.
+- [x] Compilazione OK e 23 test superati; browser: account non amministratore respinto sul link canonico. Ritorni al Pannello aggiornati nel codice.
+- [ ] Collaudo visivo con Andrea super amministratore (account disponibile non autorizzato) e pubblicazione: in attesa della richiesta esplicita.
+
 ## 16/12 — Area amministratore a blocchi (piano approvato, tutto in anteprima con dati finti)
 - [x] Blocco 1 base: Home a tre domande, menu ridotto, dettagli con grafici e soglia 5, consenso e informativa in bozza.
 - [x] Blocco 1 base: post-it privati su ogni pagina (colori, storti, trascinabili con dito, mouse e tastiera, data facoltativa, «Fatto» con archivio e «Riapri»), pagina Post-it.
