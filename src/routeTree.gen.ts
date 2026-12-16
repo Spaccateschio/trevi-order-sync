@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CaricamentoImmaginiAnteprimaRouteImport } from './routes/caricamento-immagini-anteprima'
 import { Route as CataloghiImmaginiAnteprimaRouteImport } from './routes/cataloghi-immagini-anteprima'
 import { Route as DiventaFornitoreRouteImport } from './routes/diventa-fornitore'
 import { Route as InformativaPrivacyRouteImport } from './routes/informativa-privacy'
@@ -111,6 +112,12 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CaricamentoImmaginiAnteprimaRoute =
+  CaricamentoImmaginiAnteprimaRouteImport.update({
+    id: '/caricamento-immagini-anteprima',
+    path: '/caricamento-immagini-anteprima',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const CataloghiImmaginiAnteprimaRoute =
   CataloghiImmaginiAnteprimaRouteImport.update({
     id: '/cataloghi-immagini-anteprima',
@@ -588,6 +595,7 @@ const ApiPublicIntegrationsTreviIncassiDocumentsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/caricamento-immagini-anteprima': typeof CaricamentoImmaginiAnteprimaRoute
   '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/informativa-privacy': typeof InformativaPrivacyRoute
@@ -676,6 +684,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/caricamento-immagini-anteprima': typeof CaricamentoImmaginiAnteprimaRoute
   '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/informativa-privacy': typeof InformativaPrivacyRoute
@@ -765,6 +774,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/caricamento-immagini-anteprima': typeof CaricamentoImmaginiAnteprimaRoute
   '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/informativa-privacy': typeof InformativaPrivacyRoute
@@ -855,6 +865,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/caricamento-immagini-anteprima'
     | '/cataloghi-immagini-anteprima'
     | '/diventa-fornitore'
     | '/informativa-privacy'
@@ -943,6 +954,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/caricamento-immagini-anteprima'
     | '/cataloghi-immagini-anteprima'
     | '/diventa-fornitore'
     | '/informativa-privacy'
@@ -1031,6 +1043,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/caricamento-immagini-anteprima'
     | '/cataloghi-immagini-anteprima'
     | '/diventa-fornitore'
     | '/informativa-privacy'
@@ -1121,6 +1134,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CaricamentoImmaginiAnteprimaRoute: typeof CaricamentoImmaginiAnteprimaRoute
   CataloghiImmaginiAnteprimaRoute: typeof CataloghiImmaginiAnteprimaRoute
   DiventaFornitoreRoute: typeof DiventaFornitoreRoute
   InformativaPrivacyRoute: typeof InformativaPrivacyRoute
@@ -1165,6 +1179,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/caricamento-immagini-anteprima': {
+      id: '/caricamento-immagini-anteprima'
+      path: '/caricamento-immagini-anteprima'
+      fullPath: '/caricamento-immagini-anteprima'
+      preLoaderRoute: typeof CaricamentoImmaginiAnteprimaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cataloghi-immagini-anteprima': {
@@ -1937,6 +1958,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  CaricamentoImmaginiAnteprimaRoute: CaricamentoImmaginiAnteprimaRoute,
   CataloghiImmaginiAnteprimaRoute: CataloghiImmaginiAnteprimaRoute,
   DiventaFornitoreRoute: DiventaFornitoreRoute,
   InformativaPrivacyRoute: InformativaPrivacyRoute,

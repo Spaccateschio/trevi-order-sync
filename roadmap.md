@@ -795,3 +795,5 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [ ] Non costruito: assistenza e avvisi (nessuna fonte), andamento del prezzo per articolo, Home tra le pagine contate.
 - [x] Area amministratore compatta: Aziende a righe con gruppi Compro / Vendo / Compro e vendo, Registro in frasi italiane, Statistiche ridotte. Da vedere con l'account super amministratore.
 - [x] Galleria immagini: elenco gestito di settori, categorie e sottocategorie con menu a tendina e aggiunta di nuove voci; «Parole chiave» rinominate «Tag» (16/12). Da provare con l'account super amministratore.
+- [x] Galleria, caricamento massivo: anteprima «Carica più immagini» con sezione «Da sistemare» (/caricamento-immagini-anteprima), solo dimostrativa (16/12).
+- [ ] Aspetta Andrea: approvare l'anteprima per collegare caricamento massivo, coda salvata e riconoscimento automatico delle foto.
