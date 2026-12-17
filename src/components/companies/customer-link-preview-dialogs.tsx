@@ -145,7 +145,8 @@ export function AssociateCompaniesDialog({
           <DialogTitle>{many ? "Associa aziende" : "Associa azienda"}</DialogTitle>
           <DialogDescription>
             Il cliente riceve una richiesta nella sua Dashboard e un avviso email. Può confermare ogni azienda o
-            rifiutarla indicando il motivo. Se esiste un altro titolare, serve la sua approvazione.
+            rifiutarla indicando il motivo. Con la conferma questa email diventa titolare di ogni azienda;
+            l’email che l’azienda usa già resta attiva come amministratore.
             Colore e gruppo restano salvati; ordini, prezzi e dati rimangono separati.
           </DialogDescription>
         </DialogHeader>

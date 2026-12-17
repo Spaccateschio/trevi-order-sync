@@ -910,3 +910,6 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [ ] Contare le aziende reali senza titolare (da questa bozza non si vedono i dati dell'app).
 - [x] Titolare automatico (migrazione 0190): chi crea l'azienda o la fa nascere confermando l'associazione ne diventa titolare; azienda esistente senza titolare solo se chi conferma è l'unico amministratore attivo. Provati i primi due casi con utenti di prova; il terzo non è stato provato nella bozza.
 - [ ] Aziende reali già senza titolare: contarle dopo l'accettazione della bozza e decidere con Andrea.
+- [x] Titolare delle aziende associate: l'email scelta dal fornitore diventa titolare alla conferma; applicato ad ALDER e alle due Riposati, le loro email restano amministratori.
+- [ ] Sblocco dell'associazione da parte del fornitore quando il titolare non vuole più essere quell'email: da definire con Andrea.
+- [ ] Sei aziende con un solo amministratore e nessun titolare (trevi srl, AIELLO CESARE, ALI, CASALE DEL FARFA, S.ANDREA, ZIA BETTA): aspetta la risposta di Andrea.

@@ -1338,6 +1338,13 @@
       "when": 1797524730147,
       "tag": "0190_company_owner_auto_assignment",
       "breakpoints": true
+    },
+    {
+      "idx": 191,
+      "version": "7",
+      "when": 1797526168755,
+      "tag": "0191_customer_link_supplier_chosen_owner",
+      "breakpoints": true
     }
   ]
 }

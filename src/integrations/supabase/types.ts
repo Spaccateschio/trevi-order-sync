@@ -9069,6 +9069,10 @@ export type Database = {
         Args: { _item_id: string }
         Returns: string
       }
+      _customer_link_set_owner: {
+        Args: { _company_id: string; _user_id: string }
+        Returns: boolean
+      }
       _customer_link_target: { Args: { _record_id: string }; Returns: string }
       _danea_export_line_price: {
         Args: {
