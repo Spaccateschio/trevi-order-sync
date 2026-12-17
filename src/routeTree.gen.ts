@@ -45,6 +45,7 @@ import { Route as AuthenticatedRiepilogoAziendeRouteImport } from './routes/_aut
 import { Route as AuthenticatedTramoggeRouteImport } from './routes/_authenticated/tramogge'
 import { Route as AuthenticatedTramoggePostazioniRouteImport } from './routes/_authenticated/tramogge-postazioni'
 import { Route as AuthenticatedTramoggeProvaRouteImport } from './routes/_authenticated/tramogge-prova'
+import { Route as AuthenticatedTutteLeAziendeAnteprimaRouteImport } from './routes/_authenticated/tutte-le-aziende-anteprima'
 import { Route as AuthenticatedVenditeRouteImport } from './routes/_authenticated/vendite'
 import { Route as ConsegnaTokenRouteImport } from './routes/consegna.$token'
 import { Route as InvitoCollaboratoreTokenRouteImport } from './routes/invito-collaboratore.$token'
@@ -298,6 +299,12 @@ const AuthenticatedTramoggeProvaRoute =
   AuthenticatedTramoggeProvaRouteImport.update({
     id: '/tramogge-prova',
     path: '/tramogge-prova',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTutteLeAziendeAnteprimaRoute =
+  AuthenticatedTutteLeAziendeAnteprimaRouteImport.update({
+    id: '/tutte-le-aziende-anteprima',
+    path: '/tutte-le-aziende-anteprima',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedVenditeRoute = AuthenticatedVenditeRouteImport.update({
@@ -656,6 +663,7 @@ export interface FileRoutesByFullPath {
   '/tramogge': typeof AuthenticatedTramoggeRoute
   '/tramogge-postazioni': typeof AuthenticatedTramoggePostazioniRoute
   '/tramogge-prova': typeof AuthenticatedTramoggeProvaRoute
+  '/tutte-le-aziende-anteprima': typeof AuthenticatedTutteLeAziendeAnteprimaRoute
   '/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
@@ -748,6 +756,7 @@ export interface FileRoutesByTo {
   '/tramogge': typeof AuthenticatedTramoggeRoute
   '/tramogge-postazioni': typeof AuthenticatedTramoggePostazioniRoute
   '/tramogge-prova': typeof AuthenticatedTramoggeProvaRoute
+  '/tutte-le-aziende-anteprima': typeof AuthenticatedTutteLeAziendeAnteprimaRoute
   '/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
@@ -843,6 +852,7 @@ export interface FileRoutesById {
   '/_authenticated/tramogge': typeof AuthenticatedTramoggeRoute
   '/_authenticated/tramogge-postazioni': typeof AuthenticatedTramoggePostazioniRoute
   '/_authenticated/tramogge-prova': typeof AuthenticatedTramoggeProvaRoute
+  '/_authenticated/tutte-le-aziende-anteprima': typeof AuthenticatedTutteLeAziendeAnteprimaRoute
   '/_authenticated/vendite': typeof AuthenticatedVenditeRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
@@ -938,6 +948,7 @@ export interface FileRouteTypes {
     | '/tramogge'
     | '/tramogge-postazioni'
     | '/tramogge-prova'
+    | '/tutte-le-aziende-anteprima'
     | '/vendite'
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
@@ -1030,6 +1041,7 @@ export interface FileRouteTypes {
     | '/tramogge'
     | '/tramogge-postazioni'
     | '/tramogge-prova'
+    | '/tutte-le-aziende-anteprima'
     | '/vendite'
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
@@ -1124,6 +1136,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tramogge'
     | '/_authenticated/tramogge-postazioni'
     | '/_authenticated/tramogge-prova'
+    | '/_authenticated/tutte-le-aziende-anteprima'
     | '/_authenticated/vendite'
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
@@ -1462,6 +1475,13 @@ declare module '@tanstack/react-router' {
       path: '/tramogge-prova'
       fullPath: '/tramogge-prova'
       preLoaderRoute: typeof AuthenticatedTramoggeProvaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tutte-le-aziende-anteprima': {
+      id: '/_authenticated/tutte-le-aziende-anteprima'
+      path: '/tutte-le-aziende-anteprima'
+      fullPath: '/tutte-le-aziende-anteprima'
+      preLoaderRoute: typeof AuthenticatedTutteLeAziendeAnteprimaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/vendite': {
@@ -1883,6 +1903,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTramoggeRoute: typeof AuthenticatedTramoggeRoute
   AuthenticatedTramoggePostazioniRoute: typeof AuthenticatedTramoggePostazioniRoute
   AuthenticatedTramoggeProvaRoute: typeof AuthenticatedTramoggeProvaRoute
+  AuthenticatedTutteLeAziendeAnteprimaRoute: typeof AuthenticatedTutteLeAziendeAnteprimaRoute
   AuthenticatedVenditeRoute: typeof AuthenticatedVenditeRoute
   AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute: typeof AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute
   AuthenticatedAcquistiArrivoMerceAnteprimaRoute: typeof AuthenticatedAcquistiArrivoMerceAnteprimaRoute
@@ -1943,6 +1964,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTramoggeRoute: AuthenticatedTramoggeRoute,
   AuthenticatedTramoggePostazioniRoute: AuthenticatedTramoggePostazioniRoute,
   AuthenticatedTramoggeProvaRoute: AuthenticatedTramoggeProvaRoute,
+  AuthenticatedTutteLeAziendeAnteprimaRoute:
+    AuthenticatedTutteLeAziendeAnteprimaRoute,
   AuthenticatedVenditeRoute: AuthenticatedVenditeRoute,
   AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute:
     AuthenticatedAcquistiAcquistoDirettoAnteprimaRoute,

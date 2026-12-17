@@ -871,3 +871,7 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [ ] Da fare in una bozza di Trevi Incassi (pubblicazione dopo le 15:00 con l'ok di Andrea): risposta «documenti di questo cliente più nuovi di…» o invio automatico; oggi il prelievo esistente restituisce solo i DDT senza ordine, fatture e DDT normali arrivano quando Incassi li invia.
 - [ ] Da decidere con Andrea: il selettore «Azienda attiva» usato dalla Panoramica salva la scelta ma lo schermo cambia solo alla pagina successiva (comportamento già esistente, non toccato); su telefono con più aziende la campanella esce in parte dallo schermo (già esistente).
 - [ ] Storico prezzi da supplier_price_observations non incluso nel Riepilogo (oggi prezzi dalle righe dei DDT).
+
+## Vista unica «Tutte le aziende» (17/12)
+- [x] Anteprima /tutte-le-aziende-anteprima con le quattro scelte di Andrea: Riepilogo, Ordini fornitore uniti, Documenti e saldo con totale, Avvisi di tutte le aziende; dati inventati, nessun salvataggio.
+- [ ] Attesa del giudizio di Andrea; poi collegare i dati veri riusando «Riepilogo aziende» per documenti e saldo.
