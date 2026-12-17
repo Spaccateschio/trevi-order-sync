@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { Building2, ClipboardList, Eye, FileText, MapPin, Package, Receipt, ShoppingCart, Store, Wallet, type LucideIcon } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
+import { useOverviewPreviewView } from "@/components/locations/overview-nav-preview";
 import { SiteWorkspacePreview, dayLabel, euro } from "@/components/locations/site-workspace-preview";
 import { Badge } from "@/components/ui/badge";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
@@ -11,13 +12,12 @@ import {
   OVERVIEW_DOCUMENTS,
   OVERVIEW_MEMBERS,
   OVERVIEW_ORDERS,
-  OVERVIEW_OWNER_ID,
   OVERVIEW_PURCHASES,
   OVERVIEW_SITES,
-  canOpenSite,
   dailySpend,
   filterByScope,
   groupSitesByCompany,
+  overviewSearch,
   overviewTotals,
   scopeFromValue,
   scopeSiteIds,
@@ -47,15 +47,17 @@ function Stat({ label, value, icon: Icon }: { label: string; value: string; icon
 
 /** Anteprima isolata: tutto resta nello stato della pagina, nessun dato vero e nessun salvataggio. */
 export function AdminOverviewPreview() {
-  const [memberId, setMemberId] = useState<string>(OVERVIEW_OWNER_ID);
-  const [scope, setScope] = useState<OverviewScope>({ kind: "tutti" });
-  const [openSiteId, setOpenSiteId] = useState<string | null>(null);
-
-  const member = OVERVIEW_MEMBERS.find((m) => m.id === memberId) ?? OVERVIEW_MEMBERS[0];
-  if (!member) return null;
+  const navigate = useNavigate();
+  // Persona, filtro e locale aperto stanno nell'indirizzo: il sottomenu della Panoramica e la pagina leggono la stessa scelta.
+  const view = useOverviewPreviewView();
+  if (!view) return null;
+  const { member, scope } = view;
+  const go = (target: Parameters<typeof overviewSearch>[1], who = member) => navigate({ to: "/amministratore-anteprima", search: overviewSearch(who, target) });
+  const setScope = (next: OverviewScope) => go({ scope: next });
+  const setOpenSiteId = (siteId: string | null) => go(siteId ? { siteId } : {});
   const sites = visibleSites(member, OVERVIEW_SITES);
   const groups = groupSitesByCompany(OVERVIEW_COMPANIES, sites);
-  const openSite = openSiteId && canOpenSite(member, openSiteId, OVERVIEW_SITES) ? siteOf(openSiteId) : undefined;
+  const openSite = view.openSite ?? undefined;
 
   const viewAs = (
     <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
@@ -64,9 +66,8 @@ export function AdminOverviewPreview() {
       <Select
         value={member.id}
         onValueChange={(value) => {
-          setMemberId(value);
-          setScope({ kind: "tutti" });
-          setOpenSiteId(null);
+          const who = OVERVIEW_MEMBERS.find((m) => m.id === value);
+          if (who) go({}, who);
         }}
       >
         <SelectTrigger aria-label="Guarda come" className="h-8 w-auto min-w-40"><SelectValue /></SelectTrigger>

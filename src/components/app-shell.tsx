@@ -18,6 +18,8 @@ import { companyInitials, loadSidebarCollapsed, saveSidebarCollapsed, sidebarMai
 import { authorizedNavItems, isPathAllowedForProfile, NAV_GROUPS, type NavGroupKey, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { GuideButton } from "@/components/guide/guide-button";
+import { OVERVIEW_PREVIEW_PATH, OverviewNavTree, useOverviewNavPreview } from "@/components/locations/overview-nav-preview";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { SupportRequestDialogMockup } from "@/components/support-request-mockup";
 import { useMobileKeyboardFlag } from "@/hooks/use-visual-viewport-bottom";
 import type { GuideKey } from "@/lib/guides/definitions";
@@ -58,6 +60,14 @@ export function AppShell({ title, description, actions, compact = false, wide = 
   const [openGroups, setOpenGroups] = useState<NavGroupKey[]>([]);
   const [collapsed, setCollapsed] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
+  // Anteprima «Aziende e locali»: sottomenu della Panoramica, aperto da solo quando si è nella pagina d'anteprima.
+  const overviewNav = useOverviewNavPreview();
+  const onOverviewPreview = pathname === OVERVIEW_PREVIEW_PATH;
+  const [overviewOpen, setOverviewOpen] = useState(false);
+  const [overviewSheet, setOverviewSheet] = useState(false);
+  useEffect(() => {
+    if (onOverviewPreview) setOverviewOpen(true);
+  }, [onOverviewPreview]);
 
   // La preferenza è locale al dispositivo: letta dopo l'apertura della pagina, così il rendering iniziale resta identico.
   useEffect(() => {
@@ -121,13 +131,11 @@ export function AppShell({ title, description, actions, compact = false, wide = 
         : identity && identity.memberships.length > 1 ? <div className="mt-5 px-2"><Select value={company?.companyId ?? ""} onValueChange={handleCompanyChange}><SelectTrigger className="border-sidebar-border bg-sidebar-accent text-sidebar-accent-foreground" aria-label="Azienda attiva"><SelectValue /></SelectTrigger><SelectContent>{identity.memberships.map((membership) => <SelectItem key={membership.companyId} value={membership.companyId}>{membership.companyName}</SelectItem>)}</SelectContent></Select></div> : company ? <p className="mt-5 truncate px-3 text-xs font-medium text-sidebar-foreground/60">{company.companyName}</p> : null}
         <nav className={cn("mt-4 flex flex-1 flex-col", collapsed ? "items-center gap-2" : "gap-4")}>
           <div className={cn(collapsed ? "flex flex-col items-center gap-1" : "space-y-1")}>
-            {home ? <NavLink item={home} pathname={pathname} collapsed={collapsed} /> : null}
-            {/* Anteprima con dati di esempio: voce fuori da NAV_ITEMS, così permessi e preferenze del menu restano invariati. */}
-            <Link to="/amministratore-anteprima" aria-label={collapsed ? "Aziende e locali (anteprima)" : undefined} title={collapsed ? "Aziende e locali (anteprima)" : undefined}
-              className={cn("flex items-center gap-2.5 rounded-md text-sm font-medium transition-colors", collapsed ? "h-10 w-10 justify-center" : "gap-1.5 px-3 py-2", pathname === "/amministratore-anteprima" ? "bg-sidebar-primary text-sidebar-primary-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground")}>
-              <Building2 className={cn("h-4 w-4 shrink-0", !collapsed && "mr-0.5")} aria-hidden="true" />
-              {collapsed ? null : <><span className="min-w-0 flex-1 truncate tracking-tight">Aziende e locali</span><span className="shrink-0 rounded-full border border-current/40 px-1 text-[9px] font-semibold leading-4 tracking-tight">Anteprima</span></>}
-            </Link>
+            {/* Sottomenu d'anteprima (dati di esempio) fuori da NAV_ITEMS: permessi, preferenze e Home vera restano invariati. */}
+            {home && overviewNav && !collapsed
+              ? <><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center"><NavLink item={home} pathname={pathname} /><button type="button" onClick={() => setOverviewOpen((value) => !value)} aria-expanded={overviewOpen} aria-label={`${overviewOpen ? "Chiudi" : "Apri"} aziende e locali (anteprima)`} className="flex h-8 cursor-pointer items-center gap-1 rounded-md px-1.5 text-sidebar-foreground hover:bg-sidebar-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-primary"><span className="rounded-full border border-current/40 px-1 text-[9px] font-semibold leading-4 tracking-tight">Anteprima</span><ChevronDown className={cn("h-4 w-4 transition-transform", overviewOpen && "rotate-180")} aria-hidden="true" /></button></div>{overviewOpen ? <OverviewNavTree /> : null}</>
+              : home ? <NavLink item={home} pathname={pathname} collapsed={collapsed} /> : null}
+            {collapsed && overviewNav ? <Tooltip><TooltipTrigger asChild><Link to={OVERVIEW_PREVIEW_PATH} aria-label="Aziende e locali (anteprima)" className={cn("flex h-8 w-8 items-center justify-center rounded-md transition-colors", overviewNav.onPage ? "bg-sidebar-primary text-sidebar-primary-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground")}><Building2 className="h-3.5 w-3.5" aria-hidden="true" /></Link></TooltipTrigger><TooltipContent side="right" sideOffset={8}>Aziende e locali (anteprima)</TooltipContent></Tooltip> : null}
           </div>
           {(["OPERATIVITÀ", "SISTEMA"] as const).map((section) => {
             const sectionGroups = groups.filter((group) => group.section === section);
@@ -156,10 +164,16 @@ export function AppShell({ title, description, actions, compact = false, wide = 
       </TooltipProvider>
     </aside>
     <div className={sidebarMainClass(collapsed)}>
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-sidebar px-4 pb-3 pt-[calc(env(safe-area-inset-top)_+_0.75rem)] lg:hidden"><BrandMark tone="dark" /><div className="flex items-center gap-2">{identity && identity.memberships.length > 1 ? <Select value={company?.companyId ?? ""} onValueChange={handleCompanyChange}><SelectTrigger className="h-8 max-w-40 border-sidebar-border bg-sidebar-accent text-xs text-sidebar-accent-foreground" aria-label="Azienda attiva"><SelectValue /></SelectTrigger><SelectContent>{identity.memberships.map((membership) => <SelectItem key={membership.companyId} value={membership.companyId}>{membership.companyName}</SelectItem>)}</SelectContent></Select> : null}<Button variant="ghost" size="icon" onClick={() => setSupportOpen(true)} aria-label="Assistenza e idee" className="text-sidebar-foreground hover:bg-sidebar-accent"><LifeBuoy className="h-5 w-5" /></Button>{showCart ? <HeaderCart companyId={company?.companyId} userId={identity?.userId} className="text-sidebar-foreground hover:bg-sidebar-accent" /> : null}<NotificationBell companyId={company?.companyId} className="text-sidebar-foreground hover:bg-sidebar-accent" /></div></header>
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-sidebar px-4 pb-3 pt-[calc(env(safe-area-inset-top)_+_0.75rem)] lg:hidden"><BrandMark tone="dark" /><div className="flex items-center gap-2">{identity && identity.memberships.length > 1 ? <Select value={company?.companyId ?? ""} onValueChange={handleCompanyChange}><SelectTrigger className="h-8 max-w-40 border-sidebar-border bg-sidebar-accent text-xs text-sidebar-accent-foreground" aria-label="Azienda attiva"><SelectValue /></SelectTrigger><SelectContent>{identity.memberships.map((membership) => <SelectItem key={membership.companyId} value={membership.companyId}>{membership.companyName}</SelectItem>)}</SelectContent></Select> : null}{overviewNav ? <Button variant="ghost" size="icon" onClick={() => setOverviewSheet(true)} aria-label="Aziende e locali (anteprima)" className="text-sidebar-foreground hover:bg-sidebar-accent"><Building2 className="h-5 w-5" /></Button> : null}<Button variant="ghost" size="icon" onClick={() => setSupportOpen(true)} aria-label="Assistenza e idee" className="text-sidebar-foreground hover:bg-sidebar-accent"><LifeBuoy className="h-5 w-5" /></Button>{showCart ? <HeaderCart companyId={company?.companyId} userId={identity?.userId} className="text-sidebar-foreground hover:bg-sidebar-accent" /> : null}<NotificationBell companyId={company?.companyId} className="text-sidebar-foreground hover:bg-sidebar-accent" /></div></header>
       <main className={cn("mx-auto w-full px-3 sm:px-5 lg:pb-10", isHome ? "pb-20 pt-3" : "pb-28 pt-4", wide ? "max-w-none lg:px-4" : "max-w-6xl", compact ? "lg:pt-3" : "lg:pt-7")}>{!isHome ? <div className={cn("min-w-0", compact ? "mb-2" : "mb-4 lg:mb-6")}><div className="flex flex-wrap items-start justify-between gap-2"><div className="flex min-w-0 items-start gap-1.5"><Button variant="ghost" size="icon" onClick={handleBack} aria-label="Torna alla pagina precedente" className="-ml-2 mt-0.5 h-8 w-8 shrink-0 text-muted-foreground"><ArrowLeft className="h-5 w-5" /></Button><div className="min-w-0" data-tour="pagina.titolo"><div className="flex items-center gap-1"><h1 className={cn("font-semibold", compact ? "text-xl" : "text-xl sm:text-2xl lg:text-3xl")}>{title}</h1>{guide ? <GuideButton guide={guide} /> : null}</div>{description ? <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{description}</p> : null}</div></div>{actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}</div></div> : null}{blocked ? null : children}</main>
     </div>
     <nav data-hide-on-keyboard className="fixed inset-x-0 bottom-0 z-30 border-t border-sidebar-border bg-sidebar pb-[env(safe-area-inset-bottom)] lg:hidden"><ul className="flex items-stretch">{mobileItems.map((item) => <li key={item.key} className="min-w-0 flex-1"><Link to={item.to ?? "/dashboard"} className={cn("flex h-12 flex-col items-center justify-end gap-0.5 px-1 pb-1 text-[10px] font-medium", pathname === item.to ? "text-sidebar-primary" : "text-sidebar-foreground/70")}><item.icon className="h-4 w-4" /><span className="w-full truncate text-center">{item.short}</span></Link></li>)}</ul></nav>
+    <Sheet open={overviewSheet} onOpenChange={setOverviewSheet}>
+      <SheetContent side="left" className="flex w-[85%] flex-col gap-3 overflow-y-auto border-sidebar-border bg-sidebar p-4 text-sidebar-foreground lg:hidden">
+        <SheetHeader className="text-left"><SheetTitle className="flex items-center gap-2 text-base text-sidebar-foreground">Aziende e locali<span className="rounded-full border border-current/40 px-1.5 text-[10px] font-semibold leading-4">Anteprima</span></SheetTitle><SheetDescription className="text-xs text-sidebar-foreground/60">Dati di esempio: scegli un'azienda o entra in un locale.</SheetDescription></SheetHeader>
+        <OverviewNavTree roomy onNavigate={() => setOverviewSheet(false)} />
+      </SheetContent>
+    </Sheet>
     <SupportRequestDialogMockup open={supportOpen} onOpenChange={setSupportOpen} />
   </div>;
 }

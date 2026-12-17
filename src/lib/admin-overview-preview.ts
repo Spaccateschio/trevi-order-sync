@@ -310,3 +310,72 @@ export function countDifference(counted: number | null, calculated: number | nul
 export function cardVisibleInFavorites(favorite: boolean, quantity: number | null): boolean {
   return favorite || (quantity !== null && quantity > 0);
 }
+
+// ---- Sottomenu della Panoramica e indirizzo della pagina: la voce scelta nel menu e il filtro in pagina leggono lo stesso indirizzo. ----
+
+/** Parametri dell'indirizzo: «come» = persona di «Guarda come», «azienda» = panoramica filtrata, «locale» = spazio del locale, «filtro» = panoramica di un solo locale. */
+export type OverviewSearch = { come?: string; azienda?: string; locale?: string; filtro?: string };
+
+export function parseOverviewSearch(raw: Record<string, unknown>): OverviewSearch {
+  const out: OverviewSearch = {};
+  for (const key of ["come", "azienda", "locale", "filtro"] as const) {
+    const value = raw[key];
+    if (typeof value === "string" && value) out[key] = value;
+  }
+  return out;
+}
+
+export type OverviewView = { member: PreviewMember; scope: OverviewScope; openSite: OverviewSite | null };
+
+/** Dall'indirizzo alla vista: valori sconosciuti o non permessi alla persona tornano alla vista generale, mai a un locale altrui. */
+export function resolveOverviewView(
+  search: OverviewSearch,
+  members: readonly PreviewMember[],
+  companies: readonly OverviewCompany[],
+  sites: readonly OverviewSite[],
+): OverviewView | null {
+  const member = members.find((m) => m.id === search.come) ?? members.find((m) => m.admin) ?? members[0];
+  if (!member) return null;
+  const openSite = search.locale && canOpenSite(member, search.locale, sites) ? sites.find((site) => site.id === search.locale) ?? null : null;
+  let scope: OverviewScope = { kind: "tutti" };
+  if (showsGroupDashboard(member) && !openSite) {
+    if (search.azienda && companies.some((company) => company.id === search.azienda)) scope = { kind: "azienda", companyId: search.azienda };
+    else if (search.filtro && sites.some((site) => site.id === search.filtro)) scope = { kind: "locale", siteId: search.filtro };
+  }
+  return { member, scope, openSite };
+}
+
+/** Indirizzo di una vista; l'amministratore è il valore predefinito e non compare. */
+export function overviewSearch(member: PreviewMember, target: { scope?: OverviewScope; siteId?: string } = {}): OverviewSearch {
+  const out: OverviewSearch = {};
+  if (!member.admin) out.come = member.id;
+  if (target.siteId) out.locale = target.siteId;
+  else if (target.scope?.kind === "azienda") out.azienda = target.scope.companyId;
+  else if (target.scope?.kind === "locale") out.filtro = target.scope.siteId;
+  return out;
+}
+
+export type OverviewNav = { showAll: boolean; companyLinks: boolean; groups: { company: OverviewCompany; sites: OverviewSite[] }[] };
+
+/** Sottomenu della Panoramica: nessuno con un solo locale; «Tutte le aziende» e le aziende cliccabili solo all'amministratore. */
+export function overviewNav(member: PreviewMember, companies: readonly OverviewCompany[], sites: readonly OverviewSite[]): OverviewNav | null {
+  const visible = visibleSites(member, sites);
+  if (visible.length < 2) return null;
+  return { showAll: member.admin, companyLinks: member.admin, groups: groupSitesByCompany(companies, visible) };
+}
+
+/** Voce del sottomenu da evidenziare: «tutti», «azienda:<id>» o «locale:<id>»; null se nessuna voce corrisponde alla vista. */
+export function overviewNavActive(view: OverviewView): string | null {
+  if (view.openSite) return `locale:${view.openSite.id}`;
+  if (!showsGroupDashboard(view.member)) return null;
+  if (view.scope.kind === "locale") return null;
+  return scopeToValue(view.scope);
+}
+
+/** Azienda da tenere aperta nel sottomenu: quella della voce o del filtro in corso. */
+export function overviewNavOpenCompany(view: OverviewView, sites: readonly OverviewSite[]): string | null {
+  if (view.openSite) return view.openSite.companyId;
+  if (view.scope.kind === "azienda") return view.scope.companyId;
+  if (view.scope.kind === "locale") { const id = view.scope.siteId; return sites.find((site) => site.id === id)?.companyId ?? null; }
+  return null;
+}

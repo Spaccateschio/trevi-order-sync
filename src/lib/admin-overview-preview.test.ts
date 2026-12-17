@@ -23,6 +23,12 @@ import {
   showsGroupDashboard,
   topPurchases,
   visibleSites,
+  overviewNav,
+  overviewNavActive,
+  overviewNavOpenCompany,
+  overviewSearch,
+  parseOverviewSearch,
+  resolveOverviewView,
   type OverviewScope,
 } from "./admin-overview-preview";
 
@@ -150,5 +156,66 @@ describe("card di Lista e Inventario del locale", () => {
     expect(cardVisibleInFavorites(false, null)).toBe(false);
     expect(cardVisibleInFavorites(false, 2)).toBe(true);
     expect(cardVisibleInFavorites(false, 0)).toBe(false);
+  });
+});
+
+describe("sottomenu della Panoramica e indirizzo", () => {
+  const owner = OVERVIEW_MEMBERS.find((m) => m.admin)!;
+  const giulia = OVERVIEW_MEMBERS.find((m) => m.id === "giulia")!;
+  const marco = OVERVIEW_MEMBERS.find((m) => m.id === "marco")!;
+  const view = (raw: Record<string, unknown>) => resolveOverviewView(parseOverviewSearch(raw), OVERVIEW_MEMBERS, companies, sites)!;
+
+  test("l'amministratore vede «Tutte le aziende» e le quattro aziende con i loro locali", () => {
+    const nav = overviewNav(owner, companies, sites)!;
+    expect(nav.showAll).toBe(true);
+    expect(nav.companyLinks).toBe(true);
+    expect(nav.groups.map((g) => [g.company.name, g.sites.map((s) => s.name)])).toEqual([
+      ["ALDER SRL", ["Bar", "Cucina"]],
+      ["RIPOSATI GIOVANNI SAS", ["Negozio"]],
+      ["RIPOSATI GIOVANNI SRL", ["Ristorante"]],
+      ["ALBERGO TREVI S.R.L.", ["Sede operativa", "Albergo Trevi", "Al Manthia", "Sala nuova"]],
+    ]);
+  });
+
+  test("il collaboratore vede solo i locali assegnati, senza «Tutte le aziende»", () => {
+    const nav = overviewNav(marco, companies, sites)!;
+    expect(nav.showAll).toBe(false);
+    expect(nav.companyLinks).toBe(false);
+    expect(nav.groups.flatMap((g) => g.sites.map((s) => s.id))).toEqual(["alder-cucina", "trevi-manthia"]);
+  });
+
+  test("con un solo locale non c'è nessun sottomenu", () => {
+    expect(overviewNav(giulia, companies, sites)).toBeNull();
+  });
+
+  test("l'indirizzo decide vista e voce evidenziata", () => {
+    expect(overviewNavActive(view({}))).toBe("tutti");
+    const company = view({ azienda: "alder" });
+    expect(company.scope).toEqual({ kind: "azienda", companyId: "alder" });
+    expect(overviewNavActive(company)).toBe("azienda:alder");
+    const site = view({ locale: "trevi-manthia" });
+    expect(site.openSite?.name).toBe("Al Manthia");
+    expect(overviewNavActive(site)).toBe("locale:trevi-manthia");
+    expect(overviewNavOpenCompany(site, sites)).toBe("trevi");
+    const filtered = view({ filtro: "alder-bar" });
+    expect(filtered.scope).toEqual({ kind: "locale", siteId: "alder-bar" });
+    expect(overviewNavActive(filtered)).toBeNull();
+    expect(overviewNavOpenCompany(filtered, sites)).toBe("alder");
+  });
+
+  test("valori sconosciuti o locali non assegnati tornano alla vista generale", () => {
+    expect(view({ azienda: "inesistente", come: 5 }).scope).toEqual({ kind: "tutti" });
+    const other = view({ come: "marco", locale: "alder-bar", azienda: "alder" });
+    expect(other.member.id).toBe("marco");
+    expect(other.openSite).toBeNull();
+    expect(other.scope).toEqual({ kind: "tutti" });
+    expect(overviewNavActive(other)).toBeNull();
+  });
+
+  test("l'indirizzo costruito riporta alla stessa vista", () => {
+    expect(overviewSearch(owner)).toEqual({});
+    expect(overviewSearch(owner, { scope: { kind: "azienda", companyId: "trevi" } })).toEqual({ azienda: "trevi" });
+    expect(overviewSearch(owner, { scope: { kind: "locale", siteId: "alder-bar" } })).toEqual({ filtro: "alder-bar" });
+    expect(overviewSearch(marco, { siteId: "alder-cucina" })).toEqual({ come: "marco", locale: "alder-cucina" });
   });
 });
