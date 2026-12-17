@@ -819,3 +819,16 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [x] Spazio del locale: card di Lista e Inventario compatte (foto 40 px, badge di stato accanto al nome, informazioni su una riga, quantità + U.M. + tasti rapidi in fila, 3/2/1 colonne); stessa card su computer e telefono, tasti 40 px su telefono.
 - [x] Il sottomenu aziende/locali è la vista del CLIENTE: compare solo dentro /amministratore-anteprima (sidebarOverviewNav); menu e Panoramica del fornitore tornati com'erano. Accesso dalla pagina Clienti con «Come lo vede il cliente (anteprima)», ritorno con «Torna a Clienti».
 - [ ] Aspetta Andrea: «collega» per partire con i dati veri; chi approva «Collega azienda»; sì esplicito ai test su ALDER e Riposati; export Danea del cliente con più destinazioni e con una destinazione nuova; cliente di prova in Danea; fatture o solo DDT separati per locale.
+
+## Spazio del locale: card vere, destinazioni e luoghi (approvato 17/12)
+- [x] 1. Colonna facoltativa inventory_locations.destination_address_id → addresses.id (migrazione 0181). Nessuna colonna aggiunta alla lista: l'ordine ha già purchase_orders.destination_location_id.
+- [x] 2. Dati d'esempio inventati per Trevi Fruit Srl (10 prodotti, 3 destinazioni, 6 luoghi, zone abituali)
+- [x] 3. Densità «Compatta» in «Visualizza dati» (Lista) e «Colonne» (Inventario), salvata per utente; predefinita solo nello spazio del locale
+- [x] 4. Card vere nello spazio del locale (ShoppingListPanel, InventoryCountPanel); eliminato site-cards-preview.tsx
+- [x] 5. Inventario: filtro Destinazione e totale per destinazione nell'intestazione del prodotto
+- [x] 6. Viste Amministratore (Tutto insieme / Per locale / Per luogo), Giulia = Bar, Marco = Ristorante, prezzi nascosti (solo a schermo)
+- [x] 7. «Porta in: <luogo>» per documento, solo nell'anteprima Locali e Danea
+- [x] 8. Test, screenshot computer e telefono, pagine vere Lista e Inventario verificate invariate
+- Tolto dal piano: divisione quantità per luogo, tabella shopping_list_item_location_splits, riga «Va in», importazione luoghi da Danea
+- [ ] Da decidere con Andrea (fase reale): schermata per assegnare un luogo a una destinazione; luogo di consegna facoltativo sulla lista (colonna verso inventory_locations) insieme alla modifica della creazione ordini; assegnazione dei collaboratori a destinazioni/luoghi applicata dal database; abbinamento fra indirizzo del cliente e destinazione Danea del fornitore (customer_destinations).
+- [ ] Da decidere: nello spazio del locale i pannelli veri mostrano comandi dell'amministratore (Annulla lista, Invia ordini) anche in «Guarda come» collaboratore, perché l'accesso reale è quello di chi è entrato.

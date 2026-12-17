@@ -1,5 +1,6 @@
 import { ShoppingQuantityEditor } from "./shopping-quantity-editor";
 import { ShoppingMobileCard } from "./shopping-mobile-card";
+import { useDense } from "./use-display-density";
 import { QUANTITY_LOOK_CLASS, quantityLook, sentOrderNote, showAssignmentWarning } from "./card-quantity-look";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Check, ChevronDown, ChevronRight, ChevronUp, Copy, Lock, MoreVertical, Plus, Star, StickyNote, Trash2, TriangleAlert, Truck, X } from "lucide-react";
@@ -226,6 +227,7 @@ export function ShoppingListCard({
   listConfirmed?: boolean;
 }) {
   const isMobile = useIsMobile();
+  const dense = useDense();
   const name = row.description ?? row.code;
   const unit = row.unit_code ?? "";
   const suppliers = extra?.suppliers ?? [];
@@ -646,7 +648,7 @@ export function ShoppingListCard({
             onClick={() => onQuickAdd(step)}
           >
             +{step}
-            {unitLabel ? <span className="font-semibold">{unitLabel}</span> : null}
+            {unitLabel ? <span className="font-semibold dense:md:hidden">{unitLabel}</span> : null}
           </Button>
         ))}
       </div>
@@ -876,6 +878,49 @@ export function ShoppingListCard({
           </div>
           <div className="col-span-full min-w-0 space-y-0.5 empty:hidden @min-[600px]:order-5">{rowExtras}</div>
         </div>
+      </article>
+    );
+  }
+
+  // Densità «Compatta»: stessi blocchi e stessi comandi della card normale, disposti su meno righe. Nessun comando in meno.
+  if (dense) {
+    const info = [
+      show.lastCount ? `Totale inventario ${inventoryTotalText}` : null,
+      show.suggested ? `Suggerita ${suggested !== null && suggested !== undefined ? `${qty(suggested)} ${unit}` : "—"}` : null,
+    ].filter(Boolean);
+    return (
+      <article id={`item-${row.item_id}`} data-dense-card className={cn("@container flex min-w-0 flex-col gap-1 rounded-md border-2 border-border bg-card p-1.5", locked && "border-primary/60 bg-primary/15", QUANTITY_LOOK_CLASS[look], recheck && "border-warning bg-warning/10")} data-quantity-look={look}>
+        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-1.5">
+          {show.photo ? image("size-10") : <span />}
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <p className="line-clamp-2 font-display text-sm font-bold uppercase leading-tight" title={name}>{name}</p>
+              {statusBadge}
+            </div>
+            <SupplierRenameNotice companyId={companyId} productId={row.product_id} />
+            {show.code || (show.category && extra?.category) ? (
+              <p className="truncate text-[11px] leading-tight text-muted-foreground">
+                {[show.code ? `Cod. ${row.code}` : null, show.category ? extra?.category : null].filter(Boolean).join(" · ")}
+              </p>
+            ) : null}
+          </div>
+          <div className="flex shrink-0 items-center">{actions}</div>
+        </div>
+        {info.length || show.price ? (
+          <p className="text-[11px] leading-tight text-muted-foreground">
+            {info.join(" · ")}
+            {show.price ? <span className="font-medium text-foreground">{info.length ? " · " : ""}Prezzo {rowPrice.data ?? (rowPrice.isLoading ? "…" : "su richiesta")}</span> : null}
+          </p>
+        ) : null}
+        {excluded ? excludedBlock : showQuantity ? <ShoppingQuantityEditor input={quantityBlock} details={<>{unitFixBlock}{equivalentNote}</>}
+          editable={editable} locked={locked} busy={lockPending || saving}
+          ready={confirmTarget !== null && confirmTarget >= 0} name={name} onConfirm={onToggleLock} hideConfirm={deferred}
+          quick={show.quick ? quickButtons("h-8") : null} /> : null}
+        {show.lockDate ? lockNote : null}
+        {memoryLine}
+        {noteLine}
+        {recheckNote}
+        {excluded ? null : orderState}
       </article>
     );
   }

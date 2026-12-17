@@ -7,6 +7,8 @@ export type LocationRow = {
   is_default: boolean;
   status: "attivo" | "disattivato" | "revocato";
   notes: string | null;
+  /** Facoltativa: destinazione (indirizzo dell'azienda) a cui appartiene il luogo. Assente o null = come sempre. */
+  destination_address_id?: string | null;
 };
 
 export type SessionScope = "generale" | "ubicazione";

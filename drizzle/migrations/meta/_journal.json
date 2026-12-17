@@ -1268,6 +1268,13 @@
       "when": 1797451343693,
       "tag": "0180_shared_image_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 181,
+      "version": "7",
+      "when": 1797492923998,
+      "tag": "0181_inventory_location_destination_address",
+      "breakpoints": true
     }
   ]
 }

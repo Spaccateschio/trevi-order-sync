@@ -28,7 +28,7 @@ export function useInventoryLocations(companyId: string) {
     queryFn: async (): Promise<LocationRow[]> => {
       const { data, error } = await supabase
         .from("inventory_locations")
-        .select("id, name, code, is_default, status, notes")
+        .select("id, name, code, is_default, status, notes, destination_address_id")
         .eq("company_id", companyId)
         .order("is_default", { ascending: false })
         .order("name");

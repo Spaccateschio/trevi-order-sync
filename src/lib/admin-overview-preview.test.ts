@@ -7,12 +7,11 @@ import {
   OVERVIEW_ORDERS as orders,
   OVERVIEW_PURCHASES,
   OVERVIEW_SITES as sites,
-  addQuickQuantity,
   canOpenSite,
-  cardVisibleInFavorites,
-  countDifference,
-  parseCardQuantity,
-  siteCards,
+  memberPlaceNames,
+  memberPlaces,
+  sitePlaceIds,
+  siteViewOptions,
   dailySpend,
   filterByScope,
   groupSitesByCompany,
@@ -91,13 +90,13 @@ describe("locali visibili per ruolo", () => {
   });
 
   test("il collaboratore vede solo i locali assegnati e nessuna dashboard di gruppo", () => {
-    expect(visibleSites(member("giulia"), sites).map((s) => s.id)).toEqual(["alder-bar"]);
+    expect(visibleSites(member("giulia"), sites).map((s) => s.id)).toEqual(["trevi-manthia"]);
     expect(visibleSites(member("marco"), sites).map((s) => s.id)).toEqual(["alder-cucina", "trevi-manthia"]);
     expect(showsGroupDashboard(member("giulia"))).toBe(false);
   });
 
   test("un locale non assegnato non è apribile", () => {
-    expect(canOpenSite(member("giulia"), "alder-bar", sites)).toBe(true);
+    expect(canOpenSite(member("giulia"), "trevi-manthia", sites)).toBe(true);
     expect(canOpenSite(member("giulia"), "alder-cucina", sites)).toBe(false);
     expect(canOpenSite(member("owner"), "trevi-sede", sites)).toBe(true);
   });
@@ -118,45 +117,38 @@ describe("locali visibili per ruolo", () => {
   test("prezzi visibili solo nelle aziende in cui l'amministratore li ha attivati", () => {
     expect(pricesVisibleInSite(member("marco"), site("alder-cucina"))).toBe(false);
     expect(pricesVisibleInSite(member("marco"), site("trevi-manthia"))).toBe(true);
-    expect(pricesVisibleInSite(member("giulia"), site("alder-bar"))).toBe(false);
+    expect(pricesVisibleInSite(member("giulia"), site("trevi-manthia"))).toBe(false);
     expect(pricesVisibleInSite(member("owner"), site("alder-bar"))).toBe(true);
   });
 });
 
-describe("card di Lista e Inventario del locale", () => {
-  test("ogni locale ha solo le proprie card, con i suoi numeri", () => {
-    expect(siteCards("alder-bar").map((c) => c.product.id)).toEqual(["limoni", "burrata", "arance", "insalata"]);
-    expect(siteCards("trevi-sala").map((c) => [c.product.id, c.list])).toEqual([["arance", 20], ["patate", 15], ["olio", null]]);
-    expect(siteCards("non-esiste")).toEqual([]);
-    for (const site of sites) expect(siteCards(site.id).length).toBeGreaterThan(0);
+describe("spazio del locale: viste e luoghi assegnati", () => {
+  const places = [{ id: "bar", name: "Bar" }, { id: "rist", name: "Ristorante" }, { id: "frigo", name: "Frigo 1" }];
+
+  test("l'amministratore sceglie fra tre viste, il collaboratore nessuna", () => {
+    expect(siteViewOptions(member("owner"))).toEqual(["tutto", "locale", "luogo"]);
+    expect(siteViewOptions(member("giulia"))).toEqual([]);
   });
 
-  test("lo stesso prodotto ha quantità diverse in locali diversi", () => {
-    const limoni = (siteId: string) => siteCards(siteId).find((c) => c.product.id === "limoni");
-    expect(limoni("alder-bar")?.list).toBe(5);
-    expect(limoni("sas-negozio")?.list).toBeNull();
-    expect(limoni("alder-bar")?.supplier.name).toBe("Ortofrutta Esempio");
+  test("Giulia vede solo il Bar, Marco solo il Ristorante", () => {
+    expect(memberPlaces(member("giulia"), "trevi-manthia", places).map((p) => p.name)).toEqual(["Bar"]);
+    expect(memberPlaces(member("marco"), "trevi-manthia", places).map((p) => p.name)).toEqual(["Ristorante"]);
+    expect(memberPlaceNames(member("marco"), "alder-cucina")).toBeNull();
+    expect(memberPlaceNames(member("owner"), "trevi-manthia")).toBeNull();
   });
 
-  test("tasti rapidi: sommano alla quantità scritta, il vuoto non è zero", () => {
-    expect(addQuickQuantity("", 3)).toBe("3");
-    expect(addQuickQuantity("2,5", 1)).toBe("3,5");
-    expect(parseCardQuantity("")).toBeNull();
-    expect(parseCardQuantity("abc")).toBeNull();
-    expect(parseCardQuantity("0")).toBe(0);
+  test("il collaboratore non esce dai suoi luoghi, qualunque vista o luogo chieda", () => {
+    expect(sitePlaceIds(member("giulia"), "trevi-manthia", places, "tutto", null)).toEqual(["bar"]);
+    expect(sitePlaceIds(member("giulia"), "trevi-manthia", places, "luogo", "rist")).toEqual(["bar"]);
+    expect(sitePlaceIds(member("marco"), "trevi-manthia", places, "locale", "frigo")).toEqual(["rist"]);
   });
 
-  test("differenza di inventario sconosciuta finché manca un dato", () => {
-    expect(countDifference(3, 4)).toBe(-1);
-    expect(countDifference(null, 4)).toBeNull();
-    expect(countDifference(3, null)).toBeNull();
-  });
-
-  test("Preferiti non nasconde un prodotto che ha già una quantità", () => {
-    expect(cardVisibleInFavorites(true, null)).toBe(true);
-    expect(cardVisibleInFavorites(false, null)).toBe(false);
-    expect(cardVisibleInFavorites(false, 2)).toBe(true);
-    expect(cardVisibleInFavorites(false, 0)).toBe(false);
+  test("amministratore: tutto insieme senza limiti, per locale tutti i luoghi, per luogo uno solo", () => {
+    expect(sitePlaceIds(member("owner"), "trevi-manthia", places, "tutto", null)).toBeNull();
+    expect(sitePlaceIds(member("owner"), "trevi-manthia", places, "locale", null)).toEqual(["bar", "rist", "frigo"]);
+    expect(sitePlaceIds(member("owner"), "trevi-manthia", places, "luogo", "frigo")).toEqual(["frigo"]);
+    expect(sitePlaceIds(member("owner"), "trevi-manthia", places, "luogo", "non-esiste")).toEqual(["bar"]);
+    expect(sitePlaceIds(member("owner"), "trevi-manthia", [], "luogo", null)).toEqual([]);
   });
 });
 

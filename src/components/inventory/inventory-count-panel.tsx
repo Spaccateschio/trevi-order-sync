@@ -55,6 +55,9 @@ import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffec
 import { toast } from "sonner";
 
 import { PriceTrendIcon } from "@/components/pricing/price-trend-icon";
+import { DensityContext, DensityControlContext, PricesHiddenContext, useDisplayDensity } from "@/components/shopping/use-display-density";
+import { DENSITY_LABEL, type DisplayDensity } from "@/lib/display-density";
+import { destinationOptions, rowsInScope, scopedLocationIds } from "@/lib/location-scope";
 import { fetchPriceSeriesForProducts, type PriceSeriesRow } from "@/lib/pricing";
 import { Button } from "@/components/ui/button";
 import {
@@ -196,7 +199,7 @@ function rowKey(row: { product_id: string; location_id: string; product_supplier
 }
 
 /** Intestazione del gruppo di card dello stesso prodotto: totale solo con U.M. compatibili. */
-function CardGroupHeader({ name, zone, cards }: { name: string; zone: string; cards: InventoryCountRow[] }) {
+function CardGroupHeader({ name, zone, cards, destinationName = null }: { name: string; zone: string; cards: InventoryCountRow[]; /** Filtro Destinazione attivo: il totale è quello dei luoghi di quella destinazione. */ destinationName?: string | null }) {
   const result = productCardTotal(cards);
   return (
     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-md border border-border bg-muted/50 px-2 py-1.5">
@@ -204,7 +207,7 @@ function CardGroupHeader({ name, zone, cards }: { name: string; zone: string; ca
       <p className="text-[11px] text-muted-foreground">{zone} · {cards.length} card</p>
       <p className="ml-auto text-[11px] font-semibold">
         {result.total !== null
-          ? `Totale prodotto: ${formatQuantity(result.total, result.unit)} ${result.unit}${result.counted < cards.length ? ` (${result.counted} di ${cards.length} card contate)` : ""}`
+          ? `${destinationName ? `Totale ${destinationName}` : "Totale prodotto"}: ${formatQuantity(result.total, result.unit)} ${result.unit}${result.counted < cards.length ? ` (${result.counted} di ${cards.length} card contate)` : ""}`
           : result.reason === "um_diverse"
             ? "Totale non calcolabile: U.M. diverse tra le card"
             : "Totale: nessuna card contata"}
@@ -296,17 +299,47 @@ function parseInventoryLocalDraft(value: unknown): InventoryLocalDraft | null {
   };
 }
 
-export function InventoryCountPanel({
-  companyId,
-  archiveId,
-  isAdmin,
-  initialTab,
-}: {
+type InventoryCountPanelProps = {
   companyId: string;
   archiveId: string | null;
   isAdmin: boolean;
   initialTab?: "fabbisogno";
-}) {
+  /** Densità proposta finché l'utente non sceglie: nelle pagine vere resta «Normale». */
+  defaultDensity?: DisplayDensity;
+  /** Collaboratore senza prezzi: prezzo e andamento nascosti sulle card e nel menu «Colonne» (solo a schermo). */
+  hidePrices?: boolean;
+  /** Solo a schermo: luoghi assegnati. null = tutti, come sempre. */
+  onlyLocationIds?: readonly string[] | null;
+  /** Solo a schermo: mostra soltanto questi prodotti. null = tutti, come sempre. */
+  onlyProductIds?: ReadonlySet<string> | null;
+  /** Destinazione già scelta da chi monta il pannello (spazio del locale). */
+  initialDestinationId?: string | null;
+};
+
+/** Densità e prezzi nascosti arrivano alle card dal contesto: senza queste scelte tutto resta come prima. */
+export function InventoryCountPanel(props: InventoryCountPanelProps) {
+  const control = useDisplayDensity(props.defaultDensity ?? "normal");
+  return (
+    <DensityContext.Provider value={control.density}>
+      <DensityControlContext.Provider value={control}>
+        <PricesHiddenContext.Provider value={props.hidePrices ?? false}>
+          <InventoryCountPanelInner {...props} />
+        </PricesHiddenContext.Provider>
+      </DensityControlContext.Provider>
+    </DensityContext.Provider>
+  );
+}
+
+function InventoryCountPanelInner({
+  companyId,
+  archiveId,
+  isAdmin,
+  initialTab,
+  hidePrices = false,
+  onlyLocationIds = null,
+  onlyProductIds = null,
+  initialDestinationId = null,
+}: InventoryCountPanelProps) {
   const queryClient = useQueryClient();
   const { data: identity } = useIdentity();
   const navigate = useNavigate();
@@ -381,7 +414,25 @@ export function InventoryCountPanel({
 
 
   const { data: locations = [] } = useInventoryLocations(companyId);
-  const activeLocations = locations.filter((location) => location.status === "attivo");
+  // Destinazione: filtro solo della vista. Senza luoghi collegati a una destinazione non compare e nulla cambia.
+  const [destinationFilter, setDestinationFilter] = useState<string | null>(initialDestinationId);
+  const destinationIds = useMemo(() => [...new Set(locations.map((location) => location.destination_address_id).filter((id): id is string => Boolean(id)))].sort(), [locations]);
+  const destinationNamesQuery = useQuery({
+    queryKey: ["inventory-destination-names", companyId, destinationIds],
+    enabled: destinationIds.length > 0,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("addresses").select("id, label").in("id", destinationIds);
+      if (error) throw new Error(error.message);
+      return new Map((data ?? []).map((row) => [row.id as string, (row.label as string | null) ?? "Destinazione"]));
+    },
+  });
+  const scopeLocationIds = useMemo(() => scopedLocationIds(locations, onlyLocationIds, destinationFilter), [locations, onlyLocationIds, destinationFilter]);
+  const destinations = useMemo(
+    () => destinationOptions(locations.filter((location) => location.status === "attivo" && (!onlyLocationIds || onlyLocationIds.includes(location.id))), destinationNamesQuery.data ?? new Map()),
+    [locations, onlyLocationIds, destinationNamesQuery.data],
+  );
+  const activeLocations = locations.filter((location) => location.status === "attivo" && (!scopeLocationIds || scopeLocationIds.has(location.id)));
   const defaultLocation = activeLocations.find((location) => location.is_default) ?? activeLocations[0];
 
   const [tab, setTab] = useState(initialTab ?? "conteggio");
@@ -436,9 +487,20 @@ export function InventoryCountPanel({
   // Scheda prodotto in finestra: l'Inventario resta montato sotto (filtri, bozze, scorrimento intatti).
   const [productDialogRow, setProductDialogRow] = useState<InventoryCountRow | null>(null);
   const productReturnScroll = useRef(0);
-  const fieldPreferences = useInventoryFieldPreferences("inventario-conteggio");
+  const savedFieldPreferences = useInventoryFieldPreferences("inventario-conteggio");
   // Le Righe ricordano scelte proprie, distinte da quelle delle Card.
-  const rowFieldPreferences = useInventoryFieldPreferences("inventario-conteggio-righe", "rows");
+  const savedRowFieldPreferences = useInventoryFieldPreferences("inventario-conteggio-righe", "rows");
+  // Prezzi spenti per chi guarda: il prezzo non si vede e non compare tra le colonne, qualunque sia la scelta salvata.
+  const fieldPreferences = useMemo<FieldPreferences>(() => (hidePrices ? {
+    ...savedFieldPreferences,
+    fields: savedFieldPreferences.fields.filter((field) => field.id !== "prezzo_acquisto"),
+    isVisible: (id) => id !== "prezzo_acquisto" && savedFieldPreferences.isVisible(id),
+  } : savedFieldPreferences), [hidePrices, savedFieldPreferences]);
+  const rowFieldPreferences = useMemo<FieldPreferences>(() => (hidePrices ? {
+    ...savedRowFieldPreferences,
+    fields: savedRowFieldPreferences.fields.filter((field) => field.id !== "prezzo_acquisto"),
+    isVisible: (id) => id !== "prezzo_acquisto" && savedRowFieldPreferences.isVisible(id),
+  } : savedRowFieldPreferences), [hidePrices, savedRowFieldPreferences]);
 
 
   const sessionQuery = useQuery({
@@ -1974,7 +2036,9 @@ export function InventoryCountPanel({
     product_supplier_link_id: null, supplier_record_id: null, supplier_name: null,
     link_active: null, card_favorite: false, card_label: null,
   })), [sessionId, sessionCards, previewProducts, draftLocation, previewFavoriteQuery.data, stockHistoryQuery.data]);
-  const displayRows = sessionId ? rows : allDisplayRows;
+  const unscopedDisplayRows = sessionId ? rows : allDisplayRows;
+  // Luoghi assegnati, destinazione scelta e prodotti del luogo: solo ciò che si vede, nessun conteggio toccato.
+  const displayRows = useMemo(() => rowsInScope(unscopedDisplayRows, scopeLocationIds, onlyProductIds), [unscopedDisplayRows, scopeLocationIds, onlyProductIds]);
   const cartSupplierColors = useSupplierColors(companyId);
   const inventoryRequiredCount = allDisplayRows.filter((row) => inventoryProductRequiresQuantity(Boolean(sessionId), row.is_favorite)).length;
   const inventoryMissing = useMemo<EntryCartMissing[]>(() => allDisplayRows.filter((row) => {
@@ -2383,6 +2447,9 @@ export function InventoryCountPanel({
             fieldPreferences={fieldPreferences}
             rowFieldPreferences={rowFieldPreferences}
             locationOptions={activeLocations.map((location) => ({ id: location.id, name: location.name }))}
+            destinationOptions={destinations}
+            destinationFilter={destinationFilter}
+            onDestinationChange={setDestinationFilter}
             onRecount={(row) => recountMutation.mutate(row)}
             onNonCompliance={(row) => {
               setCompliance(row);
@@ -3103,6 +3170,9 @@ function PhysicalCount({
   fieldPreferences,
   rowFieldPreferences,
   locationOptions,
+  destinationOptions: destinationChoices = [],
+  destinationFilter = null,
+  onDestinationChange,
   onRecount,
   onNonCompliance,
   onRevokeNonCompliance,
@@ -3180,6 +3250,10 @@ function PhysicalCount({
   fieldPreferences: FieldPreferences;
   rowFieldPreferences: FieldPreferences;
   locationOptions: { id: string; name: string }[];
+  /** Destinazioni con almeno un luogo: senza, il filtro non compare. */
+  destinationOptions?: { id: string; name: string }[];
+  destinationFilter?: string | null;
+  onDestinationChange?: (id: string | null) => void;
   onRecount: (row: InventoryCountRow) => void;
   onNonCompliance: (row: InventoryCountRow) => void;
   onRevokeNonCompliance: (row: InventoryCountRow) => void;
@@ -3199,6 +3273,9 @@ function PhysicalCount({
   cardMinWidth: number;
 }) {
   const [layout, setLayout] = useState<"cards" | "rows">("cards");
+  const densityControl = useContext(DensityControlContext);
+  const dense = densityControl?.density === "compact" && layout === "cards";
+  const destinationName = destinationChoices.find((destination) => destination.id === destinationFilter)?.name ?? null;
   const [layoutKey, setLayoutKey] = useState<string | null>(null);
   const shownPreferences = layout === "rows" ? rowFieldPreferences : fieldPreferences;
   useEffect(() => {
@@ -3377,6 +3454,24 @@ function PhysicalCount({
                 <DropdownMenuCheckboxItem checked={habitualFilter === NO_HABITUAL} onCheckedChange={() => onHabitualChange(NO_HABITUAL)}>Senza zona abituale</DropdownMenuCheckboxItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            {destinationChoices.length && onDestinationChange ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm" className="h-8 px-2 text-xs" variant={destinationFilter !== null ? "default" : "outline"}>
+                    Destinazione: {destinationFilter === null ? "Tutte" : destinationName ?? "—"}
+                    <ChevronDown className="size-3.5" aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-52">
+                  <DropdownMenuCheckboxItem checked={destinationFilter === null} onCheckedChange={() => onDestinationChange(null)}>Tutte le destinazioni</DropdownMenuCheckboxItem>
+                  {destinationChoices.map((destination) => (
+                    <DropdownMenuCheckboxItem key={`dest-${destination.id}`} checked={destinationFilter === destination.id} onCheckedChange={() => onDestinationChange(destination.id)}>
+                      {destination.name}
+                    </DropdownMenuCheckboxItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
             <span className="mx-1 hidden h-6 w-px bg-border sm:block" aria-hidden="true" />
             <div className="flex shrink-0 items-center gap-1.5">
             <DropdownMenu>
@@ -3424,6 +3519,17 @@ function PhysicalCount({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" collisionPadding={{ top: 8, bottom: 150 }} className="w-56">
+                {densityControl && layout === "cards" ? (
+                  <>
+                    <DropdownMenuLabel className="text-xs">Densità delle card</DropdownMenuLabel>
+                    {(["normal", "compact"] as const).map((value) => (
+                      <DropdownMenuCheckboxItem key={value} checked={densityControl.density === value} onCheckedChange={() => densityControl.setDensity(value)}>
+                        {DENSITY_LABEL[value]}
+                      </DropdownMenuCheckboxItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                  </>
+                ) : null}
                 <DropdownMenuLabel className="text-xs">Cosa vedere nelle {layout === "rows" ? "righe" : "card"}</DropdownMenuLabel>
                 {shownPreferences.fields.map((field) => (
                   <DropdownMenuCheckboxItem
@@ -3578,8 +3684,9 @@ function PhysicalCount({
           {visibleRows.length || catalogCandidates.length ? (
             <div
               data-tour="inv.card"
-              className={layout === "rows" ? "grid grid-cols-1 gap-1 p-1" : "grid items-stretch gap-2 p-2"}
-              style={layout === "cards" ? { gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${cardMinWidth}px), 1fr))` } : undefined}
+              data-density={dense ? "compact" : undefined}
+              className={layout === "rows" ? "grid grid-cols-1 gap-1 p-1" : dense ? "grid grid-cols-1 items-stretch gap-1.5 p-2 md:grid-cols-2 xl:grid-cols-3" : "grid items-stretch gap-2 p-2"}
+              style={layout === "cards" && !dense ? { gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${cardMinWidth}px), 1fr))` } : undefined}
             >
               {[
                 // Intestazione del prodotto quando ha più card: nome e totale (solo U.M. compatibili).
@@ -3592,7 +3699,7 @@ function PhysicalCount({
                       description: row.description,
                       code: row.code,
                       header: true,
-                      node: <CardGroupHeader name={rowName(row)} zone={row.location_name} cards={cards} />,
+                      node: <CardGroupHeader name={rowName(row)} zone={row.location_name} cards={cards} destinationName={destinationName} />,
                     };
                   }),
                 ...visibleRows.map((row) => ({
@@ -3783,6 +3890,7 @@ const ProductCard = memo(function ProductCard({
   history?: StockHistory | null;
 }) {
   const [noteOpen, setNoteOpen] = useState(false);
+  const pricesHidden = useContext(PricesHiddenContext);
   const rowLayout = layout === "rows";
   const cycleLock = useContext(CycleLockContext);
   const cycleLocked = cycleLock.locked && Boolean(history);
@@ -3898,7 +4006,7 @@ const ProductCard = memo(function ProductCard({
       data-inventory-card={rowKey(row)}
       className={cn(
         "relative",
-        rowLayout ? "@container grid grid-cols-1 items-center gap-1 rounded-md border bg-card px-2 py-1.5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)] lg:gap-3" : "@container flex h-full flex-col rounded-md border-2 bg-card p-2",
+        rowLayout ? "@container grid grid-cols-1 items-center gap-1 rounded-md border bg-card px-2 py-1.5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)] lg:gap-3" : "@container flex h-full flex-col rounded-md border-2 bg-card p-2 dense:p-1.5",
         !isConfirmed && "border-border",
         isConfirmed && !hasDifference && "border-success/50 bg-success/5",
         hasDifference && "border-destructive/50 bg-destructive/5",
@@ -3928,11 +4036,11 @@ const ProductCard = memo(function ProductCard({
         </div>
         <div className={rowLayout ? "hidden" : "col-start-1 row-start-2 flex min-w-0 items-start gap-2"}>
           {imageUrl && proposedImageId ? (
-            <ProposedPhotoButton productId={row.product_id} imageId={proposedImageId} url={imageUrl} productName={name} className="size-10 @[340px]:size-12" />
+            <ProposedPhotoButton productId={row.product_id} imageId={proposedImageId} url={imageUrl} productName={name} className="size-10 @[340px]:size-12 dense:@[340px]:size-10" />
           ) : imageUrl ? (
-            <img src={imageUrl} alt="" loading="lazy" className="size-10 shrink-0 rounded-sm border border-border object-cover @[340px]:size-12" />
+            <img src={imageUrl} alt="" loading="lazy" className="size-10 shrink-0 rounded-sm border border-border object-cover @[340px]:size-12 dense:@[340px]:size-10" />
           ) : (
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-sm border border-border bg-muted @[340px]:size-12">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-sm border border-border bg-muted @[340px]:size-12 dense:@[340px]:size-10">
               <ProductPlaceholderIcon category={row.category} className="size-5" />
             </span>
           )}
@@ -3976,7 +4084,7 @@ const ProductCard = memo(function ProductCard({
           </div>
         </div>
         <div className="col-start-2 row-start-1 flex shrink-0 items-center justify-end gap-0.5">
-          {rowLayout && !isVisible("prezzo_acquisto") ? null : <PriceTrendIcon
+          {pricesHidden || (rowLayout && !isVisible("prezzo_acquisto")) ? null : <PriceTrendIcon
             series={priceSeries}
             label={`Andamento prezzo di ${name}`}
             companyId={companyId}
@@ -4098,7 +4206,7 @@ const ProductCard = memo(function ProductCard({
       </div>
 
       {/* Card stretta (< 340 px): «Conferma» va a capo a tutta larghezza invece di comprimersi o perdere il testo. */}
-      <div className={rowLayout ? "flex min-w-0 items-center gap-2" : "mt-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-1.5 @[340px]:grid-cols-[auto_minmax(110px,1fr)_auto_auto]"}>
+      <div className={rowLayout ? "flex min-w-0 items-center gap-2" : "mt-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-1.5 dense:mt-1 @[340px]:grid-cols-[auto_minmax(110px,1fr)_auto_auto]"}>
         <div className={rowLayout ? "hidden" : undefined}>
           <p className="text-[9px] leading-none text-muted-foreground">Calcolata</p>
           <p className="mt-1 text-sm font-bold leading-none">
@@ -4194,7 +4302,7 @@ const ProductCard = memo(function ProductCard({
         </Button>}
       </div>
 
-      <div className={rowLayout ? "hidden" : "mt-1.5 grid grid-cols-[repeat(4,minmax(0,1fr))_auto] gap-2"}>
+      <div className={rowLayout ? "hidden" : "mt-1.5 grid grid-cols-[repeat(4,minmax(0,1fr))_auto] gap-2 dense:mt-1 dense:gap-1"}>
         {[1, 3, 5, 10].map((increment) => (
           <Button
             key={increment}

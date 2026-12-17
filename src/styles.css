@@ -3,6 +3,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Card in densità «Compatta»: attiva solo dentro un contenitore che la dichiara. */
+@custom-variant dense (&:where([data-density="compact"] *));
 
 /*
  * Trevi Fruit — design system.
@@ -610,4 +612,13 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   .desk-note, .desk-note-drop, .desk-note-leave, .desk-calendar-slide-a, .desk-calendar-slide-b { animation: none; transition: none; }
   .desk-day-marked::after, .desk-day-today::before { animation: none; }
+}
+
+/* Densità «Compatta» delle card (Lista della Spesa, Inventario): su telefono ogni comando resta toccabile (almeno 40 px).
+   Vale solo dentro un contenitore che dichiara la densità: senza, nessun effetto. */
+@media (max-width: 767px) {
+  [data-density="compact"] :is(button, input, [role="combobox"]):not([role="checkbox"], [role="switch"], [role="radio"]) {
+    min-height: 2.5rem;
+    min-width: 2.5rem;
+  }
 }

@@ -1,5 +1,4 @@
 import { EXAMPLE_DESTINATIONS, memberSeesPrices, memberSites, type PreviewMember } from "./sites-preview";
-import type { SupplierColorCode } from "./supplier-color";
 
 /**
  * Regole pure dell'anteprima «Amministratore di più aziende e locali» (solo dati inventati).
@@ -30,7 +29,11 @@ export type OverviewOrder = { id: string; siteId: string; number: string; suppli
 export type OverviewPurchase = { siteId: string; product: string; unit: string; quantity: number; price: string };
 
 /** Persona dell'anteprima; «companyIds» limita un amministratore alle sole aziende collegate al suo accesso. */
-export type OverviewMember = PreviewMember & { companyIds?: string[] };
+export type OverviewMember = PreviewMember & {
+  companyIds?: string[];
+  /** Luoghi di conservazione assegnati, per locale (es. { "trevi-manthia": ["Bar"] }). Assente = tutto il locale. */
+  placeNames?: Record<string, string[]>;
+};
 
 export type OverviewScope = { kind: "tutti" } | { kind: "azienda"; companyId: string } | { kind: "locale"; siteId: string };
 
@@ -164,9 +167,11 @@ export const OVERVIEW_SITES: readonly OverviewSite[] = [
 export const OVERVIEW_OWNER_ID = "owner";
 export const OVERVIEW_MEMBERS: readonly OverviewMember[] = [
   { id: OVERVIEW_OWNER_ID, name: "Amministratore", email: "proprietario@esempio.it", admin: true, siteIds: [], priceCompanyIds: [] },
-  { id: "giulia", name: "Giulia (collaboratrice)", email: "giulia@esempio.it", admin: false, siteIds: ["alder-bar"], priceCompanyIds: [] },
+  // Giulia lavora al Bar di Al Manthia: vede solo quel luogo e i suoi prodotti, senza prezzi.
+  { id: "giulia", name: "Giulia (collaboratrice · Bar)", email: "giulia@esempio.it", admin: false, siteIds: ["trevi-manthia"], priceCompanyIds: [], placeNames: { "trevi-manthia": ["Bar"] } },
   { id: "una-azienda", name: "Una sola azienda", email: "albergo@esempio.it", admin: true, siteIds: [], priceCompanyIds: [], companyIds: ["trevi"] },
-  { id: "marco", name: "Marco (collaboratore)", email: "marco@esempio.it", admin: false, siteIds: ["alder-cucina", "trevi-manthia"], priceCompanyIds: ["trevi"] },
+  // Marco è cuoco al Ristorante di Al Manthia (e segue la Cucina di ALDER): lì vede solo il Ristorante.
+  { id: "marco", name: "Marco (collaboratore · Ristorante)", email: "marco@esempio.it", admin: false, siteIds: ["alder-cucina", "trevi-manthia"], priceCompanyIds: ["trevi"], placeNames: { "trevi-manthia": ["Ristorante"] } },
 ];
 
 const ORTO = "Ortofrutta Esempio";
@@ -221,100 +226,61 @@ export const OVERVIEW_PURCHASES: readonly OverviewPurchase[] = [
   { siteId: "trevi-sede", product: "Limoni", unit: "kg", quantity: 2, price: "1,90 €/kg" },
 ];
 
-// ---- Card di Lista della Spesa e Inventario nello spazio del locale (dati inventati, nessuna lettura o scrittura). ----
+// ---- Spazio del locale: viste e luoghi di conservazione assegnati (solo a schermo in questa bozza). ----
 
-export type SiteCardSupplier = { id: string; name: string; color: SupplierColorCode };
-export const SITE_CARD_SUPPLIERS: readonly SiteCardSupplier[] = [
-  { id: "orto", name: ORTO, color: "p09" },
-  { id: "latte", name: LATTE, color: "p06" },
-  { id: "dispensa", name: DISPENSA, color: "p03" },
-];
-
-export type SiteCardProduct = {
-  id: string;
-  code: string;
-  name: string;
-  category: string;
-  /** U.M. del prodotto e altre U.M. selezionabili nella card. */
-  unit: string;
-  otherUnits: string[];
-  supplierId: string;
-  price: string;
-  favorite: boolean;
-  /** Nome della foto d'esempio; null = icona neutra per categoria, come nelle pagine vere. */
-  image: string | null;
+/** Come l'amministratore guarda Lista e Inventario nello spazio del locale. */
+export type SiteView = "tutto" | "locale" | "luogo";
+export const SITE_VIEW_LABEL: Record<SiteView, string> = {
+  tutto: "Tutto insieme",
+  locale: "Per locale (destinazione)",
+  luogo: "Per luogo di conservazione",
 };
 
-export const SITE_CARD_PRODUCTS: readonly SiteCardProduct[] = [
-  { id: "zucchine", code: "EX-101", name: "Zucchine", category: "Verdura", unit: "cassette", otherUnits: ["kg"], supplierId: "orto", price: "18,00 €/cassetta", favorite: true, image: "zucchina" },
-  { id: "pomodori", code: "EX-102", name: "Pomodori ciliegino", category: "Verdura", unit: "cassette", otherUnits: ["kg"], supplierId: "orto", price: "22,50 €/cassetta", favorite: true, image: "pomodoro" },
-  { id: "insalata", code: "EX-103", name: "Insalata gentile", category: "Verdura", unit: "cassette", otherUnits: ["pezzi"], supplierId: "orto", price: "9,00 €/cassetta", favorite: true, image: "insalata" },
-  { id: "patate", code: "EX-104", name: "Patate", category: "Verdura", unit: "kg", otherUnits: ["sacchi"], supplierId: "orto", price: "1,10 €/kg", favorite: false, image: "patate" },
-  { id: "limoni", code: "EX-201", name: "Limoni", category: "Frutta", unit: "kg", otherUnits: ["cassette"], supplierId: "orto", price: "1,90 €/kg", favorite: true, image: null },
-  { id: "arance", code: "EX-202", name: "Arance", category: "Frutta", unit: "kg", otherUnits: ["cassette"], supplierId: "orto", price: "1,60 €/kg", favorite: true, image: "arancia" },
-  { id: "mozzarella", code: "EX-301", name: "Mozzarella fiordilatte", category: "Latticini", unit: "kg", otherUnits: ["pezzi"], supplierId: "latte", price: "8,40 €/kg", favorite: true, image: "mozzarella" },
-  { id: "burrata", code: "EX-302", name: "Burrata", category: "Latticini", unit: "pezzi", otherUnits: ["kg"], supplierId: "latte", price: "1,60 €/pezzo", favorite: false, image: null },
-  { id: "farina", code: "EX-401", name: "Farina 00", category: "Dispensa", unit: "sacchi", otherUnits: ["kg"], supplierId: "dispensa", price: "21,00 €/sacco", favorite: false, image: null },
-  { id: "olio", code: "EX-402", name: "Olio extravergine", category: "Dispensa", unit: "latte", otherUnits: ["litri"], supplierId: "dispensa", price: "54,00 €/latta", favorite: true, image: "olio" },
-];
-
-/** Prodotti di un locale con i suoi numeri di partenza: quantità in lista, ultimo conteggio e giacenza calcolata. */
-type SiteCardStart = { productId: string; list?: number; counted?: number; calculated?: number };
-const SITE_CARD_START: Record<string, SiteCardStart[]> = {
-  "alder-bar": [{ productId: "limoni", list: 5, counted: 3, calculated: 4 }, { productId: "burrata", counted: 6, calculated: 6 }, { productId: "arance", calculated: 8 }, { productId: "insalata" }],
-  "alder-cucina": [
-    { productId: "zucchine", list: 2, counted: 2, calculated: 3 },
-    { productId: "pomodori", list: 3, calculated: 1 },
-    { productId: "farina", list: 1, counted: 1, calculated: 1 },
-    { productId: "olio", calculated: 2 },
-    { productId: "patate" },
-    { productId: "mozzarella", calculated: 4 },
-  ],
-  "sas-negozio": [{ productId: "limoni", calculated: 12 }, { productId: "insalata", list: 4, counted: 1, calculated: 1 }, { productId: "arance" }, { productId: "patate", calculated: 20 }],
-  "srl-ristorante": [{ productId: "mozzarella", list: 6, counted: 2, calculated: 3 }, { productId: "pomodori", calculated: 2 }, { productId: "zucchine" }, { productId: "olio", counted: 1, calculated: 1 }, { productId: "burrata" }],
-  "trevi-sede": [{ productId: "limoni", calculated: 1 }, { productId: "farina" }],
-  "trevi-albergo": [{ productId: "zucchine", list: 10, counted: 1, calculated: 2 }, { productId: "limoni", list: 5, counted: 2, calculated: 2 }, { productId: "arance", calculated: 6 }, { productId: "mozzarella" }, { productId: "olio", calculated: 1 }],
-  "trevi-manthia": [{ productId: "insalata", list: 8, counted: 2, calculated: 2 }, { productId: "pomodori", list: 12, counted: 1, calculated: 3 }, { productId: "mozzarella", calculated: 5 }, { productId: "burrata" }],
-  "trevi-sala": [{ productId: "arance", list: 20, calculated: 4 }, { productId: "patate", list: 15, counted: 5, calculated: 5 }, { productId: "olio" }],
-};
-
-export type SiteCard = { product: SiteCardProduct; supplier: SiteCardSupplier; list: number | null; counted: number | null; calculated: number | null };
-
-/** Card del solo locale indicato: un locale sconosciuto non ha card. */
-export function siteCards(siteId: string): SiteCard[] {
-  return (SITE_CARD_START[siteId] ?? []).flatMap((start) => {
-    const product = SITE_CARD_PRODUCTS.find((p) => p.id === start.productId);
-    const supplier = product ? SITE_CARD_SUPPLIERS.find((s) => s.id === product.supplierId) : undefined;
-    if (!product || !supplier) return [];
-    return [{ product, supplier, list: start.list ?? null, counted: start.counted ?? null, calculated: start.calculated ?? null }];
-  });
+/** L'amministratore sceglie fra le tre viste; il collaboratore non sceglie: vede sempre e solo i suoi luoghi. */
+export function siteViewOptions(member: OverviewMember): SiteView[] {
+  return member.admin ? ["tutto", "locale", "luogo"] : [];
 }
 
-/** Legge una quantità scritta all'italiana («2,5»); vuoto o testo non valido = nessuna quantità, mai zero. */
-export function parseCardQuantity(value: string | null | undefined): number | null {
-  const text = (value ?? "").trim().replace(",", ".");
-  if (text === "") return null;
-  const number = Number(text);
-  return Number.isFinite(number) && number >= 0 ? number : null;
+/**
+ * Luoghi di conservazione assegnati al collaboratore in un locale, per nome (es. «Bar»).
+ * null = nessun limite sui luoghi: l'amministratore, o un collaboratore assegnato all'intero locale.
+ */
+export function memberPlaceNames(member: OverviewMember, siteId: string): string[] | null {
+  if (member.admin) return null;
+  const names = member.placeNames?.[siteId];
+  return names && names.length ? [...names] : null;
 }
 
-export function formatCardQuantity(value: number): string {
-  return String(Math.round(value * 1000) / 1000).replace(".", ",");
+/** Luoghi che la persona può vedere fra quelli del locale: un nome assegnato che non esiste non apre nulla. */
+export function memberPlaces<T extends { name: string }>(member: OverviewMember, siteId: string, places: readonly T[]): T[] {
+  const names = memberPlaceNames(member, siteId);
+  if (!names) return [...places];
+  const wanted = new Set(names.map((name) => name.trim().toLowerCase()));
+  return places.filter((place) => wanted.has(place.name.trim().toLowerCase()));
 }
 
-/** Tasti rapidi +1 / +3 / +5 / +10: sommano alla quantità scritta (vuoto vale zero). */
-export function addQuickQuantity(value: string, step: number): string {
-  return formatCardQuantity((parseCardQuantity(value) ?? 0) + step);
-}
-
-/** Differenza fra contato e calcolato: sconosciuta finché manca uno dei due. */
-export function countDifference(counted: number | null, calculated: number | null): number | null {
-  return counted === null || calculated === null ? null : Math.round((counted - calculated) * 1000) / 1000;
-}
-
-/** Preferiti: restano visibili anche i prodotti non preferiti che hanno già una quantità. */
-export function cardVisibleInFavorites(favorite: boolean, quantity: number | null): boolean {
-  return favorite || (quantity !== null && quantity > 0);
+/**
+ * Luoghi da mostrare per la vista scelta. null = nessun limite (tutta l'azienda, come nelle pagine vere).
+ * Il collaboratore non arriva mai a null se ha luoghi assegnati, qualunque vista sia scritta nell'indirizzo.
+ */
+export function sitePlaceIds<T extends { id: string; name: string }>(
+  member: OverviewMember,
+  siteId: string,
+  places: readonly T[],
+  view: SiteView,
+  chosenPlaceId: string | null,
+): string[] | null {
+  const allowed = memberPlaces(member, siteId, places);
+  if (!member.admin) {
+    const chosen = allowed.find((place) => place.id === chosenPlaceId);
+    return chosen ? [chosen.id] : allowed.map((place) => place.id);
+  }
+  if (view === "tutto") return null;
+  if (view === "luogo") {
+    const chosen = allowed.find((place) => place.id === chosenPlaceId) ?? allowed[0];
+    return chosen ? [chosen.id] : [];
+  }
+  return allowed.map((place) => place.id);
 }
 
 // ---- Sottomenu della Panoramica e indirizzo della pagina: la voce scelta nel menu e il filtro in pagina leggono lo stesso indirizzo. ----

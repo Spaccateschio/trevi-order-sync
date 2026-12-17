@@ -40,6 +40,8 @@ import { CatalogProductCard, useCatalogActions, useCatalogEntries, useCatalogIma
 import { CYCLE_QUERY_KEY, EvaluationDecision, InventoryEvaluation, useEvaluationRows, useInventoryCountedRows, useSaveEvaluation, type CountedRow } from "./inventory-to-evaluate";
 import { statusFromQuantity, type EvaluationStatus } from "@/lib/inventory-evaluation";
 import { menuDisplayFields, useCardDisplay } from "./card-display";
+import { DensityContext, useDisplayDensity } from "./use-display-density";
+import { COMPACT_GRID_CLASS, DENSITY_LABEL, withoutPriceFields, type DisplayDensity } from "@/lib/display-density";
 import { dragScrollX, dragScrollY } from "@/lib/drag-scroll";
 import { ShoppingListCard, type StockInfo } from "./shopping-list-card";
 import { MemoCatalogProductCard, MemoShoppingListCard } from "./memo-cards";
@@ -223,7 +225,30 @@ function parseShoppingLocalDraft(value: unknown): ShoppingLocalDraft | null {
   };
 }
 
-export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQuantity = false }: { companyId: string; initialListId?: string | null; /** Arrivo dal carrello in alto: filtro «Con quantità» già attivo (solo a schermo). */ onlyWithQuantity?: boolean }) {
+type ShoppingListPanelProps = {
+  companyId: string;
+  initialListId?: string | null;
+  /** Arrivo dal carrello in alto: filtro «Con quantità» già attivo (solo a schermo). */
+  onlyWithQuantity?: boolean;
+  /** Densità proposta finché l'utente non sceglie: nelle pagine vere resta «Normale». */
+  defaultDensity?: DisplayDensity;
+  /** Collaboratore senza prezzi: prezzo nascosto sulle card e nel menu «Visualizza dati» (solo a schermo). */
+  hidePrices?: boolean;
+  /** Solo a schermo: mostra soltanto questi prodotti (luoghi assegnati). null = tutti, come sempre. */
+  onlyProductIds?: ReadonlySet<string> | null;
+};
+
+/** La densità scelta arriva alle card dal contesto: senza scelta e senza `defaultDensity` tutto resta come prima. */
+export function ShoppingListPanel(props: ShoppingListPanelProps) {
+  const { density, setDensity } = useDisplayDensity(props.defaultDensity ?? "normal");
+  return (
+    <DensityContext.Provider value={density}>
+      <ShoppingListPanelInner {...props} density={density} setDensity={setDensity} />
+    </DensityContext.Provider>
+  );
+}
+
+function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuantity = false, hidePrices = false, onlyProductIds = null, density, setDensity }: ShoppingListPanelProps & { density: DisplayDensity; setDensity: (next: DisplayDensity) => void }) {
   const queryClient = useQueryClient();
   const runList = useServerFn(manageShoppingList);
   const proposeListDate = useProposeListDate(companyId);
@@ -323,6 +348,17 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
   // Card / Righe: scelta solo visuale, ricordata sul dispositivo.
   const [viewMode, setViewMode] = useState<"card" | "row">("card");
   const display = useCardDisplay(viewMode);
+  // Prezzi spenti per chi guarda: il campo prezzo non arriva alle card, qualunque sia la scelta salvata.
+  const shownPrefs = useMemo(() => (hidePrices ? { ...display.prefs, price: false } : display.prefs), [display.prefs, hidePrices]);
+  const densityControl = (
+    <div className="mb-1 grid grid-cols-2 rounded-md border border-border p-0.5" role="group" aria-label="Densità delle card">
+      {(["normal", "compact"] as const).map((value) => (
+        <Button key={value} type="button" size="sm" variant={density === value ? "default" : "ghost"} className="h-7 text-xs" aria-pressed={density === value} onClick={() => setDensity(value)}>
+          {DENSITY_LABEL[value]}
+        </Button>
+      ))}
+    </div>
+  );
   const displayTarget = viewMode === "row" ? "righe" : "card";
   useEffect(() => {
     if (window.localStorage.getItem("shopping-list-view-mode") === "row") setViewMode("row");
@@ -1046,7 +1082,7 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
   const allEntries: Entry[] = [...allRows.map((row) => ({ kind: "list" as const, row, extra: extras.get(row.item_id), stock: stockQuery.data?.get(row.product_id) })), ...pendingEntries];
   const shown = new Set([...allRows.map((r) => r.product_id), ...pendingEntries.map((p) => p.row.product_id)]);
   // Menu «cosa vedere»: solo voci che hanno effetto sui prodotti a schermo.
-  const displayFields = menuDisplayFields(viewMode, { listCards: allEntries.length > 0, readOnlyCards: !(editable || previewMode) });
+  const displayFields = withoutPriceFields(menuDisplayFields(viewMode, { listCards: allEntries.length > 0, readOnlyCards: !(editable || previewMode) }), hidePrices, ["price"]);
   const availableCatalog = showCatalog ? catalog.entries.filter((p) => !p.ownProductId || !shown.has(p.ownProductId)) : [];
   const isEntryMissing = (entry: Entry) => {
     if (entry.kind === "list" && (excludedQuery.data?.has(entry.row.item_id) || entry.row.decided_quantity !== null)) return false;
@@ -1109,7 +1145,11 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
     for (const item of merged) for (const t of itemTones(item)) seen.set(t.recordId, t);
     return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name, "it"));
   })();
-  const shownItems = supplierTintFilter ? merged.filter((item) => itemTones(item).some((t) => t.recordId === supplierTintFilter)) : merged;
+  // Luoghi assegnati (solo a schermo): fuori dall'elenco il prodotto non si vede; nessuna riga viene toccata.
+  const scopedItems = onlyProductIds
+    ? merged.filter((item) => onlyProductIds.has(item.kind === "catalog" ? (item.value.ownProductId ?? "") : item.value.row.product_id))
+    : merged;
+  const shownItems = supplierTintFilter ? scopedItems.filter((item) => itemTones(item).some((t) => t.recordId === supplierTintFilter)) : scopedItems;
   const catalogImages = useCatalogImages(merged.filter((i) => i.kind === "catalog").map((i) => i.value as CatalogEntry));
 
   const allPrintRows: ShoppingPrintRow[] = [
@@ -2424,6 +2464,7 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
                 ))}
                 <div>
                   <p className="px-1 text-[10px] font-semibold uppercase text-muted-foreground">Cosa vedere nelle {displayTarget}</p>
+                  {viewMode === "card" ? densityControl : null}
                   {displayFields.map(([field, label]) => (
                     <label key={field} className="flex items-center gap-2 rounded px-1 py-1 text-xs hover:bg-muted">
                       <Checkbox checked={display.prefs[field]} onCheckedChange={(checked) => display.setField(field, checked === true)} />
@@ -2518,6 +2559,7 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
                 <p className="px-1 pb-1 text-[11px] text-muted-foreground">
                   Cosa vedere nelle {displayTarget}: la scelta resta salvata. Non nasconde prodotti e non modifica dati.
                 </p>
+                {viewMode === "card" ? densityControl : null}
                 <div className="grid max-h-80 gap-0.5 overflow-y-auto">
                   {displayFields.map(([field, label]) => (
                     <label key={field} className="flex items-center gap-2 rounded px-1 py-1 text-xs hover:bg-muted">
@@ -2572,11 +2614,13 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
           ) : null}
 
           <SupplierLegend tones={legendTones} active={supplierTintFilter} onToggle={setSupplierTintFilter} />
-          <div className="@container">
+          <div className="@container" data-density={viewMode === "card" ? density : undefined}>
           <div
             data-tour="spesa.card"
             className={
-              viewMode === "card"
+              viewMode === "card" && density === "compact"
+                ? COMPACT_GRID_CLASS
+                : viewMode === "card"
                 ? // Colonne decise dallo spazio reale, massimo 4: card compatta (172px) solo su spazi stretti, altrimenti almeno 232px.
                   "grid grid-cols-1 items-start gap-2 @min-[600px]:grid-cols-[repeat(auto-fill,minmax(max(290px,calc((100%_-_1.5rem)/4)),1fr))]"
                 : "grid grid-cols-1 gap-1.5"
@@ -2594,7 +2638,7 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
                     onToggleMobile={stable(`${entry.key}:c:onToggleMobile`, () => setMobileOpenId((current) => toggleMobileCard(current, entry.key)))}
                     entry={entry}
                     companyId={companyId}
-                    show={display.prefs}
+                    show={shownPrefs}
                     stock={entry.ownProductId ? stockQuery.data?.get(entry.ownProductId) : undefined}
                     layout={viewMode}
                     imageUrl={catalogImages.get(entry.key) ?? null}
@@ -2653,7 +2697,7 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
                   key={row.item_id}
                   mobileOpen={mobileOpenId === row.item_id}
                   onToggleMobile={stable(`${row.item_id}:p:onToggleMobile`, () => setMobileOpenId((current) => toggleMobileCard(current, row.item_id)))}
-                  show={display.prefs}
+                  show={shownPrefs}
                   pending
                   deferred
                   layout={viewMode}
@@ -2680,7 +2724,7 @@ export function ShoppingListPanel({ companyId, initialListId = null, onlyWithQua
                 key={row.item_id}
                 mobileOpen={mobileOpenId === row.item_id}
                 onToggleMobile={stable(`${row.item_id}:l:onToggleMobile`, () => setMobileOpenId((current) => toggleMobileCard(current, row.item_id)))}
-                show={display.prefs}
+                show={shownPrefs}
                 companyId={companyId}
                 layout={viewMode}
                 deferred

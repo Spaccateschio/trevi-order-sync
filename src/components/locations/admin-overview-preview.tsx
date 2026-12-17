@@ -90,7 +90,8 @@ export function AdminOverviewPreview() {
       <div className="mx-auto w-full max-w-6xl space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           {backToCustomers}
-          <Badge variant="outline">Anteprima — nessun salvataggio</Badge>
+          {/* Nello spazio del locale Lista della Spesa e Inventario sono i pannelli veri: salvano davvero. */}
+          <Badge variant="outline">Anteprima</Badge>
           {viewAs}
         </div>
         <SiteWorkspacePreview member={member} site={openSite} groups={groups} onChangeSite={setOpenSiteId} onBack={() => setOpenSiteId(null)} />

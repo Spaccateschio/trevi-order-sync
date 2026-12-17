@@ -251,6 +251,12 @@ export const EXAMPLE_DESTINATIONS: readonly PreviewDestination[] = [
   { id: "sala", name: "Sala nuova", nickname: "Sala nuova", address: "Vicolo di Prova 3", ...ROME, headOffice: false, main: false, matched: true },
 ];
 
+/**
+ * Luogo di consegna del documento (uno per ordine, facoltativo): dice al fornitore dove portare la merce dentro la destinazione.
+ * Resta nell'Hub: non entra nei campi Delivery* del documento Danea. La sede non ne ha uno.
+ */
+export const EXAMPLE_DOCUMENT_PLACE: Readonly<Record<string, string>> = { albergo: "Cucina albergo", manthia: "Ristorante", sala: "Dispensa sala" };
+
 /** Destinazione nuova, creata dal cliente e non ancora abbinata dal fornitore. */
 export const EXAMPLE_NEW_DESTINATION: PreviewDestination = {
   id: "terrazza", name: "Terrazza", nickname: "Terrazza", address: "Salita del Modello 7", ...ROME, headOffice: false, main: false, matched: false,

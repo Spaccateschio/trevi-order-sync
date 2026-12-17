@@ -4,6 +4,7 @@ import { fetchSupplierNotes } from "@/lib/product-notes-reads";
 import { SupplierNoteLine } from "./supplier-note-line";
 import { SupplierRenameNotice } from "./supplier-rename-notice";
 import { ShoppingMobileCard } from "./shopping-mobile-card";
+import { useDense } from "./use-display-density";
 import { QUANTITY_LOOK_CLASS, quantityLook } from "./card-quantity-look";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { catalogConfirmAction, createConfirmationGuard } from "./shopping-quantity-state";
@@ -434,6 +435,7 @@ export function CatalogProductCard({
   onQuantityChange?: (raw: string, unit: string | null) => void;
 }) {
   const isMobile = useIsMobile();
+  const dense = useDense();
   const [localQty, setLocalQty] = useState(draftValue ?? "");
   const qty = draftValue ?? localQty;
   const setQty = (value: string) => { setLocalQty(value); onQuantityChange?.(value, unitCode); };
@@ -606,7 +608,7 @@ export function CatalogProductCard({
     <Button key={step} type="button" variant="outline" size="sm" className="h-8 min-w-0 px-0 text-xs font-bold max-md:h-7 max-md:text-[11px]"
       disabled={confirming || adding} aria-label={`Aggiungi ${step} ${unitCode ?? ""} alla quantità da acquistare di ${name}`}
       onClick={() => setQty(String(Math.round(((parseQuantity(qty) ?? 0) + step) * 1000) / 1000))}>
-      +{step}{unitCode ? ` ${unitCode.toLowerCase()}` : ""}
+      +{step}{unitCode ? <span className="dense:md:hidden">{` ${unitCode.toLowerCase()}`}</span> : null}
     </Button>)}</div>;
   const controls = (compact = false) => nonPurchase ? nonPurchaseBlock : canAdd ? (
     <ShoppingQuantityEditor compact={compact} editable hideConfirm={deferred} ready={ready || quantity === 0} busy={adding || confirming} name={name} onConfirm={() => void confirm()} input={<div className="flex min-w-0 items-center gap-1">
@@ -762,6 +764,27 @@ export function CatalogProductCard({
       </article>
     );
   }
+  // Densità «Compatta»: stessi blocchi e comandi, su meno righe.
+  if (dense) return (
+    <article data-dense-card data-quantity-look={look} className={cn("flex min-w-0 flex-col gap-1 rounded-md border-2 border-border bg-card p-1.5", QUANTITY_LOOK_CLASS[look])}>
+      <div className="flex items-start gap-1.5">
+        {show.photo ? <div className="shrink-0 [&>*]:size-10">{image}</div> : null}
+        <div className="min-w-0 flex-1 text-xs">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <p className="line-clamp-2 font-display text-sm font-bold uppercase leading-tight">{name}</p>
+            {nonPurchase ? <Badge variant="outline" className="text-[10px]">Non acquistare</Badge> : null}
+          </div>
+          <SupplierRenameNotice companyId={companyId} productId={entry.ownProductId} />
+          {metaLine}
+        </div>
+        {star}
+        {menu()}
+      </div>
+      <div className="[&>div]:flex [&>div]:flex-wrap [&>div]:gap-x-2 [&>div]:space-y-0 [&>div]:text-[11px] [&>div]:leading-tight">{inventorySummary}</div>
+      <SupplierNoteLine notes={entry.supplierNotes} />
+      {controls()}
+    </article>
+  );
   return (
     <article data-quantity-look={look} className={cn("flex min-w-0 flex-col gap-1.5 rounded-md border-2 border-border bg-card p-2", QUANTITY_LOOK_CLASS[look])}>
       <div className="flex items-start gap-2">

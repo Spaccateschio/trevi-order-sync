@@ -1,7 +1,9 @@
-import { useState } from "react";
-import { ArrowLeft, Building2, ClipboardList, EyeOff, FileText, PackageCheck, Receipt, ShoppingBasket, ShoppingCart, Store, Truck, Users, type LucideIcon } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowLeft, Building2, ClipboardList, EyeOff, MapPin, FileText, PackageCheck, Receipt, ShoppingBasket, ShoppingCart, Store, Truck, Users, type LucideIcon } from "lucide-react";
 
-import { SiteCardsPreview } from "@/components/locations/site-cards-preview";
+import { InventoryCountPanel } from "@/components/inventory/inventory-count-panel";
+import { useSiteScope } from "@/components/locations/use-site-scope";
+import { ShoppingListPanel } from "@/components/shopping/shopping-list-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -10,11 +12,17 @@ import {
   OVERVIEW_ORDERS,
   OVERVIEW_PURCHASES,
   overviewTotals,
+  SITE_VIEW_LABEL,
+  memberPlaces,
   pricesVisibleInSite,
+  sitePlaceIds,
+  siteViewOptions,
   type OverviewCompany,
+  type OverviewMember,
   type OverviewSite,
+  type SiteView,
 } from "@/lib/admin-overview-preview";
-import type { PreviewMember } from "@/lib/sites-preview";
+import { productIdsInLocations } from "@/lib/location-scope";
 import { cn } from "@/lib/utils";
 
 // «de-DE» scrive gli euro come in Italia ma mette il punto anche alle migliaia a quattro cifre (3.120,50 €).
@@ -60,7 +68,7 @@ export function SiteWorkspacePreview({
   onChangeSite,
   onBack,
 }: {
-  member: PreviewMember;
+  member: OverviewMember;
   site: OverviewSite;
   groups: { company: OverviewCompany; sites: OverviewSite[] }[];
   onChangeSite: (siteId: string) => void;
@@ -80,6 +88,35 @@ export function SiteWorkspacePreview({
   const purchases = OVERVIEW_PURCHASES.filter((row) => row.siteId === site.id);
   const suppliers = [...new Set([...orders.map((o) => o.supplier), ...documents.map((d) => d.supplier)])];
   const empty = <p className="py-3 text-sm text-muted-foreground">Niente da mostrare per questo locale.</p>;
+
+  // Lista della Spesa e Inventario: pannelli veri sull'azienda con cui si è entrati. La destinazione è l'indirizzo
+  // dell'azienda con lo stesso nome del locale; i suoi luoghi di conservazione e i prodotti di quei luoghi restringono la vista.
+  const scope = useSiteScope();
+  const viewOptions = siteViewOptions(member);
+  const [view, setView] = useState<SiteView>("locale");
+  const [placeId, setPlaceId] = useState<string | null>(null);
+  const destination = scope.destinations.find((item) => (item.label ?? "").trim().toLowerCase() === site.name.trim().toLowerCase()) ?? null;
+  const places = useMemo(
+    () => (destination ? scope.locations.filter((location) => location.destination_address_id === destination.id) : []),
+    [destination, scope.locations],
+  );
+  const allowedPlaces = memberPlaces(member, site.id, places);
+  const placeIds = places.length ? sitePlaceIds(member, site.id, places, view, placeId) : null;
+  const placeKey = placeIds ? placeIds.join(",") : "tutti";
+  const productIds = useMemo(
+    () => (placeIds ? productIdsInLocations(scope.habitual, new Set(placeIds)) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- placeKey riassume placeIds
+    [placeKey, scope.habitual],
+  );
+  const shownPlaces = placeIds ? places.filter((place) => placeIds.includes(place.id)) : [];
+  const scopeLabel = !places.length
+    ? "tutta l'azienda"
+    : placeIds === null
+      ? "tutti i locali insieme"
+      : shownPlaces.length === 1 && (view === "luogo" || !member.admin)
+        ? `${shownPlaces[0]?.name} · ${site.name}`
+        : `${site.name} (${shownPlaces.map((place) => place.name).join(", ")})`;
+  const panelKey = `${site.id}:${member.id}:${placeKey}`;
 
   return (
     <div className="space-y-3">
@@ -173,7 +210,60 @@ export function SiteWorkspacePreview({
 
       <section aria-label={`${current.label} di ${site.name}`} className="space-y-2">
         {current.key === "lista" || current.key === "inventario" ? (
-          <SiteCardsPreview key={`${site.id}-${current.key}`} site={site} mode={current.key} showPrices={prices} />
+          <div className="space-y-2">
+            <div role="group" aria-label="Cosa stai guardando" className="space-y-1.5 rounded-lg border border-border bg-card p-2">
+              <p className="flex items-center gap-1.5 text-xs font-medium">
+                <MapPin className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <span className="min-w-0 truncate">{current.label} di: <strong>{scopeLabel}</strong></span>
+              </p>
+              {places.length && viewOptions.length ? (
+                <div className="flex flex-wrap gap-1" role="group" aria-label="Vista">
+                  {viewOptions.map((option) => (
+                    <Button key={option} type="button" size="sm" variant={view === option ? "default" : "outline"} className="h-8 px-2 text-xs max-md:h-10" aria-pressed={view === option} onClick={() => setView(option)}>
+                      {SITE_VIEW_LABEL[option]}
+                    </Button>
+                  ))}
+                </div>
+              ) : null}
+              {places.length && (view === "luogo" || !member.admin) && allowedPlaces.length > 1 ? (
+                <div className="flex flex-wrap gap-1" role="group" aria-label="Luogo di conservazione">
+                  {allowedPlaces.map((place) => {
+                    const selected = placeIds?.length === 1 && placeIds[0] === place.id;
+                    return (
+                      <Button key={place.id} type="button" size="sm" variant={selected ? "secondary" : "ghost"} className="h-8 rounded-full border border-border px-2.5 text-xs max-md:h-10" aria-pressed={selected} onClick={() => setPlaceId(place.id)}>
+                        {place.name}
+                      </Button>
+                    );
+                  })}
+                </div>
+              ) : null}
+              {!member.admin && places.length ? (
+                <p className="text-[11px] text-muted-foreground">Vedi solo {allowedPlaces.length === 1 ? "il luogo assegnato" : "i luoghi assegnati"}: {allowedPlaces.map((place) => place.name).join(", ") || "nessuno"}.</p>
+              ) : null}
+              {!scope.loading && !places.length ? (
+                <p className="text-[11px] text-muted-foreground">Questo locale non ha ancora luoghi di conservazione collegati: qui sotto c'è tutta l'azienda.</p>
+              ) : null}
+            </div>
+            {scope.loading || !scope.companyId ? (
+              <p className="text-sm text-muted-foreground">Caricamento…</p>
+            ) : !member.admin && places.length > 0 && allowedPlaces.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nessun luogo assegnato in questo locale.</p>
+            ) : current.key === "lista" ? (
+              <ShoppingListPanel key={`lista:${panelKey}`} companyId={scope.companyId} defaultDensity="compact" hidePrices={!prices} onlyProductIds={productIds} />
+            ) : (
+              <InventoryCountPanel
+                key={`inventario:${panelKey}`}
+                companyId={scope.companyId}
+                archiveId={scope.archiveId}
+                isAdmin={scope.isAdmin && member.admin}
+                defaultDensity="compact"
+                hidePrices={!prices}
+                onlyLocationIds={placeIds}
+                initialDestinationId={placeIds && destination ? destination.id : null}
+                onlyProductIds={productIds}
+              />
+            )}
+          </div>
         ) : null}
 
         {current.key === "ordini" || current.key === "ricezione" ? (

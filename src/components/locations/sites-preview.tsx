@@ -1,3 +1,4 @@
+import { deliverToLabel } from "@/lib/location-scope";
 import { useMemo, useState } from "react";
 import { AlertTriangle, Building2, Check, FileText, Link2, Store, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -14,6 +15,7 @@ import {
   EXAMPLE_DESTINATION_CUSTOMER,
   EXAMPLE_NEW_DESTINATION,
   daneaDelivery,
+  EXAMPLE_DOCUMENT_PLACE,
   daneaDocuments,
   destinationCount,
   destinationCountLabel,
@@ -362,6 +364,12 @@ export function SitesPreview() {
                   {danea.documents.map((document, index) => (
                     <li key={document.destinationId} className="space-y-1 rounded-lg border border-border bg-card p-3">
                       <p className="text-xs font-semibold">Documento {index + 1} · {document.nickname}</p>
+                      {deliverToLabel(EXAMPLE_DOCUMENT_PLACE[document.destinationId], document.nickname) ? (
+                        <p className="flex flex-wrap items-center gap-x-2 text-xs">
+                          <span className="rounded-full bg-primary/15 px-2 py-0.5 font-medium">{deliverToLabel(EXAMPLE_DOCUMENT_PLACE[document.destinationId], document.nickname)}</span>
+                          <span className="text-muted-foreground">Lo vede il fornitore nell'Hub: non è nel documento Danea.</span>
+                        </p>
+                      ) : null}
                       <pre aria-label={`Documento Danea per ${document.nickname}`} className="overflow-x-auto rounded-md bg-muted p-2 text-[11px] leading-relaxed">
                         {[
                           "<Document>",
