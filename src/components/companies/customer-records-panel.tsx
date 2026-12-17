@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronDown, Download, Eye, FileSpreadsheet, Link2, Link2Off, Printer, SearchX } from "lucide-react";
+import { ChevronDown, Plus, Upload, Columns3, X, MailPlus, MessageSquare, Download, Eye, FileSpreadsheet, Link2, Link2Off, Printer, SearchX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -1328,21 +1328,21 @@ export function CustomerRecordsPanel({
   );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap sm:justify-between">
-        <h2 className="truncate font-display text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="flex shrink-0 items-center justify-end gap-1 sm:justify-between">
+        <h2 className="hidden sm:block truncate font-display text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           Anagrafica clienti
         </h2>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1">
           {/* Anteprima con dati di esempio: unico accesso alla vista del cliente con più aziende e locali. */}
-          <Button asChild size="sm" variant="ghost" className="text-xs font-normal text-muted-foreground">
-            <Link to="/amministratore-anteprima"><Eye aria-hidden="true" /> Come lo vede il cliente (anteprima)</Link>
+          <Button asChild size="sm" variant="ghost" className="h-8 w-8 p-0 text-muted-foreground sm:w-auto sm:px-3">
+            <Link to="/amministratore-anteprima" aria-label="Come lo vede il cliente (anteprima)" title="Come lo vede il cliente (anteprima)"><Eye aria-hidden="true" /><span className="hidden sm:inline">Come lo vede il cliente (anteprima)</span></Link>
           </Button>
-          <Button size="sm" variant="outline" disabled={!isAdmin} onClick={() => setImportOpen(true)}>
-            Importa da Danea
+          <Button size="sm" variant="outline" className="h-8 w-8 p-0 sm:w-auto sm:px-3" aria-label="Importa da Danea" title="Importa da Danea" disabled={!isAdmin} onClick={() => setImportOpen(true)}>
+            <Upload /><span className="hidden sm:inline">Importa da Danea</span>
           </Button>
-          <Button size="sm" disabled={!isAdmin} onClick={openNew}>
-            Nuovo cliente
+          <Button size="sm" className="h-8 w-8 p-0 sm:w-auto sm:px-3" aria-label="Nuovo cliente" title="Nuovo cliente" disabled={!isAdmin} onClick={openNew}>
+            <Plus /><span className="hidden sm:inline">Nuovo cliente</span>
           </Button>
         </div>
       </div>
@@ -1352,13 +1352,13 @@ export function CustomerRecordsPanel({
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Cerca per nome, P.IVA, città o codice"
-          className="h-8 w-full max-w-xs text-xs"
+          className="h-8 min-w-0 flex-1 sm:max-w-xs text-xs"
           aria-label="Cerca cliente"
         />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm" variant="outline" className="h-8 text-xs">
-              Colonne
+            <Button size="sm" variant="outline" className="h-8 w-8 p-0 sm:w-auto sm:px-3 text-xs" aria-label="Colonne" title="Colonne">
+              <Columns3 /><span className="hidden sm:inline">Colonne</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="max-h-80 overflow-y-auto">
@@ -1377,28 +1377,28 @@ export function CustomerRecordsPanel({
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
-        <p className="ml-auto text-xs text-muted-foreground">
+        <p className="w-full text-[11px] text-muted-foreground sm:ml-auto sm:w-auto">
           {filtered.length} clienti
           {selectedIds.size ? ` · ${selectedIds.size} selezionati` : ""}
         </p>
       </div>
 
       {selectedIds.size ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 p-2">
-          <p className="text-xs">{selectedIds.size} clienti selezionati</p>
-          <div className="flex flex-wrap gap-2">
+        <div className="shrink-0 rounded-lg border border-border bg-muted/40 p-1.5">
+          <p className="mb-1 text-[11px]">{selectedIds.size} clienti selezionati</p>
+          <div className="flex items-center gap-1">
             <Button
               size="sm"
               variant="ghost"
-              className="h-7 text-xs"
+              className="h-8 w-8 shrink-0 p-0 sm:w-auto sm:px-2 text-xs" title="Annulla selezione" aria-label="Annulla selezione"
               onClick={() => setSelectedIds(new Set())}
             >
-              Annulla selezione
+              <X /><span className="hidden sm:inline">Annulla selezione</span>
             </Button>
             <Button
               size="sm"
               variant="outline"
-              className="h-7 text-xs"
+              className="h-8 w-8 shrink-0 p-0 sm:w-auto sm:px-2 text-xs" title="Stampa" aria-label="Stampa"
               onClick={() => {
                 try {
                   printCustomers(exportContext());
@@ -1407,60 +1407,60 @@ export function CustomerRecordsPanel({
                 }
               }}
             >
-              <Printer /> Stampa
+              <Printer /> <span className="hidden sm:inline">Stampa</span>
             </Button>
             <Button
               size="sm"
               variant="outline"
-              className="h-7 text-xs"
+              className="h-8 w-8 shrink-0 p-0 sm:w-auto sm:px-2 text-xs" title="Salva Excel" aria-label="Salva Excel"
               onClick={() => void downloadCustomersExcel(exportContext())}
             >
-              <FileSpreadsheet /> Salva Excel
+              <FileSpreadsheet /> <span className="hidden sm:inline">Salva Excel</span>
             </Button>
             <Button
               size="sm"
               variant="outline"
-              className="h-7 text-xs"
+              className="h-8 w-8 shrink-0 p-0 sm:w-auto sm:px-2 text-xs" title="Salva CSV" aria-label="Salva CSV"
               onClick={() => downloadCustomersCsv(exportContext())}
             >
-              <Download /> Salva CSV
+              <Download /> <span className="hidden sm:inline">Salva CSV</span>
             </Button>
             <Button
               size="sm"
-              className="h-7 text-xs"
+              className="h-8 w-8 shrink-0 p-0 sm:w-auto sm:px-2 text-xs" title="Genera inviti per i selezionati" aria-label="Genera inviti per i selezionati"
               disabled={busy || !isAdmin}
               onClick={generateBulkInvites}
             >
-              Genera inviti per i selezionati
+              <MailPlus /><span className="hidden sm:inline">Genera inviti per i selezionati</span>
             </Button>
             {isAdmin && canAssociate(selectedRecords.length) ? (
               <Button
                 size="sm"
                 variant="outline"
-                className="h-7 text-xs"
+                className="h-8 w-8 shrink-0 p-0 sm:w-auto sm:px-2 text-xs" aria-label="Associa aziende"
                 title={LINK_PREVIEW_NOTICE}
                 onClick={() => {
                   setAssociateEmail(undefined);
                   setAssociateFor(selectedRecords);
                 }}
               >
-                <Link2 /> Associa aziende
+                <Link2 /> <span className="hidden sm:inline">Associa aziende</span>
               </Button>
             ) : null}
             {isAdmin && selectedAwaiting ? (
-              <Button asChild size="sm" variant="outline" className="h-7 text-xs" title={LINK_PREVIEW_NOTICE}>
-                <Link to="/conferma-aziende-anteprima">Simula risposta del cliente</Link>
+              <Button asChild size="sm" variant="outline" className="h-8 w-8 shrink-0 p-0 sm:w-auto sm:px-2 text-xs" title={LINK_PREVIEW_NOTICE}>
+                <Link to="/conferma-aziende-anteprima" aria-label="Simula risposta del cliente"><MessageSquare /><span className="hidden sm:inline">Simula risposta del cliente</span></Link>
               </Button>
             ) : null}
             {isAdmin && selectedCanUnlink ? (
               <Button
                 size="sm"
                 variant="outline"
-                className="h-7 text-xs"
+                className="h-8 w-8 shrink-0 p-0 sm:w-auto sm:px-2 text-xs" aria-label="Scollega aziende"
                 title={LINK_PREVIEW_NOTICE}
                 onClick={() => openUnlink(selectedRecords)}
               >
-                <Link2Off /> Scollega aziende
+                <Link2Off /> <span className="hidden sm:inline">Scollega aziende</span>
               </Button>
             ) : null}
           </div>

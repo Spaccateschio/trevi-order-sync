@@ -48,6 +48,7 @@ function Clienti() {
     <AppShell
       wide
       fixedContent
+      compact
       title="Clienti"
       description="La tua anagrafica commerciale: un cliente esiste qui anche se non usa Trevi Fruit."
     >
