@@ -37,7 +37,7 @@ export function CustomerDestinationsPreview({ customerId }: { customerId: string
       </p>
       <ul className="space-y-2">
         {destinations.map((destination) => (
-          <li key={destination.id} className="grid gap-2 rounded-lg border border-border bg-card p-2 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] sm:items-center">
+          <li key={destination.id} className="space-y-1.5 rounded-lg border border-border bg-card p-2">
             <label className="block text-[11px] font-medium text-muted-foreground">
               Soprannome
               <Input
@@ -57,7 +57,7 @@ export function CustomerDestinationsPreview({ customerId }: { customerId: string
               </p>
               {destination.headOffice ? <p className="text-muted-foreground">In Danea: nessun campo di consegna</p> : null}
             </div>
-            <Badge variant={destination.matched ? "secondary" : "destructive"} className="justify-self-start sm:justify-self-end">
+            <Badge variant={destination.matched ? "secondary" : "destructive"} className="w-fit">
               Abbinata a Danea: {destination.matched ? "sì" : "no"}
             </Badge>
           </li>
