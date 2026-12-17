@@ -1,3 +1,5 @@
+import { parseAdminRecordCursor } from "./admin-scope-records";
+
 /**
  * Regole pure del «Riepilogo aziende» (solo lettura). I numeri arrivano dal database (admin_companies_summary):
  * qui si leggono, si raggruppano per periodo e si preparano per lo schermo. Un dato assente resta null («—»), mai 0 inventato.
@@ -162,7 +164,7 @@ export function monthOptions(today: string, howMany = 12): string[] {
   return Array.from({ length: howMany }, (_, i) => new Date(Date.UTC(year, month - 1 - i, 1)).toISOString().slice(0, 7));
 }
 
-export type SummarySearch = { azienda?: string; dal?: string; al?: string; ambito?: "tutte" };
+export type SummarySearch = { azienda?: string; dal?: string; al?: string; ambito?: "tutte"; sezione?: string; cursore?: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Filtri nell'indirizzo: valori non validi vengono ignorati. */
@@ -173,6 +175,8 @@ export function parseSummarySearch(search: Record<string, unknown>): SummarySear
   if (isDate(search["dal"])) out.dal = search["dal"];
   if (isDate(search["al"])) out.al = search["al"];
   if (search["ambito"] === "tutte") out.ambito = "tutte";
+  if (typeof search["sezione"] === "string") out.sezione = search["sezione"];
+  if (typeof search["cursore"] === "string" && parseAdminRecordCursor(search["cursore"])) out.cursore = search["cursore"];
   return out;
 }
 

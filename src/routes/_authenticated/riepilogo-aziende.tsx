@@ -31,13 +31,18 @@ function Page() {
   const navigate = useNavigate({ from: "/riepilogo-aziende" });
   const { data: identity } = useIdentity();
   const canAll = canUseAllScope(identity?.memberships);
+  const sectionTitle = search.sezione === "spese" ? "Spese e acquisti" : search.sezione === "liste" ? "Liste e inventari" : search.sezione === "attivita" ? "Chi ha fatto cosa" : null;
   // La Panoramica dell'amministratore vive nell'ambito «Tutte le aziende»: i vecchi collegamenti senza ambito lo ricevono qui.
   useEffect(() => {
     if (canAll && !search.ambito) void navigate({ search: { ...search, ambito: "tutte" }, replace: true });
   }, [canAll, search, navigate]);
   return (
-    <AppShell title={canAll ? "Dashboard amministratore" : "Riepilogo aziende"} description="Le tue aziende messe insieme, in sola lettura: spese, prezzi, prodotti e documenti.">
-      <AdminCompaniesSummaryPage search={search} onSearch={(next) => void navigate({ search: next, replace: true })} />
+    <AppShell title={sectionTitle ?? (canAll ? "Dashboard amministratore" : "Riepilogo aziende")} description={sectionTitle ? "Tutte le aziende che amministri, in sola lettura." : "Le tue aziende messe insieme, in sola lettura: spese, prezzi, prodotti e documenti."}>
+      <AdminCompaniesSummaryPage search={search} onSearch={(next) => {
+        const filtersChanged = next.azienda !== search.azienda || next.dal !== search.dal || next.al !== search.al || next.sezione !== search.sezione;
+        const { cursore: _drop, ...withoutCursor } = next;
+        void navigate({ search: filtersChanged ? withoutCursor : next });
+      }} />
     </AppShell>
   );
 }

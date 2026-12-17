@@ -1,12 +1,14 @@
 import { Fragment, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
 import { ArrowRight, Eye } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { useOpenCompany } from "@/components/app-shell";
 
 import { AdminDashboardCustomize } from "@/components/companies/admin-dashboard-customize";
+import { AdminScopeRecords } from "@/components/companies/admin-scope-records";
 import { useAdminDashboardLayout } from "@/components/companies/use-admin-dashboard-layout";
 import { DocumentsFreshness } from "@/components/documents/documents-freshness";
 import { Card, CardContent } from "@/components/ui/card";
@@ -74,6 +76,7 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
   const identity = useIdentity();
   const adminCompanies = (identity.data?.memberships ?? []).filter((membership) => membership.roles.includes("amministratore"));
   const today = romeToday();
+  const section = search.sezione && ["spese", "liste", "attivita"].includes(search.sezione) ? search.sezione : null;
   const period = resolvePeriod(search, today);
   const selected = adminCompanies.find((membership) => membership.companyId === search.azienda)?.companyId;
   const openCompany = useOpenCompany();
@@ -81,7 +84,7 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
   const fetchSummary = useServerFn(getAdminCompaniesSummary);
   const summary = useQuery({
     queryKey: ["admin-companies-summary", identity.data?.userId, selected ?? ALL, period.from, period.to],
-    enabled: adminCompanies.length > 0,
+    enabled: adminCompanies.length > 0 && section !== "attivita",
     queryFn: () => fetchSummary({ data: { from: period.from, to: period.to, ...(selected ? { companyId: selected } : {}) } }),
   });
 
@@ -186,7 +189,7 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
     attivita: (
           <section aria-label="Chi ha fatto cosa">
             <h2 className="mb-1.5 text-sm font-semibold">Chi ha fatto cosa</h2>
-            <Card><CardContent className="p-3 text-sm text-muted-foreground"><p className="font-medium text-foreground">In arrivo</p><p className="mt-1 text-xs">Conferme delle liste, ricezioni, ordini inviati e collaboratori aggiunti, con nome e ora. Si mostreranno solo le azioni già registrate.</p></CardContent></Card>
+            <Card><CardContent className="p-3"><Link to="/riepilogo-aziende" search={{ ...search, ambito: "tutte", sezione: "attivita" }} className="text-sm font-semibold text-primary underline underline-offset-4">Consulta le attività registrate</Link></CardContent></Card>
           </section>
     ),
     movimenti: (
@@ -212,12 +215,13 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
     ),
   } : {};
   const tiles = visibleBlocks(layout, "numeri");
+  const sectionTiles = section === "spese" ? ["spese", "documenti", "daPagare"] : section === "liste" ? ["liste", "inventari"] : [];
   // Le schede per azienda esistono solo guardando più aziende insieme.
   const rows = packAdminRows(visibleBlocks(layout, "sezioni").filter((block) => block.key !== "perAzienda" || withCompanies));
 
   return (
     <div className="space-y-3">
-      {adminCompanies.length > 1 ? <p className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-lg border border-border bg-accent/15 px-3 py-2 text-xs text-foreground"><Eye className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span>In questo ambito il menu è quello dell'amministratore: niente Acquisti, B2B o Vendite di una sola azienda. Per lavorare dentro un'azienda tocca il suo nome e trovi la struttura di sempre.</span></p> : null}
+      {adminCompanies.length > 1 ? <p className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-lg border border-border bg-accent/15 px-3 py-2 text-xs text-foreground"><Eye className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span>{section ? "Solo consultazione: nessuna modifica alle aziende, agli ordini o alle quantità." : "In questo ambito il menu è quello dell'amministratore: niente Acquisti, B2B o Vendite di una sola azienda. Per lavorare dentro un'azienda tocca il suo nome e trovi la struttura di sempre."}</span></p> : null}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Select value={selected ?? ALL} onValueChange={(value) => { const { azienda: _drop, ...rest } = search; onSearch(value === ALL ? rest : { ...rest, azienda: value }); }}>
           <SelectTrigger aria-label="Azienda" className="col-span-2 sm:col-span-1"><SelectValue /></SelectTrigger>
@@ -241,28 +245,29 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
         </label>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+      {!section ? <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
         <DocumentsFreshness companyIds={shownIds} />
         <AdminDashboardCustomize layout={layout} onChange={setLayout} />
-      </div>
+      </div> : null}
 
-      {summary.isLoading ? <p className="text-sm text-muted-foreground">Caricamento del riepilogo…</p> : null}
-      {summary.isError ? <p className="text-sm text-destructive">Non riesco a leggere il riepilogo. Riprova tra poco.</p> : null}
+      {section !== "attivita" && summary.isLoading ? <p className="text-sm text-muted-foreground">Caricamento del riepilogo…</p> : null}
+      {section !== "attivita" && summary.isError ? <p className="text-sm text-destructive">Non riesco a leggere il riepilogo. Riprova tra poco.</p> : null}
+      {section === "liste" || section === "attivita" ? <AdminScopeRecords search={search} onSearch={onSearch} kind={section} /> : null}
 
-      {data ? (
+      {data && section !== "attivita" ? (
         <>
-          {tiles.length ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">{tiles.map((block) => <Fragment key={block.key}>{tileNodes[block.key]}</Fragment>)}</div> : null}
+          {section ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{sectionTiles.map((key) => <Fragment key={key}>{tileNodes[key]}</Fragment>)}</div> : tiles.length ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">{tiles.map((block) => <Fragment key={block.key}>{tileNodes[block.key]}</Fragment>)}</div> : null}
 
-          {rows.length ? <div className="grid gap-3 lg:grid-cols-6 lg:items-start">{rows.map((row) => <div key={row.key} className={SPAN[row.span] ?? "lg:col-span-6"}>{sectionNodes[row.key]}</div>)}</div> : null}
+          {section === "spese" ? <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 [&>section]:min-w-0">{sectionNodes["grafico"]}{sectionNodes["prodotti"]}</div> : !section && rows.length ? <div className="grid gap-3 lg:grid-cols-6 lg:items-start">{rows.map((row) => <div key={row.key} className={SPAN[row.span] ?? "lg:col-span-6"}>{sectionNodes[row.key]}</div>)}</div> : null}
 
-          {data.sells ? (
+          {!section && data.sells ? (
             <section aria-label="Prodotti più venduti">
               <h2 className="mb-1.5 text-sm font-semibold">Prodotti più venduti</h2>
               <Card><CardContent className="p-0"><ProductRows rows={data.topSold} withPrices={false} /></CardContent></Card>
             </section>
           ) : null}
 
-          <section aria-label="Fatture e documenti">
+          {section === "spese" || !section ? <section aria-label="Fatture e documenti">
             <h2 className="mb-1.5 text-sm font-semibold">Fatture e documenti</h2>
             <Card><CardContent className="p-0">
               {data.documents.length === 0 ? <p className="p-3 text-sm text-muted-foreground">Nessun documento nel periodo.</p> : (
@@ -284,7 +289,7 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
             </CardContent></Card>
             {data.documentTotals.count > data.documents.length ? <p className="mt-1 text-[11px] text-muted-foreground">Mostrati i {data.documents.length} più recenti su {data.documentTotals.count}. Restringi il periodo per vederli tutti.</p> : null}
             <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Elenco separato dal totale acquisti: la stessa merce non viene contata due volte.</p>
-          </section>
+          </section> : null}
         </>
       ) : null}
     </div>

@@ -114,15 +114,20 @@ export const NAV_GROUPS: { key: NavGroupKey; label: string; section: "OPERATIVIT
  * Menu dell'ambito «Tutte le aziende» (amministratore di almeno due aziende). Le voci senza indirizzo non sono pronte:
  * restano visibili ma spente con «In arrivo», così nessuna porta per errore dentro una sola azienda.
  */
-export type AdminScopeNavItem = { key: string; to?: "/riepilogo-aziende" | "/persone-e-ruoli"; label: string; short: string; icon: LucideIcon };
+export type AdminScopeNavItem = { key: string; to?: "/riepilogo-aziende" | "/persone-e-ruoli"; sezione?: string; label: string; short: string; icon: LucideIcon };
 export const ADMIN_SCOPE_NAV: AdminScopeNavItem[] = [
   { key: "panoramica", to: "/riepilogo-aziende", label: "Panoramica", short: "Home", icon: LayoutDashboard },
   { key: "persone", to: "/persone-e-ruoli", label: "Persone e ruoli", short: "Persone", icon: UsersRound },
-  { key: "spese", label: "Spese e acquisti", short: "Spese", icon: Wallet },
-  { key: "liste", label: "Liste e inventari", short: "Liste", icon: ClipboardList },
-  { key: "attivita", label: "Chi ha fatto cosa", short: "Attività", icon: History },
+  { key: "spese", to: "/riepilogo-aziende", sezione: "spese", label: "Spese e acquisti", short: "Spese", icon: Wallet },
+  { key: "liste", to: "/riepilogo-aziende", sezione: "liste", label: "Liste e inventari", short: "Liste", icon: ClipboardList },
+  { key: "attivita", to: "/riepilogo-aziende", sezione: "attivita", label: "Chi ha fatto cosa", short: "Attività", icon: History },
   { key: "movimenti", label: "Movimenti", short: "Movimenti", icon: ArrowLeftRight },
 ];
+
+export function isAdminScopeNavActive(item: AdminScopeNavItem, pathname: string, section: string | null): boolean {
+  const recognized = section && ["spese", "liste", "attivita"].includes(section) ? section : null;
+  return pathname === item.to && (item.to !== "/riepilogo-aziende" || (item.sezione ?? null) === recognized);
+}
 
 export function canSeeModule(identity: Identity | null | undefined, item: NavItem) {
   if (item.capability === "buys" && !companyBuys(identity)) return false;
