@@ -1,5 +1,9 @@
 # Roadmap
 
+## 17/12 — Titolari mancanti nelle richieste Riposati
+- [x] Su autorizzazione di Andrea, assegnato il titolare registrato ai soli amministratori che hanno creato RIPOSATI GIOVANNI SAS e RIPOSATI GIOVANNI SRL; rilettura confermata. Le richieste restano «In attesa del titolare attuale» finché il rispettivo titolare non preme «Approva accesso»; nessun accesso completato al posto degli utenti.
+- [ ] Dopo l’approvazione dei due titolari, il destinatario deve premere «Completa accesso» su ciascuna azienda. La correzione che apre ALDER dopo la conferma è in anteprima; il controllo degli asset del 17/12 non la trova ancora sul sito pubblicato.
+
 ## 17/12 — Conferma associazione apre l’azienda corretta
 - [x] Verificato il caso ALDER: conferma e appartenenza attiva erano salvate, ma la Dashboard restava sull’azienda precedente. Ora la sola conferma finale seleziona l’azienda associata e ricarica i dati attivi; attesa del titolare, approvazione e rifiuto non cambiano pagina.
 - [x] 13 test delle regole superati; collaudo autenticato con scritture simulate su computer e cellulare: nome azienda aggiornato, richiesta conclusa rimossa, accessi reali invariati. Migrazione di sola lettura per restituire l’azienda collegata; pubblicazione necessaria per suitefficio.com.
