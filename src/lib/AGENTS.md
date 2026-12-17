@@ -43,3 +43,5 @@
 - Document freshness: «Aggiornato alle» comes from documents_freshness; the wheel goes through claim_documents_refresh (5-minute per-company limit decided in the DB, caller membership) → existing Incassi DDT pull in insertOnly mode → record_documents_refresh (service_role). A failed refresh never changes saved data; no totals are cached anywhere else.
 
 - Ambito «Tutte le aziende» (src/lib/company-scope.ts, ?ambito=tutte, ADMIN_SCOPE_NAV): solo presentazione e sola lettura per chi amministra almeno due aziende; non sostituisce mai l'azienda attiva. Le scritture passano dall'ambito singolo (useOpenCompany → cambio azienda esistente) o da funzioni esistenti per singola azienda; le voci non pronte restano spente «In arrivo», così nessuna pagina a più aziende lavora per errore su una sola.
+
+- «Cosa può fare» (role-capabilities.ts) only describes existing access: pages come from authorizedNavItems, every other row copies the DB rule named in its `source`; it never grants or hides anything. Changing one of those DB rules or a nav role means updating the row and its test in the same change, so the summary never promises more than the database allows.

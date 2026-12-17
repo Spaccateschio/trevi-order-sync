@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/app-shell";
+import { RoleCapabilitiesSection } from "@/components/company/role-capabilities";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
-import { identityQueryKey, useIdentity } from "@/hooks/use-identity";
+import { activeCompany, identityQueryKey, useIdentity } from "@/hooks/use-identity";
+import { ROLE_INFO } from "@/lib/collaborators";
 import { supabase } from "@/integrations/supabase/client";
 import { passwordChangeErrorMessage, validateNewPassword } from "@/lib/password-change";
 import { validatePhone } from "@/lib/phone";
@@ -28,6 +30,7 @@ export const Route = createFileRoute("/_authenticated/account")({
 function Account() {
   const { data: identity } = useIdentity();
   const queryClient = useQueryClient();
+  const company = activeCompany(identity);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
@@ -166,6 +169,18 @@ function Account() {
           </Button>
         </form>
       </section>
+
+      {company ? (
+        <section className="mt-6 rounded-xl border border-border bg-card p-5 shadow-sm sm:max-w-xl">
+          <h2 className="font-display text-base font-semibold">I tuoi ruoli</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            In <span className="text-foreground">{company.companyName}</span>:{" "}
+            {company.roles.length ? company.roles.map((role) => ROLE_INFO[role].label).join(", ") : "nessun ruolo"}. I ruoli li assegna l'amministratore dell'azienda.
+          </p>
+          {/* Sola lettura: l'accesso è attivo perché l'azienda compare tra le proprie; il titolare non è noto qui. */}
+          <RoleCapabilitiesSection className="mt-3" title="Cosa puoi fare" input={{ roles: company.roles, isOwner: null, status: "attivo", ...company.capabilities }} />
+        </section>
+      ) : null}
 
       <section className="mt-6 rounded-xl border border-border bg-card p-5 shadow-sm sm:max-w-xl">
         <h2 className="font-display text-base font-semibold">Password</h2>

@@ -20,11 +20,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { identityQueryKey, type AppRole } from "@/hooks/use-identity";
+import { RoleCapabilitiesSection } from "@/components/company/role-capabilities";
+import { identityQueryKey, useIdentity, type AppRole, type CompanyCapabilities } from "@/hooks/use-identity";
 import { supabase } from "@/integrations/supabase/client";
 import { sendCollaboratorInviteEmail } from "@/lib/collaborator-invite-email.functions";
 import {
-  COLLABORATOR_ROLES,
   INVITATION_STATUS_LABEL,
   ROLE_INFO,
   canEditRoles,
@@ -44,6 +44,7 @@ import {
   type CollaboratorInvitation,
   type Viewer,
 } from "@/lib/collaborators";
+import { selectableRoles } from "@/lib/role-capabilities";
 
 type InviteLink = { url: string; email: string; expiresAt: string | null; emailSent: boolean | null };
 
@@ -59,6 +60,9 @@ export function CollaboratorsPanel({ memberId }: { memberId: string }) {
   const queryClient = useQueryClient();
   const peopleKey = ["collaborators", memberId] as const;
   const invitesKey = ["collaborator-invitations", memberId] as const;
+  // Profilo compra/vende dell'azienda: già caricato con l'identità, nessuna lettura in più.
+  const identity = useIdentity();
+  const caps: CompanyCapabilities = identity.data?.memberships.find((membership) => membership.memberId === memberId)?.capabilities ?? { buys: false, sells: false };
 
   const people = useQuery({
     queryKey: peopleKey,
@@ -224,6 +228,7 @@ export function CollaboratorsPanel({ memberId }: { memberId: string }) {
                 ))}
                 {person.roles.length === 0 ? <span className="text-xs text-muted-foreground">Nessun ruolo</span> : null}
               </div>
+              <RoleCapabilitiesSection className="mt-3" input={{ roles: person.roles, isOwner: person.isOwner, status: person.status, ...caps }} />
               {editable || togglable ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {editable ? (
@@ -270,12 +275,13 @@ export function CollaboratorsPanel({ memberId }: { memberId: string }) {
         </section>
       ) : null}
 
-      {inviting ? <InviteDialog busy={invite.isPending} onClose={() => setInviting(false)} onSubmit={(form) => invite.mutate(form)} /> : null}
+      {inviting ? <InviteDialog caps={caps} busy={invite.isPending} onClose={() => setInviting(false)} onSubmit={(form) => invite.mutate(form)} /> : null}
 
       {editing ? (
         <RolesDialog
           person={editing}
           viewer={viewer}
+          caps={caps}
           busy={manage.isPending}
           onClose={() => setEditing(null)}
           onSave={(roles) => manage.mutate({ memberId: editing.memberId, action: "set_roles", roles })}
@@ -367,10 +373,10 @@ export function CollaboratorsPanel({ memberId }: { memberId: string }) {
   );
 }
 
-function RoleChoices({ value, onChange, locked }: { value: AppRole[]; onChange: (roles: AppRole[]) => void; locked: (role: AppRole) => boolean }) {
+function RoleChoices({ value, onChange, locked, choices }: { value: AppRole[]; onChange: (roles: AppRole[]) => void; locked: (role: AppRole) => boolean; choices: readonly AppRole[] }) {
   return (
     <div className="space-y-2">
-      {COLLABORATOR_ROLES.map((role) => (
+      {choices.map((role) => (
         <label key={role} className="flex items-start gap-2 text-sm">
           <Checkbox
             checked={value.includes(role)}
@@ -387,7 +393,7 @@ function RoleChoices({ value, onChange, locked }: { value: AppRole[]; onChange: 
   );
 }
 
-function InviteDialog({ busy, onClose, onSubmit }: { busy: boolean; onClose: () => void; onSubmit: (form: { firstName: string; lastName: string; email: string; roles: AppRole[] }) => void }) {
+function InviteDialog({ caps, busy, onClose, onSubmit }: { caps: CompanyCapabilities; busy: boolean; onClose: () => void; onSubmit: (form: { firstName: string; lastName: string; email: string; roles: AppRole[] }) => void }) {
   const [form, setForm] = useState<{ firstName: string; lastName: string; email: string; roles: AppRole[] }>({ firstName: "", lastName: "", email: "", roles: ["operatore"] });
   const error = inviteFormError(form);
   return (
@@ -403,8 +409,9 @@ function InviteDialog({ busy, onClose, onSubmit }: { busy: boolean; onClose: () 
           <div><Label htmlFor="collab-email">Email</Label><Input id="collab-email" type="email" maxLength={254} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
           <div>
             <Label>Ruoli</Label>
-            <div className="mt-2"><RoleChoices value={form.roles} onChange={(roles) => setForm({ ...form, roles })} locked={() => false} /></div>
+            <div className="mt-2"><RoleChoices value={form.roles} onChange={(roles) => setForm({ ...form, roles })} locked={() => false} choices={selectableRoles(caps.sells, [])} /></div>
           </div>
+          <RoleCapabilitiesSection defaultOpen title="Cosa potrà fare" input={{ roles: form.roles, isOwner: false, status: "attivo", ...caps }} />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Annulla</Button>
@@ -415,18 +422,19 @@ function InviteDialog({ busy, onClose, onSubmit }: { busy: boolean; onClose: () 
   );
 }
 
-function RolesDialog({ person, viewer, busy, onClose, onSave }: { person: Collaborator; viewer: Viewer; busy: boolean; onClose: () => void; onSave: (roles: AppRole[]) => void }) {
+function RolesDialog({ person, viewer, caps, busy, onClose, onSave }: { person: Collaborator; viewer: Viewer; caps: CompanyCapabilities; busy: boolean; onClose: () => void; onSave: (roles: AppRole[]) => void }) {
   const [roles, setRoles] = useState<AppRole[]>(person.roles);
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-[calc(100vw-1rem)]">
+      <DialogContent className="max-h-[90vh] w-[calc(100vw-1rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Ruoli di {collaboratorName(person)}</DialogTitle>
           <DialogDescription>
             {person.isOwner ? "Il titolare resta sempre amministratore." : "I ruoli si sommano: scegline almeno uno."}
           </DialogDescription>
         </DialogHeader>
-        <RoleChoices value={roles} onChange={setRoles} locked={(role) => roleLocked(viewer, person, role)} />
+        <RoleChoices value={roles} onChange={setRoles} locked={(role) => roleLocked(viewer, person, role)} choices={selectableRoles(caps.sells, person.roles)} />
+        <RoleCapabilitiesSection defaultOpen title="Cosa potrà fare con questi ruoli" input={{ roles, isOwner: person.isOwner, status: person.status, ...caps }} />
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Annulla</Button>
           <Button disabled={busy || roles.length === 0 || sameRoles(roles, person.roles)} onClick={() => onSave(roles)}>Salva</Button>

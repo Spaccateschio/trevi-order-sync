@@ -913,3 +913,7 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [x] Titolare delle aziende associate: l'email scelta dal fornitore diventa titolare alla conferma; applicato ad ALDER e alle due Riposati, le loro email restano amministratori.
 - [ ] Sblocco dell'associazione da parte del fornitore quando il titolare non vuole più essere quell'email: da definire con Andrea.
 - [x] Su risposta di Andrea, l'unico amministratore di trevi srl, AIELLO CESARE, ALI, CASALE DEL FARFA, S.ANDREA e ZIA BETTA è stato registrato come titolare.
+- [x] Passo 1 «Cosa può fare»: riepilogo in sola lettura nelle schede collaboratore, nelle finestre Ruoli/Invita e in Account; Trasportatore proposto solo dove l'azienda vende (17/12).
+- [ ] Trasportatore: oggi il database gli lascia liste, ordini, inventario e arrivo merce come a ogni membro; restringerlo richiede regole nel database, aspetta l'ok di Andrea.
+- [ ] Trasportatore in aziende che non vendono: il rifiuto nel database richiede una migrazione, aspetta l'ok di Andrea.
+- [ ] Persone e ruoli su telefono: la pagina scorre di lato per via dei filtri azienda in alto (già presente, non toccato nel passo 1): aspetta l'ok di Andrea.
