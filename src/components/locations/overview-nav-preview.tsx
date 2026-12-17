@@ -69,7 +69,7 @@ export function OverviewNavTree({ onNavigate, roomy = false }: { onNavigate?: ()
         const isOpen = !nav.companyLinks || open.includes(company.id);
         return (
           <li key={company.id}>
-            {nav.companyLinks ? (
+            {nav.flat ? null : nav.companyLinks ? (
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center">
                 <Link to={OVERVIEW_PREVIEW_PATH} activeOptions={{ exact: true, includeSearch: true }} search={overviewSearch(view.member, { scope: { kind: "azienda", companyId: company.id } })} onClick={onNavigate}
                   aria-current={active === key ? "page" : undefined} className={cn(ROW, pad, "px-3", active === key ? ACTIVE : IDLE)}>
@@ -89,7 +89,7 @@ export function OverviewNavTree({ onNavigate, roomy = false }: { onNavigate?: ()
               </p>
             )}
             {isOpen ? (
-              <ul aria-label={`Locali di ${company.name}`} className="ml-4 space-y-0.5 border-l border-sidebar-border pl-1.5">
+              <ul aria-label={`Locali di ${company.name}`} className={cn("space-y-0.5", nav.flat ? "pl-1" : "ml-4 border-l border-sidebar-border pl-1.5")}>
                 {sites.map((site) => {
                   const siteKey = `locale:${site.id}`;
                   return (

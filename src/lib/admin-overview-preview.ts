@@ -29,6 +29,9 @@ export type OverviewDocument = {
 export type OverviewOrder = { id: string; siteId: string; number: string; supplier: string; daysAgo: number; open: boolean };
 export type OverviewPurchase = { siteId: string; product: string; unit: string; quantity: number; price: string };
 
+/** Persona dell'anteprima; «companyIds» limita un amministratore alle sole aziende collegate al suo accesso. */
+export type OverviewMember = PreviewMember & { companyIds?: string[] };
+
 export type OverviewScope = { kind: "tutti" } | { kind: "azienda"; companyId: string } | { kind: "locale"; siteId: string };
 
 /** Locali compresi nel filtro scelto. */
@@ -84,22 +87,24 @@ export function topPurchases(purchases: readonly OverviewPurchase[], limit = 5):
 }
 
 /** L'amministratore vede tutti i locali; il collaboratore solo quelli assegnati. */
-export function visibleSites(member: PreviewMember, sites: readonly OverviewSite[]): OverviewSite[] {
-  return memberSites(member, sites);
+export function visibleSites(member: OverviewMember, sites: readonly OverviewSite[]): OverviewSite[] {
+  const own = memberSites(member, sites);
+  // Chi amministra solo alcune aziende vede solo i locali di quelle.
+  return member.companyIds ? own.filter((site) => member.companyIds?.includes(site.companyId)) : own;
 }
 
 /** La dashboard di gruppo (totali, grafici, documenti di tutte le aziende) è solo dell'amministratore. */
-export function showsGroupDashboard(member: PreviewMember): boolean {
+export function showsGroupDashboard(member: OverviewMember): boolean {
   return member.admin;
 }
 
 /** Un locale si apre solo se è fra quelli visibili alla persona. */
-export function canOpenSite(member: PreviewMember, siteId: string, sites: readonly OverviewSite[]): boolean {
+export function canOpenSite(member: OverviewMember, siteId: string, sites: readonly OverviewSite[]): boolean {
   return visibleSites(member, sites).some((site) => site.id === siteId);
 }
 
 /** Prezzi e importi nel locale aperto: decide l'amministratore dell'azienda di quel locale. */
-export function pricesVisibleInSite(member: PreviewMember, site: OverviewSite): boolean {
+export function pricesVisibleInSite(member: OverviewMember, site: OverviewSite): boolean {
   return memberSeesPrices(member, site.companyId);
 }
 
@@ -157,9 +162,10 @@ export const OVERVIEW_SITES: readonly OverviewSite[] = [
 ];
 
 export const OVERVIEW_OWNER_ID = "owner";
-export const OVERVIEW_MEMBERS: readonly PreviewMember[] = [
+export const OVERVIEW_MEMBERS: readonly OverviewMember[] = [
   { id: OVERVIEW_OWNER_ID, name: "Amministratore", email: "proprietario@esempio.it", admin: true, siteIds: [], priceCompanyIds: [] },
   { id: "giulia", name: "Giulia (collaboratrice)", email: "giulia@esempio.it", admin: false, siteIds: ["alder-bar"], priceCompanyIds: [] },
+  { id: "una-azienda", name: "Una sola azienda", email: "albergo@esempio.it", admin: true, siteIds: [], priceCompanyIds: [], companyIds: ["trevi"] },
   { id: "marco", name: "Marco (collaboratore)", email: "marco@esempio.it", admin: false, siteIds: ["alder-cucina", "trevi-manthia"], priceCompanyIds: ["trevi"] },
 ];
 
@@ -325,12 +331,12 @@ export function parseOverviewSearch(raw: Record<string, unknown>): OverviewSearc
   return out;
 }
 
-export type OverviewView = { member: PreviewMember; scope: OverviewScope; openSite: OverviewSite | null };
+export type OverviewView = { member: OverviewMember; scope: OverviewScope; openSite: OverviewSite | null };
 
 /** Dall'indirizzo alla vista: valori sconosciuti o non permessi alla persona tornano alla vista generale, mai a un locale altrui. */
 export function resolveOverviewView(
   search: OverviewSearch,
-  members: readonly PreviewMember[],
+  members: readonly OverviewMember[],
   companies: readonly OverviewCompany[],
   sites: readonly OverviewSite[],
 ): OverviewView | null {
@@ -339,29 +345,45 @@ export function resolveOverviewView(
   const openSite = search.locale && canOpenSite(member, search.locale, sites) ? sites.find((site) => site.id === search.locale) ?? null : null;
   let scope: OverviewScope = { kind: "tutti" };
   if (showsGroupDashboard(member) && !openSite) {
-    if (search.azienda && companies.some((company) => company.id === search.azienda)) scope = { kind: "azienda", companyId: search.azienda };
-    else if (search.filtro && sites.some((site) => site.id === search.filtro)) scope = { kind: "locale", siteId: search.filtro };
+    const own = visibleSites(member, sites);
+    if (search.azienda && companies.some((company) => company.id === search.azienda) && own.some((site) => site.companyId === search.azienda)) scope = { kind: "azienda", companyId: search.azienda };
+    else if (search.filtro && own.some((site) => site.id === search.filtro)) scope = { kind: "locale", siteId: search.filtro };
   }
   return { member, scope, openSite };
 }
 
 /** Indirizzo di una vista; l'amministratore è il valore predefinito e non compare. */
-export function overviewSearch(member: PreviewMember, target: { scope?: OverviewScope; siteId?: string } = {}): OverviewSearch {
+export function overviewSearch(member: OverviewMember, target: { scope?: OverviewScope; siteId?: string } = {}): OverviewSearch {
   const out: OverviewSearch = {};
-  if (!member.admin) out.come = member.id;
+  if (member.id !== OVERVIEW_OWNER_ID) out.come = member.id;
   if (target.siteId) out.locale = target.siteId;
   else if (target.scope?.kind === "azienda") out.azienda = target.scope.companyId;
   else if (target.scope?.kind === "locale") out.filtro = target.scope.siteId;
   return out;
 }
 
-export type OverviewNav = { showAll: boolean; companyLinks: boolean; groups: { company: OverviewCompany; sites: OverviewSite[] }[] };
+export type OverviewNav = {
+  /** «Tutte le aziende»: solo all'amministratore con più aziende. */
+  showAll: boolean;
+  /** Aziende cliccabili (panoramica filtrata): solo all'amministratore con più aziende. */
+  companyLinks: boolean;
+  /** Una sola azienda: i locali sono elencati direttamente, senza il livello azienda. */
+  flat: boolean;
+  groups: { company: OverviewCompany; sites: OverviewSite[] }[];
+};
 
-/** Sottomenu della Panoramica: nessuno con un solo locale; «Tutte le aziende» e le aziende cliccabili solo all'amministratore. */
-export function overviewNav(member: PreviewMember, companies: readonly OverviewCompany[], sites: readonly OverviewSite[]): OverviewNav | null {
-  const visible = visibleSites(member, sites);
-  if (visible.length < 2) return null;
-  return { showAll: member.admin, companyLinks: member.admin, groups: groupSitesByCompany(companies, visible) };
+/**
+ * Sottomenu della Panoramica. Compare solo con più aziende, oppure con una sola azienda e più locali:
+ * - un solo locale → nessun sottomenu, la Panoramica resta quella di oggi;
+ * - una sola azienda con più locali → solo i locali;
+ * - più aziende, amministratore → «Tutte le aziende» + aziende con i loro locali;
+ * - collaboratore → solo i locali assegnati.
+ */
+export function overviewNav(member: OverviewMember, companies: readonly OverviewCompany[], sites: readonly OverviewSite[]): OverviewNav | null {
+  const groups = groupSitesByCompany(companies, visibleSites(member, sites));
+  if (groups.reduce((total, group) => total + group.sites.length, 0) < 2) return null;
+  const several = groups.length > 1;
+  return { showAll: member.admin && several, companyLinks: member.admin && several, flat: !several, groups };
 }
 
 /** Voce del sottomenu da evidenziare: «tutti», «azienda:<id>» o «locale:<id>»; null se nessuna voce corrisponde alla vista. */

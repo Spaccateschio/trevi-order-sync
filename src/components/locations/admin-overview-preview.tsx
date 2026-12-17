@@ -91,15 +91,15 @@ export function AdminOverviewPreview() {
   }
 
   const admin = showsGroupDashboard(member);
-  const totals = overviewTotals(OVERVIEW_DOCUMENTS, OVERVIEW_ORDERS, scope, OVERVIEW_SITES);
-  const documents = [...filterByScope(OVERVIEW_DOCUMENTS, scope, OVERVIEW_SITES)].sort((a, b) => a.daysAgo - b.daysAgo);
+  const totals = overviewTotals(OVERVIEW_DOCUMENTS, OVERVIEW_ORDERS, scope, sites);
+  const documents = [...filterByScope(OVERVIEW_DOCUMENTS, scope, sites)].sort((a, b) => a.daysAgo - b.daysAgo);
   const days = dailySpend(documents).map((d) => ({ ...d, day: dayLabel(d.daysAgo, "short") }));
-  const top = topPurchases(filterByScope(OVERVIEW_PURCHASES, scope, OVERVIEW_SITES));
+  const top = topPurchases(filterByScope(OVERVIEW_PURCHASES, scope, sites));
   const topMax = Math.max(1, ...top.map((row) => row.quantity));
-  const inScope = scopeSiteIds(scope, OVERVIEW_SITES);
+  const inScope = scopeSiteIds(scope, sites);
   const chartConfig = { value: { label: "Spesa", color: "var(--chart-1)" } } satisfies ChartConfig;
   const scopeLabel =
-    scope.kind === "tutti" ? "Tutte le aziende e i locali" : scope.kind === "azienda" ? companyName(scope.companyId) : `${siteOf(scope.siteId)?.name ?? ""} · ${companyName(siteOf(scope.siteId)?.companyId ?? "")}`;
+    scope.kind === "tutti" ? (groups.length === 1 ? `${groups[0]?.company.name ?? ""} · tutti i locali` : "Tutte le aziende e i locali") : scope.kind === "azienda" ? companyName(scope.companyId) : `${siteOf(scope.siteId)?.name ?? ""} · ${companyName(siteOf(scope.siteId)?.companyId ?? "")}`;
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4">

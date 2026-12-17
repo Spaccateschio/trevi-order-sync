@@ -169,6 +169,7 @@ describe("sottomenu della Panoramica e indirizzo", () => {
     const nav = overviewNav(owner, companies, sites)!;
     expect(nav.showAll).toBe(true);
     expect(nav.companyLinks).toBe(true);
+    expect(nav.flat).toBe(false);
     expect(nav.groups.map((g) => [g.company.name, g.sites.map((s) => s.name)])).toEqual([
       ["ALDER SRL", ["Bar", "Cucina"]],
       ["RIPOSATI GIOVANNI SAS", ["Negozio"]],
@@ -184,8 +185,29 @@ describe("sottomenu della Panoramica e indirizzo", () => {
     expect(nav.groups.flatMap((g) => g.sites.map((s) => s.id))).toEqual(["alder-cucina", "trevi-manthia"]);
   });
 
-  test("con un solo locale non c'è nessun sottomenu", () => {
+  test("una sola azienda con un solo locale: nessun sottomenu", () => {
+    const oneSite = { ...owner, id: "x", companyIds: ["riposati-sas"] };
+    expect(overviewNav(oneSite, companies, sites)).toBeNull();
     expect(overviewNav(giulia, companies, sites)).toBeNull();
+  });
+
+  test("una sola azienda con tre locali: solo i locali, senza livello azienda né «Tutte le aziende»", () => {
+    const threeSites = sites.filter((s) => s.companyId === "trevi").slice(0, 3);
+    const nav = overviewNav({ ...owner, id: "x", companyIds: ["trevi"] }, companies, threeSites)!;
+    expect(nav).toMatchObject({ flat: true, showAll: false, companyLinks: false });
+    expect(nav.groups).toHaveLength(1);
+    expect(nav.groups[0]!.sites).toHaveLength(3);
+  });
+
+  test("vista «Una sola azienda»: i quattro locali di ALBERGO TREVI e solo i suoi numeri", () => {
+    const single = OVERVIEW_MEMBERS.find((m) => m.id === "una-azienda")!;
+    const nav = overviewNav(single, companies, sites)!;
+    expect(nav.flat).toBe(true);
+    expect(nav.groups[0]!.sites.map((s) => s.name)).toEqual(["Sede operativa", "Albergo Trevi", "Al Manthia", "Sala nuova"]);
+    expect(canOpenSite(single, "alder-bar", sites)).toBe(false);
+    const other = view({ come: "una-azienda", azienda: "alder" });
+    expect(other.scope).toEqual({ kind: "tutti" });
+    expect(overviewSearch(single, { siteId: "trevi-sala" })).toEqual({ come: "una-azienda", locale: "trevi-sala" });
   });
 
   test("l'indirizzo decide vista e voce evidenziata", () => {
