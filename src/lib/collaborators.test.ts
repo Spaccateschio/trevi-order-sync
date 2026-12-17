@@ -101,3 +101,17 @@ describe("collaboratori: dati e inviti", () => {
     expect(collaboratorErrorMessage(new Error("boom"))).toBe("Operazione non riuscita. Riprova.");
   });
 });
+
+describe("collaboratori di più aziende", () => {
+  const memberships = [
+    { companyId: "a", roles: ["amministratore"] as const },
+    { companyId: "b", roles: ["operatore"] as const },
+    { companyId: "c", roles: ["operatore", "amministratore"] as const },
+  ];
+  it("mostra tutte e sole le aziende amministrate", async () => {
+    const { ALL_COMPANIES, shownAdminCompanies } = await import("./collaborators");
+    expect(shownAdminCompanies(memberships, ALL_COMPANIES).map((m) => m.companyId)).toEqual(["a", "c"]);
+    expect(shownAdminCompanies(memberships, "c").map((m) => m.companyId)).toEqual(["c"]);
+    expect(shownAdminCompanies(memberships, "b")).toEqual([]);
+  });
+});

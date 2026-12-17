@@ -1,17 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { companySettingsSearch, companySettingsSection } from "@/lib/company-settings-section";
-import { AppShell, PlaceholderCard } from "@/components/app-shell";
+import { AppShell } from "@/components/app-shell";
 import { AddressManager } from "@/components/companies/address-manager";
 import { DeliveryPreferencesForm } from "@/components/company/delivery-preferences-form";
 import { OperationalSchedulesForm } from "@/components/company/operational-schedules-form";
 import { SellerPriceInfoForm } from "@/components/company/seller-price-info-form";
 import { CompanyPhoneForm } from "@/components/company/company-phone-form";
-import { CollaboratorsPanel } from "@/components/company/collaborators-panel";
+import { AllCollaborators } from "@/components/company/all-collaborators";
 import { CompanyProfile } from "@/components/company/company-profile";
 import { UnitCatalogue } from "@/components/company/unit-catalogue";
 import { InventoryLocationsManager } from "@/components/inventory/inventory-locations-manager";
-import { TeamMockup } from "@/components/team-mockup/team-mockup";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   activeCompany,
@@ -61,15 +60,10 @@ function Amministrazione() {
             <TabsTrigger value="magazzino">Magazzino</TabsTrigger>
             <TabsTrigger value="preferenze">Preferenze</TabsTrigger>
             <TabsTrigger value="collaboratori">Collaboratori</TabsTrigger>
-            <TabsTrigger value="reparti">Reparti (anteprima)</TabsTrigger>
           </TabsList>
 
           <TabsContent value="collaboratori">
-            <CollaboratorsPanel memberId={company.memberId} />
-          </TabsContent>
-
-          <TabsContent value="reparti">
-            <TeamMockup />
+            <AllCollaborators memberships={identity?.memberships ?? []} />
           </TabsContent>
 
           <TabsContent value="profilo">
@@ -93,20 +87,6 @@ function Amministrazione() {
               <CompanyPhoneForm companyId={company.companyId} isAdmin={allowed} />
 
               {sells ? <UnitCatalogue companyId={company.companyId} /> : null}
-
-              <PlaceholderCard
-                title="In arrivo nelle prossime fasi"
-                items={[
-                  "Dati e impostazioni dell'azienda",
-                  "Persone dell'azienda e inviti",
-                  "Ruoli e permessi personalizzati",
-                  "Approvazione dei rapporti commerciali",
-                ]}
-              />
-              <PlaceholderCard
-                title="Non ancora sviluppato"
-                items={["Prodotti e listini di vendita", "Ordini", "Trasportatori"]}
-              />
             </div>
           </TabsContent>
 

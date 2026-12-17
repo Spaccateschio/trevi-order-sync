@@ -875,4 +875,10 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 
 ## Vista unica «Tutte le aziende» (17/12)
 - [x] Anteprima /tutte-le-aziende-anteprima con le quattro scelte di Andrea: Riepilogo, Ordini fornitore uniti, Documenti e saldo con totale, Avvisi di tutte le aziende; dati inventati, nessun salvataggio.
-- [ ] Attesa del giudizio di Andrea; poi collegare i dati veri riusando «Riepilogo aziende» per documenti e saldo.
+- [x] 17/12 Andrea: niente anteprime. Anteprima con dati inventati eliminata; il vecchio indirizzo porta a «Riepilogo aziende» (reale).
+- [ ] Da rendere veri in «Riepilogo aziende»: elenco unico degli ordini fornitore e avvisi di tutte le aziende (oggi solo numero ordini, documenti e saldo).
+
+## Collaboratori di tutte le aziende (17/12)
+- [x] Scheda Collaboratori: per chi amministra più aziende, filtro Tutte/azienda e un riquadro reale per azienda; permessi invariati (decide il database).
+- [x] Tolte dalla pagina Azienda la scheda «Reparti (anteprima)» e i riquadri «In arrivo».
+- [ ] Prova in browser con accesso reale non eseguita (sessione di prova non disponibile): da guardare con Andrea.

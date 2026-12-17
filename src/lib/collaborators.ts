@@ -181,3 +181,11 @@ export const INVITATION_STATUS_LABEL: Record<string, string> = {
   accettato: "Accettato",
   revocato: "Annullato",
 };
+
+export const ALL_COMPANIES = "tutte";
+
+/** Aziende di cui la persona è amministratore; con un filtro, solo quella scelta. Mai aziende in cui non amministra. */
+export function shownAdminCompanies<T extends { companyId: string; roles: readonly AppRole[] }>(memberships: readonly T[], filter: string): T[] {
+  const admin = memberships.filter((membership) => membership.roles.includes("amministratore"));
+  return filter === ALL_COMPANIES ? admin : admin.filter((membership) => membership.companyId === filter);
+}
