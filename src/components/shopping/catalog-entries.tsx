@@ -33,7 +33,7 @@ import { catalogSupplierLabel } from "@/lib/card-labels";
 import { parseQuantity, qty as formatQuantity } from "@/lib/inventory";
 import { ALL_VISIBLE, type DisplayPrefs } from "./card-display";
 import { shortPrice } from "./row-price";
-import type { StockInfo } from "./shopping-list-card";
+import { ShoppingProductImage, type StockInfo } from "./shopping-list-card";
 import {
   adoptCatalogProduct,
   getFavoriteProductIds,
@@ -379,6 +379,7 @@ export function useCatalogActions({
 export function CatalogProductCard({
   entry,
   imageUrl,
+  imageEditable = false,
   isFavorite,
   saving = null,
   favoriteDisabled,
@@ -413,6 +414,8 @@ export function CatalogProductCard({
   show?: DisplayPrefs;
   entry: CatalogEntry;
   imageUrl: string | null;
+  /** Solo prodotti propri e amministratori: gli articoli del fornitore restano del fornitore. */
+  imageEditable?: boolean;
   isFavorite: boolean;
   favoriteDisabled: boolean;
   layout: "card" | "row";
@@ -591,7 +594,9 @@ export function CatalogProductCard({
       {isFavorite ? <Star className="size-4 fill-current" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
     </Button>
   );
-  const image = imageUrl ? (
+  const image = entry.ownProductId && imageEditable ? (
+    <ShoppingProductImage productId={entry.ownProductId} productName={name} url={imageUrl} proposed={false} category={entry.category} editable className={layout === "card" ? "size-11" : "size-9"} />
+  ) : imageUrl ? (
     <img src={imageUrl} alt="" loading="lazy" className={cn("shrink-0 rounded object-cover", layout === "card" ? "size-11" : "size-9")} />
   ) : (
     <div className={cn("flex shrink-0 items-center justify-center rounded bg-muted text-muted-foreground", layout === "card" ? "size-11" : "size-9")}>

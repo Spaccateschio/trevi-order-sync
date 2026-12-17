@@ -35,7 +35,7 @@ import { evaluationBadge, type EvaluationBadgeStatus } from "@/lib/card-labels";
 import { dateTimeShort, qty } from "@/lib/inventory";
 import { type OverviewRow } from "@/lib/shopping-list";
 import { ProductPlaceholderIcon } from "@/components/products/product-placeholder-icon";
-import { ProposedPhotoButton } from "@/components/products/proposed-photo-button";
+import { ProductImageGalleryDialog } from "@/components/products/product-image-gallery-dialog";
 import { chooseListDestinations, deselectedFor, proposedSupplierNames, type SupplierMemory } from "@/lib/supplier-memory";
 import { pickFromCardReads, supplierBriefText } from "@/lib/supplier-brief";
 import { confirmedQuantityForSupplier, factsFromRow, rowLabel } from "@/lib/supplier-selection";
@@ -127,6 +127,26 @@ function useDecidedUnitOptions(companyId: string, itemId: string, enabled: boole
 /** Stessa normalizzazione del database: maiuscole, spazi compressi. */
 const normUnit = (code: string | null | undefined) => (code ?? "").replace(/\s+/g, " ").trim().toUpperCase();
 
+/** Foto, proposta o segnaposto: per l'amministratore aprono tutti la galleria, mai un salvataggio diretto. */
+export function ShoppingProductImage({ productId, productName, url, proposed, category, editable, className }: {
+  productId: string;
+  productName: string;
+  url: string | null;
+  proposed: boolean;
+  category: string | null | undefined;
+  editable: boolean;
+  className: string;
+}) {
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  if (!editable) return url ? <img src={url} alt="" loading="lazy" className={cn("shrink-0 rounded-sm border border-border object-cover", className)} /> : <span className={cn("flex shrink-0 items-center justify-center rounded-sm border border-border bg-muted", className)}><ProductPlaceholderIcon category={category} /></span>;
+  return <>
+    <button type="button" aria-label={`${url ? "Cambia" : "Scegli"} immagine per ${productName}`} title="Apri la galleria immagini" onClick={(event) => { event.stopPropagation(); setGalleryOpen(true); }} className={cn("shrink-0 cursor-pointer overflow-hidden rounded-sm border bg-muted p-0 text-left hover:border-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring", proposed ? "border-dashed border-accent" : "border-border", className)}>
+      {url ? <img src={url} alt="" loading="lazy" className="size-full rounded-sm object-cover" /> : <span className="grid size-full place-items-center"><ProductPlaceholderIcon category={category} /></span>}
+    </button>
+    <ProductImageGalleryDialog productId={productId} productName={productName} open={galleryOpen} onOpenChange={setGalleryOpen} />
+  </>;
+}
+
 /**
  * Card / Riga della Lista della Spesa: stessi dati e stessi comandi, cambia solo la disposizione.
  * Quantità da acquistare = obiettivo in U.M. di magazzino; le ripartizioni sono quantità + U.M. d'acquisto per fornitore
@@ -138,6 +158,7 @@ export function ShoppingListCard({
   extra,
   stock,
   editable,
+  imageEditable = false,
   layout = "card",
   quantityInput,
   onQuickAdd,
@@ -193,6 +214,8 @@ export function ShoppingListCard({
   extra: RowExtras | undefined;
   stock: StockInfo | undefined;
   editable: boolean;
+  /** Solo amministratori: apre la galleria senza cambiare i permessi sulle quantità. */
+  imageEditable?: boolean;
   layout?: "card" | "row";
   quantityInput: ReactNode;
   onQuickAdd: (step: number) => void;
@@ -350,16 +373,7 @@ export function ShoppingListCard({
   const gap = target === null || otherUnit ? null : Math.round((target - assigned) * 1000) / 1000;
   const equivalent = otherUnit && target !== null && decidedOption?.factor ? target * decidedOption.factor : null;
 
-  const image = (cls: string) =>
-    extra?.imageUrl && extra.proposedImageId ? (
-      <ProposedPhotoButton productId={row.product_id} imageId={extra.proposedImageId} url={extra.imageUrl} productName={row.description ?? row.code} className={cls} />
-    ) : extra?.imageUrl ? (
-      <img src={extra.imageUrl} alt="" loading="lazy" className={cn("shrink-0 rounded-sm border border-border object-cover", cls)} />
-    ) : (
-      <span className={cn("flex shrink-0 items-center justify-center rounded-sm border border-border bg-muted", cls)}>
-        <ProductPlaceholderIcon category={extra?.category} />
-      </span>
-    );
+  const image = (cls: string) => <ShoppingProductImage productId={row.product_id} productName={name} url={extra?.imageUrl ?? null} proposed={Boolean(extra?.proposedImageId)} category={extra?.category} editable={imageEditable} className={cls} />;
 
   // Prezzo nella riga: letto solo in vista Righe e solo se la voce è accesa.
   const rowPrice = useRowPrice({ companyId, itemId: pending ? null : row.item_id, productId: row.product_id, assignedLinkIds: suppliers.map((s) => s.linkId), enabled: show.price });
