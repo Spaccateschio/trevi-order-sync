@@ -65,4 +65,3 @@
 
 - Explicit receiving excess uses the existing atomic receipt RPC only for new kg/kg deliveries with a server-verified Incassi DDT, confirmation flag and document quantity cap; OK stays exact and dispute/Danea logic is preserved, so local proposals never create stock. Eligible excess rows open preset as «Eccedenza» (DDT qty/price) and bulk OK keeps them; stock still changes only on «Conferma carico».
 - Phone orders (DDT without ORD): only create_phone_order_from_document (is_company_member of DDT seller), one order per DDT, origin telefonico_ddt excluded from Danea.
-

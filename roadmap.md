@@ -863,3 +863,11 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - Andrea tiene la versione già nell’app (richiesta, riquadro Dashboard, email). Il «passo 1 · stati reali» della bozza è abbandonato e non è stato riportato dopo l’aggiornamento.
 - [ ] Collaudo su 3 EMME ROMA fatto da Andrea; l’assistente legge solo i dati. Richiesta reale ad ALDER e Riposati: non toccare.
 - [ ] Regola vecchia email (10 giorni) non costruita: decisione di Andrea.
+
+## Amministratore di più aziende: aziende vere e Riepilogo (17/12)
+- [x] Elenco delle aziende vere sotto Panoramica: il clic apre l'app vera dell'azienda. Tolti solo i due ingressi all'anteprima (comando in Clienti, albero finto nel menu); il resto dell'anteprima resta nel codice.
+- [x] Pagina «Riepilogo aziende» in sola lettura per l'amministratore, filtri azienda e periodo, solo dati già salvati nell'Hub.
+- [x] «Aggiornato alle HH:MM» e rotella in Riepilogo, Documenti e fatture e Dashboard, al massimo una richiesta ogni 5 minuti per azienda.
+- [ ] Da fare in una bozza di Trevi Incassi (pubblicazione dopo le 15:00 con l'ok di Andrea): risposta «documenti di questo cliente più nuovi di…» o invio automatico; oggi il prelievo esistente restituisce solo i DDT senza ordine, fatture e DDT normali arrivano quando Incassi li invia.
+- [ ] Da decidere con Andrea: il selettore «Azienda attiva» usato dalla Panoramica salva la scelta ma lo schermo cambia solo alla pagina successiva (comportamento già esistente, non toccato); su telefono con più aziende la campanella esce in parte dallo schermo (già esistente).
+- [ ] Storico prezzi da supplier_price_observations non incluso nel Riepilogo (oggi prezzi dalle righe dei DDT).

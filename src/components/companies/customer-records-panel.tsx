@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { requestCustomerLink } from "@/lib/customer-link.functions";
 import { CUSTOMER_LINK_LABELS, CUSTOMER_LINK_EMAIL_LABELS } from "@/lib/customer-link-requests";
 import { useCustomerLinkInbox } from "./customer-link-inbox";
-import { ChevronDown, Plus, Upload, Columns3, X, MailPlus, Download, Eye, FileSpreadsheet, Link2, Link2Off, Printer, SearchX } from "lucide-react";
+import { ChevronDown, Plus, Upload, Columns3, X, MailPlus, Download, FileSpreadsheet, Link2, Link2Off, Printer, SearchX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -1315,10 +1315,6 @@ Gruppo di {link.ownerEmail}
             event.currentTarget.scrollLeft += event.key === "ArrowRight" ? 160 : -160;
           }}
         >
-          {/* Anteprima con dati di esempio: unico accesso alla vista del cliente con più aziende e locali. */}
-          <Button asChild size="sm" variant="ghost" className="h-8 w-8 p-0 text-muted-foreground sm:w-auto sm:px-3">
-            <Link to="/amministratore-anteprima" aria-label="Come lo vede il cliente (anteprima)" title="Come lo vede il cliente (anteprima)"><Eye aria-hidden="true" /><span className="hidden sm:inline">Come lo vede il cliente (anteprima)</span></Link>
-          </Button>
           <Button size="sm" variant="outline" className="h-8 w-8 p-0 sm:w-auto sm:px-3" aria-label="Importa da Danea" title="Importa da Danea" disabled={!isAdmin} onClick={() => setImportOpen(true)}>
             <Upload /><span className="hidden sm:inline">Importa da Danea</span>
           </Button>

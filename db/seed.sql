@@ -829,3 +829,53 @@ INSERT INTO product_habitual_locations (company_id, product_id, location_id, is_
 ('01000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '07000000-0000-4000-8000-000000000025', true),
 ('01000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '07000000-0000-4000-8000-000000000021', true);
 SET LOCAL session_replication_role = origin;
+
+-- ===== Amministratore di più aziende: persona inventata per provare il cambio azienda e il «Riepilogo aziende» =====
+-- gruppo@example.com (stessa password demo): amministratore di Trattoria Da Lino, Osteria del Ponte e Hotel Belvedere; solo operatore in Pizzeria La Brace, che deve restare fuori dal riepilogo.
+SET LOCAL session_replication_role = replica;
+INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new) VALUES
+('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000061', 'authenticated', 'authenticated', 'gruppo@example.com', extensions.crypt('demo-home-2026!', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Paola Gruppo"}', now(), now(), '', '', '', ''),
+('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000062', 'authenticated', 'authenticated', 'operatore.gruppo@example.com', extensions.crypt('demo-home-2026!', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Sandro Operatore"}', now(), now(), '', '', '', '')
+ON CONFLICT DO NOTHING;
+INSERT INTO auth.identities (id, user_id, provider, provider_id, identity_data, created_at, updated_at) VALUES
+('00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-000000000061', 'email', '00000000-0000-4000-8000-000000000061', '{"email":"gruppo@example.com","email_verified":true,"sub":"00000000-0000-4000-8000-000000000061"}', now(), now()),
+('00000000-0000-4000-8000-0000000000a2', '00000000-0000-4000-8000-000000000062', 'email', '00000000-0000-4000-8000-000000000062', '{"email":"operatore.gruppo@example.com","email_verified":true,"sub":"00000000-0000-4000-8000-000000000062"}', now(), now())
+ON CONFLICT DO NOTHING;
+INSERT INTO public.profiles (id, user_id, first_name, last_name) VALUES
+('02000000-0000-4000-8000-000000000061', '00000000-0000-4000-8000-000000000061', 'Paola', 'Gruppo'),
+('02000000-0000-4000-8000-000000000062', '00000000-0000-4000-8000-000000000062', 'Sandro', 'Operatore')
+ON CONFLICT DO NOTHING;
+INSERT INTO public.company_members (id, company_id, user_id) VALUES
+('2b000000-0000-4000-8000-000000000061', '01000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000061'),
+('2b000000-0000-4000-8000-000000000062', '01000000-0000-4000-8000-000000000102', '00000000-0000-4000-8000-000000000061'),
+('2b000000-0000-4000-8000-000000000063', '01000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000061'),
+('2b000000-0000-4000-8000-000000000064', '01000000-0000-4000-8000-000000000104', '00000000-0000-4000-8000-000000000061'),
+('2b000000-0000-4000-8000-000000000065', '01000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000062')
+ON CONFLICT DO NOTHING;
+INSERT INTO public.company_member_roles (member_id, company_id, role) VALUES
+('2b000000-0000-4000-8000-000000000061', '01000000-0000-4000-8000-000000000101', 'amministratore'),
+('2b000000-0000-4000-8000-000000000062', '01000000-0000-4000-8000-000000000102', 'amministratore'),
+('2b000000-0000-4000-8000-000000000063', '01000000-0000-4000-8000-000000000103', 'amministratore'),
+('2b000000-0000-4000-8000-000000000064', '01000000-0000-4000-8000-000000000104', 'operatore'),
+('2b000000-0000-4000-8000-000000000065', '01000000-0000-4000-8000-000000000101', 'operatore')
+ON CONFLICT DO NOTHING;
+SET LOCAL session_replication_role = origin;
+-- Codici cliente e documenti contabili inventati per le tre aziende amministrate (fatture con pagato e residuo).
+SET LOCAL session_replication_role = replica;
+INSERT INTO public.customer_records (id, seller_company_id, legal_name, internal_reference) VALUES
+('08000000-0000-4000-8000-000000000061', '01000000-0000-4000-8000-000000000001', 'Trattoria Da Lino Srl', 'E01'),
+('08000000-0000-4000-8000-000000000062', '01000000-0000-4000-8000-000000000001', 'Osteria del Ponte Snc', 'E02'),
+('08000000-0000-4000-8000-000000000063', '01000000-0000-4000-8000-000000000001', 'Hotel Belvedere Spa', 'E03')
+ON CONFLICT DO NOTHING;
+UPDATE public.supplier_customer_relations SET customer_record_id = '08000000-0000-4000-8000-000000000061' WHERE id = '15000000-0000-4000-8000-000000000101' AND customer_record_id IS NULL;
+UPDATE public.supplier_customer_relations SET customer_record_id = '08000000-0000-4000-8000-000000000062' WHERE id = '15000000-0000-4000-8000-000000000102' AND customer_record_id IS NULL;
+UPDATE public.supplier_customer_relations SET customer_record_id = '08000000-0000-4000-8000-000000000063' WHERE id = '15000000-0000-4000-8000-000000000103' AND customer_record_id IS NULL;
+INSERT INTO public.hub_contab_documenti (seller_company_id, documento_id, customer_code, tipo, sottotipo, numero, anno, data, totale, pagato, residuo, stato_pagamento, scadenza)
+SELECT '01000000-0000-4000-8000-000000000001', 'demo-gruppo-' || c || '-' || m, 'E0' || c, 'I', 'fattura', (900 + c * 10 + m)::text, extract(year FROM d)::int, d,
+       (300 + c * 120 + m * 45)::numeric, CASE WHEN m > 0 THEN (300 + c * 120 + m * 45)::numeric ELSE 100 END,
+       CASE WHEN m > 0 THEN 0 ELSE (200 + c * 120)::numeric END, CASE WHEN m > 0 THEN 'pagato' ELSE 'parziale' END, d + 30
+FROM generate_series(1, 3) c, generate_series(0, 2) m, LATERAL (SELECT (date_trunc('month', now()) - make_interval(months => m) + interval '9 days')::date AS d) x
+ON CONFLICT DO NOTHING;
+INSERT INTO public.hub_contab_versioni (seller_company_id, customer_code, versione, applied_at)
+SELECT '01000000-0000-4000-8000-000000000001', 'E0' || c, 1, now() - interval '2 hours' FROM generate_series(1, 3) c ON CONFLICT DO NOTHING;
+SET LOCAL session_replication_role = origin;

@@ -1310,6 +1310,20 @@
       "when": 1797502249611,
       "tag": "0186_customer_link_supplier_chosen_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 187,
+      "version": "7",
+      "when": 1797515459331,
+      "tag": "0187_admin_companies_summary_and_document_refresh",
+      "breakpoints": true
+    },
+    {
+      "idx": 188,
+      "version": "7",
+      "when": 1797516030582,
+      "tag": "0188_admin_companies_summary_line_total",
+      "breakpoints": true
     }
   ]
 }
