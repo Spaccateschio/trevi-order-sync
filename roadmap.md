@@ -889,3 +889,8 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [ ] Prova in browser con accesso reale non eseguita (sessione di prova non disponibile): da guardare con Andrea.
 - [x] Invito collaboratore via email automatica (link per registrarsi e scegliere la password); il link resta copiabile se l'invio non riesce.
 - [ ] Invio reale non provato dall'assistente: collaudo di Andrea su 3 EMME ROMA.
+
+## Immagini prodotto da card e scheda (17/12)
+- [x] Foto o segnaposto nelle card e nella scheda aprono la stessa galleria per gli amministratori; ruoli non amministratori invariati.
+- [x] Selezione condivisa con invalidazione di foto grande, miniature e dati prodotto; nessun cambio a prezzi, quantità o altri campi.
+- [ ] Collaudo di salvataggio reale lasciato ad Andrea su 3 EMME ROMA; l'assistente prova apertura e aggiornamento cache senza scrivere immagini reali.

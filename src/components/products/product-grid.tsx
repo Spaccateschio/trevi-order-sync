@@ -18,6 +18,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { columnLabel, formatGridValue, PRODUCT_COLUMNS, type ProductRow } from "@/lib/product-grid";
 import { cn } from "@/lib/utils";
 
+function ProductGridImage({ product, url, onOpenImage }: { product: ProductRow; url: string | undefined; onOpenImage: ((product: ProductRow) => void) | null }) {
+  const content = url ? <img src={url} alt="" loading="lazy" className="mx-auto h-7 w-10 object-contain" /> : <ImageOff className="mx-auto h-4 w-4 text-muted-foreground" aria-hidden="true" />;
+  if (!onOpenImage) return content;
+  const name = product.description ?? product.code;
+  return <button type="button" aria-label={`${url ? "Cambia" : "Scegli"} immagine per ${name}`} onClick={() => onOpenImage(product)} className="mx-auto flex h-8 w-12 cursor-pointer items-center justify-center rounded hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">{content}</button>;
+}
+
 export function ProductGrid({
   products,
   archives,
@@ -37,6 +44,7 @@ export function ProductGrid({
   onSizingChange,
   onSortingChange,
   onOpen,
+  onOpenImage,
   imageUrls,
   listName,
 }: {
@@ -59,6 +67,7 @@ export function ProductGrid({
   onSizingChange: (state: ColumnSizingState) => void;
   onSortingChange: (state: SortingState) => void;
   onOpen: (product: ProductRow) => void;
+  onOpenImage: ((product: ProductRow) => void) | null;
   imageUrls: Map<string, string>;
   listName?: (number: number) => string;
 }) {
@@ -160,7 +169,7 @@ export function ProductGrid({
       minSize: item.minSize,
       sortingFn: item.numeric ? "basic" : "alphanumeric",
       cell: (context) => item.id === "image" ? (
-        imageUrls.get(context.row.original.id) ? <img src={imageUrls.get(context.row.original.id)} alt="" loading="lazy" className="mx-auto h-7 w-10 object-contain" /> : <ImageOff className="mx-auto h-4 w-4 text-muted-foreground" aria-label="Senza immagine" />
+        <ProductGridImage product={context.row.original} url={imageUrls.get(context.row.original.id)} onOpenImage={onOpenImage} />
       ) : item.id === "purchase_units" ? (
         <SupplierUnitsCell suppliers={context.row.original.purchase_suppliers ?? []} />
       ) : (
@@ -169,7 +178,7 @@ export function ProductGrid({
         </span>
       ),
     })),
-  ], [allowedColumnIds, archives, imageUrls, isAdmin, listName, onSelectionChange, selectedIds]);
+  ], [allowedColumnIds, archives, imageUrls, isAdmin, listName, onOpenImage, onSelectionChange, selectedIds]);
 
   const table = useReactTable({
     data: products,

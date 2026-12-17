@@ -18,9 +18,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { getProductImageUrls, removeProductImage, saveProductImage } from "@/lib/product-images.functions";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { SharedImageGallery } from "@/components/images/shared-image-gallery";
-import { selectProductLibraryImage } from "@/lib/shared-images.functions";
+import { ProductImageGalleryDialog, useProductLibraryImageSelection } from "./product-image-gallery-dialog";
+import { refreshProductImageQueries } from "@/lib/product-image-cache";
 import { useSharedImageChoices } from "@/components/images/shared-image-choices";
 import { suggestLibraryImages } from "@/lib/image-library";
 
@@ -135,7 +134,6 @@ export function ProductImageManager({ productId, image, editable, top = false, p
   const inputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const [galleryOpen, setGalleryOpen] = useState(false);
-  const selectLibrary = useServerFn(selectProductLibraryImage);
   const [webcamOpen, setWebcamOpen] = useState(false);
   const queryClient = useQueryClient();
   const getUrls = useServerFn(getProductImageUrls);
@@ -148,11 +146,7 @@ export function ProductImageManager({ productId, image, editable, top = false, p
     queryFn: async () => (await getUrls({ data: { productIds: [productId], thumbnail: false } }))[0] ?? null,
     staleTime: 8 * 60 * 1000,
   });
-  const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["product-image-url", productId] });
-    await queryClient.invalidateQueries({ queryKey: ["prodotti"] });
-    await queryClient.invalidateQueries({ predicate: query => query.queryKey.some(key => typeof key === "string" && key.includes("image")) });
-  };
+  const refresh = () => refreshProductImageQueries(queryClient, productId);
   const saveMutation = useMutation({
     mutationFn: async (file: File) => {
       const optimized = await optimize(file);
@@ -166,11 +160,7 @@ export function ProductImageManager({ productId, image, editable, top = false, p
     onSuccess: async () => { toast.success("Immagine rimossa"); await refresh(); },
     onError: (error: Error) => toast.error(error.message),
   });
-  const selectMutation = useMutation({
-    mutationFn: (imageId: string | null) => selectLibrary({ data: { productId, imageId, prefer: true } }),
-    onSuccess: async () => { await refresh(); setGalleryOpen(false); toast.success("Immagine prodotto aggiornata"); },
-    onError: (error: Error) => toast.error(error.message),
-  });
+  const selectMutation = useProductLibraryImageSelection(productId);
   const busy = saveMutation.isPending || removeMutation.isPending || selectMutation.isPending;
   const choices = useSharedImageChoices(editable && !imageQuery.isPending && !imageQuery.data?.url);
   const suggested = suggestLibraryImages(choices.data ?? [], productName, 1)[0];
@@ -192,7 +182,7 @@ export function ProductImageManager({ productId, image, editable, top = false, p
       if (file) saveMutation.mutate(file);
     }} />
     <div className="mt-2 flex min-h-20 items-center gap-3 border border-border bg-muted/30 p-2">
-      {imageQuery.data?.url ? <img src={imageQuery.data.url} alt="Immagine del prodotto" className="h-24 w-24 shrink-0 object-contain" /> : preview && editable ? <Button type="button" variant="outline" disabled={busy} aria-label="Guarda la galleria immagini" onClick={() => setGalleryOpen(true)} className="h-auto w-24 shrink-0 flex-col gap-1 p-1"><img src={preview.url} alt={`Anteprima galleria: ${preview.name}`} className="h-20 w-20 object-contain" /><span className="text-xs text-muted-foreground">Da scegliere</span></Button> : <div className="grid h-20 w-20 shrink-0 place-items-center border border-dashed border-border text-muted-foreground"><ImageIcon className="h-6 w-6" /></div>}
+      {imageQuery.data?.url ? editable ? <button type="button" disabled={busy} aria-label={`Apri la galleria per ${productName || "il prodotto"}`} onClick={() => setGalleryOpen(true)} className="h-24 w-24 shrink-0 cursor-pointer rounded-md border border-border bg-card p-1 transition-colors hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><img src={imageQuery.data.url} alt={`Immagine di ${productName || "prodotto"}`} className="h-full w-full object-contain" /></button> : <img src={imageQuery.data.url} alt={`Immagine di ${productName || "prodotto"}`} className="h-24 w-24 shrink-0 object-contain" /> : preview && editable ? <Button type="button" variant="outline" disabled={busy} aria-label="Guarda la galleria immagini" onClick={() => setGalleryOpen(true)} className="h-auto w-24 shrink-0 flex-col gap-1 p-1"><img src={preview.url} alt={`Anteprima galleria: ${preview.name}`} className="h-20 w-20 object-contain" /><span className="text-xs text-muted-foreground">Da scegliere</span></Button> : editable ? <button type="button" disabled={busy} aria-label={`Scegli un’immagine per ${productName || "il prodotto"}`} onClick={() => setGalleryOpen(true)} className="grid h-20 w-20 shrink-0 cursor-pointer place-items-center border border-dashed border-border text-muted-foreground hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"><ImageIcon className="h-6 w-6" /></button> : <div className="grid h-20 w-20 shrink-0 place-items-center border border-dashed border-border text-muted-foreground"><ImageIcon className="h-6 w-6" /></div>}
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium">{imageQuery.isLoading ? "Caricamento immagine…" : imageQuery.isError ? "Impossibile visualizzare l’immagine" : imageQuery.data ? imageQuery.data.source === "libreria" ? "Immagine della galleria" : "Immagine Trevi Fruit" : "Nessuna immagine"}</p>
         {editable ? <div className="mt-2 flex flex-wrap gap-2">
@@ -207,7 +197,7 @@ export function ProductImageManager({ productId, image, editable, top = false, p
         </div> : null}
       </div>
     </div>
-    <Dialog open={galleryOpen} onOpenChange={open => { if (!busy) setGalleryOpen(open); }}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl"><DialogHeader><DialogTitle>Galleria immagini</DialogTitle></DialogHeader><SharedImageGallery productName={productName} disabled={busy} onChoose={chosen => selectMutation.mutate(chosen.id)} /></DialogContent></Dialog>
+    <ProductImageGalleryDialog productId={productId} productName={productName} open={galleryOpen} onOpenChange={setGalleryOpen} />
     {webcamOpen ? <WebcamCapture onCapture={(file) => { setWebcamOpen(false); saveMutation.mutate(file); }} onClose={() => setWebcamOpen(false)} /> : null}
   </section>;
 }
