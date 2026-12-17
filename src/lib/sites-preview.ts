@@ -46,16 +46,17 @@ export function daneaDelivery(destinationId: string | null, destinations: readon
   };
 }
 
-export type PreviewMember = { id: string; name: string; email: string; admin: boolean; siteIds: string[]; seesPrices: boolean };
+/** priceCompanyIds: aziende in cui l'amministratore di quella società ha attivato i prezzi per il collaboratore. */
+export type PreviewMember = { id: string; name: string; email: string; admin: boolean; siteIds: string[]; priceCompanyIds: string[] };
 
 /** L'amministratore vede tutti i locali; il collaboratore solo quelli assegnati. */
 export function memberSites<T extends { id: string }>(member: PreviewMember, sites: readonly T[]): T[] {
   return member.admin ? [...sites] : sites.filter((site) => member.siteIds.includes(site.id));
 }
 
-/** Prezzi: sempre all'amministratore; al collaboratore solo se attivati per lui. */
-export function memberSeesPrices(member: PreviewMember): boolean {
-  return member.admin || member.seesPrices;
+/** Prezzi: sempre all'amministratore; al collaboratore solo nelle aziende in cui sono stati attivati per lui. */
+export function memberSeesPrices(member: PreviewMember, companyId: string): boolean {
+  return member.admin || member.priceCompanyIds.includes(companyId);
 }
 
 export type CompanyLink = { companyId: string; status: "in_attesa" | "accettato" };

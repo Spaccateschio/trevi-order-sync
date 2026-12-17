@@ -40,9 +40,9 @@ const SITES: Site[] = [
 
 const OWNER_ID = "owner";
 const START_MEMBERS: PreviewMember[] = [
-  { id: OWNER_ID, name: "Proprietario", email: "proprietario@esempio.it", admin: true, siteIds: [], seesPrices: true },
-  { id: "giulia", name: "Giulia (collaboratrice)", email: "giulia@esempio.it", admin: false, siteIds: ["alder-bar"], seesPrices: false },
-  { id: "marco", name: "Marco (collaboratore)", email: "marco@esempio.it", admin: false, siteIds: ["alder-cucina", "srl-ristorante"], seesPrices: false },
+  { id: OWNER_ID, name: "Proprietario", email: "proprietario@esempio.it", admin: true, siteIds: [], priceCompanyIds: [] },
+  { id: "giulia", name: "Giulia (collaboratrice)", email: "giulia@esempio.it", admin: false, siteIds: ["alder-bar"], priceCompanyIds: [] },
+  { id: "marco", name: "Marco (collaboratore)", email: "marco@esempio.it", admin: false, siteIds: ["alder-cucina", "srl-ristorante"], priceCompanyIds: [] },
 ];
 
 const START_LINKS: CompanyLink[] = [
@@ -158,13 +158,13 @@ export function SitesPreview() {
           {company && person ? (
             <>
               <p className="text-xs text-muted-foreground">
-                {company.name} · P.IVA {company.vat} · {memberSeesPrices(person) ? "prezzi visibili" : "prezzi nascosti"}
+                {company.name} · P.IVA {company.vat} · {memberSeesPrices(person, company.id) ? "prezzi visibili" : "prezzi nascosti in questa azienda"}
                 {person.admin ? "" : " · vede solo i locali assegnati"}
               </p>
               <LocationsTabsMockup
-                key={`${person.id}:${company.id}:${companySites.map((s) => s.id).join(",")}`}
+                key={`${person.id}:${company.id}:${companySites.map((s) => s.id).join(",")}:${memberSeesPrices(person, company.id)}`}
                 startLocali={companySites}
-                showPrices={memberSeesPrices(person)}
+                showPrices={memberSeesPrices(person, company.id)}
                 canManage={person.admin}
               />
             </>
@@ -178,24 +178,18 @@ export function SitesPreview() {
 
       {section === "collaboratori" ? (
         <section aria-label="Collaboratori" className="space-y-3">
-          <p className="text-sm text-muted-foreground">L'amministratore sceglie per ogni collaboratore i locali che può vedere e se vede i prezzi. L'amministratore vede sempre tutto.</p>
+          <p className="text-sm text-muted-foreground">L'amministratore di ogni azienda assegna i locali al collaboratore e, nella stessa scheda, decide se in quella azienda vede i prezzi. L'amministratore vede sempre tutto.</p>
           <ul className="space-y-2">
             {members.filter((m) => !m.admin).map((m) => (
               <li key={m.id} className="space-y-3 rounded-lg border border-border bg-card p-3">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{m.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{m.email} · {m.siteIds.length ? `${m.siteIds.length} locali` : "nessun locale"}</p>
-                  </div>
-                  <label className="flex shrink-0 items-center gap-2 text-xs font-medium">
-                    Vede i prezzi
-                    <Switch aria-label={`Prezzi visibili a ${m.name}`} checked={m.seesPrices} onCheckedChange={(on) => patchMember(m.id, { seesPrices: on })} />
-                  </label>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">{m.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">{m.email} · {m.siteIds.length ? `${m.siteIds.length} locali` : "nessun locale"}</p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {COMPANIES.map((c) => (
-                    <fieldset key={c.id} className="min-w-0">
-                      <legend className="truncate text-xs font-medium text-muted-foreground">{c.name}</legend>
+                    <fieldset key={c.id} className="min-w-0 rounded-md border border-border p-2">
+                      <legend className="max-w-full truncate px-1 text-xs font-medium text-muted-foreground">{c.name}</legend>
                       {SITES.filter((s) => s.companyId === c.id).map((s) => (
                         <label key={s.id} className="mt-1.5 flex items-center gap-2 text-sm">
                           <Checkbox
@@ -206,6 +200,15 @@ export function SitesPreview() {
                           <span className="truncate">{s.name}</span>
                         </label>
                       ))}
+                      <label className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2 text-xs font-medium">
+                        Vede i prezzi
+                        <Switch
+                          aria-label={`Prezzi di ${c.name} visibili a ${m.name}`}
+                          checked={m.priceCompanyIds.includes(c.id)}
+                          disabled={!SITES.some((s) => s.companyId === c.id && m.siteIds.includes(s.id))}
+                          onCheckedChange={(on) => patchMember(m.id, { priceCompanyIds: on ? [...m.priceCompanyIds, c.id] : m.priceCompanyIds.filter((id) => id !== c.id) })}
+                        />
+                      </label>
                     </fieldset>
                   ))}
                 </div>
