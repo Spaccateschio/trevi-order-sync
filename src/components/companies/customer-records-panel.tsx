@@ -820,6 +820,8 @@ export function CustomerRecordsPanel({
     if (status !== "confermata") {
       return {
         ...base,
+        // La tinta anticipa il gruppo scelto, non la conferma del collegamento.
+        color: linkStore.requestColors[pending.request.ownerEmail] ?? base.color,
         label: base.linked ? "Collegato · unione in attesa" : "In attesa",
         dotClassName: base.linked ? base.dotClassName : "bg-warning",
         hint: `${LINK_STATUS_LABELS[status]} (${pending.request.ownerEmail})`,
