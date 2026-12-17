@@ -878,6 +878,11 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [x] 17/12 Andrea: niente anteprime. Anteprima con dati inventati eliminata; il vecchio indirizzo porta a «Riepilogo aziende» (reale).
 - [ ] Da rendere veri in «Riepilogo aziende»: elenco unico degli ordini fornitore e avvisi di tutte le aziende (oggi solo numero ordini, documenti e saldo).
 
+## Dashboard amministratore: nuova bozza (17/12)
+- [x] Pulsante «Dashboard amministratore» nella Panoramica per chi amministra più aziende.
+- [x] Bozza isolata /dashboard-amministratore-anteprima: Riepilogo, Ordini, Saldo e Avvisi di tutte le aziende; sola lettura, dati inventati, nessuna scrittura.
+- [ ] Attende il giudizio di Andrea; dati veri e navigazione operativa solo dopo approvazione. Il «Riepilogo aziende» reale resta invariato.
+
 ## Collaboratori di tutte le aziende (17/12)
 - [x] Scheda Collaboratori: per chi amministra più aziende, filtro Tutte/azienda e un riquadro reale per azienda; permessi invariati (decide il database).
 - [x] Tolte dalla pagina Azienda la scheda «Reparti (anteprima)» e i riquadri «In arrivo».
