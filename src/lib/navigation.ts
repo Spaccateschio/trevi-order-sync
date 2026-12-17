@@ -1,4 +1,6 @@
 import {
+  ArrowLeftRight,
+  History,
   Boxes,
   Building2,
   ClipboardList,
@@ -106,6 +108,20 @@ export const NAV_GROUPS: { key: NavGroupKey; label: string; section: "OPERATIVIT
   { key: "vendite", label: "Vendite", section: "OPERATIVITÀ" },
   { key: "b2b", label: "B2B", section: "OPERATIVITÀ" },
   { key: "impostazioni", label: "Impostazioni", section: "SISTEMA" },
+];
+
+/**
+ * Menu dell'ambito «Tutte le aziende» (amministratore di almeno due aziende). Le voci senza indirizzo non sono pronte:
+ * restano visibili ma spente con «In arrivo», così nessuna porta per errore dentro una sola azienda.
+ */
+export type AdminScopeNavItem = { key: string; to?: "/riepilogo-aziende" | "/persone-e-ruoli"; label: string; short: string; icon: LucideIcon };
+export const ADMIN_SCOPE_NAV: AdminScopeNavItem[] = [
+  { key: "panoramica", to: "/riepilogo-aziende", label: "Panoramica", short: "Home", icon: LayoutDashboard },
+  { key: "persone", to: "/persone-e-ruoli", label: "Persone e ruoli", short: "Persone", icon: UsersRound },
+  { key: "spese", label: "Spese e acquisti", short: "Spese", icon: Wallet },
+  { key: "liste", label: "Liste e inventari", short: "Liste", icon: ClipboardList },
+  { key: "attivita", label: "Chi ha fatto cosa", short: "Attività", icon: History },
+  { key: "movimenti", label: "Movimenti", short: "Movimenti", icon: ArrowLeftRight },
 ];
 
 export function canSeeModule(identity: Identity | null | undefined, item: NavItem) {

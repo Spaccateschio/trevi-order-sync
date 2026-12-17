@@ -1,7 +1,13 @@
+import { Fragment, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { ArrowRight, Eye } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
+import { useOpenCompany } from "@/components/app-shell";
+
+import { AdminDashboardCustomize } from "@/components/companies/admin-dashboard-customize";
+import { useAdminDashboardLayout } from "@/components/companies/use-admin-dashboard-layout";
 import { DocumentsFreshness } from "@/components/documents/documents-freshness";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
@@ -9,9 +15,11 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useIdentity } from "@/hooks/use-identity";
 import {
-  bucketSeries, documentKind, monthOptions, monthRange, purchaseTotals, resolvePeriod, romeToday,
-  type SummaryProduct, type SummarySearch,
+  bucketSeries, bucketSeriesByCompany, countTotal, documentKind, monthOptions, monthRange, purchaseTotals, resolvePeriod, romeToday,
+  type SummaryMovement, type SummaryProduct, type SummarySearch,
 } from "@/lib/admin-companies-summary";
+import { packAdminRows, visibleBlocks } from "@/lib/admin-dashboard-layout";
+import { scopeCompanyColor, sortScopeCompanies } from "@/lib/company-scope";
 import { getAdminCompaniesSummary } from "@/lib/admin-companies-summary.functions";
 
 const EURO = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
@@ -24,6 +32,10 @@ const monthLabel = (month: string) => MONTH.format(new Date(`${month}-01T12:00:0
 const ALL = "tutte";
 const CUSTOM = "personalizzato";
 const chartConfig = { total: { label: "Acquisti", color: "var(--chart-1)" } } satisfies ChartConfig;
+const companyColor = scopeCompanyColor;
+const SPAN: Record<number, string> = { 2: "lg:col-span-2", 3: "lg:col-span-3", 4: "lg:col-span-4", 5: "lg:col-span-5", 6: "lg:col-span-6" };
+const countLabel = (value: number | null) => (value === null ? "—" : String(value));
+const MOVEMENT_LABEL: Record<SummaryMovement["kind"], string> = { ddt: "DDT ricevuto", fattura: "Fattura", ordine: "Ordine inviato" };
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
@@ -64,6 +76,8 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
   const today = romeToday();
   const period = resolvePeriod(search, today);
   const selected = adminCompanies.find((membership) => membership.companyId === search.azienda)?.companyId;
+  const openCompany = useOpenCompany();
+  const { layout, setLayout } = useAdminDashboardLayout(identity.data?.userId);
   const fetchSummary = useServerFn(getAdminCompaniesSummary);
   const summary = useQuery({
     queryKey: ["admin-companies-summary", identity.data?.userId, selected ?? ALL, period.from, period.to],
@@ -84,10 +98,126 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
   const totals = purchaseTotals(data?.byCompany ?? []);
   const series = bucketSeries(data?.daily ?? [], period.from, period.to);
   const hasSeries = series.points.some((point) => point.documents > 0);
+  // Grafico diviso per azienda solo guardando più aziende insieme e solo se il dato per azienda è arrivato.
+  const orderedCompanies = sortScopeCompanies(data?.companies ?? [], (company) => company.name);
+  const topTotal = Math.max(0, ...(data?.byCompany ?? []).map((row) => row.total ?? 0));
+  const stackCompanies = !selected && data && data.companies.length > 1 && data.dailyByCompany ? orderedCompanies : null;
+  const stacked = stackCompanies && data?.dailyByCompany ? bucketSeriesByCompany(data.dailyByCompany, stackCompanies.map((company) => company.id), period.from, period.to) : null;
+  const stackConfig: ChartConfig = Object.fromEntries((stackCompanies ?? []).map((company, index) => [`a${index}`, { label: company.name, color: companyColor(index) }]));
+  const lists = countTotal(data?.lists ?? null);
+  const inventories = countTotal(data?.inventories ?? null);
+  const perCompanyCount = (rows: readonly { companyId: string; count: number }[] | null | undefined, companyId: string) => (rows ? String(rows.find((row) => row.companyId === companyId)?.count ?? 0) : "—");
   const tick = (key: string) => (series.grain === "giorno" ? key.slice(8, 10) : MONTH_SHORT.format(new Date(`${key}-01T12:00:00Z`)));
+  const withCompanies = !selected && !!data && data.companies.length > 1;
+  const tileNodes: Record<string, ReactNode> = data ? {
+    spese: <Tile label="Spese" value={euro(totals.total)} note={`${totals.documents} DDT ricevuti`} />,
+    documenti: <Tile label="Fatture e documenti" value={String(data.documentTotals.count)} note={data.documentTotals.count ? `Totale ${euro(data.documentTotals.total)}` : "Nessuno nel periodo"} />,
+    daPagare: <Tile label="Da pagare" value={data.documentTotals.count ? euro(data.documentTotals.residual) : "—"} note="Residuo dei documenti del periodo" />,
+    liste: <Tile label="Liste realizzate" value={countLabel(lists)} note={lists === null ? "In arrivo" : "Liste confermate nel periodo"} />,
+    inventari: <Tile label="Inventari fatti" value={countLabel(inventories)} note={inventories === null ? "In arrivo" : "Inventari chiusi nel periodo"} />,
+  } : {};
+  const sectionNodes: Record<string, ReactNode> = data ? {
+    grafico: (
+          <section aria-label="Andamento degli acquisti">
+            <h2 className="mb-1.5 text-sm font-semibold">Spese nel periodo <span className="font-normal text-muted-foreground">· {series.grain === "giorno" ? "giorno per giorno" : "mese per mese"}</span></h2>
+            <Card><CardContent className="p-3">
+              {hasSeries && stacked && stackCompanies ? (
+                <>
+                  <ChartContainer config={stackConfig} className="aspect-auto h-48 w-full">
+                    <BarChart data={stacked.points} margin={{ top: 8, right: 4, bottom: 0, left: 4 }} accessibilityLayer>
+                      <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                      <XAxis dataKey="key" tickLine={false} axisLine={false} tickMargin={6} minTickGap={12} tickFormatter={tick} />
+                      <YAxis hide />
+                      <ChartTooltip cursor={{ fill: "var(--muted)", opacity: 0.5 }} content={<ChartTooltipContent labelFormatter={(_label, payload) => { const key = (payload?.[0]?.payload as { key?: string } | undefined)?.key; return key ? (stacked.grain === "giorno" ? shortDay(key) : monthLabel(key)) : ""; }} formatter={(value, name) => <span className="font-medium tabular-nums">{stackConfig[String(name)]?.label ?? "Azienda"}: {EURO.format(Number(value))}</span>} />} />
+                      {stackCompanies.map((company, index) => <Bar key={company.id} dataKey={`a${index}`} stackId="aziende" fill={`var(--color-a${index})`} maxBarSize={28} radius={index === stackCompanies.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]} />)}
+                    </BarChart>
+                  </ChartContainer>
+                  <ul aria-label="Legenda aziende" className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                    {stackCompanies.map((company, index) => <li key={company.id} className="flex min-w-0 items-center gap-1.5"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: companyColor(index) }} aria-hidden="true" /><span className="truncate">{company.name}</span></li>)}
+                  </ul>
+                </>
+              ) : hasSeries ? (
+                <ChartContainer config={chartConfig} className="aspect-auto h-48 w-full">
+                  <BarChart data={series.points} margin={{ top: 8, right: 4, bottom: 0, left: 4 }} accessibilityLayer>
+                    <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                    <XAxis dataKey="key" tickLine={false} axisLine={false} tickMargin={6} minTickGap={12} tickFormatter={tick} />
+                    <YAxis hide />
+                    <ChartTooltip cursor={{ fill: "var(--muted)", opacity: 0.5 }} content={<ChartTooltipContent labelFormatter={(_label, payload) => { const key = (payload?.[0]?.payload as { key?: string } | undefined)?.key; return key ? (series.grain === "giorno" ? shortDay(key) : monthLabel(key)) : ""; }} formatter={(value) => <span className="font-medium tabular-nums">Acquisti: {EURO.format(Number(value))}</span>} />} />
+                    <Bar dataKey="total" fill="var(--color-total)" radius={[4, 4, 1, 1]} maxBarSize={28} />
+                  </BarChart>
+                </ChartContainer>
+              ) : <p className="flex h-24 items-center justify-center rounded-lg bg-muted/50 text-sm text-muted-foreground">Nessun documento nel periodo</p>}
+              <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">Importi dei soli DDT ricevuti. Gli ordini non entrano mai nei totali.</p>
+            </CardContent></Card>
+          </section>
+    ),
+    perAzienda: (
+            <section aria-label="Per azienda">
+              <h2 className="mb-1.5 text-sm font-semibold">Per azienda</h2>
+              <ul className="space-y-2">
+                {orderedCompanies.map((company, index) => {
+                  const row = data.byCompany.find((item) => item.companyId === company.id);
+                  const share = topTotal > 0 && row?.total ? Math.max(0, Math.min(100, (row.total / topTotal) * 100)) : 0;
+                  return (
+                    <li key={company.id}>
+                      <button type="button" disabled={!openCompany} onClick={() => openCompany?.(company.id)} aria-label={`Apri azienda ${company.name}`} className="w-full cursor-pointer rounded-xl border border-border bg-card p-3 text-left text-sm shadow-xs transition-colors hover:bg-muted/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                        <span className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+                          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: companyColor(index) }} aria-hidden="true" />
+                          <span className="truncate font-medium">{company.name}</span>
+                          <span className="shrink-0 font-medium tabular-nums">{euro(row?.total ?? null)}</span>
+                        </span>
+                        <span className="mt-1 block text-xs text-muted-foreground">{row?.documents ?? 0} DDT · {perCompanyCount(data.lists, company.id)} liste · {perCompanyCount(data.inventories, company.id)} inventari</span>
+                        <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true"><span className="block h-full rounded-full" style={{ width: `${share}%`, backgroundColor: companyColor(index) }} /></span>
+                        <span className="mt-2 flex items-center gap-1 text-xs font-medium text-primary">Apri azienda<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+    ),
+    prodotti: (
+          <section aria-label="Prodotti più acquistati">
+            <h2 className="mb-1.5 text-sm font-semibold">Prodotti più acquistati e prezzi</h2>
+            <Card><CardContent className="p-0"><ProductRows rows={data.topBought} withPrices /></CardContent></Card>
+            <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Primi 10 per spesa. Unità di misura diverse restano su righe separate.</p>
+          </section>
+    ),
+    attivita: (
+          <section aria-label="Chi ha fatto cosa">
+            <h2 className="mb-1.5 text-sm font-semibold">Chi ha fatto cosa</h2>
+            <Card><CardContent className="p-3 text-sm text-muted-foreground"><p className="font-medium text-foreground">In arrivo</p><p className="mt-1 text-xs">Conferme delle liste, ricezioni, ordini inviati e collaboratori aggiunti, con nome e ora. Si mostreranno solo le azioni già registrate.</p></CardContent></Card>
+          </section>
+    ),
+    movimenti: (
+          <section aria-label="Movimenti recenti">
+            <h2 className="mb-1.5 text-sm font-semibold">Movimenti recenti</h2>
+            <Card><CardContent className="p-0">
+              {data.recent === null ? <p className="p-3 text-sm text-muted-foreground">In arrivo</p> : data.recent.length === 0 ? <p className="p-3 text-sm text-muted-foreground">Nessun movimento nel periodo.</p> : (
+                <ul className="divide-y">
+                  {data.recent.map((movement, index) => (
+                    <li key={`${movement.kind}|${movement.companyId}|${movement.number ?? ""}|${movement.date}|${index}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 p-3 text-sm">
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{MOVEMENT_LABEL[movement.kind]} {movement.number ?? ""} · {shortDay(movement.date)}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{[names.get(movement.companyId), movement.supplier].filter(Boolean).join(" · ")}</span>
+                      </span>
+                      <span className="shrink-0 text-right font-medium tabular-nums">{movement.kind === "ordine" ? <span className="text-xs font-normal text-muted-foreground">senza importo</span> : euro(movement.total)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent></Card>
+            <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Ordini inviati nel periodo: {data.orders}. Gli ordini compaiono solo come numero, mai con importi.</p>
+          </section>
+    ),
+  } : {};
+  const tiles = visibleBlocks(layout, "numeri");
+  // Le schede per azienda esistono solo guardando più aziende insieme.
+  const rows = packAdminRows(visibleBlocks(layout, "sezioni").filter((block) => block.key !== "perAzienda" || withCompanies));
 
   return (
     <div className="space-y-3">
+      {adminCompanies.length > 1 ? <p className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-lg border border-border bg-accent/15 px-3 py-2 text-xs text-foreground"><Eye className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span>In questo ambito il menu è quello dell'amministratore: niente Acquisti, B2B o Vendite di una sola azienda. Per lavorare dentro un'azienda tocca il suo nome e trovi la struttura di sempre.</span></p> : null}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Select value={selected ?? ALL} onValueChange={(value) => { const { azienda: _drop, ...rest } = search; onSearch(value === ALL ? rest : { ...rest, azienda: value }); }}>
           <SelectTrigger aria-label="Azienda" className="col-span-2 sm:col-span-1"><SelectValue /></SelectTrigger>
@@ -111,60 +241,19 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
         </label>
       </div>
 
-      <DocumentsFreshness companyIds={shownIds} />
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <DocumentsFreshness companyIds={shownIds} />
+        <AdminDashboardCustomize layout={layout} onChange={setLayout} />
+      </div>
 
       {summary.isLoading ? <p className="text-sm text-muted-foreground">Caricamento del riepilogo…</p> : null}
       {summary.isError ? <p className="text-sm text-destructive">Non riesco a leggere il riepilogo. Riprova tra poco.</p> : null}
 
       {data ? (
         <>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Tile label="Totale acquisti" value={euro(totals.total)} note={`${totals.documents} DDT ricevuti`} />
-            <Tile label="Fatture e documenti" value={String(data.documentTotals.count)} note={data.documentTotals.count ? `Totale ${euro(data.documentTotals.total)}` : "Nessuno nel periodo"} />
-            <Tile label="Da pagare" value={data.documentTotals.count ? euro(data.documentTotals.residual) : "—"} note="Residuo dei documenti del periodo" />
-            <Tile label="Ordini inviati" value={String(data.orders)} note="Solo numero, senza importi" />
-          </div>
+          {tiles.length ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">{tiles.map((block) => <Fragment key={block.key}>{tileNodes[block.key]}</Fragment>)}</div> : null}
 
-          {!selected && data.companies.length > 1 ? (
-            <section aria-label="Per azienda">
-              <h2 className="mb-1.5 text-sm font-semibold">Per azienda</h2>
-              <Card><CardContent className="divide-y p-0">
-                {data.companies.map((company) => {
-                  const row = data.byCompany.find((item) => item.companyId === company.id);
-                  return (
-                    <button key={company.id} type="button" onClick={() => onSearch({ ...search, azienda: company.id })} className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-3 text-left text-sm hover:bg-muted/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
-                      <span className="min-w-0"><span className="block truncate font-medium">{company.name}</span><span className="block text-xs text-muted-foreground">{row?.documents ?? 0} DDT</span></span>
-                      <span className="shrink-0 font-medium tabular-nums">{euro(row?.total ?? null)}</span>
-                    </button>
-                  );
-                })}
-              </CardContent></Card>
-            </section>
-          ) : null}
-
-          <section aria-label="Andamento degli acquisti">
-            <h2 className="mb-1.5 text-sm font-semibold">Andamento degli acquisti <span className="font-normal text-muted-foreground">· {series.grain === "giorno" ? "giorno per giorno" : "mese per mese"}</span></h2>
-            <Card><CardContent className="p-3">
-              {hasSeries ? (
-                <ChartContainer config={chartConfig} className="aspect-auto h-48 w-full">
-                  <BarChart data={series.points} margin={{ top: 8, right: 4, bottom: 0, left: 4 }} accessibilityLayer>
-                    <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                    <XAxis dataKey="key" tickLine={false} axisLine={false} tickMargin={6} minTickGap={12} tickFormatter={tick} />
-                    <YAxis hide />
-                    <ChartTooltip cursor={{ fill: "var(--muted)", opacity: 0.5 }} content={<ChartTooltipContent labelFormatter={(_label, payload) => { const key = (payload?.[0]?.payload as { key?: string } | undefined)?.key; return key ? (series.grain === "giorno" ? shortDay(key) : monthLabel(key)) : ""; }} formatter={(value) => <span className="font-medium tabular-nums">Acquisti: {EURO.format(Number(value))}</span>} />} />
-                    <Bar dataKey="total" fill="var(--color-total)" radius={[4, 4, 1, 1]} maxBarSize={28} />
-                  </BarChart>
-                </ChartContainer>
-              ) : <p className="flex h-24 items-center justify-center rounded-lg bg-muted/50 text-sm text-muted-foreground">Nessun documento nel periodo</p>}
-              <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">Importi dei soli DDT ricevuti. Gli ordini non entrano mai nei totali.</p>
-            </CardContent></Card>
-          </section>
-
-          <section aria-label="Prodotti più acquistati">
-            <h2 className="mb-1.5 text-sm font-semibold">Prodotti più acquistati e prezzi</h2>
-            <Card><CardContent className="p-0"><ProductRows rows={data.topBought} withPrices /></CardContent></Card>
-            <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Primi 10 per spesa. Unità di misura diverse restano su righe separate.</p>
-          </section>
+          {rows.length ? <div className="grid gap-3 lg:grid-cols-6 lg:items-start">{rows.map((row) => <div key={row.key} className={SPAN[row.span] ?? "lg:col-span-6"}>{sectionNodes[row.key]}</div>)}</div> : null}
 
           {data.sells ? (
             <section aria-label="Prodotti più venduti">

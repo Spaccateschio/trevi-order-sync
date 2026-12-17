@@ -29,6 +29,9 @@ export type SummaryDocument = {
   companyId: string;
   supplier: string | null;
 };
+export type SummaryCompanyDay = { day: string; companyId: string; total: number | null };
+export type SummaryCount = { companyId: string; count: number };
+export type SummaryMovement = { kind: "ddt" | "fattura" | "ordine"; date: string; companyId: string; number: string | null; supplier: string | null; total: number | null };
 export type AdminSummary = {
   companies: SummaryCompany[];
   selected: string[];
@@ -40,6 +43,11 @@ export type AdminSummary = {
   documents: SummaryDocument[];
   documentTotals: { count: number; total: number | null; residual: number | null };
   orders: number;
+  /** Chiavi della Dashboard amministratore: null quando il database non le restituisce (si mostra «—», mai un numero stimato). */
+  dailyByCompany: SummaryCompanyDay[] | null;
+  lists: SummaryCount[] | null;
+  inventories: SummaryCount[] | null;
+  recent: SummaryMovement[] | null;
 };
 
 type Raw = Record<string, unknown>;
@@ -64,6 +72,11 @@ function product(row: Raw): SummaryProduct | null {
     supplier: text(row["supplier"]),
   };
 }
+
+const counts = (value: unknown): SummaryCount[] | null => (Array.isArray(value)
+  ? list(value).flatMap((row) => { const companyId = text(row["companyId"]); return companyId && num(row["count"]) !== null ? [{ companyId, count: count(row["count"]) }] : []; })
+  : null);
+const MOVEMENT_KINDS = ["ddt", "fattura", "ordine"] as const;
 
 /** Lettura difensiva della risposta del database: una forma inattesa dà null, mai numeri a caso. */
 export function parseAdminSummary(raw: unknown): AdminSummary | null {
@@ -99,6 +112,21 @@ export function parseAdminSummary(raw: unknown): AdminSummary | null {
     }),
     documentTotals: { count: count(totals["count"]), total: num(totals["total"]), residual: num(totals["residual"]) },
     orders: count(raw["orders"]),
+    dailyByCompany: Array.isArray(raw["dailyByCompany"]) ? list(raw["dailyByCompany"]).flatMap((row) => {
+      const day = text(row["day"]);
+      const companyId = text(row["companyId"]);
+      return day && companyId ? [{ day: day.slice(0, 10), companyId, total: num(row["total"]) }] : [];
+    }) : null,
+    lists: counts(raw["lists"]),
+    inventories: counts(raw["inventories"]),
+    recent: Array.isArray(raw["recent"]) ? list(raw["recent"]).flatMap((row) => {
+      const kind = MOVEMENT_KINDS.find((value) => value === row["kind"]);
+      const date = text(row["date"]);
+      const companyId = text(row["companyId"]);
+      if (!kind || !date || !companyId) return [];
+      // Gli ordini non portano mai importi, qualunque cosa arrivi.
+      return [{ kind, date: date.slice(0, 10), companyId, number: text(row["number"]), supplier: text(row["supplier"]), total: kind === "ordine" ? null : num(row["total"]) }];
+    }) : null,
   };
 }
 
@@ -134,7 +162,7 @@ export function monthOptions(today: string, howMany = 12): string[] {
   return Array.from({ length: howMany }, (_, i) => new Date(Date.UTC(year, month - 1 - i, 1)).toISOString().slice(0, 7));
 }
 
-export type SummarySearch = { azienda?: string; dal?: string; al?: string };
+export type SummarySearch = { azienda?: string; dal?: string; al?: string; ambito?: "tutte" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Filtri nell'indirizzo: valori non validi vengono ignorati. */
@@ -144,6 +172,7 @@ export function parseSummarySearch(search: Record<string, unknown>): SummarySear
   if (typeof company === "string" && UUID.test(company)) out.azienda = company;
   if (isDate(search["dal"])) out.dal = search["dal"];
   if (isDate(search["al"])) out.al = search["al"];
+  if (search["ambito"] === "tutte") out.ambito = "tutte";
   return out;
 }
 
@@ -196,4 +225,29 @@ export function documentKind(document: Pick<SummaryDocument, "type" | "subtype">
   if (document.type === "I") return "Fattura";
   if (document.type === "D") return "DDT";
   return "Documento";
+}
+
+/** Conteggio su più aziende: null quando il dato non è disponibile. */
+export function countTotal(rows: readonly SummaryCount[] | null): number | null {
+  return rows ? rows.reduce((sum, row) => sum + row.count, 0) : null;
+}
+
+export type CompanySeriesPoint = { key: string } & Record<string, number | string>;
+
+/** Grafico diviso per azienda: stessi periodi di bucketSeries, una colonna «a0, a1…» per azienda nell'ordine ricevuto. */
+export function bucketSeriesByCompany(rows: readonly SummaryCompanyDay[], companyIds: readonly string[], from: string, to: string): { grain: Series["grain"]; points: CompanySeriesPoint[] } {
+  const base = bucketSeries([], from, to);
+  const slot = new Map(companyIds.map((id, index) => [id, `a${index}`]));
+  const points = new Map<string, CompanySeriesPoint>(base.points.map((point) => {
+    const row: CompanySeriesPoint = { key: point.key };
+    for (const name of slot.values()) row[name] = 0;
+    return [point.key, row];
+  }));
+  for (const row of rows) {
+    const name = slot.get(row.companyId);
+    const point = points.get(base.grain === "giorno" ? row.day : row.day.slice(0, 7));
+    if (!name || !point) continue;
+    point[name] = Math.round((Number(point[name] ?? 0) + (row.total ?? 0)) * 100) / 100;
+  }
+  return { grain: base.grain, points: [...points.values()] };
 }

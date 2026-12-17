@@ -42,6 +42,7 @@ import { Route as AuthenticatedLibreriaImmaginiAnteprimaRouteImport } from './ro
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedOperativoRouteImport } from './routes/_authenticated/operativo'
 import { Route as AuthenticatedOrdineDaControllareAnteprimaRouteImport } from './routes/_authenticated/ordine-da-controllare-anteprima'
+import { Route as AuthenticatedPersoneERuoliRouteImport } from './routes/_authenticated/persone-e-ruoli'
 import { Route as AuthenticatedRiepilogoAziendeRouteImport } from './routes/_authenticated/riepilogo-aziende'
 import { Route as AuthenticatedTramoggeRouteImport } from './routes/_authenticated/tramogge'
 import { Route as AuthenticatedTramoggePostazioniRouteImport } from './routes/_authenticated/tramogge-postazioni'
@@ -283,6 +284,12 @@ const AuthenticatedOrdineDaControllareAnteprimaRoute =
   AuthenticatedOrdineDaControllareAnteprimaRouteImport.update({
     id: '/ordine-da-controllare-anteprima',
     path: '/ordine-da-controllare-anteprima',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPersoneERuoliRoute =
+  AuthenticatedPersoneERuoliRouteImport.update({
+    id: '/persone-e-ruoli',
+    path: '/persone-e-ruoli',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedRiepilogoAziendeRoute =
@@ -667,6 +674,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/operativo': typeof AuthenticatedOperativoRoute
   '/ordine-da-controllare-anteprima': typeof AuthenticatedOrdineDaControllareAnteprimaRoute
+  '/persone-e-ruoli': typeof AuthenticatedPersoneERuoliRoute
   '/riepilogo-aziende': typeof AuthenticatedRiepilogoAziendeRoute
   '/tramogge': typeof AuthenticatedTramoggeRoute
   '/tramogge-postazioni': typeof AuthenticatedTramoggePostazioniRoute
@@ -761,6 +769,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/operativo': typeof AuthenticatedOperativoRoute
   '/ordine-da-controllare-anteprima': typeof AuthenticatedOrdineDaControllareAnteprimaRoute
+  '/persone-e-ruoli': typeof AuthenticatedPersoneERuoliRoute
   '/riepilogo-aziende': typeof AuthenticatedRiepilogoAziendeRoute
   '/tramogge': typeof AuthenticatedTramoggeRoute
   '/tramogge-postazioni': typeof AuthenticatedTramoggePostazioniRoute
@@ -858,6 +867,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/operativo': typeof AuthenticatedOperativoRoute
   '/_authenticated/ordine-da-controllare-anteprima': typeof AuthenticatedOrdineDaControllareAnteprimaRoute
+  '/_authenticated/persone-e-ruoli': typeof AuthenticatedPersoneERuoliRoute
   '/_authenticated/riepilogo-aziende': typeof AuthenticatedRiepilogoAziendeRoute
   '/_authenticated/tramogge': typeof AuthenticatedTramoggeRoute
   '/_authenticated/tramogge-postazioni': typeof AuthenticatedTramoggePostazioniRoute
@@ -955,6 +965,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/operativo'
     | '/ordine-da-controllare-anteprima'
+    | '/persone-e-ruoli'
     | '/riepilogo-aziende'
     | '/tramogge'
     | '/tramogge-postazioni'
@@ -1049,6 +1060,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/operativo'
     | '/ordine-da-controllare-anteprima'
+    | '/persone-e-ruoli'
     | '/riepilogo-aziende'
     | '/tramogge'
     | '/tramogge-postazioni'
@@ -1145,6 +1157,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/operativo'
     | '/_authenticated/ordine-da-controllare-anteprima'
+    | '/_authenticated/persone-e-ruoli'
     | '/_authenticated/riepilogo-aziende'
     | '/_authenticated/tramogge'
     | '/_authenticated/tramogge-postazioni'
@@ -1467,6 +1480,13 @@ declare module '@tanstack/react-router' {
       path: '/ordine-da-controllare-anteprima'
       fullPath: '/ordine-da-controllare-anteprima'
       preLoaderRoute: typeof AuthenticatedOrdineDaControllareAnteprimaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/persone-e-ruoli': {
+      id: '/_authenticated/persone-e-ruoli'
+      path: '/persone-e-ruoli'
+      fullPath: '/persone-e-ruoli'
+      preLoaderRoute: typeof AuthenticatedPersoneERuoliRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/riepilogo-aziende': {
@@ -1920,6 +1940,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedOperativoRoute: typeof AuthenticatedOperativoRoute
   AuthenticatedOrdineDaControllareAnteprimaRoute: typeof AuthenticatedOrdineDaControllareAnteprimaRoute
+  AuthenticatedPersoneERuoliRoute: typeof AuthenticatedPersoneERuoliRoute
   AuthenticatedRiepilogoAziendeRoute: typeof AuthenticatedRiepilogoAziendeRoute
   AuthenticatedTramoggeRoute: typeof AuthenticatedTramoggeRoute
   AuthenticatedTramoggePostazioniRoute: typeof AuthenticatedTramoggePostazioniRoute
@@ -1983,6 +2004,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOperativoRoute: AuthenticatedOperativoRoute,
   AuthenticatedOrdineDaControllareAnteprimaRoute:
     AuthenticatedOrdineDaControllareAnteprimaRoute,
+  AuthenticatedPersoneERuoliRoute: AuthenticatedPersoneERuoliRoute,
   AuthenticatedRiepilogoAziendeRoute: AuthenticatedRiepilogoAziendeRoute,
   AuthenticatedTramoggeRoute: AuthenticatedTramoggeRoute,
   AuthenticatedTramoggePostazioniRoute: AuthenticatedTramoggePostazioniRoute,

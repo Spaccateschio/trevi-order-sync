@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bucketSeries, monthOptions, monthRange, parseAdminSummary, parseSummarySearch, purchaseTotals, resolvePeriod } from "./admin-companies-summary";
+import { bucketSeries, bucketSeriesByCompany, countTotal, monthOptions, monthRange, parseAdminSummary, parseSummarySearch, purchaseTotals, resolvePeriod } from "./admin-companies-summary";
 
 describe("riepilogo aziende", () => {
   it("somma solo gli importi dei DDT e lascia «—» quando non ce ne sono", () => {
@@ -47,5 +47,26 @@ describe("riepilogo aziende", () => {
     const long = bucketSeries(daily, "2026-01-01", "2026-04-30");
     expect(long.grain).toBe("mese");
     expect(long.points.map((point) => `${point.key}:${point.total}`)).toEqual(["2026-01:15.5", "2026-02:4", "2026-03:0", "2026-04:0"]);
+  });
+
+  it("dashboard amministratore: dato assente resta sconosciuto, gli ordini non hanno mai importi", () => {
+    const old = parseAdminSummary({ orders: 2 });
+    expect(old?.lists).toBeNull();
+    expect(countTotal(old?.inventories ?? null)).toBeNull();
+    const summary = parseAdminSummary({
+      lists: [{ companyId: "a", count: 2 }, { companyId: "b", count: 1 }],
+      inventories: [],
+      recent: [{ kind: "ordine", date: "2026-01-05", companyId: "a", number: "ORD-1", total: 99 }, { kind: "ddt", date: "2026-01-04", companyId: "b", number: "7", total: 12.5 }, { kind: "altro", date: "2026-01-04", companyId: "b" }],
+    });
+    expect(countTotal(summary?.lists ?? null)).toBe(3);
+    expect(countTotal(summary?.inventories ?? null)).toBe(0);
+    expect(summary?.recent?.map((row) => `${row.kind}:${row.total}`)).toEqual(["ordine:null", "ddt:12.5"]);
+    expect(parseSummarySearch({ ambito: "tutte" })).toEqual({ ambito: "tutte" });
+    expect(parseSummarySearch({ ambito: "altro" })).toEqual({});
+  });
+
+  it("grafico diviso per azienda: ogni azienda nella sua colonna", () => {
+    const series = bucketSeriesByCompany([{ day: "2026-01-02", companyId: "a", total: 10 }, { day: "2026-01-02", companyId: "b", total: 4 }, { day: "2026-01-03", companyId: "a", total: 1.5 }, { day: "2026-01-03", companyId: "zzz", total: 9 }], ["a", "b"], "2026-01-02", "2026-01-03");
+    expect(series.points).toEqual([{ key: "2026-01-02", a0: 10, a1: 4 }, { key: "2026-01-03", a0: 1.5, a1: 0 }]);
   });
 });

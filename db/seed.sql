@@ -859,6 +859,12 @@ INSERT INTO public.company_member_roles (member_id, company_id, role) VALUES
 ('2b000000-0000-4000-8000-000000000064', '01000000-0000-4000-8000-000000000104', 'operatore'),
 ('2b000000-0000-4000-8000-000000000065', '01000000-0000-4000-8000-000000000101', 'operatore')
 ON CONFLICT DO NOTHING;
+-- gruppo@example.com è titolare delle tre aziende che amministra: così in bozza si possono provare gli inviti.
+INSERT INTO public.company_ownerships (company_id, owner_member_id) VALUES
+('01000000-0000-4000-8000-000000000101', '2b000000-0000-4000-8000-000000000061'),
+('01000000-0000-4000-8000-000000000102', '2b000000-0000-4000-8000-000000000062'),
+('01000000-0000-4000-8000-000000000103', '2b000000-0000-4000-8000-000000000063')
+ON CONFLICT DO NOTHING;
 SET LOCAL session_replication_role = origin;
 -- Codici cliente e documenti contabili inventati per le tre aziende amministrate (fatture con pagato e residuo).
 SET LOCAL session_replication_role = replica;

@@ -894,3 +894,19 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [x] Foto o segnaposto nelle card della Lista della Spesa e dei Prodotti e nella scheda aprono la stessa galleria per gli amministratori; ruoli non amministratori invariati.
 - [x] Nella Lista la foto proposta non si salva più al tocco: apre la galleria; selezione condivisa con invalidazione di foto grande, miniature e dati prodotto, senza cambiare prezzi, quantità o altri campi.
 - [ ] Collaudo di salvataggio reale lasciato ad Andrea su 3 EMME ROMA; l'assistente prova apertura e aggiornamento cache senza scrivere immagini reali.
+
+## Dashboard amministratore — modello A (17/12, bozza «Dashboard amministratore multi-azienda»)
+- [x] Passo 1: selettore di ambito unico, menu dell'amministratore, Panoramica riorganizzata (riquadri, grafico per azienda, schede «Apri azienda», movimenti recenti), Persone e ruoli con i collaboratori veri, «Torna a Tutte le aziende». Provato in browser su computer e telefono con l'account d'esempio.
+- [ ] Passo 2: Spese e acquisti. Passo 3: Liste e inventari. Passo 4: Chi ha fatto cosa e Movimenti (solo dati già registrati). Ognuno con l'ok di Andrea.
+- [ ] Passo 5 (da proporre): registrare chi chiude l'inventario e lo storico dei cambi di quantità; verificare se il cambio ruoli è già registrato.
+- [ ] Regole nuove solo descritte: prezzi visibili per azienda/persona, limite ai luoghi. Vendite nel menu «Tutte» quando almeno un'azienda vende.
+- [ ] La bozza /dashboard-amministratore-anteprima con numeri inventati resta nel codice senza pulsanti: decidere con Andrea se eliminarla.
+
+## Correzioni al passo 1 della Dashboard amministratore (17/12)
+- [x] «Personalizza»: mostra/nascondi e ordine dei riquadri, salvati per persona e tipo di dispositivo.
+- [x] Persone e ruoli: azienda scelta nell'indirizzo, pillola scelta evidente, colori per azienda.
+- [x] Dati d'esempio: gruppo@example.com titolare delle sue tre aziende; «Invita» visibile nei riquadri.
+- [ ] Titolare assegnato alla creazione dell'azienda e alla conferma dell'associazione: in attesa dell'ok di Andrea prima di modificare il database.
+- [ ] Contare le aziende reali senza titolare (da questa bozza non si vedono i dati dell'app).
+- [x] Titolare automatico (migrazione 0190): chi crea l'azienda o la fa nascere confermando l'associazione ne diventa titolare; azienda esistente senza titolare solo se chi conferma è l'unico amministratore attivo. Provati i primi due casi con utenti di prova; il terzo non è stato provato nella bozza.
+- [ ] Aziende reali già senza titolare: contarle dopo l'accettazione della bozza e decidere con Andrea.

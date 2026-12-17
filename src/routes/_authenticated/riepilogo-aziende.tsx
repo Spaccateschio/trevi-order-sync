@@ -1,10 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 
 import { AppShell } from "@/components/app-shell";
 import { AdminCompaniesSummaryPage } from "@/components/companies/admin-companies-summary-page";
+import { useIdentity } from "@/hooks/use-identity";
+import { canUseAllScope } from "@/lib/company-scope";
 import { parseSummarySearch, type SummarySearch } from "@/lib/admin-companies-summary";
 
-const title = "Riepilogo aziende — Trevi Fruit";
+const title = "Dashboard amministratore — Trevi Fruit";
 const description = "Acquisti, prezzi, prodotti e documenti delle tue aziende messi insieme, in sola lettura.";
 
 export const Route = createFileRoute("/_authenticated/riepilogo-aziende")({
@@ -26,8 +29,14 @@ export const Route = createFileRoute("/_authenticated/riepilogo-aziende")({
 function Page() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/riepilogo-aziende" });
+  const { data: identity } = useIdentity();
+  const canAll = canUseAllScope(identity?.memberships);
+  // La Panoramica dell'amministratore vive nell'ambito «Tutte le aziende»: i vecchi collegamenti senza ambito lo ricevono qui.
+  useEffect(() => {
+    if (canAll && !search.ambito) void navigate({ search: { ...search, ambito: "tutte" }, replace: true });
+  }, [canAll, search, navigate]);
   return (
-    <AppShell title="Riepilogo aziende" description="Le tue aziende messe insieme, in sola lettura: acquisti, prezzi, prodotti e documenti.">
+    <AppShell title={canAll ? "Dashboard amministratore" : "Riepilogo aziende"} description="Le tue aziende messe insieme, in sola lettura: spese, prezzi, prodotti e documenti.">
       <AdminCompaniesSummaryPage search={search} onSearch={(next) => void navigate({ search: next, replace: true })} />
     </AppShell>
   );

@@ -1324,6 +1324,20 @@
       "when": 1797516030582,
       "tag": "0188_admin_companies_summary_line_total",
       "breakpoints": true
+    },
+    {
+      "idx": 189,
+      "version": "7",
+      "when": 1797522235300,
+      "tag": "0189_admin_dashboard_summary_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 190,
+      "version": "7",
+      "when": 1797524730147,
+      "tag": "0190_company_owner_auto_assignment",
+      "breakpoints": true
     }
   ]
 }

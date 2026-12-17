@@ -1,0 +1,57 @@
+/**
+ * Ambito di lavoro dell'amministratore di più aziende: «tutte» oppure la singola azienda attiva.
+ * È solo presentazione e sola lettura: non sostituisce mai l'azienda attiva né decide permessi (li decide il database).
+ */
+export const ALL_SCOPE = "tutte";
+export type ScopeMembership = { companyId: string; roles: readonly string[] };
+
+const SCOPE_KEY = "trevi-fruit-scope";
+const FROM_ALL_KEY = "trevi-fruit-from-all";
+
+/** Aziende di cui la persona è amministratore. */
+export function adminScopeCompanies<T extends ScopeMembership>(memberships: readonly T[]): T[] {
+  return memberships.filter((membership) => membership.roles.includes("amministratore"));
+}
+
+/** «Tutte le aziende» esiste solo per chi amministra almeno due aziende. */
+export function canUseAllScope(memberships: readonly ScopeMembership[] | null | undefined): boolean {
+  return adminScopeCompanies(memberships ?? []).length >= 2;
+}
+
+/** Ambito effettivo dall'indirizzo: un valore non valido o non permesso torna alla singola azienda. */
+export function isAllScope(param: unknown, memberships: readonly ScopeMembership[] | null | undefined): boolean {
+  return param === ALL_SCOPE && canUseAllScope(memberships);
+}
+
+type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+const local = (): Store | null => (typeof window === "undefined" ? null : window.localStorage);
+const session = (): Store | null => (typeof window === "undefined" ? null : window.sessionStorage);
+
+/** Ultimo ambito scelto, ricordato per utente su questo dispositivo. */
+export function rememberScope(userId: string, all: boolean, store: Store | null = local()) {
+  if (all) store?.setItem(`${SCOPE_KEY}:${userId}`, ALL_SCOPE);
+  else store?.removeItem(`${SCOPE_KEY}:${userId}`);
+}
+
+export function rememberedAllScope(userId: string, memberships: readonly ScopeMembership[] | null | undefined, store: Store | null = local()): boolean {
+  return isAllScope(store?.getItem(`${SCOPE_KEY}:${userId}`), memberships);
+}
+
+/** «← Torna a Tutte le aziende»: visibile solo a chi ha aperto l'azienda partendo dall'ambito «tutte», in questa sessione. */
+export function markOpenedFromAll(userId: string, opened: boolean, store: Store | null = session()) {
+  if (opened) store?.setItem(`${FROM_ALL_KEY}:${userId}`, "1");
+  else store?.removeItem(`${FROM_ALL_KEY}:${userId}`);
+}
+
+export function openedFromAll(userId: string, memberships: readonly ScopeMembership[] | null | undefined, store: Store | null = session()): boolean {
+  return store?.getItem(`${FROM_ALL_KEY}:${userId}`) === "1" && canUseAllScope(memberships);
+}
+
+/** Un colore per azienda dai token del tema: stesso ordine (per nome) nel menu, nel grafico e nelle schede. */
+const SCOPE_COLORS = ["var(--chart-1)", "var(--chart-4)", "var(--chart-3)", "var(--chart-2)", "var(--chart-5)"] as const;
+export function scopeCompanyColor(index: number): string {
+  return SCOPE_COLORS[((index % SCOPE_COLORS.length) + SCOPE_COLORS.length) % SCOPE_COLORS.length] ?? "var(--chart-1)";
+}
+export function sortScopeCompanies<T>(companies: readonly T[], name: (company: T) => string): T[] {
+  return [...companies].sort((a, b) => name(a).localeCompare(name(b), "it", { sensitivity: "base" }) || 0);
+}
