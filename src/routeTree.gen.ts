@@ -24,6 +24,7 @@ import { Route as RegistrazioneFornitoreAnteprimaRouteImport } from './routes/re
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAbbonamentoAnteprimaRouteImport } from './routes/_authenticated/abbonamento-anteprima'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
+import { Route as AuthenticatedAmministratoreAnteprimaRouteImport } from './routes/_authenticated/amministratore-anteprima'
 import { Route as AuthenticatedAmministrazioneRouteImport } from './routes/_authenticated/amministrazione'
 import { Route as AuthenticatedB2bRouteImport } from './routes/_authenticated/b2b'
 import { Route as AuthenticatedCollegamentiRouteImport } from './routes/_authenticated/collegamenti'
@@ -179,6 +180,12 @@ const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAmministratoreAnteprimaRoute =
+  AuthenticatedAmministratoreAnteprimaRouteImport.update({
+    id: '/amministratore-anteprima',
+    path: '/amministratore-anteprima',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAmministrazioneRoute =
   AuthenticatedAmministrazioneRouteImport.update({
     id: '/amministrazione',
@@ -621,6 +628,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/abbonamento-anteprima': typeof AuthenticatedAbbonamentoAnteprimaRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/amministratore-anteprima': typeof AuthenticatedAmministratoreAnteprimaRoute
   '/amministrazione': typeof AuthenticatedAmministrazioneRoute
   '/b2b': typeof AuthenticatedB2bRoute
   '/collegamenti': typeof AuthenticatedCollegamentiRoute
@@ -711,6 +719,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/abbonamento-anteprima': typeof AuthenticatedAbbonamentoAnteprimaRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/amministratore-anteprima': typeof AuthenticatedAmministratoreAnteprimaRoute
   '/amministrazione': typeof AuthenticatedAmministrazioneRoute
   '/b2b': typeof AuthenticatedB2bRoute
   '/collegamenti': typeof AuthenticatedCollegamentiRoute
@@ -804,6 +813,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/abbonamento-anteprima': typeof AuthenticatedAbbonamentoAnteprimaRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
+  '/_authenticated/amministratore-anteprima': typeof AuthenticatedAmministratoreAnteprimaRoute
   '/_authenticated/amministrazione': typeof AuthenticatedAmministrazioneRoute
   '/_authenticated/b2b': typeof AuthenticatedB2bRoute
   '/_authenticated/collegamenti': typeof AuthenticatedCollegamentiRoute
@@ -897,6 +907,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/abbonamento-anteprima'
     | '/account'
+    | '/amministratore-anteprima'
     | '/amministrazione'
     | '/b2b'
     | '/collegamenti'
@@ -987,6 +998,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/abbonamento-anteprima'
     | '/account'
+    | '/amministratore-anteprima'
     | '/amministrazione'
     | '/b2b'
     | '/collegamenti'
@@ -1079,6 +1091,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/abbonamento-anteprima'
     | '/_authenticated/account'
+    | '/_authenticated/amministratore-anteprima'
     | '/_authenticated/amministrazione'
     | '/_authenticated/b2b'
     | '/_authenticated/collegamenti'
@@ -1289,6 +1302,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AuthenticatedAccountRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/amministratore-anteprima': {
+      id: '/_authenticated/amministratore-anteprima'
+      path: '/amministratore-anteprima'
+      fullPath: '/amministratore-anteprima'
+      preLoaderRoute: typeof AuthenticatedAmministratoreAnteprimaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/amministrazione': {
@@ -1822,6 +1842,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAbbonamentoAnteprimaRoute: typeof AuthenticatedAbbonamentoAnteprimaRoute
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
+  AuthenticatedAmministratoreAnteprimaRoute: typeof AuthenticatedAmministratoreAnteprimaRoute
   AuthenticatedAmministrazioneRoute: typeof AuthenticatedAmministrazioneRoute
   AuthenticatedB2bRoute: typeof AuthenticatedB2bRoute
   AuthenticatedCollegamentiRoute: typeof AuthenticatedCollegamentiRoute
@@ -1874,6 +1895,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAbbonamentoAnteprimaRoute:
     AuthenticatedAbbonamentoAnteprimaRoute,
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
+  AuthenticatedAmministratoreAnteprimaRoute:
+    AuthenticatedAmministratoreAnteprimaRoute,
   AuthenticatedAmministrazioneRoute: AuthenticatedAmministrazioneRoute,
   AuthenticatedB2bRoute: AuthenticatedB2bRoute,
   AuthenticatedCollegamentiRoute: AuthenticatedCollegamentiRoute,
