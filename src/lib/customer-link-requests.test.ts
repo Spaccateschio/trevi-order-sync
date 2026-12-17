@@ -4,7 +4,8 @@ const base: CustomerLinkItem = { id: "item", recordId: "record", name: "Azienda"
 describe("decisioni reali sulle associazioni", () => {
   it("il destinatario decide una richiesta in attesa", () => expect(canDecideCustomerLink(base, false)).toBe(true));
   it("un altro account non può confermare", () => expect(canDecideCustomerLink({ ...base, recipient: false }, false)).toBe(false));
-  it("il destinatario non supera l'attesa del titolare", () => expect(canDecideCustomerLink({ ...base, state: "in_attesa_amministratore" }, false)).toBe(false));
+  it("l'email scelta dal fornitore conferma anche una richiesta rimasta in attesa del titolare", () => expect(canDecideCustomerLink({ ...base, state: "in_attesa_amministratore" }, false)).toBe(true));
+  it("un altro account non conferma la richiesta rimasta in attesa", () => expect(canDecideCustomerLink({ ...base, recipient: false, state: "in_attesa_amministratore" }, false)).toBe(false));
   it("solo il titolare può approvare la richiesta in attesa", () => {
     expect(canDecideCustomerLink({ ...base, canApprove: true, state: "in_attesa_amministratore" }, true)).toBe(true);
     expect(canDecideCustomerLink({ ...base, canApprove: false, state: "in_attesa_amministratore" }, true)).toBe(false);
@@ -34,6 +35,6 @@ describe("email di associazione", () => {
     expect(html).toContain("Azienda A");
     expect(html).toContain("Azienda B");
     expect(html).toContain('href="https://suitefficio.com/dashboard"');
-    expect(html).toContain("serve anche la sua approvazione");
+    expect(html).toContain("diventa amministratore delle aziende confermate");
   });
 });

@@ -18,12 +18,13 @@ export function customerLinkCompanyToActivate(requests: CustomerLinkRequest[], i
   return requests.flatMap((request) => request.items).find((item) => item.id === itemId)?.buyerCompanyId ?? null;
 }
 export const CUSTOMER_LINK_LABELS: Record<CustomerLinkItem["state"], string> = {
-  in_attesa: "In attesa del cliente", in_attesa_amministratore: "In attesa del titolare attuale",
+  in_attesa: "In attesa del cliente", in_attesa_amministratore: "In attesa di conferma",
   approvata: "Approvata · il cliente deve completare", confermata: "Confermata", rifiutata: "Rifiutata", annullata: "Annullata",
 };
+/** L'email scelta dal fornitore conferma da sola e diventa amministratore; il titolare può ancora approvare le richieste rimaste in attesa. */
 export function canDecideCustomerLink(item: CustomerLinkItem, asAdmin: boolean): boolean {
   return asAdmin ? item.canApprove && item.state === "in_attesa_amministratore"
-    : item.recipient && (item.state === "in_attesa" || item.state === "approvata");
+    : item.recipient && (item.state === "in_attesa" || item.state === "in_attesa_amministratore" || item.state === "approvata");
 }
 export function customerLinkRefusalError(reason: string): string | null {
   return reason.trim().length < 1 || reason.trim().length > 500 ? "Scrivi il motivo del rifiuto (massimo 500 caratteri)" : null;

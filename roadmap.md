@@ -855,6 +855,10 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [ ] Pubblicazione: attende il comando esplicito di Andrea; per Alder occorre una nuova richiesta dopo la pubblicazione, quelle vecchie non vengono inviate.
 - Vecchi accessi invariati: disattivazione/trasferimento proprietà fuori da questo intervento.
 
+## Associa aziende: email del fornitore amministratore (17/12)
+- [x] Decisione di Andrea: l’email scelta dal fornitore diventa amministratore delle aziende associate con la sola conferma dalla Dashboard; titolari e accessi esistenti invariati, notifica all’azienda e registro.
+- [ ] ALDER deve premere «Conferma» sulle due Riposati (non eseguito dall’assistente); collaudo reale da fare e pubblicazione su comando di Andrea.
+
 ## Associa aziende: versione scelta (17/12)
 - Andrea tiene la versione già nell’app (richiesta, riquadro Dashboard, email). Il «passo 1 · stati reali» della bozza è abbandonato e non è stato riportato dopo l’aggiornamento.
 - [ ] Collaudo su 3 EMME ROMA fatto da Andrea; l’assistente legge solo i dati. Richiesta reale ad ALDER e Riposati: non toccare.

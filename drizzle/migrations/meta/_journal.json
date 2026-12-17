@@ -1303,6 +1303,13 @@
       "when": 1797500721508,
       "tag": "0185_customer_link_confirmed_company",
       "breakpoints": true
+    },
+    {
+      "idx": 186,
+      "version": "7",
+      "when": 1797502249611,
+      "tag": "0186_customer_link_supplier_chosen_admin",
+      "breakpoints": true
     }
   ]
 }

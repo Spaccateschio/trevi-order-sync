@@ -77,7 +77,7 @@ export function CustomerLinkDecision({ item, busy, onDecide }: { item: CustomerL
     <div className="mt-1.5 flex flex-wrap items-center gap-2"><Badge variant="outline">{CUSTOMER_LINK_LABELS[item.state]}</Badge>
       {admin || recipient ? <><Button size="sm" disabled={busy} onClick={() => onDecide(true, "", admin)}>{admin ? "Approva accesso" : item.state === "approvata" ? "Completa accesso" : "Conferma"}</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => setRefusing((value) => !value)}>Rifiuta</Button></> : null}
     </div>
-    {item.state === "in_attesa_amministratore" ? <p className="mt-1 text-xs text-muted-foreground">Serve l’approvazione del titolare attuale. L’accesso non cambia finché non approva e il destinatario completa.</p> : null}
+    {item.state === "in_attesa_amministratore" ? <p className="mt-1 text-xs text-muted-foreground">Premi «Conferma» con l’email che ha ricevuto la richiesta: diventa amministratore di questa azienda. Se è già collaboratrice senza ruolo di amministratore, deve approvare il titolare.</p> : null}
     {item.reason ? <p className="mt-1 text-sm">Motivo: {item.reason}</p> : null}
     {refusing && (admin || recipient) ? <div className="mt-2 space-y-2"><Label htmlFor={`reason-${item.id}`}>Motivo del rifiuto</Label><Textarea id={`reason-${item.id}`} maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} /><Button size="sm" variant="destructive" disabled={busy || Boolean(customerLinkRefusalError(reason))} onClick={() => onDecide(false, reason.trim(), admin)}>Conferma rifiuto</Button></div> : null}
   </div>;

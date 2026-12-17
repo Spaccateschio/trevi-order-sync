@@ -37,4 +37,4 @@
 
 - Company settings tabs use company-settings-section as their URL source of truth, including base Azienda, warehouse links and browser history; selection never writes company or location data.
 
-- Customer associations use request_customer_link / decide_customer_link with caller auth, verified recipient email, owner-approved collaborator RPCs for existing-company admin grants, and DB-private invitation tokens. Existing access/ownership stays unchanged; email is one reserved send per request, never replayed for old groups.
+- Customer associations use request_customer_link / decide_customer_link with caller auth, verified recipient email, recipient-confirmed admin grants for existing companies through the collaborator invitation tables (owner approval only for an existing non-admin member), and DB-private invitation tokens. Existing access/ownership stays unchanged; email is one reserved send per request, never replayed for old groups.
