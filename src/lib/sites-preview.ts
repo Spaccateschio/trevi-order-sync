@@ -65,3 +65,53 @@ export type CompanyLink = { companyId: string; status: "in_attesa" | "accettato"
 export function linkedCompanyIds(links: readonly CompanyLink[]): string[] {
   return links.filter((link) => link.status === "accettato").map((link) => link.companyId);
 }
+
+/**
+ * Anteprima «Associa / Scollega aziende» nella pagina Clienti: contiene solo le righe cambiate
+ * nella pagina aperta. Il gruppo è l'email del titolare; nulla viene letto o scritto altrove.
+ */
+export type CustomerLinkState = Record<string, { linked: boolean; ownerEmail: string | null }>;
+
+const ownerKey = (email: string) => email.trim().toLowerCase();
+
+/** Stato mostrato: la scelta fatta nell'anteprima, altrimenti il collegamento già esistente. */
+export function customerIsLinked(id: string, realLinked: boolean, state: CustomerLinkState): boolean {
+  return state[id]?.linked ?? realLinked;
+}
+
+/** In una selezione mista si scollegano solo i clienti collegati. */
+export function unlinkableIds(ids: readonly string[], isLinked: (id: string) => boolean): string[] {
+  return ids.filter(isLinked);
+}
+
+/** «Scollega aziende» è attivo solo con almeno un cliente collegato fra i selezionati. */
+export function canUnlink(ids: readonly string[], isLinked: (id: string) => boolean): boolean {
+  return ids.some(isLinked);
+}
+
+/** Collega i clienti all'email del titolare; chi era in un altro gruppo lo lascia. */
+export function associateCustomers(state: CustomerLinkState, ids: readonly string[], email: string): CustomerLinkState {
+  const next = { ...state };
+  for (const id of ids) next[id] = { linked: true, ownerEmail: ownerKey(email) };
+  return next;
+}
+
+export function unlinkCustomers(state: CustomerLinkState, ids: readonly string[]): CustomerLinkState {
+  const next = { ...state };
+  for (const id of ids) next[id] = { linked: false, ownerEmail: null };
+  return next;
+}
+
+/** Clienti collegati alla stessa email del cliente indicato (lui compreso); vuoto se non ha un titolare. */
+export function customerLinkGroup(id: string, state: CustomerLinkState): string[] {
+  const own = state[id];
+  if (!own?.linked || !own.ownerEmail) return [];
+  return Object.keys(state).filter((key) => state[key]!.linked && state[key]!.ownerEmail === own.ownerEmail);
+}
+
+/** «Collegato» con una sola azienda, «Collegato · N» con più aziende sulla stessa email. */
+export function customerLinkLabel(id: string, realLinked: boolean, state: CustomerLinkState): string {
+  if (!customerIsLinked(id, realLinked, state)) return "Non collegato";
+  const size = customerLinkGroup(id, state).length;
+  return size > 1 ? `Collegato · ${size}` : "Collegato";
+}

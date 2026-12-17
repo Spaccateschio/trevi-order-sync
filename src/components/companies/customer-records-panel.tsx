@@ -1,14 +1,29 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Download, FileSpreadsheet, Printer, SearchX } from "lucide-react";
+import { ChevronDown, Download, FileSpreadsheet, Link2, Link2Off, Printer, SearchX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { useIdentity } from "@/hooks/use-identity";
 import { linkStatusOf } from "@/lib/relation-link-status";
+import {
+  associateCustomers,
+  canUnlink,
+  customerLinkGroup,
+  customerLinkLabel,
+  unlinkCustomers,
+  unlinkableIds,
+  type CustomerLinkState,
+} from "@/lib/sites-preview";
 
 import { AddressManager } from "@/components/companies/address-manager";
 import { CustomerImportDialog } from "@/components/companies/customer-import-dialog";
+import {
+  AssociateCompaniesDialog,
+  LINK_PREVIEW_NOTICE,
+  UnlinkCompaniesDialog,
+} from "@/components/companies/customer-link-preview-dialogs";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { DestinationManager } from "@/components/companies/destination-manager";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -190,6 +205,10 @@ export function CustomerRecordsPanel({
   const [importOpen, setImportOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [deleteFor, setDeleteFor] = useState<CustomerRecord | null>(null);
+  // Anteprima «Associa / Scollega aziende»: solo stato della pagina, nessuna scrittura.
+  const [linkPreview, setLinkPreview] = useState<CustomerLinkState>({});
+  const [associateFor, setAssociateFor] = useState<CustomerRecord[] | null>(null);
+  const [unlinkFor, setUnlinkFor] = useState<{ records: CustomerRecord[]; selected: number } | null>(null);
   const [deletedOpen, setDeletedOpen] = useState(false);
 
   const [search, setSearch] = useState("");
@@ -688,7 +707,7 @@ export function CustomerRecordsPanel({
     sort,
     {
       price_list: priceListText,
-      link: (record) => rowInfo(record).link.label,
+      link: (record) => shownLink(record).label,
     },
   );
 
@@ -762,6 +781,40 @@ export function CustomerRecordsPanel({
     return { pending, link: linkStatusOf(relation, Boolean(pending)) };
   }
 
+  /** Collegamento mostrato: la scelta fatta nell'anteprima, altrimenti lo stato vero. */
+  function shownLink(record: CustomerRecord) {
+    const { link } = rowInfo(record);
+    const preview = linkPreview[record.id];
+    if (!preview) {
+      return { label: link.label, dotClassName: link.dotClassName, linked: link.key === "attivo", group: [] as string[], ownerEmail: null as string | null };
+    }
+    return {
+      label: customerLinkLabel(record.id, link.key === "attivo", linkPreview),
+      dotClassName: preview.linked ? "bg-success" : "bg-muted-foreground/50",
+      linked: preview.linked,
+      group: customerLinkGroup(record.id, linkPreview),
+      ownerEmail: preview.ownerEmail,
+    };
+  }
+
+  const isShownLinked = (id: string) => {
+    const record = records.find((item) => item.id === id);
+    return record ? shownLink(record).linked : false;
+  };
+  const selectedRecords = records.filter((record) => selectedIds.has(record.id));
+  const selectedCanUnlink = canUnlink(
+    selectedRecords.map((record) => record.id),
+    isShownLinked,
+  );
+
+  function openUnlink(chosen: CustomerRecord[]) {
+    const ids = unlinkableIds(
+      chosen.map((record) => record.id),
+      isShownLinked,
+    );
+    setUnlinkFor({ records: chosen.filter((record) => ids.includes(record.id)), selected: chosen.length });
+  }
+
   function RowActions({ record }: { record: CustomerRecord }) {
     const { pending, link } = rowInfo(record);
     return (
@@ -798,6 +851,15 @@ export function CustomerRecordsPanel({
               </DropdownMenuItem>
             </>
           ) : null}
+          {isAdmin ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setAssociateFor([record])}>Associa azienda</DropdownMenuItem>
+              <DropdownMenuItem disabled={!shownLink(record).linked} onSelect={() => openUnlink([record])}>
+                Scollega azienda
+              </DropdownMenuItem>
+            </>
+          ) : null}
           <DropdownMenuSeparator />
           <DropdownMenuItem disabled={!isAdmin} onSelect={() => void toggleStatus(record)}>
             {record.status === "attivo" ? "Disattiva" : "Riattiva"}
@@ -826,7 +888,49 @@ export function CustomerRecordsPanel({
   }
 
   function LinkCell({ record }: { record: CustomerRecord }) {
-    const { link } = rowInfo(record);
+    const link = shownLink(record);
+    if (link.group.length > 1) {
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="inline-flex max-w-full items-center gap-1.5 rounded text-xs text-muted-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label={`${link.label}: aziende collegate a ${record.legal_name}`}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <span aria-hidden className={`size-2 shrink-0 rounded-full ${link.dotClassName}`} />
+              <span className="truncate">{link.label}</span>
+              <ChevronDown aria-hidden className="size-3.5 shrink-0" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-72" onClick={(event) => event.stopPropagation()}>
+            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+              Collegate a {link.ownerEmail}
+            </DropdownMenuLabel>
+            {link.group.map((id) => {
+              const member = records.find((item) => item.id === id);
+              if (!member) return null;
+              return (
+                <DropdownMenuItem
+                  key={id}
+                  disabled={!isAdmin}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"
+                  aria-label={`Scollega ${member.legal_name}`}
+                  onSelect={() => openUnlink([member])}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium">{member.legal_name}</span>
+                    <span className="block truncate text-xs text-muted-foreground">P.IVA {member.vat_number || "—"}</span>
+                  </span>
+                  <span className="text-xs font-medium text-destructive">Scollega</span>
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      );
+    }
     return (
       <Link
         to="/collegamenti"
@@ -855,7 +959,7 @@ export function CustomerRecordsPanel({
       columns,
       records: chosen,
       priceListLabel: priceListText,
-      linkLabel: (record: CustomerRecord) => rowInfo(record).link.label,
+      linkLabel: (record: CustomerRecord) => shownLink(record).label,
     };
   }
 
@@ -1176,6 +1280,45 @@ export function CustomerRecordsPanel({
             >
               Genera inviti per i selezionati
             </Button>
+            {isAdmin ? (
+              <>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs"
+                  title={LINK_PREVIEW_NOTICE}
+                  onClick={() => setAssociateFor(selectedRecords)}
+                >
+                  <Link2 /> Associa aziende
+                </Button>
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      {/* Il contenitore riceve mouse e tocco anche quando il pulsante è spento. */}
+                      <span
+                        className="inline-flex"
+                        onClick={() => {
+                          if (!selectedCanUnlink) toast.info("Nessuno dei clienti selezionati è collegato");
+                        }}
+                      >
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 text-xs"
+                          disabled={!selectedCanUnlink}
+                          onClick={() => openUnlink(selectedRecords)}
+                        >
+                          <Link2Off /> Scollega aziende
+                        </Button>
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {selectedCanUnlink ? LINK_PREVIEW_NOTICE : "Nessuno dei clienti selezionati è collegato"}
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -1303,7 +1446,7 @@ export function CustomerRecordsPanel({
                           column.key === "price_list"
                             ? priceListText(record)
                             : column.key === "link"
-                              ? rowInfo(record).link.label
+                              ? shownLink(record).label
                               : column.value(record) || "—"
                         }
                       >
@@ -1481,6 +1624,27 @@ export function CustomerRecordsPanel({
         </AlertDialogContent>
       </AlertDialog>
 
+      <AssociateCompaniesDialog
+        customers={associateFor}
+        onClose={() => setAssociateFor(null)}
+        onConfirm={(email) => {
+          const chosen = associateFor ?? [];
+          setLinkPreview((state) => associateCustomers(state, chosen.map((record) => record.id), email));
+          setAssociateFor(null);
+          toast.success(chosen.length === 1 ? "Azienda collegata nell'anteprima" : `${chosen.length} aziende collegate nell'anteprima`);
+        }}
+      />
+      <UnlinkCompaniesDialog
+        customers={unlinkFor?.records ?? null}
+        selectedCount={unlinkFor?.selected ?? 0}
+        onClose={() => setUnlinkFor(null)}
+        onConfirm={() => {
+          const chosen = unlinkFor?.records ?? [];
+          setLinkPreview((state) => unlinkCustomers(state, chosen.map((record) => record.id)));
+          setUnlinkFor(null);
+          toast.success(chosen.length === 1 ? "Azienda scollegata nell'anteprima" : `${chosen.length} aziende scollegate nell'anteprima`);
+        }}
+      />
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent className="max-h-[90vh] w-[calc(100vw-1.5rem)] max-w-3xl overflow-y-auto">
           <DialogHeader>

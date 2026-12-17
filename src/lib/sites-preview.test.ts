@@ -1,5 +1,15 @@
 import { describe, expect, test } from "vitest";
 
+import {
+  associateCustomers,
+  canUnlink,
+  customerIsLinked,
+  customerLinkGroup,
+  customerLinkLabel,
+  unlinkCustomers,
+  unlinkableIds,
+  type CustomerLinkState,
+} from "./sites-preview";
 import { daneaDelivery, linkedCompanyIds, memberSeesPrices, memberSites, type DaneaDestination, type PreviewMember } from "./sites-preview";
 
 const destinations: DaneaDestination[] = [
@@ -44,5 +54,59 @@ describe("accessi per locale", () => {
   });
   test("un'azienda collegata si vede solo dopo la conferma", () => {
     expect(linkedCompanyIds([{ companyId: "x", status: "in_attesa" }, { companyId: "y", status: "accettato" }])).toEqual(["y"]);
+  });
+});
+
+describe("associa e scollega aziende nella pagina Clienti", () => {
+  const empty: CustomerLinkState = {};
+  /** "vero" è un cliente già collegato prima dell'anteprima. */
+  const linkedIn = (state: CustomerLinkState) => (id: string) => customerIsLinked(id, id === "vero", state);
+
+  test("Scollega è spento senza collegati e con selezione vuota", () => {
+    expect(canUnlink(["a", "b"], linkedIn(empty))).toBe(false);
+    expect(canUnlink([], linkedIn(empty))).toBe(false);
+  });
+
+  test("Scollega è attivo con almeno un collegato e in selezione mista tocca solo i collegati", () => {
+    const state = associateCustomers(empty, ["a"], "titolare@esempio.it");
+    expect(canUnlink(["a", "b", "c"], linkedIn(state))).toBe(true);
+    expect(unlinkableIds(["a", "b", "c"], linkedIn(state))).toEqual(["a"]);
+    const after = unlinkCustomers(state, unlinkableIds(["a", "b", "c"], linkedIn(state)));
+    expect(customerLinkLabel("a", false, after)).toBe("Non collegato");
+    expect(after["b"]).toBeUndefined();
+  });
+
+  test("tre aziende sulla stessa email mostrano «Collegato · 3»", () => {
+    const state = associateCustomers(empty, ["a", "b", "c"], " Titolare@Esempio.it ");
+    expect(customerLinkLabel("a", false, state)).toBe("Collegato · 3");
+    expect(customerLinkGroup("b", state).sort()).toEqual(["a", "b", "c"]);
+  });
+
+  test("scollegare una sola azienda la toglie dal gruppo; l'ultima rimasta torna «Collegato»", () => {
+    let state = associateCustomers(empty, ["a", "b", "c"], "titolare@esempio.it");
+    state = unlinkCustomers(state, ["b"]);
+    expect(customerLinkLabel("b", false, state)).toBe("Non collegato");
+    expect(customerLinkLabel("a", false, state)).toBe("Collegato · 2");
+    state = unlinkCustomers(state, ["c"]);
+    expect(customerLinkLabel("a", false, state)).toBe("Collegato");
+  });
+
+  test("un'azienda sola resta «Collegato» e associa poi scollega torna «Non collegato»", () => {
+    const linked = associateCustomers(empty, ["a"], "titolare@esempio.it");
+    expect(customerLinkLabel("a", false, linked)).toBe("Collegato");
+    expect(customerLinkLabel("a", false, unlinkCustomers(linked, ["a"]))).toBe("Non collegato");
+  });
+
+  test("un cliente già collegato si può scollegare nell'anteprima", () => {
+    expect(customerLinkLabel("vero", true, empty)).toBe("Collegato");
+    expect(canUnlink(["vero"], linkedIn(empty))).toBe(true);
+    expect(customerLinkLabel("vero", true, unlinkCustomers(empty, ["vero"]))).toBe("Non collegato");
+  });
+
+  test("associare a un'altra email fa lasciare il gruppo precedente", () => {
+    let state = associateCustomers(empty, ["a", "b"], "uno@esempio.it");
+    state = associateCustomers(state, ["b"], "due@esempio.it");
+    expect(customerLinkLabel("a", false, state)).toBe("Collegato");
+    expect(customerLinkGroup("b", state)).toEqual(["b"]);
   });
 });
