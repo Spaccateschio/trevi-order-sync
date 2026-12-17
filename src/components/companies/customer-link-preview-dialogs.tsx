@@ -116,7 +116,7 @@ export function AssociateCompaniesDialog({
   /** Colori dei gruppi già presenti: servono a proporre la prima tinta libera. */
   groupColors: LinkGroupColors;
   onClose: () => void;
-  onConfirm: (email: string, color: LinkGroupColor) => void;
+  onConfirm: (email: string, color: LinkGroupColor) => void | Promise<void>;
 }) {
   const [typed, setTyped] = useState("");
   const [pick, setPick] = useState(OTHER_EMAIL);
@@ -142,8 +142,9 @@ export function AssociateCompaniesDialog({
         <DialogHeader>
           <DialogTitle>{many ? "Associa aziende" : "Associa azienda"}</DialogTitle>
           <DialogDescription>
-            Il titolare riceve un solo invito e, dopo l'accettazione, vede queste aziende sotto un unico accesso. Ogni
-            azienda resta separata (ordini, prezzi, dati).
+            Le aziende vengono riunite in un gruppo sotto l'email del titolare, con lo stesso colore. Il gruppo resta
+            salvato nella pagina Clienti: al cliente non viene inviato nulla e ogni azienda resta separata (ordini,
+            prezzi, dati).
           </DialogDescription>
         </DialogHeader>
         {needsChoice ? (
@@ -170,8 +171,7 @@ export function AssociateCompaniesDialog({
               )}
             </RadioGroup>
             <p className="text-xs text-muted-foreground">
-              L'email scelta diventa il titolare e vede tutte le aziende sotto un unico accesso. Gli altri utenti restano
-              sulla loro azienda finché non vengono gestiti dall'amministratore.
+              L'email scelta dà il nome al gruppo. Accessi e utenti di ogni azienda restano invariati.
             </p>
           </div>
         ) : null}
@@ -209,13 +209,11 @@ export function AssociateCompaniesDialog({
             <span className="ml-auto shrink-0 text-muted-foreground">Così appare la riga</span>
           </div>
         </div>
-        <Notice />
-        <Notice text="Ogni azienda deve confermare: fino ad allora resta in attesa" />
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Annulla
           </Button>
-          <Button disabled={!valid} onClick={() => onConfirm(email.trim(), shown)}>
+          <Button disabled={!valid} onClick={() => void onConfirm(email.trim(), shown)}>
             Conferma
           </Button>
         </DialogFooter>
@@ -234,7 +232,7 @@ export function UnlinkCompaniesDialog({
   /** Quanti clienti erano selezionati: se sono più dei collegati, la finestra lo dice. */
   selectedCount: number;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<void>;
 }) {
   const count = customers?.length ?? 0;
   return (
@@ -243,22 +241,21 @@ export function UnlinkCompaniesDialog({
         <DialogHeader>
           <DialogTitle>{count > 1 ? "Scollega aziende" : "Scollega azienda"}</DialogTitle>
           <DialogDescription>
-            Toglie solo il collegamento: nessun cliente e nessun dato viene cancellato.
+            Toglie l'azienda dal gruppo: il collegamento con il cliente, l'anagrafica e i dati restano invariati.
           </DialogDescription>
         </DialogHeader>
         {selectedCount > count ? (
           <p className="text-xs text-muted-foreground">
-            {count} dei {selectedCount} selezionati {count === 1 ? "è collegato: scollego solo questo" : "sono collegati: scollego solo questi"}.
+            {count} dei {selectedCount} selezionati {count === 1 ? "è in un gruppo: tolgo solo questo" : "sono in un gruppo: tolgo solo questi"}.
           </p>
         ) : null}
         <CustomerList customers={customers ?? []} />
-        <Notice />
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Annulla
           </Button>
-          <Button variant="destructive" onClick={onConfirm}>
-            Scollega
+          <Button variant="destructive" onClick={() => void onConfirm()}>
+            Togli dal gruppo
           </Button>
         </DialogFooter>
       </DialogContent>

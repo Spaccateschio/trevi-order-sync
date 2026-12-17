@@ -1273,6 +1273,92 @@ export type Database = {
           },
         ]
       }
+      customer_link_group_members: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          customer_record_id: string
+          group_id: string
+          seller_company_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          customer_record_id: string
+          group_id: string
+          seller_company_id: string
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          customer_record_id?: string
+          group_id?: string
+          seller_company_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_link_group_members_customer_record_id_fkey"
+            columns: ["customer_record_id"]
+            isOneToOne: true
+            referencedRelation: "customer_records"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_link_group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "customer_link_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_link_group_members_seller_company_id_fkey"
+            columns: ["seller_company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_link_groups: {
+        Row: {
+          color: string
+          created_at: string
+          created_by: string | null
+          id: string
+          owner_email: string
+          seller_company_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          color: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          owner_email: string
+          seller_company_id: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          owner_email?: string
+          seller_company_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_link_groups_seller_company_id_fkey"
+            columns: ["seller_company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_product_unit_preferences: {
         Row: {
           buyer_company_id: string
@@ -9294,6 +9380,10 @@ export type Database = {
         }
         Returns: string
       }
+      associate_customer_records: {
+        Args: { _color: string; _owner_email: string; _record_ids: string[] }
+        Returns: string
+      }
       auto_close_contab_document_request: {
         Args: { _documento_id: string }
         Returns: undefined
@@ -11489,6 +11579,10 @@ export type Database = {
         Args: { _can_buy: boolean; _can_sell: boolean; _company_id: string }
         Returns: undefined
       }
+      set_customer_link_group_color: {
+        Args: { _color: string; _group_id: string }
+        Returns: undefined
+      }
       set_customer_price_list: {
         Args: { _customer_record_id: string; _list_number: number }
         Returns: undefined
@@ -11955,6 +12049,10 @@ export type Database = {
       unlink_b2b_catalog_item: {
         Args: { _company_id: string; _link_id: string }
         Returns: Json
+      }
+      unlink_customer_records: {
+        Args: { _record_ids: string[] }
+        Returns: number
       }
       unlink_product_supplier: {
         Args: { _company_id: string; _item_id?: string; _link_id: string }

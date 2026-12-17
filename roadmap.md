@@ -832,3 +832,8 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - Tolto dal piano: divisione quantità per luogo, tabella shopping_list_item_location_splits, riga «Va in», importazione luoghi da Danea
 - [ ] Da decidere con Andrea (fase reale): schermata per assegnare un luogo a una destinazione; luogo di consegna facoltativo sulla lista (colonna verso inventory_locations) insieme alla modifica della creazione ordini; assegnazione dei collaboratori a destinazioni/luoghi applicata dal database; abbinamento fra indirizzo del cliente e destinazione Danea del fornitore (customer_destinations).
 - [ ] Da decidere: nello spazio del locale i pannelli veri mostrano comandi dell'amministratore (Annulla lista, Invia ordini) anche in «Guarda come» collaboratore, perché l'accesso reale è quello di chi è entrato.
+
+## Associa aziende reale (17/12)
+- [x] Gruppo, email del titolare e colore salvati per l'azienda fornitrice (customer_link_groups); «Scollega» toglie solo dal gruppo.
+- [ ] Collaudo di Andrea su 3 EMME ROMA: associa, ricarica, cambia colore, togli dal gruppo.
+- [ ] Email al cliente e accesso unico alle aziende del gruppo: aspetta la risposta di Andrea, poi piano.

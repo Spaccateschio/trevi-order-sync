@@ -8,14 +8,12 @@ import { useIdentity } from "@/hooks/use-identity";
 import { linkStatusOf } from "@/lib/relation-link-status";
 import { LINK_STATUS_LABELS, refusalText } from "@/lib/company-link-requests";
 import { linkPreviewActions, oldEmailInfos, useLinkPreview } from "@/lib/company-link-requests-store";
+import { groupColorsByEmail, groupedLinkLabel, groupsByRecord } from "@/lib/customer-link-groups";
 import {
   ownerEmailChoice,
   canAssociate,
   canUnlink,
-  chooseGroupColor,
   type LinkGroupColor,
-  customerLinkGroup,
-  customerLinkLabel,
   unlinkableIds,
 } from "@/lib/sites-preview";
 
@@ -25,7 +23,6 @@ import {
   AssociateCompaniesDialog,
   LinkResponseDialog,
   GroupColorSwatches,
-  LINK_PREVIEW_NOTICE,
   groupTintStyle,
   UnlinkCompaniesDialog,
 } from "@/components/companies/customer-link-preview-dialogs";
@@ -215,8 +212,6 @@ export function CustomerRecordsPanel({
   // Anteprima «Associa / Scollega aziende»: solo stato della pagina, nessuna scrittura.
   // Stato in memoria condiviso con il campanello e con la pagina del cliente (si azzera ricaricando).
   const linkStore = useLinkPreview();
-  const linkPreview = linkStore.links;
-  const groupColors = linkStore.colors;
   const navigate = useNavigate();
   const [associateEmail, setAssociateEmail] = useState<string | undefined>(undefined);
   const [responseFor, setResponseFor] = useState<string | null>(null);
@@ -350,6 +345,30 @@ export function CustomerRecordsPanel({
       return (data ?? []) as Invitation[];
     },
   });
+
+  // Gruppi reali di «Associa aziende»: salvati per l'azienda, non cambiano il collegamento del cliente.
+  const linkGroupsQuery = useQuery({
+    queryKey: ["customer-link-groups", companyId],
+    queryFn: async () => {
+      const [groups, members] = await Promise.all([
+        supabase.from("customer_link_groups").select("id, owner_email, color").eq("seller_company_id", companyId),
+        supabase.from("customer_link_group_members").select("customer_record_id, group_id").eq("seller_company_id", companyId),
+      ]);
+      if (groups.error) throw groups.error;
+      if (members.error) throw members.error;
+      return groupsByRecord(groups.data ?? [], members.data ?? []);
+    },
+  });
+  const linkGroups = linkGroupsQuery.data ?? {};
+  const groupColors = groupColorsByEmail(linkGroups);
+  const refreshLinkGroups = () => queryClient.invalidateQueries({ queryKey: ["customer-link-groups", companyId] });
+
+  async function setGroupColor(groupId: string | null, color: LinkGroupColor) {
+    if (!groupId) return;
+    const { error } = await supabase.rpc("set_customer_link_group_color", { _group_id: groupId, _color: color });
+    if (error) toast.error(error.message);
+    await refreshLinkGroups();
+  }
 
   async function refresh() {
     await Promise.all([
@@ -832,17 +851,15 @@ export function CustomerRecordsPanel({
 
   function baseShownLink(record: CustomerRecord) {
     const { link } = rowInfo(record);
-    const preview = linkPreview[record.id];
-    if (!preview) {
-      return { label: link.label, dotClassName: link.dotClassName, linked: link.key === "attivo", group: [] as string[], ownerEmail: null as string | null, color: undefined as SupplierColorCode | undefined };
-    }
+    const group = linkGroups[record.id];
     return {
-      label: customerLinkLabel(record.id, link.key === "attivo", linkPreview),
-      dotClassName: preview.linked ? "bg-success" : "bg-muted-foreground/50",
-      linked: preview.linked,
-      group: customerLinkGroup(record.id, linkPreview),
-      ownerEmail: preview.ownerEmail,
-      color: preview.linked && preview.ownerEmail ? groupColors[preview.ownerEmail] : undefined,
+      label: groupedLinkLabel(link.label, group?.members.length ?? 0),
+      dotClassName: link.dotClassName,
+      linked: link.key === "attivo",
+      group: group?.members ?? ([] as string[]),
+      groupId: group?.id ?? null,
+      ownerEmail: group?.ownerEmail ?? null,
+      color: group?.color as SupplierColorCode | undefined,
     };
   }
 
@@ -852,10 +869,8 @@ export function CustomerRecordsPanel({
     return color ? groupTintStyle(color) : undefined;
   }
 
-  const isShownLinked = (id: string) => {
-    const record = records.find((item) => item.id === id);
-    return record ? shownLink(record).linked : false;
-  };
+  /** «Scollega» riguarda il gruppo: vale per i clienti che ne fanno parte, non per il collegamento vero. */
+  const isShownLinked = (id: string) => Boolean(linkGroups[id]);
   // Nell'ordine in cui sono stati spuntati: decide l'ordine delle email proposte in «Associa aziende».
   const selectedRecords = [...selectedIds]
     .map((id) => records.find((record) => record.id === id))
@@ -866,8 +881,8 @@ export function CustomerRecordsPanel({
     return {
       id: record.id,
       name: record.legal_name,
-      linked: shown.linked,
-      email: shown.linked ? (linkPreview[record.id]?.ownerEmail ?? record.email ?? null) : null,
+      linked: shown.linked || Boolean(shown.ownerEmail),
+      email: shown.ownerEmail ?? (shown.linked ? (record.email ?? null) : null),
     };
   });
   const associateChoice = ownerEmailChoice(associateItems);
@@ -938,10 +953,10 @@ export function CustomerRecordsPanel({
               </DropdownMenuItem>
             </>
           ) : null}
-          {isAdmin && shownLink(record).linked ? (
+          {isAdmin && linkGroups[record.id] ? (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => openUnlink([record])}>Scollega azienda</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => openUnlink([record])}>Togli dal gruppo</DropdownMenuItem>
             </>
           ) : null}
           {isAdmin && requestOf(record.id) ? (
@@ -978,10 +993,7 @@ export function CustomerRecordsPanel({
                   <GroupColorSwatches
                     label="Cambia colore del gruppo"
                     value={shownLink(record).color as LinkGroupColor | undefined}
-                    onChange={(code) => {
-                      const email = shownLink(record).ownerEmail;
-                      if (email) linkPreviewActions.setColors(chooseGroupColor(groupColors, email, code));
-                    }}
+                    onChange={(code) => void setGroupColor(shownLink(record).groupId, code)}
                   />
                 </div>
               </div>
@@ -1042,16 +1054,13 @@ export function CustomerRecordsPanel({
                 <GroupColorSwatches
                   label="Colore del gruppo"
                   value={link.color as LinkGroupColor | undefined}
-                  onChange={(code) => {
-                    const email = link.ownerEmail;
-                    if (email) linkPreviewActions.setColors(chooseGroupColor(groupColors, email, code));
-                  }}
+                  onChange={(code) => void setGroupColor(link.groupId, code)}
                 />
               </div>
             </div>
             <DropdownMenuSeparator />
             <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-              Collegate a {link.ownerEmail}
+Gruppo di {link.ownerEmail}
             </DropdownMenuLabel>
             {link.group.map((id) => {
               const member = records.find((item) => item.id === id);
@@ -1061,17 +1070,14 @@ export function CustomerRecordsPanel({
                   key={id}
                   disabled={!isAdmin}
                   className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3"
-                  aria-label={`Scollega ${member.legal_name}`}
+                  aria-label={`Togli dal gruppo ${member.legal_name}`}
                   onSelect={() => openUnlink([member])}
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">{member.legal_name}</span>
                     <span className="block truncate text-xs text-muted-foreground">P.IVA {member.vat_number || "—"}</span>
-                    {linkPreview[id]?.originEmail ? (
-                      <span className="block truncate text-xs text-muted-foreground">Prima: {linkPreview[id]!.originEmail}</span>
-                    ) : null}
                   </span>
-                  <span className="text-xs font-medium text-destructive">Scollega</span>
+                  <span className="text-xs font-medium text-destructive">Togli</span>
                 </DropdownMenuItem>
               );
             })}
@@ -1438,7 +1444,7 @@ export function CustomerRecordsPanel({
                 size="sm"
                 variant="outline"
                 className="h-8 w-8 shrink-0 p-0 sm:w-auto sm:px-2 text-xs" aria-label="Associa aziende"
-                title={LINK_PREVIEW_NOTICE}
+                title="Associa aziende"
                 onClick={() => {
                   setAssociateEmail(undefined);
                   setAssociateFor(selectedRecords);
@@ -1448,7 +1454,7 @@ export function CustomerRecordsPanel({
               </Button>
             ) : null}
             {isAdmin && selectedAwaiting ? (
-              <Button asChild size="sm" variant="outline" className="h-8 w-8 shrink-0 p-0 sm:w-auto sm:px-2 text-xs" title={LINK_PREVIEW_NOTICE}>
+              <Button asChild size="sm" variant="outline" className="h-8 w-8 shrink-0 p-0 sm:w-auto sm:px-2 text-xs" title="Anteprima: simula la risposta del cliente">
                 <Link to="/conferma-aziende-anteprima" aria-label="Simula risposta del cliente"><MessageSquare /><span className="hidden sm:inline">Simula risposta del cliente</span></Link>
               </Button>
             ) : null}
@@ -1457,7 +1463,7 @@ export function CustomerRecordsPanel({
                 size="sm"
                 variant="outline"
                 className="h-8 w-8 shrink-0 p-0 sm:w-auto sm:px-2 text-xs" aria-label="Scollega aziende"
-                title={LINK_PREVIEW_NOTICE}
+                title="Scollega aziende dal gruppo"
                 onClick={() => openUnlink(selectedRecords)}
               >
                 <Link2Off /> <span className="hidden sm:inline">Scollega aziende</span>
@@ -1793,21 +1799,21 @@ export function CustomerRecordsPanel({
         needsChoice={associateChoice.needsChoice}
         onClose={() => setAssociateFor(null)}
         initialEmail={associateEmail}
-        onConfirm={(email, color) => {
+        onConfirm={async (email, color) => {
           const chosen = associateFor ?? [];
-          // Nessun collegamento immediato: le aziende restano in attesa finché il cliente non conferma.
-          linkPreviewActions.sendRequest(
-            email,
-            color,
-            chosen.map((record) => ({
-              id: record.id,
-              name: record.legal_name,
-              vat: record.vat_number,
-              currentAdminEmail: associateItems.find((item) => item.id === record.id)?.email ?? null,
-            })),
-          );
+          const { error } = await supabase.rpc("associate_customer_records", {
+            _record_ids: chosen.map((record) => record.id),
+            _owner_email: email,
+            _color: color,
+          });
+          if (error) {
+            toast.error(error.message);
+            return;
+          }
+          await refreshLinkGroups();
           setAssociateFor(null);
-          toast.success("Richiesta inviata nell'anteprima: in attesa della conferma del cliente");
+          setSelectedIds(new Set());
+          toast.success(`${chosen.length} aziende associate a ${email.trim().toLowerCase()}`);
         }}
       />
       <LinkResponseDialog found={responseFor ? requestOf(responseFor) : null} onClose={() => setResponseFor(null)} />
@@ -1815,11 +1821,16 @@ export function CustomerRecordsPanel({
         customers={unlinkFor?.records ?? null}
         selectedCount={unlinkFor?.selected ?? 0}
         onClose={() => setUnlinkFor(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           const chosen = unlinkFor?.records ?? [];
-          linkPreviewActions.unlink(chosen.map((record) => record.id));
+          const { error } = await supabase.rpc("unlink_customer_records", { _record_ids: chosen.map((record) => record.id) });
+          if (error) {
+            toast.error(error.message);
+            return;
+          }
+          await refreshLinkGroups();
           setUnlinkFor(null);
-          toast.success(chosen.length === 1 ? "Azienda scollegata nell'anteprima" : `${chosen.length} aziende scollegate nell'anteprima`);
+          toast.success(chosen.length === 1 ? "Azienda tolta dal gruppo" : `${chosen.length} aziende tolte dal gruppo`);
         }}
       />
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
