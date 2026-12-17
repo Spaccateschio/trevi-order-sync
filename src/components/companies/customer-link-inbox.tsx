@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Building2, ChevronDown, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useIdentity } from "@/hooks/use-identity";
+import { selectActiveCompany, useIdentity } from "@/hooks/use-identity";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { CUSTOMER_LINK_LABELS, canDecideCustomerLink, customerLinkRefusalError, parseCustomerLinkRequests, type CustomerLinkItem } from "@/lib/customer-link-requests";
+import { CUSTOMER_LINK_LABELS, canDecideCustomerLink, customerLinkCompanyToActivate, customerLinkRefusalError, customerLinkState, parseCustomerLinkRequests, type CustomerLinkItem } from "@/lib/customer-link-requests";
 
 export function useCustomerLinkInbox(sellerCompanyId?: string) {
   const { data: identity } = useIdentity();
@@ -26,16 +27,27 @@ export function useCustomerLinkInbox(sellerCompanyId?: string) {
 
 export function CustomerLinkInbox() {
   const query = useCustomerLinkInbox();
+  const { data: identity } = useIdentity();
   const client = useQueryClient();
+  const navigate = useNavigate();
   const decision = useMutation({
     mutationFn: async ({ itemId, accept, reason, asAdmin }: { itemId: string; accept: boolean; reason: string; asAdmin: boolean }) => {
       const result = await supabase.rpc("decide_customer_link", { _item_id: itemId, _accept: accept, ...(reason ? { _reason: reason } : {}), _as_admin: asAdmin });
       if (result.error) throw new Error(result.error.message);
-      return result.data;
+      return customerLinkState.parse(result.data);
     },
-    onSuccess: async (state) => {
+    onSuccess: async (state, variables) => {
+      const companyId = customerLinkCompanyToActivate(query.data ?? [], variables.itemId, state);
+      if (companyId && identity?.userId) {
+        selectActiveCompany(identity.userId, companyId);
+        await client.cancelQueries();
+        await client.resetQueries();
+        await navigate({ to: "/dashboard" });
+        toast.success("Conferma salvata. Azienda aperta nella Dashboard.");
+        return;
+      }
       await Promise.all([client.invalidateQueries({ queryKey: ["customer-link-inbox"] }), client.invalidateQueries({ queryKey: ["identity"] }), client.invalidateQueries({ queryKey: ["notifications"] })]);
-      toast.success(CUSTOMER_LINK_LABELS[state as CustomerLinkItem["state"]] ?? "Risposta salvata");
+      toast.success(CUSTOMER_LINK_LABELS[state] ?? "Risposta salvata");
     },
     onError: (error) => toast.error(error.message),
   });

@@ -32,10 +32,15 @@ async def main():
    }''')
    assert negative == ['Richiesta non trovata','Richiesta non trovata','Accesso non consentito'],negative
    print('Real authenticated nonexistent decisions and unauthorized seller denied: OK; no writes')
-   items=[{"id":"00000000-0000-4000-8000-000000000001","recordId":"00000000-0000-4000-8000-000000000011","name":"Azienda collaudo A","vat":"00000000001","state":"in_attesa","reason":None,"recipient":True,"canApprove":False},{"id":"00000000-0000-4000-8000-000000000002","recordId":"00000000-0000-4000-8000-000000000012","name":"Azienda collaudo B","vat":"00000000002","state":"in_attesa","reason":None,"recipient":True,"canApprove":False}]
+   items=[{"id":"00000000-0000-4000-8000-000000000001","recordId":"00000000-0000-4000-8000-000000000011","name":"Azienda collaudo A","vat":"00000000001","state":"in_attesa","reason":None,"recipient":True,"canApprove":False,"buyerCompanyId":"00000000-0000-4000-8000-000000000101"},{"id":"00000000-0000-4000-8000-000000000002","recordId":"00000000-0000-4000-8000-000000000012","name":"Azienda collaudo B","vat":"00000000002","state":"in_attesa","reason":None,"recipient":True,"canApprove":False,"buyerCompanyId":"00000000-0000-4000-8000-000000000102"}]
    decisions=[]
    async def inbox(route):
-    await route.fulfill(json=[{"id":"00000000-0000-4000-8000-000000000099","supplierName":"Fornitore collaudo","ownerEmail":"collaudo@example.invalid","expiresAt":"2026-12-31T10:00:00Z","emailState":"inviata","items":items}])
+    pending=any(i['state'] in ('in_attesa','in_attesa_amministratore','approvata') for i in items)
+    await route.fulfill(json=[{"id":"00000000-0000-4000-8000-000000000099","supplierName":"Fornitore collaudo","ownerEmail":"collaudo@example.invalid","expiresAt":"2026-12-31T10:00:00Z","emailState":"inviata","items":items}] if pending else [])
+   async def members(route):
+    await route.fulfill(json=[{"id":"00000000-0000-4000-8000-000000000201","company_id":"00000000-0000-4000-8000-000000000100","status":"attivo","companies":{"legal_name":"Azienda iniziale collaudo","can_buy":True,"can_sell":False},"company_member_roles":[{"role":"amministratore"}]},{"id":"00000000-0000-4000-8000-000000000202","company_id":items[0]['buyerCompanyId'],"status":"attivo","companies":{"legal_name":items[0]['name'],"can_buy":True,"can_sell":False},"company_member_roles":[{"role":"amministratore"}]}])
+   async def home_secondary(route):
+    await route.fulfill(json={"blocks":[],"canSeeAmounts":False,"sells":False,"buys":True,"layout":None})
    async def decide(route):
     payload=route.request.post_data_json
     decisions.append(payload)
@@ -45,7 +50,11 @@ async def main():
     await route.fulfill(json=item['state'])
    await context.route('**/rest/v1/rpc/customer_link_inbox',inbox)
    await context.route('**/rest/v1/rpc/decide_customer_link',decide)
+   await context.route('**/rest/v1/company_members*',members)
+   await context.route('**/rest/v1/rpc/home_secondary',home_secondary)
    await page.reload(wait_until='domcontentloaded')
+   home=page.locator("section[aria-labelledby='home-welcome']")
+   await expect(home.get_by_text('Azienda iniziale collaudo',exact=True)).to_be_visible()
    section=page.get_by_role('region',name='Richieste di associazione aziende',exact=True)
    await expect(section).to_be_visible()
    a=section.locator('div.rounded-lg').filter(has=page.get_by_text('Azienda collaudo A',exact=True))
@@ -53,6 +62,7 @@ async def main():
    await a.get_by_role('button',name='Conferma',exact=True).click()
    await expect(a.get_by_text('In attesa del titolare attuale',exact=True)).to_be_visible()
    await expect(a.get_by_role('button',name='Conferma',exact=True)).to_have_count(0)
+   await expect(home.get_by_text('Azienda iniziale collaudo',exact=True)).to_be_visible()
    await b.get_by_role('button',name='Rifiuta',exact=True).click()
    await expect(b.get_by_role('button',name='Conferma rifiuto',exact=True)).to_be_disabled()
    await b.get_by_label('Motivo del rifiuto',exact=True).fill('Questa azienda non è mia')
@@ -71,9 +81,19 @@ async def main():
    await section.get_by_role('button',name='Aggiorna richieste',exact=True).click()
    await expect(a.get_by_role('button',name='Completa accesso',exact=True)).to_be_visible()
    await a.get_by_role('button',name='Completa accesso',exact=True).click()
-   await expect(a.get_by_text('Confermata',exact=True)).to_be_visible()
+   await expect(home.get_by_text('Azienda collaudo A',exact=True)).to_be_visible()
+   await expect(section).to_have_count(0)
+   selected=await page.evaluate('''() => {
+     for (let index=0; index<localStorage.length; index++) {
+       const key=localStorage.key(index);
+       if (key?.startsWith('trevi-fruit-active-company:')) return localStorage.getItem(key);
+     }
+     return null;
+   }''')
+   assert selected==items[0]['buyerCompanyId'],selected
+   print('Mocked UI: final confirmation opens the newly linked company; intermediate states do not switch: OK')
    await page.set_viewport_size({'width':390,'height':844})
-   await expect(section).to_be_visible()
+   await expect(home).to_be_visible()
    await page.screenshot(path=str(BASE/'mobile.png'))
    assert await page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
    assert len(decisions)==4

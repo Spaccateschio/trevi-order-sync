@@ -1,5 +1,9 @@
 # Roadmap
 
+## 17/12 — Conferma associazione apre l’azienda corretta
+- [x] Verificato il caso ALDER: conferma e appartenenza attiva erano salvate, ma la Dashboard restava sull’azienda precedente. Ora la sola conferma finale seleziona l’azienda associata e ricarica i dati attivi; attesa del titolare, approvazione e rifiuto non cambiano pagina.
+- [x] 13 test delle regole superati; collaudo autenticato con scritture simulate su computer e cellulare: nome azienda aggiornato, richiesta conclusa rimossa, accessi reali invariati. Migrazione di sola lettura per restituire l’azienda collegata; pubblicazione necessaria per suitefficio.com.
+
 ## 16/12 — Menu e post-it coerenti entrando in Aziende
 - [x] Super amministratore: stessa cornice della Home sulle pagine operative, post-it conservati in memoria, Aziende/Richieste/Utenti evidenziati; elenco compatto e blocco demo invariati. Team con permessi limitati invariato.
 - [x] Compilazione OK; browser a 1280×1800 e 390×844: menu Home, post-it e selezione Aziende, passaggio al Registro attività e chiusura di Tutto. Accesso e liste simulati solo nella cache del browser, nessuna scrittura reale.

@@ -3,7 +3,7 @@ import { z } from "zod";
 export const customerLinkState = z.enum(["in_attesa", "in_attesa_amministratore", "approvata", "confermata", "rifiutata", "annullata"]);
 const itemSchema = z.object({
   id: z.string(), recordId: z.string(), name: z.string(), vat: z.string().nullable(), state: customerLinkState,
-  reason: z.string().nullable(), canApprove: z.boolean(), recipient: z.boolean(),
+  reason: z.string().nullable(), canApprove: z.boolean(), recipient: z.boolean(), buyerCompanyId: z.string().nullable().default(null),
 });
 const requestSchema = z.object({
   id: z.string(), supplierName: z.string(), ownerEmail: z.string(), expiresAt: z.string(),
@@ -12,6 +12,11 @@ const requestSchema = z.object({
 export type CustomerLinkItem = z.infer<typeof itemSchema>;
 export type CustomerLinkRequest = z.infer<typeof requestSchema>;
 export const parseCustomerLinkRequests = (data: unknown): CustomerLinkRequest[] => z.array(requestSchema).parse(data);
+/** Solo la conferma finale apre l'azienda: le approvazioni intermedie lasciano la Dashboard dov'è. */
+export function customerLinkCompanyToActivate(requests: CustomerLinkRequest[], itemId: string, state: CustomerLinkItem["state"]): string | null {
+  if (state !== "confermata") return null;
+  return requests.flatMap((request) => request.items).find((item) => item.id === itemId)?.buyerCompanyId ?? null;
+}
 export const CUSTOMER_LINK_LABELS: Record<CustomerLinkItem["state"], string> = {
   in_attesa: "In attesa del cliente", in_attesa_amministratore: "In attesa del titolare attuale",
   approvata: "Approvata · il cliente deve completare", confermata: "Confermata", rifiutata: "Rifiutata", annullata: "Annullata",
