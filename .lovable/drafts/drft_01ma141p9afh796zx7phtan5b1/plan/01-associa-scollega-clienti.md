@@ -1,53 +1,59 @@
 # «Associa aziende» e «Scollega aziende» nella pagina Clienti — solo anteprima
 
+Solo lato fornitore, nella vera pagina Clienti. Nessun pulsante esistente viene tolto o cambiato. Niente migrazioni, niente scritture: tutto vive nella pagina aperta e sparisce ricaricando. Il lato cliente («Collega azienda» nella sua app) non viene toccato: è una fase successiva.
+
 ## Cosa vedrai
-Nella vera pagina Clienti, senza togliere o cambiare nessun pulsante esistente:
 
-1. **Barra della selezione multipla** (con 1 o più clienti selezionati), dopo «Genera inviti per i selezionati»:
-   - **Associa aziende**: sempre attivo.
-   - **Scollega aziende**: attivo solo se tra i selezionati c'è almeno un cliente «Collegato»; altrimenti spento, con la spiegazione al passaggio del mouse (e al tocco su telefono): «Nessuno dei clienti selezionati è collegato».
-2. **Finestra «Associa aziende»**: elenco dei selezionati (denominazione, P.IVA, codice Danea), scelta fra «Azienda dell'Hub» (menu a tendina) e «Email» (campo), la riga «Più P.IVA possono essere collegate alla stessa email», pulsante **Conferma**. Dopo la conferma la colonna Collegamento mostra «Collegato · nome azienda» (o l'email).
-3. **Finestra «Scollega aziende»**: elenco dei soli clienti collegati fra i selezionati, la frase «Toglie solo il collegamento: nessun cliente e nessun dato viene cancellato», pulsante **Scollega**. Dopo la conferma tornano «Non collegato». In una selezione mista i non collegati vengono ignorati e la finestra lo dice («2 di 3 selezionati sono collegati»).
-4. **Menu «Azioni» della singola riga**: «Associa azienda» e «Scollega azienda» (la seconda spenta se la riga non è collegata), che aprono le stesse due finestre con un solo cliente.
-5. **Avviso discreto** in entrambe le finestre e accanto ai due pulsanti: «Anteprima: il collegamento reale non è ancora attivo».
+### Barra della selezione (1 o più clienti selezionati)
+Dopo «Genera inviti per i selezionati», visibili solo all'amministratore:
+- **Associa aziende** — sempre attivo.
+- **Scollega aziende** — attivo solo se almeno un selezionato è «Collegato»; altrimenti spento, con la spiegazione al passaggio del mouse o al tocco: «Nessuno dei clienti selezionati è collegato».
 
-Tutto resta nella pagina aperta: ricaricando, la colonna torna allo stato vero.
+### Finestra «Associa aziende»
+- Elenco dei clienti selezionati: denominazione, P.IVA, codice Danea. I selezionati sono le aziende: nessun menu per sceglierne altre.
+- Un solo campo: **Email del titolare**.
+- Frase: «Il titolare riceve un solo invito e, dopo l'accettazione, vede queste aziende sotto un unico accesso. Ogni azienda resta separata (ordini, prezzi, dati)».
+- Avviso discreto: «Anteprima: il collegamento reale non è ancora attivo».
+- **Conferma** → i selezionati risultano «Collegato». Nessun invito parte davvero.
 
-## Punto da segnalare prima di costruire
-La colonna «Collegamento» oggi mostra un dato **vero**: il rapporto fra te e il cliente nato da un invito accettato (Non collegato / Invito inviato / In attesa di risposta / Collegato / Sospeso / Collegamento chiuso). «Associa aziende» è un'altra cosa: più partite IVA sotto la stessa email. Per non confondere le due cose, le mie scelte sono:
+### Finestra «Scollega aziende»
+- Elenco dei soli clienti collegati fra i selezionati; in selezione mista lo dice («2 dei 3 selezionati sono collegati: scollego solo questi»).
+- Frase: «Toglie solo il collegamento: nessun cliente e nessun dato viene cancellato», più lo stesso avviso discreto.
+- **Scollega** → risultano «Non collegato» e lo restano finché non ricarichi la pagina. Nessuna sovrapposizione, nessun segno «anteprima» nella cella.
 
-- La simulazione si **sovrappone** al valore vero solo sullo schermo e la cella porta il segno «anteprima» (es. «Collegato · ALDER SRL · anteprima»). Il rapporto vero, gli inviti e i permessi non vengono toccati né letti in modo diverso.
-- «Scollega» su un cliente realmente collegato lo mostra «Non collegato · anteprima» solo sullo schermo: **il rapporto vero resta attivo**, e la finestra lo scrive.
-- **Stampa, Excel e CSV** continuano a riportare lo stato vero, mai quello simulato.
-- La voce «Invita» del menu Azioni continua a seguire lo stato vero.
-- Nel menu «Azienda dell'Hub» metto le tre aziende d'esempio già usate nell'anteprima Locali (ALDER SRL, RIPOSATI GIOVANNI SAS, RIPOSATI GIOVANNI SRL), non l'elenco vero delle aziende: la regola attuale dell'Hub è che le aziende non si cercano liberamente, i collegamenti nascono solo da invito.
-- Come nell'anteprima Locali, nella versione reale il collegamento varrà solo dopo la conferma dell'azienda; qui, come hai chiesto, passa subito a «Collegato».
-- I due pulsanti sono visibili solo all'amministratore dell'azienda, come «Genera inviti».
+### Colonna «Collegamento»
+- Una sola azienda collegata: resta «Collegato», come oggi.
+- Più aziende collegate alla stessa email: **«Collegato · N ▾»**, cliccabile. Il menu elenca le aziende del gruppo (denominazione e P.IVA) e accanto a ciascuna la voce **Scollega**, che chiede conferma e toglie solo quell'azienda. Se nel gruppo ne resta una, quella torna al semplice «Collegato».
+- Stessa cosa nella lista compatta su telefono.
+- Stampa, Excel e CSV seguono lo stato mostrato a schermo.
 
-Se preferisci una colonna separata «Gruppo» invece della sovrapposizione su «Collegamento», dimmelo prima dell'approvazione.
+### Menu «Azioni» della riga
+«Associa azienda» e «Scollega azienda» (spenta se la riga non è collegata), solo amministratore, con le stesse due finestre su un solo cliente.
+
+## Scelte mie sui dettagli
+- Il gruppo è l'email del titolare: associare altri clienti alla stessa email li aggiunge allo stesso gruppo e N cresce. Un cliente associato a una nuova email lascia il gruppo precedente.
+- Un cliente già «Collegato» per davvero conta come un'azienda collegata da sola: mostra «Collegato» e si può scollegare nell'anteprima.
+- Il menu del gruppo elenca aziende; i locali compariranno quando esisteranno nei dati veri.
+- La voce «Invita» del menu Azioni continua a seguire lo stato vero: è un comando reale e non deve proporre un invito a un cliente realmente collegato solo perché l'anteprima lo mostra scollegato.
+- Email obbligatoria e in formato valido per abilitare Conferma.
 
 ## Dettagli tecnici
 
 File toccati (nessun altro):
 
-- `src/lib/sites-preview.ts` — aggiunta di regole pure, accanto a `linkedCompanyIds`:
-  - tipo `CustomerLinkPreview = { target: string } | "scollegato"` e mappa per id cliente;
-  - `effectiveLinked(realKey, override)`: collegato se la simulazione dice collegato, non collegato se dice scollegato, altrimenti `realKey === "attivo"`;
-  - `unlinkableIds(selected, isLinked)`: i soli selezionati collegati;
-  - `canUnlink(selected, isLinked)`: vero con almeno un collegato;
-  - `applyAssociate` / `applyUnlink`: restituiscono la nuova mappa senza mutare.
-- `src/lib/sites-preview.test.ts` — nuovi test: nessun collegato → Scollega spento; tutti collegati → acceso; selezione mista → acceso e scollega solo i collegati; associare poi scollegare torna «Non collegato»; scollegare un collegato vero lo mostra non collegato senza cambiare lo stato vero in ingresso; selezione vuota → spento.
-- `src/components/companies/customer-link-preview-dialogs.tsx` (nuovo) — le due finestre shadcn (`Dialog`, `RadioGroup`/`Select`, `Input`, `Badge` «Anteprima»), stesso linguaggio e stile di «Collega azienda» in `sites-preview.tsx`; riceve i clienti e richiama `onConfirm`. Nessuna importazione del client dati.
-- `src/components/companies/customer-records-panel.tsx` — solo aggiunte:
-  - stato `linkPreview` (mappa) e `associateFor` / `unlinkFor` (elenco clienti della finestra aperta);
-  - `LinkCell` e la cella compatta su telefono mostrano la sovrapposizione con il segno «anteprima»; `rowInfo`, esportazioni e «Invita» restano sul dato vero;
-  - due pulsanti in coda alla barra della selezione, «Scollega» dentro `Tooltip` con `span` contenitore per funzionare anche da spento;
-  - due voci nel menu `RowActions` dopo gli inviti, prima del separatore.
+- `src/lib/sites-preview.ts` — regole pure aggiunte accanto a `linkedCompanyIds`:
+  - `CustomerLinkState = Record<string, { linked: boolean; ownerEmail: string | null }>` (solo le righe cambiate nell'anteprima);
+  - `isLinked(id, realLinked, state)`;
+  - `canUnlink(selectedIds, isLinked)` e `unlinkableIds(selectedIds, isLinked)`;
+  - `associate(state, ids, email)` e `unlink(state, ids)`, senza mutazioni;
+  - `linkGroup(id, state)`: gli id collegati alla stessa email (email normalizzata in minuscolo);
+  - `linkLabel(...)`: «Non collegato», «Collegato» oppure «Collegato · N».
+- `src/lib/sites-preview.test.ts` — test: Scollega spento senza collegati e con selezione vuota; acceso con almeno un collegato; selezione mista scollega solo i collegati; tre aziende sulla stessa email → «Collegato · 3» e gruppo di tre; scollegare una azienda dal gruppo → le altre «Collegato · 2», poi una sola → «Collegato»; associa poi scollega → «Non collegato»; scollegare un collegato vero → «Non collegato».
+- `src/components/companies/customer-link-preview-dialogs.tsx` (nuovo) — finestre «Associa», «Scollega» e conferma della singola azienda, con componenti shadcn e lo stesso linguaggio di «Collega azienda» in `sites-preview.tsx`. Nessun accesso ai dati.
+- `src/components/companies/customer-records-panel.tsx` — solo aggiunte: stato locale dell'anteprima; `rowInfo` espone anche lo stato mostrato; `LinkCell` e la riga compatta usano l'etichetta nuova e, con N>1, un `DropdownMenu`; esportazioni sull'etichetta mostrata; due pulsanti in coda alla barra (Scollega dentro `Tooltip` con contenitore, per funzionare da spento); due voci in `RowActions`. `relation-link-status.ts`, `use-identity` e la pagina Collegamenti restano invariati.
 - `roadmap.md` — riga sotto «17/12 — Locali e più aziende».
 
-Esclusi esplicitamente: migrazioni, RPC, chiamate di scrittura, `use-identity`, `relation-link-status.ts`, pagina Collegamenti, pubblicazione.
-
 ## Verifica
-- Test delle regole con `bun test src/lib/sites-preview.test.ts`.
-- Prova nella bozza con l'accesso di esempio, a 1280×1800 e 390×844: selezione di 1 e di 3 clienti, Scollega spento con spiegazione, associa con azienda e con email, colonna aggiornata, selezione mista, scollega, stesse azioni dal menu Azioni, pulsanti esistenti invariati, nessuna richiesta di scrittura in rete durante le azioni, nessuno scorrimento laterale su telefono.
-- Alla fine: elenco di file e righe modificati.
+- `bun test src/lib/sites-preview.test.ts`.
+- Prova nella bozza con l'accesso di esempio a 1280×1800 e 390×844: 1 e 3 selezionati, Scollega spento con spiegazione, associa con email, «Collegato · 3 ▾» con elenco, scollega una sola azienda dal menu, selezione mista, stesse azioni dal menu Azioni, export coerente con lo schermo, pulsanti esistenti invariati, nessuna richiesta di scrittura in rete, nessuno scorrimento laterale su telefono.
+- Alla fine: file e righe modificati.
