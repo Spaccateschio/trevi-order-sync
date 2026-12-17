@@ -1293,12 +1293,28 @@ Gruppo di {link.ownerEmail}
   );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <div className="flex shrink-0 items-center justify-end gap-1 sm:justify-between">
-        <h2 className="hidden sm:block truncate font-display text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+      <div className="flex min-w-0 shrink-0 items-center gap-1 sm:justify-between">
+        <h2 className="hidden sm:block min-w-0 truncate font-display text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           Anagrafica clienti
         </h2>
-        <div className="flex shrink-0 items-center gap-1">
+        <div
+          className="ml-auto flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain py-1 [&>*]:shrink-0"
+          role="region"
+          aria-label="Comandi clienti"
+          tabIndex={0}
+          onWheel={(event) => {
+            if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+            const bar = event.currentTarget;
+            if (bar.scrollWidth <= bar.clientWidth) return;
+            bar.scrollLeft += event.deltaY;
+          }}
+          onKeyDown={(event) => {
+            if (event.target !== event.currentTarget || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+            event.preventDefault();
+            event.currentTarget.scrollLeft += event.key === "ArrowRight" ? 160 : -160;
+          }}
+        >
           {/* Anteprima con dati di esempio: unico accesso alla vista del cliente con più aziende e locali. */}
           <Button asChild size="sm" variant="ghost" className="h-8 w-8 p-0 text-muted-foreground sm:w-auto sm:px-3">
             <Link to="/amministratore-anteprima" aria-label="Come lo vede il cliente (anteprima)" title="Come lo vede il cliente (anteprima)"><Eye aria-hidden="true" /><span className="hidden sm:inline">Come lo vede il cliente (anteprima)</span></Link>
@@ -1350,9 +1366,25 @@ Gruppo di {link.ownerEmail}
 
       {requestsQuery.isError ? <p role="alert" className="shrink-0 text-sm text-destructive">Non riesco a leggere le risposte. <Button size="sm" variant="outline" onClick={() => void requestsQuery.refetch()}>Riprova</Button></p> : null}
       {selectedIds.size ? (
-        <div className="shrink-0 rounded-lg border border-border bg-muted/40 p-1.5">
+        <div className="min-w-0 shrink-0 rounded-lg border border-border bg-muted/40 p-1.5">
           <p className="mb-1 text-[11px]">{selectedIds.size} clienti selezionati</p>
-          <div className="flex items-center gap-1">
+          <div
+            className="flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain py-1"
+            role="region"
+            aria-label="Comandi clienti selezionati"
+            tabIndex={0}
+            onWheel={(event) => {
+              if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+              const bar = event.currentTarget;
+              if (bar.scrollWidth <= bar.clientWidth) return;
+              bar.scrollLeft += event.deltaY;
+            }}
+            onKeyDown={(event) => {
+              if (event.target !== event.currentTarget || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+              event.preventDefault();
+              event.currentTarget.scrollLeft += event.key === "ArrowRight" ? 160 : -160;
+            }}
+          >
             <Button
               size="sm"
               variant="ghost"
