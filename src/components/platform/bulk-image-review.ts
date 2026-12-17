@@ -89,7 +89,7 @@ export function bulkStatus(item: BulkItem, queue: readonly BulkItem[], gallery: 
   if (sameFileBefore(item, queue)) return "doppione";
   const categories = taxonomy[item.sector];
   const subcategories = categories?.[item.category];
-  if (!item.name.trim() || !subcategories || (item.subcategory !== "" && !subcategories.includes(item.subcategory))) return "incompleta";
+  if (!item.name.trim() || !subcategories || (subcategories.length > 0 && item.subcategory === "") || (item.subcategory !== "" && !subcategories.includes(item.subcategory))) return "incompleta";
   return similarGalleryName(item.name, gallery) ? "simile" : "pronta";
 }
 

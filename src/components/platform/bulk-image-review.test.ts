@@ -27,6 +27,12 @@ describe("caricamento massivo: stato di ogni foto", () => {
     const wrong = { ...sedano, id: "c", checksum: "c", subcategory: "Inventata" };
     expect(bulkStatus(wrong, [wrong], GALLERY, TAXONOMY)).toBe("incompleta");
   });
+  it("resta da completare finché manca una sottocategoria disponibile", () => {
+    const withoutSubcategory = { ...sedano, subcategory: "" };
+    expect(bulkStatus(withoutSubcategory, [withoutSubcategory], GALLERY, TAXONOMY)).toBe("incompleta");
+    const meat = { ...sedano, category: "Carne", subcategory: "" };
+    expect(bulkStatus(meat, [meat], GALLERY, TAXONOMY)).toBe("pronta");
+  });
   it("segnala la stessa foto solo sulla copia successiva", () => {
     const copy = { ...sedano, id: "b", fileName: "copia.webp" };
     expect(bulkStatus(sedano, [sedano, copy], GALLERY, TAXONOMY)).toBe("pronta");

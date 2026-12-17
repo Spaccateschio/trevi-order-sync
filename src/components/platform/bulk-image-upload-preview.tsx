@@ -119,7 +119,7 @@ export function BulkImageUploadPreview() {
                 <div className="grid gap-3 sm:grid-cols-3">
                   <Pick id={`${row.id}-sector`} label="Settore" placeholder="Scegli" value={row.sector} options={Object.keys(BULK_DEMO_TAXONOMY)} onChange={sector => update(row.id, { sector, category: "", subcategory: "" })} />
                   <Pick id={`${row.id}-category`} label="Categoria" placeholder={row.sector ? "Scegli" : "Scegli prima il settore"} value={row.category} options={Object.keys(categories)} onChange={category => update(row.id, { category, subcategory: "" })} />
-                  <Pick id={`${row.id}-subcategory`} label="Sottocategoria" optional placeholder={row.category ? "Nessuna" : "Scegli prima la categoria"} value={row.subcategory} options={subcategories} onChange={subcategory => update(row.id, { subcategory })} />
+                  <Pick id={`${row.id}-subcategory`} label="Sottocategoria" optional={!subcategories.length} placeholder={row.category ? (subcategories.length ? "Scegli" : "Nessuna") : "Scegli prima la categoria"} value={row.subcategory} options={subcategories} onChange={subcategory => update(row.id, { subcategory })} />
                 </div>
                 <div className="flex flex-wrap justify-end gap-2">
                   <Button variant="outline" onClick={() => setQueue(rows => rows.filter(other => other.id !== row.id))}><Trash2 />Scarta</Button>
