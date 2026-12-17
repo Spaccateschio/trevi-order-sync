@@ -60,14 +60,11 @@ export function AppShell({ title, description, actions, compact = false, wide = 
   const [openGroups, setOpenGroups] = useState<NavGroupKey[]>([]);
   const [collapsed, setCollapsed] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
-  // Anteprima «Aziende e locali»: sottomenu della Panoramica, aperto da solo quando si è nella pagina d'anteprima.
+  // Vista cliente in anteprima: solo dentro /amministratore-anteprima il menu simula quello del cliente (sottomenu di Panoramica).
+  // Su ogni altra pagina overviewNav è null e il menu resta quello del fornitore, senza voci in più.
   const overviewNav = useOverviewNavPreview();
-  const onOverviewPreview = pathname === OVERVIEW_PREVIEW_PATH;
-  const [overviewOpen, setOverviewOpen] = useState(false);
+  const [overviewOpen, setOverviewOpen] = useState(true);
   const [overviewSheet, setOverviewSheet] = useState(false);
-  useEffect(() => {
-    if (onOverviewPreview) setOverviewOpen(true);
-  }, [onOverviewPreview]);
 
   // La preferenza è locale al dispositivo: letta dopo l'apertura della pagina, così il rendering iniziale resta identico.
   useEffect(() => {
@@ -131,7 +128,7 @@ export function AppShell({ title, description, actions, compact = false, wide = 
         : identity && identity.memberships.length > 1 ? <div className="mt-5 px-2"><Select value={company?.companyId ?? ""} onValueChange={handleCompanyChange}><SelectTrigger className="border-sidebar-border bg-sidebar-accent text-sidebar-accent-foreground" aria-label="Azienda attiva"><SelectValue /></SelectTrigger><SelectContent>{identity.memberships.map((membership) => <SelectItem key={membership.companyId} value={membership.companyId}>{membership.companyName}</SelectItem>)}</SelectContent></Select></div> : company ? <p className="mt-5 truncate px-3 text-xs font-medium text-sidebar-foreground/60">{company.companyName}</p> : null}
         <nav className={cn("mt-4 flex flex-1 flex-col", collapsed ? "items-center gap-2" : "gap-4")}>
           <div className={cn(collapsed ? "flex flex-col items-center gap-1" : "space-y-1")}>
-            {/* Sottomenu d'anteprima (dati di esempio) fuori da NAV_ITEMS: permessi, preferenze e Home vera restano invariati. */}
+            {/* Sottomenu della vista cliente (anteprima, dati di esempio): presente solo dentro /amministratore-anteprima. */}
             {home && overviewNav && !collapsed
               ? <><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center"><NavLink item={home} pathname={pathname} /><button type="button" onClick={() => setOverviewOpen((value) => !value)} aria-expanded={overviewOpen} aria-label={`${overviewOpen ? "Chiudi" : "Apri"} aziende e locali (anteprima)`} className="flex h-8 cursor-pointer items-center gap-1 rounded-md px-1.5 text-sidebar-foreground hover:bg-sidebar-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-primary"><span className="rounded-full border border-current/40 px-1 text-[9px] font-semibold leading-4 tracking-tight">Anteprima</span><ChevronDown className={cn("h-4 w-4 transition-transform", overviewOpen && "rotate-180")} aria-hidden="true" /></button></div>{overviewOpen ? <OverviewNavTree /> : null}</>
               : home ? <NavLink item={home} pathname={pathname} collapsed={collapsed} /> : null}

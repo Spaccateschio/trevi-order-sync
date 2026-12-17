@@ -26,6 +26,7 @@ import {
   overviewNav,
   overviewNavActive,
   overviewNavOpenCompany,
+  sidebarOverviewNav,
   overviewSearch,
   parseOverviewSearch,
   resolveOverviewView,
@@ -208,6 +209,16 @@ describe("sottomenu della Panoramica e indirizzo", () => {
     const other = view({ come: "una-azienda", azienda: "alder" });
     expect(other.scope).toEqual({ kind: "tutti" });
     expect(overviewSearch(single, { siteId: "trevi-sala" })).toEqual({ come: "una-azienda", locale: "trevi-sala" });
+  });
+
+  test("menu del fornitore: nessun sottomenu, per nessuna persona", () => {
+    for (const member of OVERVIEW_MEMBERS) expect(sidebarOverviewNav(false, member, companies, sites)).toBeNull();
+  });
+
+  test("vista cliente: il sottomenu segue la regola di overviewNav", () => {
+    for (const member of OVERVIEW_MEMBERS) expect(sidebarOverviewNav(true, member, companies, sites)).toEqual(overviewNav(member, companies, sites));
+    expect(sidebarOverviewNav(true, owner, companies, sites)?.showAll).toBe(true);
+    expect(sidebarOverviewNav(true, giulia, companies, sites)).toBeNull();
   });
 
   test("l'indirizzo decide vista e voce evidenziata", () => {

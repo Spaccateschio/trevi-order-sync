@@ -1,5 +1,5 @@
-import { useNavigate } from "@tanstack/react-router";
-import { Building2, ClipboardList, Eye, FileText, MapPin, Package, Receipt, ShoppingCart, Store, Wallet, type LucideIcon } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Building2, ClipboardList, Eye, FileText, MapPin, Package, Receipt, ShoppingCart, Store, Wallet, type LucideIcon } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { useOverviewPreviewView } from "@/components/locations/overview-nav-preview";
@@ -78,10 +78,18 @@ export function AdminOverviewPreview() {
     </label>
   );
 
+  // Si arriva qui dalla pagina Clienti del fornitore: questo è l'unico ritorno, nessuna voce nei menu.
+  const backToCustomers = (
+    <Link to="/vendite/clienti" className="inline-flex min-h-8 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-10">
+      <ArrowLeft className="size-3.5" aria-hidden="true" /> Torna a Clienti
+    </Link>
+  );
+
   if (openSite) {
     return (
       <div className="mx-auto w-full max-w-6xl space-y-3">
         <div className="flex flex-wrap items-center gap-2">
+          {backToCustomers}
           <Badge variant="outline">Anteprima — nessun salvataggio</Badge>
           {viewAs}
         </div>
@@ -104,6 +112,7 @@ export function AdminOverviewPreview() {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4">
       <div className="flex flex-wrap items-center gap-2">
+        {backToCustomers}
         <Badge variant="outline">Anteprima — nessun salvataggio</Badge>
         {viewAs}
       </div>

@@ -6,12 +6,12 @@ import {
   OVERVIEW_COMPANIES,
   OVERVIEW_MEMBERS,
   OVERVIEW_SITES,
-  overviewNav,
   overviewNavActive,
   overviewNavOpenCompany,
   overviewSearch,
   parseOverviewSearch,
   resolveOverviewView,
+  sidebarOverviewNav,
   type OverviewNav,
   type OverviewView,
 } from "@/lib/admin-overview-preview";
@@ -26,14 +26,15 @@ export function useOverviewPreviewView(): OverviewView | null {
   return resolveOverviewView(onPage ? parseOverviewSearch(raw) : {}, OVERVIEW_MEMBERS, OVERVIEW_COMPANIES, OVERVIEW_SITES);
 }
 
-/** Sottomenu della Panoramica (anteprima, dati di esempio): null per chi ha un solo locale. */
+/** Sottomenu della Panoramica nella vista cliente (anteprima, dati di esempio): null fuori dall'anteprima e per chi ha un solo locale. */
 export function useOverviewNavPreview(): { nav: OverviewNav; view: OverviewView; active: string | null; onPage: boolean } | null {
   const onPage = useRouterState({ select: (state) => state.location.pathname === OVERVIEW_PREVIEW_PATH });
   const view = useOverviewPreviewView();
   if (!view) return null;
-  const nav = overviewNav(view.member, OVERVIEW_COMPANIES, OVERVIEW_SITES);
+  // Vista del cliente: fuori dalla pagina d'anteprima il menu resta quello normale del fornitore.
+  const nav = sidebarOverviewNav(onPage, view.member, OVERVIEW_COMPANIES, OVERVIEW_SITES);
   if (!nav) return null;
-  return { nav, view, active: onPage ? overviewNavActive(view) : null, onPage };
+  return { nav, view, active: overviewNavActive(view), onPage };
 }
 
 const ROW = "flex min-w-0 items-center gap-2 rounded-md text-xs font-medium transition-colors";

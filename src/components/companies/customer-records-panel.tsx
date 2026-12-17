@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronDown, Download, FileSpreadsheet, Link2, Link2Off, Printer, SearchX } from "lucide-react";
+import { ChevronDown, Download, Eye, FileSpreadsheet, Link2, Link2Off, Printer, SearchX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -1331,7 +1331,11 @@ export function CustomerRecordsPanel({
         <h2 className="truncate font-display text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           Anagrafica clienti
         </h2>
-        <div className="flex shrink-0 flex-wrap gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {/* Anteprima con dati di esempio: unico accesso alla vista del cliente con più aziende e locali. */}
+          <Button asChild size="sm" variant="ghost" className="text-xs font-normal text-muted-foreground">
+            <Link to="/amministratore-anteprima"><Eye aria-hidden="true" /> Come lo vede il cliente (anteprima)</Link>
+          </Button>
           <Button size="sm" variant="outline" disabled={!isAdmin} onClick={() => setImportOpen(true)}>
             Importa da Danea
           </Button>

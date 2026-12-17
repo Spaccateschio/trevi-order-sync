@@ -386,6 +386,19 @@ export function overviewNav(member: OverviewMember, companies: readonly Overview
   return { showAll: member.admin && several, companyLinks: member.admin && several, flat: !several, groups };
 }
 
+/**
+ * Sottomenu nel menu laterale: è la vista del CLIENTE. Il fornitore non lo vede mai;
+ * compare solo dentro l'anteprima «come lo vede il cliente», con la regola di overviewNav.
+ */
+export function sidebarOverviewNav(
+  clientView: boolean,
+  member: OverviewMember,
+  companies: readonly OverviewCompany[],
+  sites: readonly OverviewSite[],
+): OverviewNav | null {
+  return clientView ? overviewNav(member, companies, sites) : null;
+}
+
 /** Voce del sottomenu da evidenziare: «tutti», «azienda:<id>» o «locale:<id>»; null se nessuna voce corrisponde alla vista. */
 export function overviewNavActive(view: OverviewView): string | null {
   if (view.openSite) return `locale:${view.openSite.id}`;
