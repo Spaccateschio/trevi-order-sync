@@ -124,9 +124,9 @@ export function AppShell({ title, description, actions, compact = false, wide = 
             {home ? <NavLink item={home} pathname={pathname} collapsed={collapsed} /> : null}
             {/* Anteprima con dati di esempio: voce fuori da NAV_ITEMS, così permessi e preferenze del menu restano invariati. */}
             <Link to="/amministratore-anteprima" aria-label={collapsed ? "Aziende e locali (anteprima)" : undefined} title={collapsed ? "Aziende e locali (anteprima)" : undefined}
-              className={cn("flex items-center gap-2.5 rounded-md text-sm font-medium transition-colors", collapsed ? "h-10 w-10 justify-center" : "px-3 py-2", pathname === "/amministratore-anteprima" ? "bg-sidebar-primary text-sidebar-primary-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground")}>
-              <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              {collapsed ? null : <><span className="min-w-0 flex-1 truncate">Aziende e locali</span><span className="shrink-0 rounded-full border border-current/40 px-1.5 text-[10px] font-semibold leading-4">Anteprima</span></>}
+              className={cn("flex items-center gap-2.5 rounded-md text-sm font-medium transition-colors", collapsed ? "h-10 w-10 justify-center" : "gap-1.5 px-3 py-2", pathname === "/amministratore-anteprima" ? "bg-sidebar-primary text-sidebar-primary-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground")}>
+              <Building2 className={cn("h-4 w-4 shrink-0", !collapsed && "mr-0.5")} aria-hidden="true" />
+              {collapsed ? null : <><span className="min-w-0 flex-1 truncate tracking-tight">Aziende e locali</span><span className="shrink-0 rounded-full border border-current/40 px-1 text-[9px] font-semibold leading-4 tracking-tight">Anteprima</span></>}
             </Link>
           </div>
           {(["OPERATIVITÀ", "SISTEMA"] as const).map((section) => {
