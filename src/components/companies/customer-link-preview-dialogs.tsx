@@ -104,10 +104,12 @@ export function AssociateCompaniesDialog({
   candidates = [],
   needsChoice = false,
   initialEmail,
+  busy = false,
   onClose,
   onConfirm,
 }: {
   customers: LinkPreviewCustomer[] | null;
+  busy?: boolean;
   /** Email già collegate fra i selezionati: se serve la scelta, una di queste può diventare il titolare. */
   candidates?: OwnerEmailCandidate[];
   needsChoice?: boolean;
@@ -142,9 +144,9 @@ export function AssociateCompaniesDialog({
         <DialogHeader>
           <DialogTitle>{many ? "Associa aziende" : "Associa azienda"}</DialogTitle>
           <DialogDescription>
-            Le aziende vengono riunite in un gruppo sotto l'email del titolare, con lo stesso colore. Il gruppo resta
-            salvato nella pagina Clienti: al cliente non viene inviato nulla e ogni azienda resta separata (ordini,
-            prezzi, dati).
+            Il cliente riceve una richiesta nella sua Dashboard e un avviso email. Può confermare ogni azienda o
+            rifiutarla indicando il motivo. Se esiste un altro titolare, serve la sua approvazione.
+            Colore e gruppo restano salvati; ordini, prezzi e dati rimangono separati.
           </DialogDescription>
         </DialogHeader>
         {needsChoice ? (
@@ -171,7 +173,7 @@ export function AssociateCompaniesDialog({
               )}
             </RadioGroup>
             <p className="text-xs text-muted-foreground">
-              L'email scelta dà il nome al gruppo. Accessi e utenti di ogni azienda restano invariati.
+              La richiesta arriva solo all'email scelta. Nessun vecchio accesso viene disattivato.
             </p>
           </div>
         ) : null}
@@ -213,8 +215,8 @@ export function AssociateCompaniesDialog({
           <Button variant="outline" onClick={onClose}>
             Annulla
           </Button>
-          <Button disabled={!valid} onClick={() => void onConfirm(email.trim(), shown)}>
-            Conferma
+          <Button disabled={!valid || busy} onClick={() => void onConfirm(email.trim(), shown)}>
+            {busy ? "Invio in corso…" : "Invia richiesta"}
           </Button>
         </DialogFooter>
       </DialogContent>

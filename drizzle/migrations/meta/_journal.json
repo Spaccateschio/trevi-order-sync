@@ -1282,6 +1282,20 @@
       "when": 1797495577311,
       "tag": "0182_customer_link_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 183,
+      "version": "7",
+      "when": 1797497082653,
+      "tag": "0183_customer_link_requests_and_dashboard_decisions",
+      "breakpoints": true
+    },
+    {
+      "idx": 184,
+      "version": "7",
+      "when": 1797497306453,
+      "tag": "0184_customer_link_recipient_email_scope",
+      "breakpoints": true
     }
   ]
 }

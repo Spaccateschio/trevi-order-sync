@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import { template as associazioneAziende } from './associazione-aziende'
 
 import { template as invitoCollegamento } from './invito-collegamento'
 import { template as nuovaRichiestaVendo } from './nuova-richiesta-vendo'
@@ -19,6 +20,7 @@ export interface TemplateEntry {
  * Import and register new templates here after creating them in this directory.
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
+  'associazione-aziende': associazioneAziende,
   'invito-collegamento': invitoCollegamento,
   'nuova-richiesta-vendo': nuovaRichiestaVendo,
   'richiesta-vendo-approvata': richiestaVendoApprovata,

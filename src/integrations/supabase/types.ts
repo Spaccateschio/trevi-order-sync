@@ -1273,6 +1273,30 @@ export type Database = {
           },
         ]
       }
+      customer_link_access_secrets: {
+        Row: {
+          invitation_token: string
+          item_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          invitation_token: string
+          item_id: string
+        }
+        Update: {
+          invitation_token?: string
+          item_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_link_access_secrets_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "customer_link_request_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_link_group_members: {
         Row: {
           added_by: string | null
@@ -1352,6 +1376,117 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "customer_link_groups_seller_company_id_fkey"
+            columns: ["seller_company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_link_request_items: {
+        Row: {
+          buyer_company_id: string | null
+          customer_record_id: string
+          decided_by: string | null
+          id: string
+          legal_name: string
+          reason: string | null
+          request_id: string
+          seller_company_id: string
+          state: string
+          updated_at: string
+          vat_number: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          buyer_company_id?: string | null
+          customer_record_id: string
+          decided_by?: string | null
+          id?: string
+          legal_name: string
+          reason?: string | null
+          request_id: string
+          seller_company_id: string
+          state?: string
+          updated_at?: string
+          vat_number?: string | null
+        }
+        Update: {
+          buyer_company_id?: string | null
+          customer_record_id?: string
+          decided_by?: string | null
+          id?: string
+          legal_name?: string
+          reason?: string | null
+          request_id?: string
+          seller_company_id?: string
+          state?: string
+          updated_at?: string
+          vat_number?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_link_request_items_buyer_company_id_fkey"
+            columns: ["buyer_company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_link_request_items_customer_record_id_fkey"
+            columns: ["customer_record_id"]
+            isOneToOne: false
+            referencedRelation: "customer_records"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_link_request_items_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "customer_link_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_link_request_items_seller_company_id_fkey"
+            columns: ["seller_company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_link_requests: {
+        Row: {
+          created_at: string
+          created_by: string
+          email_state: string
+          expires_at: string
+          id: string
+          owner_email: string
+          seller_company_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          email_state?: string
+          expires_at?: string
+          id?: string
+          owner_email: string
+          seller_company_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          email_state?: string
+          expires_at?: string
+          id?: string
+          owner_email?: string
+          seller_company_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_link_requests_seller_company_id_fkey"
             columns: ["seller_company_id"]
             isOneToOne: false
             referencedRelation: "companies"
@@ -8882,6 +9017,11 @@ export type Database = {
         Args: { _doc: string; _seller: string }
         Returns: undefined
       }
+      _customer_link_new_company: {
+        Args: { _item_id: string }
+        Returns: string
+      }
+      _customer_link_target: { Args: { _record_id: string }; Returns: string }
       _danea_export_line_price: {
         Args: {
           _line_unit: string
@@ -9686,6 +9826,10 @@ export type Database = {
         }
         Returns: Json
       }
+      customer_link_inbox: {
+        Args: { _seller_company_id?: string }
+        Returns: Json
+      }
       customer_record_match_suggestions: {
         Args: { _customer_record_id: string }
         Returns: {
@@ -9815,6 +9959,15 @@ export type Database = {
       decide_company_sell_request: {
         Args: { _approve: boolean; _reason?: string; _request_id: string }
         Returns: undefined
+      }
+      decide_customer_link: {
+        Args: {
+          _accept: boolean
+          _as_admin?: boolean
+          _item_id: string
+          _reason?: string
+        }
+        Returns: string
       }
       decide_order_change: {
         Args: { _accept: boolean; _note: string; _request_id: string }
@@ -9955,6 +10108,10 @@ export type Database = {
           _token_hash: string
         }
         Returns: string
+      }
+      finish_customer_link_email: {
+        Args: { _request_id: string; _state: string }
+        Returns: undefined
       }
       finish_push_delivery: {
         Args: {
@@ -11373,6 +11530,10 @@ export type Database = {
         Args: { _documento_id: string }
         Returns: Json
       }
+      request_customer_link: {
+        Args: { _color: string; _owner_email: string; _record_ids: string[] }
+        Returns: string
+      }
       request_order_change: {
         Args: { _note: string; _order_id: string }
         Returns: string
@@ -11395,6 +11556,10 @@ export type Database = {
           invitation_id: string
           token: string
         }[]
+      }
+      reserve_customer_link_email: {
+        Args: { _request_id: string }
+        Returns: Json
       }
       reset_open_inventory_count: {
         Args: { _session_id: string }
@@ -12050,6 +12215,7 @@ export type Database = {
         Args: { _company_id: string; _link_id: string }
         Returns: Json
       }
+      unlink_customer_link: { Args: { _record_ids: string[] }; Returns: number }
       unlink_customer_records: {
         Args: { _record_ids: string[] }
         Returns: number

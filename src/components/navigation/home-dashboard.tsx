@@ -28,6 +28,7 @@ import type { ModuleKey, NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 import { HomeActivityCard } from "./home-activity-card";
+import { CustomerLinkInbox } from "@/components/companies/customer-link-inbox";
 import { HomeCustomize } from "./home-customize";
 import { WEEK_CHARTS } from "@/lib/home-week-charts";
 
@@ -294,6 +295,7 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-3">
+      <CustomerLinkInbox />
       <section className="rounded-xl bg-sidebar px-4 py-3 text-sidebar-foreground sm:px-5 sm:py-4" aria-labelledby="home-welcome">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">

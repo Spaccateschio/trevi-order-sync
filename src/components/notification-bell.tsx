@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { Bell, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ const fmt = new Intl.DateTimeFormat("it-IT", { day: "2-digit", month: "2-digit",
 export function NotificationBell({ companyId, className }: { companyId: string | null | undefined; className?: string }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"nuove" | "storico">("nuove");
   const key = ["notifications", companyId];
@@ -38,13 +39,14 @@ export function NotificationBell({ companyId, className }: { companyId: string |
   useEffect(() => {
     if (!companyId) return;
     const channel = supabase.channel(`notifications-${companyId}-${crypto.randomUUID()}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `company_id=eq.${companyId}` }, () => { void qc.invalidateQueries({ queryKey: ["notifications", companyId] }); })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `company_id=eq.${companyId}` }, () => { void qc.invalidateQueries({ queryKey: ["notifications", companyId] }); void qc.invalidateQueries({ queryKey: ["customer-link-inbox"] }); })
       .subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [companyId, qc]);
 
   // Voci dell'anteprima «conferma delle aziende»: solo in memoria, mai lette o scritte nel database.
-  const preview = previewBellItems(useLinkPreview());
+  const previewState = useLinkPreview();
+  const preview = pathname.includes("anteprima") ? previewBellItems(previewState) : [];
   const items = [...preview, ...(query.data ?? [])];
   const unread = items.filter((i) => !i.read);
   const history = items.filter((i) => i.read);

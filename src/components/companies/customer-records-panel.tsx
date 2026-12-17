@@ -1,13 +1,15 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronDown, Plus, Upload, Columns3, X, MailPlus, MessageSquare, Download, Eye, FileSpreadsheet, Link2, Link2Off, Printer, SearchX } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { requestCustomerLink } from "@/lib/customer-link.functions";
+import { CUSTOMER_LINK_LABELS, CUSTOMER_LINK_EMAIL_LABELS } from "@/lib/customer-link-requests";
+import { useCustomerLinkInbox } from "./customer-link-inbox";
+import { ChevronDown, Plus, Upload, Columns3, X, MailPlus, Download, Eye, FileSpreadsheet, Link2, Link2Off, Printer, SearchX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { useIdentity } from "@/hooks/use-identity";
 import { linkStatusOf } from "@/lib/relation-link-status";
-import { LINK_STATUS_LABELS, refusalText } from "@/lib/company-link-requests";
-import { linkPreviewActions, oldEmailInfos, useLinkPreview } from "@/lib/company-link-requests-store";
 import { groupColorsByEmail, groupedLinkLabel, groupsByRecord } from "@/lib/customer-link-groups";
 import {
   ownerEmailChoice,
@@ -21,7 +23,6 @@ import { AddressManager } from "@/components/companies/address-manager";
 import { CustomerImportDialog } from "@/components/companies/customer-import-dialog";
 import {
   AssociateCompaniesDialog,
-  LinkResponseDialog,
   GroupColorSwatches,
   groupTintStyle,
   UnlinkCompaniesDialog,
@@ -209,10 +210,9 @@ export function CustomerRecordsPanel({
   const [importOpen, setImportOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [deleteFor, setDeleteFor] = useState<CustomerRecord | null>(null);
-  // Anteprima «Associa / Scollega aziende»: solo stato della pagina, nessuna scrittura.
-  // Stato in memoria condiviso con il campanello e con la pagina del cliente (si azzera ricaricando).
-  const linkStore = useLinkPreview();
-  const navigate = useNavigate();
+  const requestsQuery = useCustomerLinkInbox(companyId);
+  const sendRequest = useServerFn(requestCustomerLink);
+  const requestMutation = useMutation({ mutationFn: sendRequest });
   const [associateEmail, setAssociateEmail] = useState<string | undefined>(undefined);
   const [responseFor, setResponseFor] = useState<string | null>(null);
   const [associateFor, setAssociateFor] = useState<CustomerRecord[] | null>(null);
@@ -813,11 +813,9 @@ export function CustomerRecordsPanel({
     return { pending, link: linkStatusOf(relation, Boolean(pending)) };
   }
 
-  /** Collegamento mostrato: la scelta fatta nell'anteprima, altrimenti lo stato vero. */
-  /** Richiesta di unione che riguarda il cliente, con la sua riga: finché non è confermata non è collegato al gruppo. */
   function requestOf(recordId: string) {
-    for (const request of linkStore.requests) {
-      const company = request.companies.find((item) => item.id === recordId);
+    for (const request of requestsQuery.data ?? []) {
+      const company = request.items.find((item) => item.recordId === recordId && item.state !== "annullata");
       if (company) return { request, company };
     }
     return null;
@@ -825,28 +823,14 @@ export function CustomerRecordsPanel({
 
   function shownLink(record: CustomerRecord) {
     const base = baseShownLink(record);
-    const pending = requestOf(record.id);
-    if (!pending) return { ...base, hint: null as string | null };
-    const { status, refusal } = pending.company;
-    if (status === "rifiutata") {
-      return {
-        ...base,
-        label: base.linked ? "Collegato · unione rifiutata" : "Rifiutata",
-        dotClassName: base.linked ? base.dotClassName : "bg-destructive",
-        hint: `Rifiutata${refusal ? ` — ${refusalText(refusal)}` : ""}`,
-      };
-    }
-    if (status !== "confermata") {
-      return {
-        ...base,
-        // La tinta anticipa il gruppo scelto, non la conferma del collegamento.
-        color: linkStore.requestColors[pending.request.ownerEmail] ?? base.color,
-        label: base.linked ? "Collegato · unione in attesa" : "In attesa",
-        dotClassName: base.linked ? base.dotClassName : "bg-warning",
-        hint: `${LINK_STATUS_LABELS[status]} (${pending.request.ownerEmail})`,
-      };
-    }
-    return { ...base, label: base.group.length > 1 ? base.label : "Confermata", hint: `Confermata sotto ${pending.request.ownerEmail}` };
+    const found = requestOf(record.id);
+    if (!found) return { ...base, hint: null as string | null };
+    const state = found.company.state;
+    return {
+      ...base,
+      label: state === "confermata" ? `${base.label} · Confermata` : `${base.linked ? "Collegato · " : ""}${CUSTOMER_LINK_LABELS[state]}`,
+      hint: `${CUSTOMER_LINK_LABELS[state]} (${found.request.ownerEmail})${found.company.reason ? ` — ${found.company.reason}` : ""}`,
+    };
   }
 
   function baseShownLink(record: CustomerRecord) {
@@ -895,19 +879,10 @@ export function CustomerRecordsPanel({
   function openResend(recordId: string) {
     const found = requestOf(recordId);
     if (!found) return;
-    const ids = found.request.companies.filter((company) => company.status !== "confermata").map((company) => company.id);
+    const ids = found.request.items.filter((company) => company.state !== "confermata" && company.state !== "annullata").map((company) => company.recordId);
     setAssociateEmail(found.request.ownerEmail);
     setAssociateFor(records.filter((record) => ids.includes(record.id)));
   }
-
-  function deactivatedOldEmail(recordId: string): string | null {
-    return oldEmailInfos(linkStore).find((info) => info.companyId === recordId && info.status === "disattivata")?.email ?? null;
-  }
-
-  const selectedAwaiting = selectedRecords.some((record) => {
-    const status = requestOf(record.id)?.company.status;
-    return status === "in_attesa" || status === "in_attesa_amministratore";
-  });
 
   function openUnlink(chosen: CustomerRecord[]) {
     const ids = unlinkableIds(
@@ -963,24 +938,8 @@ export function CustomerRecordsPanel({
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => setResponseFor(record.id)}>Vedi risposta</DropdownMenuItem>
-              {requestOf(record.id)!.company.status !== "confermata" ? (
+              {requestOf(record.id)!.company.state !== "confermata" ? (
                 <DropdownMenuItem onSelect={() => openResend(record.id)}>Correggi email e reinvia</DropdownMenuItem>
-              ) : null}
-              {requestOf(record.id)!.company.status === "in_attesa" || requestOf(record.id)!.company.status === "in_attesa_amministratore" ? (
-                <DropdownMenuItem onSelect={() => void navigate({ to: "/conferma-aziende-anteprima" })}>
-                  Simula risposta del cliente
-                </DropdownMenuItem>
-              ) : null}
-              {deactivatedOldEmail(record.id) ? (
-                <DropdownMenuItem
-                  onSelect={() => {
-                    const email = deactivatedOldEmail(record.id)!;
-                    linkPreviewActions.setOldEmail(email, { reactivated: true });
-                    toast.success(`${email} riattivata nell'anteprima`);
-                  }}
-                >
-                  Riattiva vecchia email
-                </DropdownMenuItem>
               ) : null}
             </>
           ) : null}
@@ -1389,6 +1348,7 @@ Gruppo di {link.ownerEmail}
         </p>
       </div>
 
+      {requestsQuery.isError ? <p role="alert" className="shrink-0 text-sm text-destructive">Non riesco a leggere le risposte. <Button size="sm" variant="outline" onClick={() => void requestsQuery.refetch()}>Riprova</Button></p> : null}
       {selectedIds.size ? (
         <div className="shrink-0 rounded-lg border border-border bg-muted/40 p-1.5">
           <p className="mb-1 text-[11px]">{selectedIds.size} clienti selezionati</p>
@@ -1451,11 +1411,6 @@ Gruppo di {link.ownerEmail}
                 }}
               >
                 <Link2 /> <span className="hidden sm:inline">Associa aziende</span>
-              </Button>
-            ) : null}
-            {isAdmin && selectedAwaiting ? (
-              <Button asChild size="sm" variant="outline" className="h-8 w-8 shrink-0 p-0 sm:w-auto sm:px-2 text-xs" title="Anteprima: simula la risposta del cliente">
-                <Link to="/conferma-aziende-anteprima" aria-label="Simula risposta del cliente"><MessageSquare /><span className="hidden sm:inline">Simula risposta del cliente</span></Link>
               </Button>
             ) : null}
             {isAdmin && selectedCanUnlink ? (
@@ -1799,36 +1754,40 @@ Gruppo di {link.ownerEmail}
         needsChoice={associateChoice.needsChoice}
         onClose={() => setAssociateFor(null)}
         initialEmail={associateEmail}
+        busy={requestMutation.isPending}
         onConfirm={async (email, color) => {
           const chosen = associateFor ?? [];
-          const { error } = await supabase.rpc("associate_customer_records", {
-            _record_ids: chosen.map((record) => record.id),
-            _owner_email: email,
-            _color: color,
-          });
-          if (error) {
-            toast.error(error.message);
-            return;
-          }
-          await refreshLinkGroups();
-          setAssociateFor(null);
-          setSelectedIds(new Set());
-          toast.success(`${chosen.length} aziende associate a ${email.trim().toLowerCase()}`);
+          try {
+            const result = await requestMutation.mutateAsync({ data: { recordIds: chosen.map((record) => record.id), email, color } });
+            await Promise.all([refreshLinkGroups(), queryClient.invalidateQueries({ queryKey: ["customer-link-inbox"] })]);
+            setAssociateFor(null);
+            setSelectedIds(new Set());
+            toast.success("Richiesta salvata: il cliente può rispondere dalla sua Dashboard");
+            if (result.emailState !== "inviata") toast.warning(CUSTOMER_LINK_EMAIL_LABELS[result.emailState]);
+          } catch (error) { toast.error(error instanceof Error ? error.message : "Non riesco a inviare la richiesta"); }
         }}
       />
-      <LinkResponseDialog found={responseFor ? requestOf(responseFor) : null} onClose={() => setResponseFor(null)} />
+      <Dialog open={Boolean(responseFor)} onOpenChange={(open) => { if (!open) setResponseFor(null); }}>
+        <DialogContent><DialogHeader><DialogTitle>Risposta del cliente</DialogTitle><DialogDescription>{responseFor ? requestOf(responseFor)?.company.name : ""}</DialogDescription></DialogHeader>
+          {responseFor && requestOf(responseFor) ? (() => {
+            const found = requestOf(responseFor)!;
+            return <div className="space-y-2 text-sm"><p>{CUSTOMER_LINK_LABELS[found.company.state]}</p><p>Destinatario: {found.request.ownerEmail}</p>{found.company.reason ? <p>Motivo: {found.company.reason}</p> : null}<p className="text-muted-foreground">{CUSTOMER_LINK_EMAIL_LABELS[found.request.emailState]}</p></div>;
+          })() : <p>Nessuna risposta disponibile.</p>}
+          <DialogFooter><Button variant="outline" onClick={() => setResponseFor(null)}>Chiudi</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
       <UnlinkCompaniesDialog
         customers={unlinkFor?.records ?? null}
         selectedCount={unlinkFor?.selected ?? 0}
         onClose={() => setUnlinkFor(null)}
         onConfirm={async () => {
           const chosen = unlinkFor?.records ?? [];
-          const { error } = await supabase.rpc("unlink_customer_records", { _record_ids: chosen.map((record) => record.id) });
+          const { error } = await supabase.rpc("unlink_customer_link", { _record_ids: chosen.map((record) => record.id) });
           if (error) {
             toast.error(error.message);
             return;
           }
-          await refreshLinkGroups();
+          await Promise.all([refreshLinkGroups(), queryClient.invalidateQueries({ queryKey: ["customer-link-inbox"] })]);
           setUnlinkFor(null);
           toast.success(chosen.length === 1 ? "Azienda tolta dal gruppo" : `${chosen.length} aziende tolte dal gruppo`);
         }}

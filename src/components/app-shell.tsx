@@ -79,8 +79,8 @@ export function AppShell({ title, description, actions, compact = false, wide = 
   }
 
   useEffect(() => {
-    if (isSuccess && identity && !hasCompany(identity)) navigate({ to: "/onboarding", replace: true });
-  }, [identity, isSuccess, navigate]);
+    if (isSuccess && identity && !hasCompany(identity) && !isHome) navigate({ to: "/onboarding", replace: true });
+  }, [identity, isSuccess, navigate, isHome]);
 
   // Pagine non pertinenti al profilo aziendale: anche aperte dall'indirizzo si torna alla Panoramica.
   const blocked = Boolean(isSuccess && company && !isPathAllowedForProfile(pathname, company.capabilities));

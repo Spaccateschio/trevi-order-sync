@@ -836,4 +836,13 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 ## Associa aziende reale (17/12)
 - [x] Gruppo, email del titolare e colore salvati per l'azienda fornitrice (customer_link_groups); «Scollega» toglie solo dal gruppo.
 - [ ] Collaudo di Andrea su 3 EMME ROMA: associa, ricarica, cambia colore, togli dal gruppo.
-- [ ] Email al cliente e accesso unico alle aziende del gruppo: aspetta la risposta di Andrea, poi piano.
+- [x] Email al cliente e accesso unico: percorso collegato alle richieste e agli inviti protetti; vecchi accessi invariati. Verifica reale di invio/accettazione ancora da fare con Andrea.
+
+## Completamento associazioni clienti (17/12)
+- [x] Richieste reali e decisioni per azienda, destinatario verificato; nuovo amministratore solo tramite titolare e inviti collaboratori.
+- [x] Messaggio nella Dashboard e risposte salvate nella pagina Clienti; comandi di simulazione rimossi dalle pagine operative.
+- [x] Una email per richiesta via invio esistente, stato esplicito; vecchie associazioni mai reinviate automaticamente.
+- [x] 16 test di regole/template; lettura reale Dashboard e dinieghi autenticati; percorso UI su computer e telefono con tutte le decisioni intercettate, nessuna modifica ad Alder.
+- [ ] Collaudo reale invio email → conferma/accesso con Andrea, usando soltanto dati di prova autorizzati; non eseguito dall’assistente.
+- [ ] Pubblicazione: attende il comando esplicito di Andrea; per Alder occorre una nuova richiesta dopo la pubblicazione, quelle vecchie non vengono inviate.
+- Vecchi accessi invariati: disattivazione/trasferimento proprietà fuori da questo intervento.
