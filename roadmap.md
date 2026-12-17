@@ -742,7 +742,7 @@
 ## 02/12 — Ruoli aziendali
 - [x] Fase 1: pagina reale «Collaboratori» (Azienda → Collaboratori) con le funzioni esistenti; pagina /invito-collaboratore per accettare; nessun nuovo ruolo, nessuna modifica al database
 - [ ] Non verificato a schermo con un accesso reale (da provare su 3 EMME)
-- [ ] trevi srl non ha ancora un titolare assegnato: lì gli inviti restano spenti finché Andrea non autorizza l'assegnazione
+- [x] trevi srl ha il titolare assegnato (17/12).
 - [ ] Invio automatico dell'email di invito: non incluso (oggi il titolare copia il link)
 - [ ] Fase 2 (nuovi ruoli, incluso Cassiere, un'area per volta): solo dopo l'ok di Andrea
 
@@ -912,4 +912,4 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [ ] Aziende reali già senza titolare: contarle dopo l'accettazione della bozza e decidere con Andrea.
 - [x] Titolare delle aziende associate: l'email scelta dal fornitore diventa titolare alla conferma; applicato ad ALDER e alle due Riposati, le loro email restano amministratori.
 - [ ] Sblocco dell'associazione da parte del fornitore quando il titolare non vuole più essere quell'email: da definire con Andrea.
-- [ ] Sei aziende con un solo amministratore e nessun titolare (trevi srl, AIELLO CESARE, ALI, CASALE DEL FARFA, S.ANDREA, ZIA BETTA): aspetta la risposta di Andrea.
+- [x] Su risposta di Andrea, l'unico amministratore di trevi srl, AIELLO CESARE, ALI, CASALE DEL FARFA, S.ANDREA e ZIA BETTA è stato registrato come titolare.
