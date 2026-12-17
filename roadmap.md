@@ -899,7 +899,7 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 ## Dashboard amministratore — modello A (17/12, bozza «Dashboard amministratore multi-azienda»)
 - [x] Passo 1: selettore di ambito unico, menu dell'amministratore, Panoramica riorganizzata (riquadri, grafico per azienda, schede «Apri azienda», movimenti recenti), Persone e ruoli con i collaboratori veri, «Torna a Tutte le aziende». Provato in browser su computer e telefono con l'account d'esempio.
 - [x] 17/12, 20:31: Spese, Liste e Attività approvate e collegate ai dati reali, solo consultazione; filtri azienda e periodo, paginazione, menu mobile/desktop verificati senza scritture operative.
-- [ ] Movimenti: fuori dal completamento richiesto; resta da approvare separatamente.
+- [ ] 17/12, 20:40: Movimenti approvato in sola lettura; collegare i movimenti recenti già disponibili e verificare menu, azienda e periodo.
 - [ ] Passo 5 (da proporre): registrare chi chiude l'inventario e lo storico dei cambi di quantità; verificare se il cambio ruoli è già registrato.
 - [ ] Regole nuove solo descritte: prezzi visibili per azienda/persona, limite ai luoghi. Vendite nel menu «Tutte» quando almeno un'azienda vende.
 - [ ] La bozza /dashboard-amministratore-anteprima con numeri inventati resta nel codice senza pulsanti: decidere con Andrea se eliminarla.

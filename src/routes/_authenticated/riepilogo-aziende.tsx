@@ -31,7 +31,7 @@ function Page() {
   const navigate = useNavigate({ from: "/riepilogo-aziende" });
   const { data: identity } = useIdentity();
   const canAll = canUseAllScope(identity?.memberships);
-  const sectionTitle = search.sezione === "spese" ? "Spese e acquisti" : search.sezione === "liste" ? "Liste e inventari" : search.sezione === "attivita" ? "Chi ha fatto cosa" : null;
+  const sectionTitle = search.sezione === "spese" ? "Spese e acquisti" : search.sezione === "liste" ? "Liste e inventari" : search.sezione === "attivita" ? "Chi ha fatto cosa" : search.sezione === "movimenti" ? "Movimenti" : null;
   // La Panoramica dell'amministratore vive nell'ambito «Tutte le aziende»: i vecchi collegamenti senza ambito lo ricevono qui.
   useEffect(() => {
     if (canAll && !search.ambito) void navigate({ search: { ...search, ambito: "tutte" }, replace: true });

@@ -76,7 +76,7 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
   const identity = useIdentity();
   const adminCompanies = (identity.data?.memberships ?? []).filter((membership) => membership.roles.includes("amministratore"));
   const today = romeToday();
-  const section = search.sezione && ["spese", "liste", "attivita"].includes(search.sezione) ? search.sezione : null;
+  const section = search.sezione && ["spese", "liste", "attivita", "movimenti"].includes(search.sezione) ? search.sezione : null;
   const period = resolvePeriod(search, today);
   const selected = adminCompanies.find((membership) => membership.companyId === search.azienda)?.companyId;
   const openCompany = useOpenCompany();
@@ -210,6 +210,7 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
                 </ul>
               )}
             </CardContent></Card>
+            {section === "movimenti" ? <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Fino a 15 movimenti più recenti del periodo: DDT ricevuti, fatture e ordini inviati. Restringi il periodo per consultare date precedenti.</p> : null}
             <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Ordini inviati nel periodo: {data.orders}. Gli ordini compaiono solo come numero, mai con importi.</p>
           </section>
     ),
@@ -259,6 +260,7 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
           {section ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{sectionTiles.map((key) => <Fragment key={key}>{tileNodes[key]}</Fragment>)}</div> : tiles.length ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">{tiles.map((block) => <Fragment key={block.key}>{tileNodes[block.key]}</Fragment>)}</div> : null}
 
           {section === "spese" ? <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 [&>section]:min-w-0">{sectionNodes["grafico"]}{sectionNodes["prodotti"]}</div> : !section && rows.length ? <div className="grid gap-3 lg:grid-cols-6 lg:items-start">{rows.map((row) => <div key={row.key} className={SPAN[row.span] ?? "lg:col-span-6"}>{sectionNodes[row.key]}</div>)}</div> : null}
+          {section === "movimenti" ? sectionNodes["movimenti"] : null}
 
           {!section && data.sells ? (
             <section aria-label="Prodotti più venduti">

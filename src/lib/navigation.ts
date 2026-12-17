@@ -121,11 +121,11 @@ export const ADMIN_SCOPE_NAV: AdminScopeNavItem[] = [
   { key: "spese", to: "/riepilogo-aziende", sezione: "spese", label: "Spese e acquisti", short: "Spese", icon: Wallet },
   { key: "liste", to: "/riepilogo-aziende", sezione: "liste", label: "Liste e inventari", short: "Liste", icon: ClipboardList },
   { key: "attivita", to: "/riepilogo-aziende", sezione: "attivita", label: "Chi ha fatto cosa", short: "Attività", icon: History },
-  { key: "movimenti", label: "Movimenti", short: "Movimenti", icon: ArrowLeftRight },
+  { key: "movimenti", to: "/riepilogo-aziende", sezione: "movimenti", label: "Movimenti", short: "Movimenti", icon: ArrowLeftRight },
 ];
 
 export function isAdminScopeNavActive(item: AdminScopeNavItem, pathname: string, section: string | null): boolean {
-  const recognized = section && ["spese", "liste", "attivita"].includes(section) ? section : null;
+  const recognized = section && ["spese", "liste", "attivita", "movimenti"].includes(section) ? section : null;
   return pathname === item.to && (item.to !== "/riepilogo-aziende" || (item.sezione ?? null) === recognized);
 }
 

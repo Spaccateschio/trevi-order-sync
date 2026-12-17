@@ -11,8 +11,8 @@ describe("consultazione di tutte le aziende", () => {
     expect(adminCompanyIds(memberships, "estranea")).toEqual([]);
     expect(adminCompanyIds(memberships, "c")).toEqual(["c"]);
   });
-  it("Spese, Liste e Attività aprono sezioni diverse senza attivare anche Home", () => {
-    for (const key of ["spese", "liste", "attivita"]) {
+  it("Spese, Liste, Attività e Movimenti aprono sezioni diverse senza attivare anche Home", () => {
+    for (const key of ["spese", "liste", "attivita", "movimenti"]) {
       const item = ADMIN_SCOPE_NAV.find((row) => row.key === key)!;
       expect(item.to).toBe("/riepilogo-aziende");
       expect(item.sezione).toBe(key);
