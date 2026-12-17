@@ -7,8 +7,13 @@ import { toast } from "sonner";
 import { useIdentity } from "@/hooks/use-identity";
 import { linkStatusOf } from "@/lib/relation-link-status";
 import {
+  LINK_GROUP_COLORS,
   associateCustomers,
+  canAssociate,
   canUnlink,
+  chooseGroupColor,
+  syncGroupColors,
+  type LinkGroupColors,
   customerLinkGroup,
   customerLinkLabel,
   unlinkCustomers,
@@ -23,7 +28,7 @@ import {
   LINK_PREVIEW_NOTICE,
   UnlinkCompaniesDialog,
 } from "@/components/companies/customer-link-preview-dialogs";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { SUPPLIER_COLOR_NAMES, supplierColorVar, type SupplierColorCode } from "@/lib/supplier-color";
 import { DestinationManager } from "@/components/companies/destination-manager";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -207,6 +212,7 @@ export function CustomerRecordsPanel({
   const [deleteFor, setDeleteFor] = useState<CustomerRecord | null>(null);
   // Anteprima «Associa / Scollega aziende»: solo stato della pagina, nessuna scrittura.
   const [linkPreview, setLinkPreview] = useState<CustomerLinkState>({});
+  const [groupColors, setGroupColors] = useState<LinkGroupColors>({});
   const [associateFor, setAssociateFor] = useState<CustomerRecord[] | null>(null);
   const [unlinkFor, setUnlinkFor] = useState<{ records: CustomerRecord[]; selected: number } | null>(null);
   const [deletedOpen, setDeletedOpen] = useState(false);
@@ -786,7 +792,7 @@ export function CustomerRecordsPanel({
     const { link } = rowInfo(record);
     const preview = linkPreview[record.id];
     if (!preview) {
-      return { label: link.label, dotClassName: link.dotClassName, linked: link.key === "attivo", group: [] as string[], ownerEmail: null as string | null };
+      return { label: link.label, dotClassName: link.dotClassName, linked: link.key === "attivo", group: [] as string[], ownerEmail: null as string | null, color: undefined as SupplierColorCode | undefined };
     }
     return {
       label: customerLinkLabel(record.id, link.key === "attivo", linkPreview),
@@ -794,7 +800,16 @@ export function CustomerRecordsPanel({
       linked: preview.linked,
       group: customerLinkGroup(record.id, linkPreview),
       ownerEmail: preview.ownerEmail,
+      color: preview.linked && preview.ownerEmail ? groupColors[preview.ownerEmail] : undefined,
     };
+  }
+
+  /** Sfondo tenue del gruppo: stessa tinta per tutti i clienti collegati alla stessa email. */
+  function groupRowStyle(record: CustomerRecord): React.CSSProperties | undefined {
+    const color = shownLink(record).color;
+    return color
+      ? { backgroundColor: `color-mix(in oklab, ${supplierColorVar(color)} var(--supplier-tint-amount), var(--background))` }
+      : undefined;
   }
 
   const isShownLinked = (id: string) => {
@@ -851,13 +866,10 @@ export function CustomerRecordsPanel({
               </DropdownMenuItem>
             </>
           ) : null}
-          {isAdmin ? (
+          {isAdmin && shownLink(record).linked ? (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => setAssociateFor([record])}>Associa azienda</DropdownMenuItem>
-              <DropdownMenuItem disabled={!shownLink(record).linked} onSelect={() => openUnlink([record])}>
-                Scollega azienda
-              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => openUnlink([record])}>Scollega azienda</DropdownMenuItem>
             </>
           ) : null}
           <DropdownMenuSeparator />
@@ -899,12 +911,39 @@ export function CustomerRecordsPanel({
               aria-label={`${link.label}: aziende collegate a ${record.legal_name}`}
               onClick={(event) => event.stopPropagation()}
             >
-              <span aria-hidden className={`size-2 shrink-0 rounded-full ${link.dotClassName}`} />
+              <span
+                aria-hidden
+                className={`size-2.5 shrink-0 rounded-full ${link.color ? "" : link.dotClassName}`}
+                style={link.color ? { backgroundColor: supplierColorVar(link.color) } : undefined}
+              />
               <span className="truncate">{link.label}</span>
               <ChevronDown aria-hidden className="size-3.5 shrink-0" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-72" onClick={(event) => event.stopPropagation()}>
+            <div className="px-2 pb-1 pt-1.5">
+              <p className="text-xs font-medium">Colore del gruppo</p>
+              <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Colore del gruppo">
+                {LINK_GROUP_COLORS.map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    aria-label={SUPPLIER_COLOR_NAMES[code]}
+                    aria-pressed={link.color === code}
+                    title={SUPPLIER_COLOR_NAMES[code]}
+                    className={`size-6 rounded-full border border-border outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
+                      link.color === code ? "ring-2 ring-foreground ring-offset-2 ring-offset-popover" : ""
+                    }`}
+                    style={{ backgroundColor: supplierColorVar(code) }}
+                    onClick={() => {
+                      const email = link.ownerEmail;
+                      if (email) setGroupColors((colors) => chooseGroupColor(colors, email, code));
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+            <DropdownMenuSeparator />
             <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
               Collegate a {link.ownerEmail}
             </DropdownMenuLabel>
@@ -1280,44 +1319,27 @@ export function CustomerRecordsPanel({
             >
               Genera inviti per i selezionati
             </Button>
-            {isAdmin ? (
-              <>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 text-xs"
-                  title={LINK_PREVIEW_NOTICE}
-                  onClick={() => setAssociateFor(selectedRecords)}
-                >
-                  <Link2 /> Associa aziende
-                </Button>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      {/* Il contenitore riceve mouse e tocco anche quando il pulsante è spento. */}
-                      <span
-                        className="inline-flex"
-                        onClick={() => {
-                          if (!selectedCanUnlink) toast.info("Nessuno dei clienti selezionati è collegato");
-                        }}
-                      >
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-7 text-xs"
-                          disabled={!selectedCanUnlink}
-                          onClick={() => openUnlink(selectedRecords)}
-                        >
-                          <Link2Off /> Scollega aziende
-                        </Button>
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {selectedCanUnlink ? LINK_PREVIEW_NOTICE : "Nessuno dei clienti selezionati è collegato"}
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </>
+            {isAdmin && canAssociate(selectedRecords.length) ? (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs"
+                title={LINK_PREVIEW_NOTICE}
+                onClick={() => setAssociateFor(selectedRecords)}
+              >
+                <Link2 /> Associa aziende
+              </Button>
+            ) : null}
+            {isAdmin && selectedCanUnlink ? (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs"
+                title={LINK_PREVIEW_NOTICE}
+                onClick={() => openUnlink(selectedRecords)}
+              >
+                <Link2Off /> Scollega aziende
+              </Button>
             ) : null}
           </div>
         </div>
@@ -1430,8 +1452,16 @@ export function CustomerRecordsPanel({
                     className={`outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${isDesktop ? "cursor-pointer" : ""} ${
                       record.id === panelId ? "bg-accent/30 hover:bg-accent/40" : "odd:bg-muted/20 hover:bg-muted/50"
                     }`}
+                    style={groupRowStyle(record)}
+                    data-link-group={shownLink(record).color}
                   >
-                    <td className="border-b border-r border-border px-1 py-1" onClick={(event) => event.stopPropagation()}>
+                    <td
+                      className={`border-b border-r border-border px-1 py-1 ${
+                        shownLink(record).color && (selectedIds.has(record.id) || record.id === panelId)
+                          ? "shadow-[inset_3px_0_0_var(--primary)]"
+                          : ""
+                      }`}
+                      onClick={(event) => event.stopPropagation()}>
                       <Checkbox
                         checked={selectedIds.has(record.id)}
                         onCheckedChange={() => toggleSelect(record.id)}
@@ -1480,7 +1510,13 @@ export function CustomerRecordsPanel({
             {filtered.map((record) => (
               <div
                 key={record.id}
-                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 p-2"
+                className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 p-2 ${shownLink(record).color ? "border-l-4" : ""}`}
+                style={
+                  shownLink(record).color
+                    ? { ...groupRowStyle(record), borderLeftColor: supplierColorVar(shownLink(record).color!) }
+                    : undefined
+                }
+                data-link-group={shownLink(record).color}
                 onClick={() => openEdit(record)}
               >
                 <Checkbox
@@ -1629,7 +1665,9 @@ export function CustomerRecordsPanel({
         onClose={() => setAssociateFor(null)}
         onConfirm={(email) => {
           const chosen = associateFor ?? [];
-          setLinkPreview((state) => associateCustomers(state, chosen.map((record) => record.id), email));
+          const next = associateCustomers(linkPreview, chosen.map((record) => record.id), email);
+          setLinkPreview(next);
+          setGroupColors((colors) => syncGroupColors(colors, next));
           setAssociateFor(null);
           toast.success(chosen.length === 1 ? "Azienda collegata nell'anteprima" : `${chosen.length} aziende collegate nell'anteprima`);
         }}
@@ -1640,7 +1678,9 @@ export function CustomerRecordsPanel({
         onClose={() => setUnlinkFor(null)}
         onConfirm={() => {
           const chosen = unlinkFor?.records ?? [];
-          setLinkPreview((state) => unlinkCustomers(state, chosen.map((record) => record.id)));
+          const next = unlinkCustomers(linkPreview, chosen.map((record) => record.id));
+          setLinkPreview(next);
+          setGroupColors((colors) => syncGroupColors(colors, next));
           setUnlinkFor(null);
           toast.success(chosen.length === 1 ? "Azienda scollegata nell'anteprima" : `${chosen.length} aziende scollegate nell'anteprima`);
         }}

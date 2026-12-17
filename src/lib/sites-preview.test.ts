@@ -1,8 +1,12 @@
 import { describe, expect, test } from "vitest";
 
 import {
+  LINK_GROUP_COLORS,
   associateCustomers,
+  canAssociate,
   canUnlink,
+  chooseGroupColor,
+  syncGroupColors,
   customerIsLinked,
   customerLinkGroup,
   customerLinkLabel,
@@ -108,5 +112,47 @@ describe("associa e scollega aziende nella pagina Clienti", () => {
     state = associateCustomers(state, ["b"], "due@esempio.it");
     expect(customerLinkLabel("a", false, state)).toBe("Collegato");
     expect(customerLinkGroup("b", state)).toEqual(["b"]);
+  });
+});
+
+describe("visibilità di Associa e colori dei gruppi", () => {
+  test("Associa compare solo con almeno due clienti selezionati", () => {
+    expect([0, 1, 2, 3].map(canAssociate)).toEqual([false, false, true, true]);
+  });
+
+  test("Scollega compare solo con almeno un collegato fra i selezionati", () => {
+    const state = associateCustomers({}, ["a", "b"], "a@esempio.it");
+    const linked = (id: string) => Boolean(state[id]?.linked);
+    expect(canUnlink(["c"], linked)).toBe(false);
+    expect(canUnlink(["c", "a"], linked)).toBe(true);
+  });
+
+  test("gruppi diversi ricevono colori diversi della tavolozza", () => {
+    let state = associateCustomers({}, ["a", "b"], "a@esempio.it");
+    let colors = syncGroupColors({}, state);
+    state = associateCustomers(state, ["c", "d"], "b@esempio.it");
+    colors = syncGroupColors(colors, state);
+    expect(colors["a@esempio.it"]).toBe(LINK_GROUP_COLORS[0]);
+    expect(colors["b@esempio.it"]).toBe(LINK_GROUP_COLORS[1]);
+    expect(new Set(LINK_GROUP_COLORS).size).toBe(8);
+  });
+
+  test("cambiare il colore di un gruppo non cambia gli altri e resta dopo altre modifiche", () => {
+    let state = associateCustomers({}, ["a", "b"], "a@esempio.it");
+    state = associateCustomers(state, ["c", "d"], "b@esempio.it");
+    let colors = chooseGroupColor(syncGroupColors({}, state), "a@esempio.it", "p12");
+    expect(colors).toEqual({ "a@esempio.it": "p12", "b@esempio.it": LINK_GROUP_COLORS[1] });
+    state = associateCustomers(state, ["e"], "b@esempio.it");
+    colors = syncGroupColors(colors, state);
+    expect(colors["a@esempio.it"]).toBe("p12");
+  });
+
+  test("un gruppo ridotto a un solo cliente perde il colore; un cliente solo non ne ha", () => {
+    let state = associateCustomers({}, ["a", "b"], "a@esempio.it");
+    let colors = syncGroupColors({}, state);
+    state = unlinkCustomers(state, ["b"]);
+    colors = syncGroupColors(colors, state);
+    expect(colors).toEqual({});
+    expect(chooseGroupColor(colors, "a@esempio.it", "p05")).toEqual({});
   });
 });

@@ -1,3 +1,5 @@
+import type { SupplierColorCode } from "./supplier-color";
+
 /**
  * Regole pure dell'anteprima «Locali e più aziende» (solo dati di esempio).
  * Nessuna lettura o scrittura: servono a mostrare come si comporterà il collegamento reale.
@@ -114,4 +116,40 @@ export function customerLinkLabel(id: string, realLinked: boolean, state: Custom
   if (!customerIsLinked(id, realLinked, state)) return "Non collegato";
   const size = customerLinkGroup(id, state).length;
   return size > 1 ? `Collegato · ${size}` : "Collegato";
+}
+
+/** «Associa aziende» ha senso solo fra almeno due clienti. */
+export function canAssociate(selectedCount: number): boolean {
+  return selectedCount >= 2;
+}
+
+/** Otto tinte pastello dei gruppi, prese dai token già usati per i fornitori (chiaro e scuro). */
+export const LINK_GROUP_COLORS = ["p01", "p06", "p03", "p08", "p05", "p07", "p10", "p12"] as const satisfies readonly SupplierColorCode[];
+export type LinkGroupColor = (typeof LINK_GROUP_COLORS)[number];
+/** Colore per email del titolare: solo i gruppi con almeno due clienti ne hanno uno. */
+export type LinkGroupColors = Record<string, LinkGroupColor>;
+
+/**
+ * Riallinea i colori dopo un cambio dei gruppi: chi ha già un colore lo tiene, un gruppo nuovo prende
+ * la prima tinta libera, un gruppo vuoto o rimasto con un solo cliente lo perde.
+ */
+export function syncGroupColors(colors: LinkGroupColors, state: CustomerLinkState): LinkGroupColors {
+  const sizes = new Map<string, number>();
+  for (const entry of Object.values(state)) {
+    if (entry.linked && entry.ownerEmail) sizes.set(entry.ownerEmail, (sizes.get(entry.ownerEmail) ?? 0) + 1);
+  }
+  const groups = [...sizes].filter(([, size]) => size > 1).map(([email]) => email);
+  const next: LinkGroupColors = {};
+  for (const email of groups) if (colors[email]) next[email] = colors[email];
+  for (const email of groups) {
+    if (next[email]) continue;
+    const used = new Set(Object.values(next));
+    next[email] = LINK_GROUP_COLORS.find((color) => !used.has(color)) ?? LINK_GROUP_COLORS[Object.keys(next).length % LINK_GROUP_COLORS.length]!;
+  }
+  return next;
+}
+
+/** La scelta dell'utente cambia solo il gruppo indicato; un gruppo senza colore non ne riceve uno. */
+export function chooseGroupColor(colors: LinkGroupColors, ownerEmail: string, color: LinkGroupColor): LinkGroupColors {
+  return colors[ownerEmail] ? { ...colors, [ownerEmail]: color } : colors;
 }
