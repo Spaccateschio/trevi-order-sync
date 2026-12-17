@@ -12,6 +12,52 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  LINK_GROUP_COLORS,
+  existingGroupColor,
+  nextFreeGroupColor,
+  type LinkGroupColor,
+  type LinkGroupColors,
+} from "@/lib/sites-preview";
+import { SUPPLIER_COLOR_NAMES, supplierColorVar, type SupplierColorCode } from "@/lib/supplier-color";
+
+/** Sfondo tenue di un gruppo: stessa formula per righe, lista su telefono e anteprima. */
+export function groupTintStyle(color: SupplierColorCode): React.CSSProperties {
+  return { backgroundColor: `color-mix(in oklab, ${supplierColorVar(color)} var(--supplier-tint-amount), var(--background))` };
+}
+
+/** Le otto tinte dei gruppi come pallini: unico selettore usato nella finestra e nei menu. */
+export function GroupColorSwatches({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: LinkGroupColor | undefined;
+  onChange: (color: LinkGroupColor) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
+      {LINK_GROUP_COLORS.map((code) => (
+        <button
+          key={code}
+          type="button"
+          aria-label={SUPPLIER_COLOR_NAMES[code]}
+          aria-pressed={value === code}
+          title={SUPPLIER_COLOR_NAMES[code]}
+          className={`size-6 rounded-full border border-border outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
+            value === code ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : ""
+          }`}
+          style={{ backgroundColor: supplierColorVar(code) }}
+          onClick={(event) => {
+            event.stopPropagation();
+            onChange(code);
+          }}
+        />
+      ))}
+    </div>
+  );
+}
 
 export const LINK_PREVIEW_NOTICE = "Anteprima: il collegamento reale non è ancora attivo";
 
@@ -49,17 +95,28 @@ function Notice() {
 /** Anteprima isolata: le finestre restituiscono solo la scelta, non leggono né scrivono dati. */
 export function AssociateCompaniesDialog({
   customers,
+  groupColors,
   onClose,
   onConfirm,
 }: {
   customers: LinkPreviewCustomer[] | null;
+  /** Colori dei gruppi già presenti: servono a proporre la prima tinta libera. */
+  groupColors: LinkGroupColors;
   onClose: () => void;
-  onConfirm: (email: string) => void;
+  onConfirm: (email: string, color: LinkGroupColor) => void;
 }) {
   const [email, setEmail] = useState("");
+  const [color, setColor] = useState<LinkGroupColor>(() => nextFreeGroupColor(groupColors));
   useEffect(() => {
-    if (customers) setEmail("");
+    if (customers) {
+      setEmail("");
+      setColor(nextFreeGroupColor(groupColors));
+    }
+    // Si azzera solo all'apertura: la scelta dell'utente non va persa mentre scrive.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customers]);
+  const existing = existingGroupColor(groupColors, email);
+  const shown = existing ?? color;
   const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const many = (customers?.length ?? 0) > 1;
   return (
@@ -85,12 +142,32 @@ export function AssociateCompaniesDialog({
             onChange={(event) => setEmail(event.target.value)}
           />
         </div>
+        <div className="space-y-1.5">
+          <p className="text-sm font-medium">Colore di sfondo del gruppo</p>
+          {existing ? (
+            <p className="text-xs text-muted-foreground">
+              Gruppo già esistente: colore invariato. Si cambia dal menu Azioni.
+            </p>
+          ) : (
+            <GroupColorSwatches label="Colore di sfondo del gruppo" value={color} onChange={setColor} />
+          )}
+          <div
+            className="flex items-center gap-2 rounded-md border border-border px-2 py-1.5 text-xs"
+            style={groupTintStyle(shown)}
+            data-testid="group-color-preview"
+            data-color={shown}
+          >
+            <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: supplierColorVar(shown) }} />
+            <span className="min-w-0 truncate font-medium">{customers?.[0]?.legal_name ?? "Cliente"}</span>
+            <span className="ml-auto shrink-0 text-muted-foreground">Così appare la riga</span>
+          </div>
+        </div>
         <Notice />
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Annulla
           </Button>
-          <Button disabled={!valid} onClick={() => onConfirm(email.trim())}>
+          <Button disabled={!valid} onClick={() => onConfirm(email.trim(), shown)}>
             Conferma
           </Button>
         </DialogFooter>

@@ -6,6 +6,8 @@ import {
   canAssociate,
   canUnlink,
   chooseGroupColor,
+  existingGroupColor,
+  nextFreeGroupColor,
   syncGroupColors,
   customerIsLinked,
   customerLinkGroup,
@@ -154,5 +156,35 @@ describe("visibilità di Associa e colori dei gruppi", () => {
     colors = syncGroupColors(colors, state);
     expect(colors).toEqual({});
     expect(chooseGroupColor(colors, "a@esempio.it", "p05")).toEqual({});
+  });
+});
+
+describe("colore scelto in Associa aziende e dal menu Azioni", () => {
+  test("la tinta proposta è la prima libera e il gruppo nuovo prende quella scelta", () => {
+    expect(nextFreeGroupColor({})).toBe(LINK_GROUP_COLORS[0]);
+    const state = associateCustomers({}, ["a", "b"], "A@esempio.it");
+    const colors = syncGroupColors({}, state, { email: " A@Esempio.it", color: "p05" });
+    expect(colors).toEqual({ "a@esempio.it": "p05" });
+    expect(nextFreeGroupColor(colors)).toBe(LINK_GROUP_COLORS[0]);
+    expect(nextFreeGroupColor({ x: LINK_GROUP_COLORS[0] })).toBe(LINK_GROUP_COLORS[1]);
+  });
+
+  test("un gruppo esistente mantiene il suo colore anche se ne arriva un altro", () => {
+    let state = associateCustomers({}, ["a", "b"], "a@esempio.it");
+    let colors = syncGroupColors({}, state, { email: "a@esempio.it", color: "p03" });
+    expect(existingGroupColor(colors, "A@esempio.it ")).toBe("p03");
+    expect(existingGroupColor(colors, "nuova@esempio.it")).toBeUndefined();
+    state = associateCustomers(state, ["c"], "a@esempio.it");
+    colors = syncGroupColors(colors, state, { email: "a@esempio.it", color: "p12" });
+    expect(colors).toEqual({ "a@esempio.it": "p03" });
+  });
+
+  test("il cambio dal menu Azioni cambia solo il gruppo della riga", () => {
+    let state = associateCustomers({}, ["a", "b"], "a@esempio.it");
+    state = associateCustomers(state, ["c", "d"], "b@esempio.it");
+    const colors = syncGroupColors({}, state);
+    const changed = chooseGroupColor(colors, state["c"]!.ownerEmail!, "p10");
+    expect(changed["b@esempio.it"]).toBe("p10");
+    expect(changed["a@esempio.it"]).toBe(colors["a@esempio.it"]);
   });
 });

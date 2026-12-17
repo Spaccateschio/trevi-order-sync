@@ -7,12 +7,12 @@ import { toast } from "sonner";
 import { useIdentity } from "@/hooks/use-identity";
 import { linkStatusOf } from "@/lib/relation-link-status";
 import {
-  LINK_GROUP_COLORS,
   associateCustomers,
   canAssociate,
   canUnlink,
   chooseGroupColor,
   syncGroupColors,
+  type LinkGroupColor,
   type LinkGroupColors,
   customerLinkGroup,
   customerLinkLabel,
@@ -25,10 +25,12 @@ import { AddressManager } from "@/components/companies/address-manager";
 import { CustomerImportDialog } from "@/components/companies/customer-import-dialog";
 import {
   AssociateCompaniesDialog,
+  GroupColorSwatches,
   LINK_PREVIEW_NOTICE,
+  groupTintStyle,
   UnlinkCompaniesDialog,
 } from "@/components/companies/customer-link-preview-dialogs";
-import { SUPPLIER_COLOR_NAMES, supplierColorVar, type SupplierColorCode } from "@/lib/supplier-color";
+import { supplierColorVar, type SupplierColorCode } from "@/lib/supplier-color";
 import { DestinationManager } from "@/components/companies/destination-manager";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -807,9 +809,7 @@ export function CustomerRecordsPanel({
   /** Sfondo tenue del gruppo: stessa tinta per tutti i clienti collegati alla stessa email. */
   function groupRowStyle(record: CustomerRecord): React.CSSProperties | undefined {
     const color = shownLink(record).color;
-    return color
-      ? { backgroundColor: `color-mix(in oklab, ${supplierColorVar(color)} var(--supplier-tint-amount), var(--background))` }
-      : undefined;
+    return color ? groupTintStyle(color) : undefined;
   }
 
   const isShownLinked = (id: string) => {
@@ -872,6 +872,24 @@ export function CustomerRecordsPanel({
               <DropdownMenuItem onSelect={() => openUnlink([record])}>Scollega azienda</DropdownMenuItem>
             </>
           ) : null}
+          {shownLink(record).color ? (
+            <>
+              <DropdownMenuSeparator />
+              <div className="px-2 py-1.5">
+                <p className="text-sm">Cambia colore del gruppo</p>
+                <div className="mt-1.5">
+                  <GroupColorSwatches
+                    label="Cambia colore del gruppo"
+                    value={shownLink(record).color as LinkGroupColor | undefined}
+                    onChange={(code) => {
+                      const email = shownLink(record).ownerEmail;
+                      if (email) setGroupColors((colors) => chooseGroupColor(colors, email, code));
+                    }}
+                  />
+                </div>
+              </div>
+            </>
+          ) : null}
           <DropdownMenuSeparator />
           <DropdownMenuItem disabled={!isAdmin} onSelect={() => void toggleStatus(record)}>
             {record.status === "attivo" ? "Disattiva" : "Riattiva"}
@@ -923,24 +941,15 @@ export function CustomerRecordsPanel({
           <DropdownMenuContent align="start" className="w-72" onClick={(event) => event.stopPropagation()}>
             <div className="px-2 pb-1 pt-1.5">
               <p className="text-xs font-medium">Colore del gruppo</p>
-              <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Colore del gruppo">
-                {LINK_GROUP_COLORS.map((code) => (
-                  <button
-                    key={code}
-                    type="button"
-                    aria-label={SUPPLIER_COLOR_NAMES[code]}
-                    aria-pressed={link.color === code}
-                    title={SUPPLIER_COLOR_NAMES[code]}
-                    className={`size-6 rounded-full border border-border outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${
-                      link.color === code ? "ring-2 ring-foreground ring-offset-2 ring-offset-popover" : ""
-                    }`}
-                    style={{ backgroundColor: supplierColorVar(code) }}
-                    onClick={() => {
-                      const email = link.ownerEmail;
-                      if (email) setGroupColors((colors) => chooseGroupColor(colors, email, code));
-                    }}
-                  />
-                ))}
+              <div className="mt-1.5">
+                <GroupColorSwatches
+                  label="Colore del gruppo"
+                  value={link.color as LinkGroupColor | undefined}
+                  onChange={(code) => {
+                    const email = link.ownerEmail;
+                    if (email) setGroupColors((colors) => chooseGroupColor(colors, email, code));
+                  }}
+                />
               </div>
             </div>
             <DropdownMenuSeparator />
@@ -1662,12 +1671,13 @@ export function CustomerRecordsPanel({
 
       <AssociateCompaniesDialog
         customers={associateFor}
+        groupColors={groupColors}
         onClose={() => setAssociateFor(null)}
-        onConfirm={(email) => {
+        onConfirm={(email, color) => {
           const chosen = associateFor ?? [];
           const next = associateCustomers(linkPreview, chosen.map((record) => record.id), email);
           setLinkPreview(next);
-          setGroupColors((colors) => syncGroupColors(colors, next));
+          setGroupColors((colors) => syncGroupColors(colors, next, { email, color }));
           setAssociateFor(null);
           toast.success(chosen.length === 1 ? "Azienda collegata nell'anteprima" : `${chosen.length} aziende collegate nell'anteprima`);
         }}

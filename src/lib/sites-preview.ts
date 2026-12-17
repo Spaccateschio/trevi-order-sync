@@ -133,7 +133,12 @@ export type LinkGroupColors = Record<string, LinkGroupColor>;
  * Riallinea i colori dopo un cambio dei gruppi: chi ha già un colore lo tiene, un gruppo nuovo prende
  * la prima tinta libera, un gruppo vuoto o rimasto con un solo cliente lo perde.
  */
-export function syncGroupColors(colors: LinkGroupColors, state: CustomerLinkState): LinkGroupColors {
+export function syncGroupColors(
+  colors: LinkGroupColors,
+  state: CustomerLinkState,
+  /** Colore scelto in «Associa aziende»: vale solo per un gruppo che nasce ora, mai per uno esistente. */
+  chosen?: { email: string; color: LinkGroupColor },
+): LinkGroupColors {
   const sizes = new Map<string, number>();
   for (const entry of Object.values(state)) {
     if (entry.linked && entry.ownerEmail) sizes.set(entry.ownerEmail, (sizes.get(entry.ownerEmail) ?? 0) + 1);
@@ -141,12 +146,25 @@ export function syncGroupColors(colors: LinkGroupColors, state: CustomerLinkStat
   const groups = [...sizes].filter(([, size]) => size > 1).map(([email]) => email);
   const next: LinkGroupColors = {};
   for (const email of groups) if (colors[email]) next[email] = colors[email];
+  const chosenEmail = chosen ? ownerKey(chosen.email) : null;
+  if (chosen && chosenEmail && groups.includes(chosenEmail) && !next[chosenEmail]) next[chosenEmail] = chosen.color;
   for (const email of groups) {
     if (next[email]) continue;
     const used = new Set(Object.values(next));
     next[email] = LINK_GROUP_COLORS.find((color) => !used.has(color)) ?? LINK_GROUP_COLORS[Object.keys(next).length % LINK_GROUP_COLORS.length]!;
   }
   return next;
+}
+
+/** Prima tinta libera: quella proposta in «Associa aziende» e assegnata in automatico a un gruppo nuovo. */
+export function nextFreeGroupColor(colors: LinkGroupColors): LinkGroupColor {
+  const used = new Set(Object.values(colors));
+  return LINK_GROUP_COLORS.find((color) => !used.has(color)) ?? LINK_GROUP_COLORS[Object.keys(colors).length % LINK_GROUP_COLORS.length]!;
+}
+
+/** Colore del gruppo già esistente per quell'email, se c'è: in associazione resta invariato. */
+export function existingGroupColor(colors: LinkGroupColors, email: string): LinkGroupColor | undefined {
+  return colors[ownerKey(email)];
 }
 
 /** La scelta dell'utente cambia solo il gruppo indicato; un gruppo senza colore non ne riceve uno. */
