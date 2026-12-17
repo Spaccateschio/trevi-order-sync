@@ -756,3 +756,8 @@ INSERT INTO customer_records (id, seller_company_id, legal_name, vat_number, int
 ('08000000-0000-4000-8000-000000000021', '01000000-0000-4000-8000-000000000001', 'ALDER SRL', '00000000001', 'EX001', 'Roma', 'RM'),
 ('08000000-0000-4000-8000-000000000022', '01000000-0000-4000-8000-000000000001', 'RIPOSATI GIOVANNI SAS', '00000000002', 'EX002', 'Roma', 'RM'),
 ('08000000-0000-4000-8000-000000000023', '01000000-0000-4000-8000-000000000001', 'RIPOSATI GIOVANNI SRL', '00000000003', 'EX003', 'Roma', 'RM');
+
+-- Cliente di esempio con più destinazioni merce (anteprima «Destinazioni merce»): una sola azienda, dati inventati.
+-- Le quattro destinazioni stanno nel codice dell'anteprima (EXAMPLE_DESTINATIONS), non nel database.
+INSERT INTO customer_records (id, seller_company_id, legal_name, vat_number, internal_reference, address_line, postal_code, city, province) VALUES
+('08000000-0000-4000-8000-000000000024', '01000000-0000-4000-8000-000000000001', 'ALBERGO TREVI S.R.L.', '00000000004', 'EX004', 'Via dell''Esempio 10', '00100', 'Roma', 'RM');

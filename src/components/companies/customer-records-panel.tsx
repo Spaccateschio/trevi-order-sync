@@ -30,6 +30,7 @@ import {
   UnlinkCompaniesDialog,
 } from "@/components/companies/customer-link-preview-dialogs";
 import { supplierColorVar, type SupplierColorCode } from "@/lib/supplier-color";
+import { CustomerDestinationsPreview, DestinationCountBadge } from "@/components/companies/customer-destinations-preview";
 import { DestinationManager } from "@/components/companies/destination-manager";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -1297,6 +1298,7 @@ export function CustomerRecordsPanel({
         </TabsContent>
       </Tabs>
 
+      {editing ? <CustomerDestinationsPreview customerId={editing.id} /> : null}
       {editing ? (
         <div className="mt-4 border-t border-border pt-4">
           <AddressManager
@@ -1596,14 +1598,17 @@ export function CustomerRecordsPanel({
                       >
                         {column.key === "legal_name" ? (
                           /* Solo la denominazione apre la scheda: il resto della riga serve a leggere e selezionare. */
-                          <button
-                            type="button"
-                            onClick={() => openEdit(record)}
-                            aria-label={`Apri i dettagli di ${record.legal_name}`}
-                            className="block w-full min-w-0 truncate text-left font-medium underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                          >
-                            {record.legal_name || "—"}
-                          </button>
+                          <span className="block min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => openEdit(record)}
+                              aria-label={`Apri i dettagli di ${record.legal_name}`}
+                              className="block w-full min-w-0 truncate text-left font-medium underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                            >
+                              {record.legal_name || "—"}
+                            </button>
+                            <DestinationCountBadge customerId={record.id} compact />
+                          </span>
                         ) : (
                           <span className="block truncate">{cellContent(column, record)}</span>
                         )}
@@ -1651,8 +1656,9 @@ export function CustomerRecordsPanel({
                       .filter(Boolean)
                       .join(" · ") || "Dati essenziali da completare"}
                   </p>
-                  <div className="mt-1">
+                  <div className="mt-1 flex flex-wrap items-center gap-1">
                     <LinkCell record={record} />
+                    <DestinationCountBadge customerId={record.id} />
                   </div>
                 </div>
                 <RowActions record={record} />

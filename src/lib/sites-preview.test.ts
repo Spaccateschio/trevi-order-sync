@@ -18,11 +18,21 @@ import {
   unlinkableIds,
   type CustomerLinkState,
 } from "./sites-preview";
+import {
+  EXAMPLE_DESTINATIONS,
+  EXAMPLE_DESTINATION_CUSTOMER_ID,
+  EXAMPLE_NEW_DESTINATION,
+  daneaDocuments,
+  destinationCount,
+  destinationCountLabel,
+  exampleDestinationsFor,
+  type DestinationOrderLine,
+} from "./sites-preview";
 import { daneaDelivery, linkedCompanyIds, memberSeesPrices, memberSites, type DaneaDestination, type PreviewMember } from "./sites-preview";
 
 const destinations: DaneaDestination[] = [
-  { id: "sede", name: "(Sede operativa)", address: "Via del Babuccio, 21", postcode: "00187", city: "Roma", province: "RM", headOffice: true },
-  { id: "manthia", name: "AL MANTHIA", address: "Via Dei Giardini 35/B", postcode: "00187", city: "Roma", province: "RM", headOffice: false },
+  { id: "sede", name: "(Sede operativa)", address: "Via dell'Esempio 10", postcode: "00100", city: "Roma", province: "RM", country: "Italia", headOffice: true },
+  { id: "manthia", name: "AL MANTHIA", address: "Via dei Campioni 35/B", postcode: "00100", city: "Roma", province: "RM", country: "Italia", headOffice: false },
 ];
 const member = (o: Partial<PreviewMember>): PreviewMember => ({ id: "m", name: "M", email: "m@esempio.it", admin: false, siteIds: [], priceCompanyIds: [], ...o });
 
@@ -30,7 +40,7 @@ describe("scarico Danea per locale", () => {
   test("i campi Delivery sono copiati identici dalla destinazione Danea", () => {
     expect(daneaDelivery("manthia", destinations)).toEqual({
       status: "destinazione",
-      fields: { DeliveryName: "AL MANTHIA", DeliveryAddress: "Via Dei Giardini 35/B", DeliveryPostcode: "00187", DeliveryCity: "Roma", DeliveryProvince: "RM" },
+      fields: { DeliveryName: "AL MANTHIA", DeliveryAddress: "Via dei Campioni 35/B", DeliveryPostcode: "00100", DeliveryCity: "Roma", DeliveryProvince: "RM", DeliveryCountry: "Italia" },
     });
   });
   test("la sede operativa non scrive campi Delivery", () => {
@@ -230,5 +240,55 @@ describe("unire clienti già collegati sotto una delle loro email", () => {
     const state = associateCustomers({}, ["vero", "nuovo"], "titolare@esempio.it", { vero: "Ordini@bar.it" });
     expect(state["vero"]!.originEmail).toBe("ordini@bar.it");
     expect(state["nuovo"]!.originEmail).toBeNull();
+  });
+});
+
+describe("un cliente con più destinazioni merce", () => {
+  const line = (product: string, destinationId: string): DestinationOrderLine => ({ product, quantity: 1, unit: "kg", destinationId });
+  const order = [line("Zucchine", "albergo"), line("Insalata", "manthia"), line("Limoni", "albergo"), line("Arance", "sala")];
+
+  test("sede più tre destinazioni fanno 4 destinazioni, solo sul cliente d'esempio", () => {
+    const destinations = exampleDestinationsFor(EXAMPLE_DESTINATION_CUSTOMER_ID);
+    expect(destinationCount(destinations)).toBe(4);
+    expect(destinationCountLabel(destinationCount(destinations))).toBe("4 destinazioni");
+    expect(exampleDestinationsFor("08000000-0000-4000-8000-000000000021")).toEqual([]);
+    expect(destinationCountLabel(1)).toBe("1 destinazione");
+  });
+
+  test("un documento per destinazione, con le sue righe", () => {
+    const outcome = daneaDocuments(order, EXAMPLE_DESTINATIONS);
+    expect(outcome.blocked).toBe(false);
+    expect(outcome.documents.map((d) => [d.destinationId, d.lines.map((l) => l.product)])).toEqual([
+      ["albergo", ["Zucchine", "Limoni"]],
+      ["manthia", ["Insalata"]],
+      ["sala", ["Arance"]],
+    ]);
+  });
+
+  test("i campi di consegna sono copiati lettera per lettera dall'anagrafica", () => {
+    const manthia = daneaDocuments(order, EXAMPLE_DESTINATIONS).documents.find((d) => d.destinationId === "manthia");
+    expect(manthia?.fields).toEqual({
+      DeliveryName: "AL MANTHIA",
+      DeliveryAddress: "Via dei Campioni 35/B",
+      DeliveryPostcode: "00100",
+      DeliveryCity: "Roma",
+      DeliveryProvince: "RM",
+      DeliveryCountry: "Italia",
+    });
+  });
+
+  test("la sede operativa ha il suo documento, senza campi di consegna", () => {
+    const outcome = daneaDocuments([...order, line("Pane", "sede")], EXAMPLE_DESTINATIONS);
+    expect(outcome.documents).toHaveLength(4);
+    expect(outcome.documents.find((d) => d.destinationId === "sede")?.fields).toBeNull();
+  });
+
+  test("una destinazione non abbinata blocca tutto l'ordine, abbinata lo sblocca", () => {
+    const withNew = [...order, line("Fragole", "terrazza")];
+    const blocked = daneaDocuments(withNew, [...EXAMPLE_DESTINATIONS, EXAMPLE_NEW_DESTINATION]);
+    expect(blocked).toEqual({ blocked: true, unmatched: ["Terrazza"], documents: [] });
+    const matched = daneaDocuments(withNew, [...EXAMPLE_DESTINATIONS, { ...EXAMPLE_NEW_DESTINATION, matched: true }]);
+    expect(matched.blocked).toBe(false);
+    expect(matched.documents.map((d) => d.destinationId)).toEqual(["albergo", "manthia", "sala", "terrazza"]);
   });
 });

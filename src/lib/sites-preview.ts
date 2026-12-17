@@ -11,6 +11,7 @@ export type DaneaDestination = {
   postcode: string;
   city: string;
   province: string;
+  country: string;
   /** Sede operativa: Danea non scrive campi Delivery per questi documenti. */
   headOffice: boolean;
 };
@@ -21,6 +22,7 @@ export type DeliveryFields = {
   DeliveryPostcode: string;
   DeliveryCity: string;
   DeliveryProvince: string;
+  DeliveryCountry: string;
 };
 
 export type DaneaDeliveryOutcome =
@@ -44,6 +46,7 @@ export function daneaDelivery(destinationId: string | null, destinations: readon
       DeliveryPostcode: destination.postcode,
       DeliveryCity: destination.city,
       DeliveryProvince: destination.province,
+      DeliveryCountry: destination.country,
     },
   };
 }
@@ -221,4 +224,88 @@ export function existingGroupColor(colors: LinkGroupColors, email: string): Link
 /** La scelta dell'utente cambia solo il gruppo indicato; un gruppo senza colore non ne riceve uno. */
 export function chooseGroupColor(colors: LinkGroupColors, ownerEmail: string, color: LinkGroupColor): LinkGroupColors {
   return colors[ownerEmail] ? { ...colors, [ownerEmail]: color } : colors;
+}
+
+/**
+ * Anteprima «un cliente con più destinazioni merce»: un'azienda sola (una P.IVA) con più luoghi di consegna.
+ * Le destinazioni non sono aziende associate: non entrano in gruppi, colori o richieste di associazione.
+ * Tutti i dati sono inventati.
+ */
+export type PreviewDestination = DaneaDestination & {
+  /** Soprannome scelto dal fornitore, visibile solo a lui. */
+  nickname: string;
+  /** Destinazione principale del cliente. */
+  main: boolean;
+  /** Abbinata a una destinazione dell'anagrafica Danea: senza abbinamento l'ordine non si scarica. */
+  matched: boolean;
+};
+
+export const EXAMPLE_DESTINATION_CUSTOMER_ID = "08000000-0000-4000-8000-000000000024";
+export const EXAMPLE_DESTINATION_CUSTOMER = { name: "ALBERGO TREVI S.R.L.", vat: "00000000004", code: "EX004" } as const;
+
+const ROME = { postcode: "00100", city: "Roma", province: "RM", country: "Italia" } as const;
+export const EXAMPLE_DESTINATIONS: readonly PreviewDestination[] = [
+  { id: "sede", name: "(Sede operativa)", nickname: "Sede operativa", address: "Via dell'Esempio 10", ...ROME, headOffice: true, main: false, matched: true },
+  { id: "albergo", name: "Albergo Trevi", nickname: "Albergo Trevi", address: "Via dell'Esempio 12", ...ROME, headOffice: false, main: true, matched: true },
+  { id: "manthia", name: "AL MANTHIA", nickname: "Al Manthia", address: "Via dei Campioni 35/B", ...ROME, headOffice: false, main: false, matched: true },
+  { id: "sala", name: "Sala nuova", nickname: "Sala nuova", address: "Vicolo di Prova 3", ...ROME, headOffice: false, main: false, matched: true },
+];
+
+/** Destinazione nuova, creata dal cliente e non ancora abbinata dal fornitore. */
+export const EXAMPLE_NEW_DESTINATION: PreviewDestination = {
+  id: "terrazza", name: "Terrazza", nickname: "Terrazza", address: "Salita del Modello 7", ...ROME, headOffice: false, main: false, matched: false,
+};
+
+/** Destinazioni d'esempio del cliente indicato: vuoto per qualsiasi altro cliente. */
+export function exampleDestinationsFor(customerId: string): readonly PreviewDestination[] {
+  return customerId === EXAMPLE_DESTINATION_CUSTOMER_ID ? EXAMPLE_DESTINATIONS : [];
+}
+
+/** Quante destinazioni ha il cliente: la sede operativa conta come le altre (sede + 3 = 4). */
+export function destinationCount(destinations: readonly PreviewDestination[]): number {
+  return destinations.length;
+}
+
+export function destinationCountLabel(count: number): string {
+  return count === 1 ? "1 destinazione" : `${count} destinazioni`;
+}
+
+export type DestinationOrderLine = { product: string; quantity: number; unit: string; destinationId: string };
+export type DaneaDocument = {
+  destinationId: string;
+  nickname: string;
+  /** null per la sede operativa: Danea non scrive campi di consegna. */
+  fields: DeliveryFields | null;
+  lines: DestinationOrderLine[];
+};
+export type DaneaDocumentsOutcome = {
+  /** true se almeno una riga va a una destinazione non abbinata: l'ordine resta fuori dallo scarico. */
+  blocked: boolean;
+  /** Nomi delle destinazioni da abbinare, per l'avviso. */
+  unmatched: string[];
+  documents: DaneaDocument[];
+};
+
+/**
+ * Un documento Danea per destinazione, mai uniti. Ogni riga va a una sola destinazione.
+ * Se una destinazione usata dall'ordine non è abbinata, nessun documento è scaricabile.
+ */
+export function daneaDocuments(lines: readonly DestinationOrderLine[], destinations: readonly PreviewDestination[]): DaneaDocumentsOutcome {
+  const usedIds = [...new Set(lines.map((line) => line.destinationId))];
+  const unmatched = usedIds
+    .filter((id) => !destinations.some((d) => d.id === id && d.matched))
+    .map((id) => destinations.find((d) => d.id === id)?.nickname ?? id);
+  if (unmatched.length > 0) return { blocked: true, unmatched, documents: [] };
+  const documents = destinations
+    .filter((destination) => usedIds.includes(destination.id))
+    .map((destination) => {
+      const outcome = daneaDelivery(destination.id, destinations);
+      return {
+        destinationId: destination.id,
+        nickname: destination.nickname,
+        fields: outcome.status === "destinazione" ? outcome.fields : null,
+        lines: lines.filter((line) => line.destinationId === destination.id),
+      };
+    });
+  return { blocked: false, unmatched: [], documents };
 }

@@ -10,12 +10,19 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import {
+  EXAMPLE_DESTINATIONS,
+  EXAMPLE_DESTINATION_CUSTOMER,
+  EXAMPLE_NEW_DESTINATION,
   daneaDelivery,
+  daneaDocuments,
+  destinationCount,
+  destinationCountLabel,
   linkedCompanyIds,
   memberSeesPrices,
   memberSites,
   type CompanyLink,
   type DaneaDestination,
+  type DestinationOrderLine,
   type PreviewMember,
 } from "@/lib/sites-preview";
 import { cn } from "@/lib/utils";
@@ -50,21 +57,28 @@ const START_LINKS: CompanyLink[] = [
   { companyId: "riposati-srl", status: "in_attesa" },
 ];
 
-// Destinazioni come sono scritte in Danea per il cliente d'esempio (codice 1372).
-const DANEA_DESTINATIONS: DaneaDestination[] = [
-  { id: "sede", name: "(Sede operativa)", address: "Via del Babuccio, 21", postcode: "00187", city: "Roma", province: "RM", headOffice: true },
-  { id: "manthia", name: "AL MANTHIA", address: "Via Dei Giardini 35/B", postcode: "00187", city: "Roma", province: "RM", headOffice: false },
-  { id: "lucchesi", name: "Albergo Trevi", address: "Via dei Lucchesi 29", postcode: "00187", city: "Roma", province: "RM", headOffice: false },
-  { id: "sala", name: "Sala nuova", address: "Indirizzo di esempio 1", postcode: "00187", city: "Roma", province: "RM", headOffice: false },
-];
+// Destinazioni inventate del cliente d'esempio ALBERGO TREVI, come sarebbero scritte in Danea.
+const DANEA_DESTINATIONS: readonly DaneaDestination[] = EXAMPLE_DESTINATIONS;
 
 type CustomerSite = { id: string; customerName: string; nickname: string; destinationId: string | null };
 const START_CUSTOMER_SITES: CustomerSite[] = [
-  { id: "c1", customerName: "Ristorante Manthia", nickname: "Manthia", destinationId: "manthia" },
-  { id: "c2", customerName: "Hotel — colazioni", nickname: "Babuccio", destinationId: "sede" },
-  { id: "c3", customerName: "Bistrot Lucchesi", nickname: "Lucchesi", destinationId: "lucchesi" },
+  { id: "c1", customerName: "Ristorante Manthia", nickname: "Al Manthia", destinationId: "manthia" },
+  { id: "c2", customerName: "Uffici", nickname: "Sede operativa", destinationId: "sede" },
+  { id: "c3", customerName: "Cucina dell'albergo", nickname: "Albergo Trevi", destinationId: "albergo" },
   { id: "c4", customerName: "Sala eventi", nickname: "", destinationId: null },
 ];
+
+// Lista della spesa d'esempio di ALBERGO TREVI: ogni riga va a una sola destinazione.
+const ORDER_LINES: DestinationOrderLine[] = [
+  { product: "Zucchine", quantity: 10, unit: "kg", destinationId: "albergo" },
+  { product: "Limoni", quantity: 5, unit: "kg", destinationId: "albergo" },
+  { product: "Insalata", quantity: 8, unit: "cassette", destinationId: "manthia" },
+  { product: "Pomodori", quantity: 12, unit: "kg", destinationId: "manthia" },
+  { product: "Arance", quantity: 20, unit: "kg", destinationId: "sala" },
+  { product: "Patate", quantity: 15, unit: "kg", destinationId: "sala" },
+];
+const HEAD_OFFICE_LINE: DestinationOrderLine = { product: "Pane", quantity: 4, unit: "kg", destinationId: "sede" };
+const NEW_DESTINATION_LINE: DestinationOrderLine = { product: "Fragole", quantity: 6, unit: "cassette", destinationId: EXAMPLE_NEW_DESTINATION.id };
 
 const NONE = "nessuna";
 const SECTIONS: { key: Section; label: string; side: string; icon: typeof Store }[] = [
@@ -83,6 +97,13 @@ export function SitesPreview() {
   const [companyId, setCompanyId] = useState("alder");
   const [toLink, setToLink] = useState("riposati-sas");
   const [customerSites, setCustomerSites] = useState(START_CUSTOMER_SITES);
+  const [withHeadOffice, setWithHeadOffice] = useState(false);
+  const [withNewDestination, setWithNewDestination] = useState(false);
+  const [newDestinationMatched, setNewDestinationMatched] = useState(false);
+
+  const orderDestinations = withNewDestination ? [...EXAMPLE_DESTINATIONS, { ...EXAMPLE_NEW_DESTINATION, matched: newDestinationMatched }] : EXAMPLE_DESTINATIONS;
+  const orderLines = [...ORDER_LINES, ...(withHeadOffice ? [HEAD_OFFICE_LINE] : []), ...(withNewDestination ? [NEW_DESTINATION_LINE] : [])];
+  const danea = daneaDocuments(orderLines, orderDestinations);
 
   const person = members.find((m) => m.id === personId) ?? members[0];
   const ownerCompanies = linkedCompanyIds(links);
@@ -275,8 +296,95 @@ export function SitesPreview() {
 
       {section === "danea" ? (
         <section aria-label="Locali e Danea" className="space-y-3">
+          <div className="space-y-1 rounded-lg border border-border bg-card p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Building2 className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <p className="text-sm font-semibold">{EXAMPLE_DESTINATION_CUSTOMER.name}</p>
+              <Badge variant="secondary">{destinationCountLabel(destinationCount(EXAMPLE_DESTINATIONS))}</Badge>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Una sola azienda (P.IVA {EXAMPLE_DESTINATION_CUSTOMER.vat}, codice Danea {EXAMPLE_DESTINATION_CUSTOMER.code}) con sede e tre destinazioni merce. Le destinazioni sono luoghi di consegna, non aziende associate.
+            </p>
+          </div>
+
+          <div className="space-y-2 rounded-lg border border-border bg-card p-3">
+            <h3 className="text-sm font-semibold">Ordine del cliente</h3>
+            <ul aria-label="Righe dell'ordine" className="divide-y divide-border text-sm">
+              {orderLines.map((line) => {
+                const destination = orderDestinations.find((d) => d.id === line.destinationId);
+                return (
+                  <li key={`${line.product}-${line.destinationId}`} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 py-1.5">
+                    <span className="min-w-0 truncate font-medium">{line.product}</span>
+                    <span className="shrink-0 tabular-nums text-muted-foreground">{line.quantity} {line.unit}</span>
+                    <Badge variant={destination?.matched ? "outline" : "destructive"} className="shrink-0">{destination?.nickname ?? line.destinationId}</Badge>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="space-y-2 border-t border-border pt-2">
+              <label className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm">
+                <span className="min-w-0">Aggiungi una riga per la Sede operativa</span>
+                <Switch aria-label="Aggiungi una riga per la Sede operativa" checked={withHeadOffice} onCheckedChange={setWithHeadOffice} />
+              </label>
+              <label className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm">
+                <span className="min-w-0">Aggiungi la destinazione nuova «{EXAMPLE_NEW_DESTINATION.nickname}»</span>
+                <Switch
+                  aria-label={`Aggiungi la destinazione nuova «${EXAMPLE_NEW_DESTINATION.nickname}»`}
+                  checked={withNewDestination}
+                  onCheckedChange={(checked) => {
+                    setWithNewDestination(checked);
+                    setNewDestinationMatched(false);
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold">Come lo vede Danea</h3>
+            {danea.blocked ? (
+              <div role="alert" className="space-y-2 rounded-lg border border-destructive bg-card p-3">
+                <p className="flex items-center gap-2 text-sm font-semibold text-destructive">
+                  <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
+                  Locale da abbinare: {danea.unmatched.join(", ")}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  L'ordine resta fuori dallo scarico finché la destinazione nuova non è abbinata a una destinazione dell'anagrafica Danea. Nessun documento viene scaricato.
+                </p>
+                <Button size="sm" onClick={() => setNewDestinationMatched(true)}>Abbina a Danea (simulato)</Button>
+              </div>
+            ) : (
+              <>
+                <p className="text-xs text-muted-foreground">
+                  Il fornitore riceve {danea.documents.length} documenti, uno per destinazione. I campi di consegna sono copiati lettera per lettera dall'anagrafica.
+                </p>
+                <ul className="space-y-2">
+                  {danea.documents.map((document, index) => (
+                    <li key={document.destinationId} className="space-y-1 rounded-lg border border-border bg-card p-3">
+                      <p className="text-xs font-semibold">Documento {index + 1} · {document.nickname}</p>
+                      <pre aria-label={`Documento Danea per ${document.nickname}`} className="overflow-x-auto rounded-md bg-muted p-2 text-[11px] leading-relaxed">
+                        {[
+                          "<Document>",
+                          `  <CustomerCode>${EXAMPLE_DESTINATION_CUSTOMER.code}</CustomerCode>`,
+                          ...(document.fields
+                            ? Object.entries(document.fields).map(([tag, value]) => `  <${tag}>${value}</${tag}>`)
+                            : ["  (sede operativa: nessun campo di consegna)"]),
+                          "  <Rows>",
+                          ...document.lines.map((line) => `    <Row>${line.product} — ${line.quantity} ${line.unit}</Row>`),
+                          "  </Rows>",
+                          "</Document>",
+                        ].join("\n")}
+                      </pre>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+
+          <h3 className="pt-2 text-sm font-semibold">Abbinamento dei locali</h3>
           <p className="text-sm text-muted-foreground">
-            Cliente d'esempio con codice 1372. Il fornitore dà un soprannome a ogni locale (lo vede solo lui) e lo abbina a una destinazione letta da Danea. Lo scarico copia nome e indirizzo così come sono scritti in Danea.
+            Il fornitore dà un soprannome a ogni locale (lo vede solo lui) e lo abbina a una destinazione letta da Danea. Lo scarico copia nome e indirizzo così come sono scritti in Danea.
           </p>
           <ul className="space-y-2">
             {customerSites.map((site) => {
@@ -316,7 +424,7 @@ export function SitesPreview() {
                     <pre aria-label={`Documento Danea per ${site.customerName}`} className="overflow-x-auto rounded-md bg-muted p-2 text-[11px] leading-relaxed">
                       {[
                         "<Document>",
-                        "  <CustomerCode>1372</CustomerCode>",
+                        `  <CustomerCode>${EXAMPLE_DESTINATION_CUSTOMER.code}</CustomerCode>`,
                         ...(outcome.status === "destinazione"
                           ? Object.entries(outcome.fields).map(([tag, value]) => `  <${tag}>${value}</${tag}>`)
                           : ["  (sede operativa: nessun campo Delivery)"]),
