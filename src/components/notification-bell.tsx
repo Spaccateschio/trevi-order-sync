@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { headerAttentionClass } from "@/components/navigation/header-attention";
+import { isPreviewNotificationId, linkPreviewActions, previewBellItems, useLinkPreview } from "@/lib/company-link-requests-store";
 
 type Item = { id: string; title: string; body: string | null; link: string | null; created_at: string; read: boolean };
 
@@ -42,16 +43,25 @@ export function NotificationBell({ companyId, className }: { companyId: string |
     return () => { void supabase.removeChannel(channel); };
   }, [companyId, qc]);
 
-  const items = query.data ?? [];
+  // Voci dell'anteprima «conferma delle aziende»: solo in memoria, mai lette o scritte nel database.
+  const preview = previewBellItems(useLinkPreview());
+  const items = [...preview, ...(query.data ?? [])];
   const unread = items.filter((i) => !i.read);
   const history = items.filter((i) => i.read);
   const shown = tab === "nuove" ? unread : history;
 
-  async function markRead(ids: string[] | null) {
+  async function markRead(all: string[] | null) {
+    if (all) {
+      linkPreviewActions.markRead(all.filter(isPreviewNotificationId));
+      if (all.every(isPreviewNotificationId)) return;
+    }
+    const ids = all ? all.filter((id) => !isPreviewNotificationId(id)) : null;
     await supabase.rpc("mark_notifications_read", ids ? { _ids: ids } : {});
     await qc.invalidateQueries({ queryKey: key });
   }
-  async function dismiss(ids: string[]) {
+  async function dismiss(all: string[]) {
+    linkPreviewActions.dismiss(all.filter(isPreviewNotificationId));
+    const ids = all.filter((id) => !isPreviewNotificationId(id));
     if (!ids.length) return;
     await supabase.rpc("dismiss_notifications", { _ids: ids });
     await qc.invalidateQueries({ queryKey: key });

@@ -28,6 +28,7 @@ import { Route as AuthenticatedAmministrazioneRouteImport } from './routes/_auth
 import { Route as AuthenticatedB2bRouteImport } from './routes/_authenticated/b2b'
 import { Route as AuthenticatedCollegamentiRouteImport } from './routes/_authenticated/collegamenti'
 import { Route as AuthenticatedComunicazioniAnteprimaRouteImport } from './routes/_authenticated/comunicazioni-anteprima'
+import { Route as AuthenticatedConfermaAziendeAnteprimaRouteImport } from './routes/_authenticated/conferma-aziende-anteprima'
 import { Route as AuthenticatedConsegneRouteImport } from './routes/_authenticated/consegne'
 import { Route as AuthenticatedDaneaRouteImport } from './routes/_authenticated/danea'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -199,6 +200,12 @@ const AuthenticatedComunicazioniAnteprimaRoute =
   AuthenticatedComunicazioniAnteprimaRouteImport.update({
     id: '/comunicazioni-anteprima',
     path: '/comunicazioni-anteprima',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedConfermaAziendeAnteprimaRoute =
+  AuthenticatedConfermaAziendeAnteprimaRouteImport.update({
+    id: '/conferma-aziende-anteprima',
+    path: '/conferma-aziende-anteprima',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedConsegneRoute = AuthenticatedConsegneRouteImport.update({
@@ -618,6 +625,7 @@ export interface FileRoutesByFullPath {
   '/b2b': typeof AuthenticatedB2bRoute
   '/collegamenti': typeof AuthenticatedCollegamentiRoute
   '/comunicazioni-anteprima': typeof AuthenticatedComunicazioniAnteprimaRoute
+  '/conferma-aziende-anteprima': typeof AuthenticatedConfermaAziendeAnteprimaRoute
   '/consegne': typeof AuthenticatedConsegneRoute
   '/danea': typeof AuthenticatedDaneaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -707,6 +715,7 @@ export interface FileRoutesByTo {
   '/b2b': typeof AuthenticatedB2bRoute
   '/collegamenti': typeof AuthenticatedCollegamentiRoute
   '/comunicazioni-anteprima': typeof AuthenticatedComunicazioniAnteprimaRoute
+  '/conferma-aziende-anteprima': typeof AuthenticatedConfermaAziendeAnteprimaRoute
   '/consegne': typeof AuthenticatedConsegneRoute
   '/danea': typeof AuthenticatedDaneaRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -799,6 +808,7 @@ export interface FileRoutesById {
   '/_authenticated/b2b': typeof AuthenticatedB2bRoute
   '/_authenticated/collegamenti': typeof AuthenticatedCollegamentiRoute
   '/_authenticated/comunicazioni-anteprima': typeof AuthenticatedComunicazioniAnteprimaRoute
+  '/_authenticated/conferma-aziende-anteprima': typeof AuthenticatedConfermaAziendeAnteprimaRoute
   '/_authenticated/consegne': typeof AuthenticatedConsegneRoute
   '/_authenticated/danea': typeof AuthenticatedDaneaRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -891,6 +901,7 @@ export interface FileRouteTypes {
     | '/b2b'
     | '/collegamenti'
     | '/comunicazioni-anteprima'
+    | '/conferma-aziende-anteprima'
     | '/consegne'
     | '/danea'
     | '/dashboard'
@@ -980,6 +991,7 @@ export interface FileRouteTypes {
     | '/b2b'
     | '/collegamenti'
     | '/comunicazioni-anteprima'
+    | '/conferma-aziende-anteprima'
     | '/consegne'
     | '/danea'
     | '/dashboard'
@@ -1071,6 +1083,7 @@ export interface FileRouteTypes {
     | '/_authenticated/b2b'
     | '/_authenticated/collegamenti'
     | '/_authenticated/comunicazioni-anteprima'
+    | '/_authenticated/conferma-aziende-anteprima'
     | '/_authenticated/consegne'
     | '/_authenticated/danea'
     | '/_authenticated/dashboard'
@@ -1304,6 +1317,13 @@ declare module '@tanstack/react-router' {
       path: '/comunicazioni-anteprima'
       fullPath: '/comunicazioni-anteprima'
       preLoaderRoute: typeof AuthenticatedComunicazioniAnteprimaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/conferma-aziende-anteprima': {
+      id: '/_authenticated/conferma-aziende-anteprima'
+      path: '/conferma-aziende-anteprima'
+      fullPath: '/conferma-aziende-anteprima'
+      preLoaderRoute: typeof AuthenticatedConfermaAziendeAnteprimaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/consegne': {
@@ -1806,6 +1826,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedB2bRoute: typeof AuthenticatedB2bRoute
   AuthenticatedCollegamentiRoute: typeof AuthenticatedCollegamentiRoute
   AuthenticatedComunicazioniAnteprimaRoute: typeof AuthenticatedComunicazioniAnteprimaRoute
+  AuthenticatedConfermaAziendeAnteprimaRoute: typeof AuthenticatedConfermaAziendeAnteprimaRoute
   AuthenticatedConsegneRoute: typeof AuthenticatedConsegneRoute
   AuthenticatedDaneaRoute: typeof AuthenticatedDaneaRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
@@ -1858,6 +1879,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCollegamentiRoute: AuthenticatedCollegamentiRoute,
   AuthenticatedComunicazioniAnteprimaRoute:
     AuthenticatedComunicazioniAnteprimaRoute,
+  AuthenticatedConfermaAziendeAnteprimaRoute:
+    AuthenticatedConfermaAziendeAnteprimaRoute,
   AuthenticatedConsegneRoute: AuthenticatedConsegneRoute,
   AuthenticatedDaneaRoute: AuthenticatedDaneaRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,

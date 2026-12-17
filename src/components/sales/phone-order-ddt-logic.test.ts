@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canCreatePhoneOrder, ddtAmount, existingOrderWarning, unmatchedCount, type PendingDdt } from './phone-order-ddt-logic';
 
-const base: PendingDdt = { id: 'd', customerName: 'ALDER', customerCode: '0758', docNumber: '12', docDate: '2026-11-28', existingOrderNumber: null,
+const base: PendingDdt = { id: 'd', customerName: 'ALDER', customerCode: 'EX001', docNumber: '12', docDate: '2026-11-28', existingOrderNumber: null,
   lines: [{ key: '1', code: 'A', description: 'Mele', qty: 2, um: 'kg', price: 1.5, matchedProductId: 'p1' }, { key: '2', code: 'B', description: 'Pere', qty: 3, um: 'pz', price: 1, matchedProductId: 'p2' }] };
 
 describe('ordine telefonico da DDT', () => {
@@ -15,7 +15,7 @@ describe('ordine telefonico da DDT', () => {
 
 import { mapPendingDocs } from './phone-order-ddt-logic';
 describe('mappatura DDT da abbinare', () => {
-  const raw = [{ id: 'x', customer_name: 'ALDER', customer_code: '0758', doc_number: '9', doc_date: '2026-11-28', existing_order_number: null,
+  const raw = [{ id: 'x', customer_name: 'ALDER', customer_code: 'EX001', doc_number: '9', doc_date: '2026-11-28', existing_order_number: null,
     lines: [{ idx: 0, code: 'A', description: 'Mele', qty: 2, um: 'KG', um_normalized: 'kg', price: 1, auto_link_id: 'l1' }, { idx: 1, code: 'Z', description: 'Boh', qty: 1, um: 'cs?', um_normalized: null, price: 2, auto_link_id: null }],
     candidates: [{ link_id: 'l1', code: 'A', description: 'Mele' }] }];
   it('abbinamento automatico e U.M. sconosciuta da controllare', () => { const [r] = mapPendingDocs(raw); expect(r!.doc.lines[0]!.matchedProductId).toBe('l1'); expect(r!.doc.lines[1]!.um).toBeNull(); expect(canCreatePhoneOrder(r!.doc)).toBe(false); });

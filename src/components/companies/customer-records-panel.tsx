@@ -1,32 +1,29 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronDown, Download, FileSpreadsheet, Link2, Link2Off, Printer, SearchX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { useIdentity } from "@/hooks/use-identity";
 import { linkStatusOf } from "@/lib/relation-link-status";
+import { LINK_STATUS_LABELS, refusalText } from "@/lib/company-link-requests";
+import { linkPreviewActions, oldEmailInfos, useLinkPreview } from "@/lib/company-link-requests-store";
 import {
-  EXAMPLE_LINKED_CUSTOMERS,
-  associateCustomers,
   ownerEmailChoice,
   canAssociate,
   canUnlink,
   chooseGroupColor,
-  syncGroupColors,
   type LinkGroupColor,
-  type LinkGroupColors,
   customerLinkGroup,
   customerLinkLabel,
-  unlinkCustomers,
   unlinkableIds,
-  type CustomerLinkState,
 } from "@/lib/sites-preview";
 
 import { AddressManager } from "@/components/companies/address-manager";
 import { CustomerImportDialog } from "@/components/companies/customer-import-dialog";
 import {
   AssociateCompaniesDialog,
+  LinkResponseDialog,
   GroupColorSwatches,
   LINK_PREVIEW_NOTICE,
   groupTintStyle,
@@ -215,8 +212,13 @@ export function CustomerRecordsPanel({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [deleteFor, setDeleteFor] = useState<CustomerRecord | null>(null);
   // Anteprima «Associa / Scollega aziende»: solo stato della pagina, nessuna scrittura.
-  const [linkPreview, setLinkPreview] = useState<CustomerLinkState>(EXAMPLE_LINKED_CUSTOMERS);
-  const [groupColors, setGroupColors] = useState<LinkGroupColors>({});
+  // Stato in memoria condiviso con il campanello e con la pagina del cliente (si azzera ricaricando).
+  const linkStore = useLinkPreview();
+  const linkPreview = linkStore.links;
+  const groupColors = linkStore.colors;
+  const navigate = useNavigate();
+  const [associateEmail, setAssociateEmail] = useState<string | undefined>(undefined);
+  const [responseFor, setResponseFor] = useState<string | null>(null);
   const [associateFor, setAssociateFor] = useState<CustomerRecord[] | null>(null);
   const [unlinkFor, setUnlinkFor] = useState<{ records: CustomerRecord[]; selected: number } | null>(null);
   const [deletedOpen, setDeletedOpen] = useState(false);
@@ -792,7 +794,40 @@ export function CustomerRecordsPanel({
   }
 
   /** Collegamento mostrato: la scelta fatta nell'anteprima, altrimenti lo stato vero. */
+  /** Richiesta di unione che riguarda il cliente, con la sua riga: finché non è confermata non è collegato al gruppo. */
+  function requestOf(recordId: string) {
+    for (const request of linkStore.requests) {
+      const company = request.companies.find((item) => item.id === recordId);
+      if (company) return { request, company };
+    }
+    return null;
+  }
+
   function shownLink(record: CustomerRecord) {
+    const base = baseShownLink(record);
+    const pending = requestOf(record.id);
+    if (!pending) return { ...base, hint: null as string | null };
+    const { status, refusal } = pending.company;
+    if (status === "rifiutata") {
+      return {
+        ...base,
+        label: base.linked ? "Collegato · unione rifiutata" : "Rifiutata",
+        dotClassName: base.linked ? base.dotClassName : "bg-destructive",
+        hint: `Rifiutata${refusal ? ` — ${refusalText(refusal)}` : ""}`,
+      };
+    }
+    if (status !== "confermata") {
+      return {
+        ...base,
+        label: base.linked ? "Collegato · unione in attesa" : "In attesa",
+        dotClassName: base.linked ? base.dotClassName : "bg-warning",
+        hint: `${LINK_STATUS_LABELS[status]} (${pending.request.ownerEmail})`,
+      };
+    }
+    return { ...base, label: base.group.length > 1 ? base.label : "Confermata", hint: `Confermata sotto ${pending.request.ownerEmail}` };
+  }
+
+  function baseShownLink(record: CustomerRecord) {
     const { link } = rowInfo(record);
     const preview = linkPreview[record.id];
     if (!preview) {
@@ -837,6 +872,24 @@ export function CustomerRecordsPanel({
     selectedRecords.map((record) => record.id),
     isShownLinked,
   );
+
+  /** «Correggi email e reinvia»: riapre la finestra sulle aziende della richiesta non ancora confermate. */
+  function openResend(recordId: string) {
+    const found = requestOf(recordId);
+    if (!found) return;
+    const ids = found.request.companies.filter((company) => company.status !== "confermata").map((company) => company.id);
+    setAssociateEmail(found.request.ownerEmail);
+    setAssociateFor(records.filter((record) => ids.includes(record.id)));
+  }
+
+  function deactivatedOldEmail(recordId: string): string | null {
+    return oldEmailInfos(linkStore).find((info) => info.companyId === recordId && info.status === "disattivata")?.email ?? null;
+  }
+
+  const selectedAwaiting = selectedRecords.some((record) => {
+    const status = requestOf(record.id)?.company.status;
+    return status === "in_attesa" || status === "in_attesa_amministratore";
+  });
 
   function openUnlink(chosen: CustomerRecord[]) {
     const ids = unlinkableIds(
@@ -888,6 +941,31 @@ export function CustomerRecordsPanel({
               <DropdownMenuItem onSelect={() => openUnlink([record])}>Scollega azienda</DropdownMenuItem>
             </>
           ) : null}
+          {isAdmin && requestOf(record.id) ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setResponseFor(record.id)}>Vedi risposta</DropdownMenuItem>
+              {requestOf(record.id)!.company.status !== "confermata" ? (
+                <DropdownMenuItem onSelect={() => openResend(record.id)}>Correggi email e reinvia</DropdownMenuItem>
+              ) : null}
+              {requestOf(record.id)!.company.status === "in_attesa" || requestOf(record.id)!.company.status === "in_attesa_amministratore" ? (
+                <DropdownMenuItem onSelect={() => void navigate({ to: "/conferma-aziende-anteprima" })}>
+                  Simula risposta del cliente
+                </DropdownMenuItem>
+              ) : null}
+              {deactivatedOldEmail(record.id) ? (
+                <DropdownMenuItem
+                  onSelect={() => {
+                    const email = deactivatedOldEmail(record.id)!;
+                    linkPreviewActions.setOldEmail(email, { reactivated: true });
+                    toast.success(`${email} riattivata nell'anteprima`);
+                  }}
+                >
+                  Riattiva vecchia email
+                </DropdownMenuItem>
+              ) : null}
+            </>
+          ) : null}
           {shownLink(record).color ? (
             <>
               <DropdownMenuSeparator />
@@ -899,7 +977,7 @@ export function CustomerRecordsPanel({
                     value={shownLink(record).color as LinkGroupColor | undefined}
                     onChange={(code) => {
                       const email = shownLink(record).ownerEmail;
-                      if (email) setGroupColors((colors) => chooseGroupColor(colors, email, code));
+                      if (email) linkPreviewActions.setColors(chooseGroupColor(groupColors, email, code));
                     }}
                   />
                 </div>
@@ -963,7 +1041,7 @@ export function CustomerRecordsPanel({
                   value={link.color as LinkGroupColor | undefined}
                   onChange={(code) => {
                     const email = link.ownerEmail;
-                    if (email) setGroupColors((colors) => chooseGroupColor(colors, email, code));
+                    if (email) linkPreviewActions.setColors(chooseGroupColor(groupColors, email, code));
                   }}
                 />
               </div>
@@ -1002,7 +1080,7 @@ export function CustomerRecordsPanel({
       <Link
         to="/collegamenti"
         className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
-        title="Stato del collegamento su Trevi Fruit"
+        title={link.hint ?? "Stato del collegamento su Trevi Fruit"}
         onClick={(event) => event.stopPropagation()}
       >
         <span aria-hidden className={`size-2 shrink-0 rounded-full ${link.dotClassName}`} />
@@ -1353,9 +1431,17 @@ export function CustomerRecordsPanel({
                 variant="outline"
                 className="h-7 text-xs"
                 title={LINK_PREVIEW_NOTICE}
-                onClick={() => setAssociateFor(selectedRecords)}
+                onClick={() => {
+                  setAssociateEmail(undefined);
+                  setAssociateFor(selectedRecords);
+                }}
               >
                 <Link2 /> Associa aziende
+              </Button>
+            ) : null}
+            {isAdmin && selectedAwaiting ? (
+              <Button asChild size="sm" variant="outline" className="h-7 text-xs" title={LINK_PREVIEW_NOTICE}>
+                <Link to="/conferma-aziende-anteprima">Simula risposta del cliente</Link>
               </Button>
             ) : null}
             {isAdmin && selectedCanUnlink ? (
@@ -1504,7 +1590,7 @@ export function CustomerRecordsPanel({
                           column.key === "price_list"
                             ? priceListText(record)
                             : column.key === "link"
-                              ? shownLink(record).label
+                              ? (shownLink(record).hint ?? shownLink(record).label)
                               : column.value(record) || "—"
                         }
                       >
@@ -1694,29 +1780,32 @@ export function CustomerRecordsPanel({
         candidates={associateChoice.candidates}
         needsChoice={associateChoice.needsChoice}
         onClose={() => setAssociateFor(null)}
+        initialEmail={associateEmail}
         onConfirm={(email, color) => {
           const chosen = associateFor ?? [];
-          const next = associateCustomers(
-            linkPreview,
-            chosen.map((record) => record.id),
+          // Nessun collegamento immediato: le aziende restano in attesa finché il cliente non conferma.
+          linkPreviewActions.sendRequest(
             email,
-            Object.fromEntries(associateItems.map((item) => [item.id, item.email])),
+            color,
+            chosen.map((record) => ({
+              id: record.id,
+              name: record.legal_name,
+              vat: record.vat_number,
+              currentAdminEmail: associateItems.find((item) => item.id === record.id)?.email ?? null,
+            })),
           );
-          setLinkPreview(next);
-          setGroupColors((colors) => syncGroupColors(colors, next, { email, color }));
           setAssociateFor(null);
-          toast.success(chosen.length === 1 ? "Azienda collegata nell'anteprima" : `${chosen.length} aziende collegate nell'anteprima`);
+          toast.success("Richiesta inviata nell'anteprima: in attesa della conferma del cliente");
         }}
       />
+      <LinkResponseDialog found={responseFor ? requestOf(responseFor) : null} onClose={() => setResponseFor(null)} />
       <UnlinkCompaniesDialog
         customers={unlinkFor?.records ?? null}
         selectedCount={unlinkFor?.selected ?? 0}
         onClose={() => setUnlinkFor(null)}
         onConfirm={() => {
           const chosen = unlinkFor?.records ?? [];
-          const next = unlinkCustomers(linkPreview, chosen.map((record) => record.id));
-          setLinkPreview(next);
-          setGroupColors((colors) => syncGroupColors(colors, next));
+          linkPreviewActions.unlink(chosen.map((record) => record.id));
           setUnlinkFor(null);
           toast.success(chosen.length === 1 ? "Azienda scollegata nell'anteprima" : `${chosen.length} aziende scollegate nell'anteprima`);
         }}

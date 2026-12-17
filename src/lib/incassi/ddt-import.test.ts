@@ -41,11 +41,11 @@ describe("errori del prelievo", () => {
 describe("filtro clienti collegati", () => {
   it("importa solo codici con relazione attiva, ignorando spazi e maiuscole", () => {
     const documents = [
-      { external_id: "a", customer_code: " 0758 " },
+      { external_id: "a", customer_code: " EX001 " },
       { external_id: "b", customer_code: "9999" },
       { external_id: "c", customer_code: "AB12" },
     ];
-    const result = partitionLinkedDdtDocuments(documents, new Set(["0758", "ab12"]));
+    const result = partitionLinkedDdtDocuments(documents, new Set(["EX001", "ab12"]));
     expect(result.linked.map((d) => d.external_id)).toEqual(["a", "c"]);
     expect(result.unlinked).toBe(1);
   });

@@ -26,16 +26,16 @@ type Site = Locale & { companyId: string };
 
 // Aziende dell'esempio indicate da Andrea; i locali e le persone sono inventati.
 const COMPANIES: Company[] = [
-  { id: "alder", name: "ALDER SRL", vat: "05580771003" },
-  { id: "riposati-sas", name: "RIPOSATI GIOVANNI SAS", vat: "04367801000" },
-  { id: "riposati-srl", name: "RIPOSATI GIOVANNI SRL", vat: "07278431007" },
+  { id: "alder", name: "ALDER SRL", vat: "00000000001" },
+  { id: "riposati-sas", name: "RIPOSATI GIOVANNI SAS", vat: "00000000002" },
+  { id: "riposati-srl", name: "RIPOSATI GIOVANNI SRL", vat: "00000000003" },
 ];
 
 const SITES: Site[] = [
-  { id: "alder-bar", companyId: "alder", name: "Bar", address: "Via delle Muratte 11, Roma" },
-  { id: "alder-cucina", companyId: "alder", name: "Cucina", address: "Via delle Muratte 11 (interno), Roma" },
-  { id: "sas-negozio", companyId: "riposati-sas", name: "Negozio", address: "Via delle Muratte 8, Roma" },
-  { id: "srl-ristorante", companyId: "riposati-srl", name: "Ristorante", address: "Via delle Muratte 11, Roma" },
+  { id: "alder-bar", companyId: "alder", name: "Bar", address: "Via Esempio 1, Roma" },
+  { id: "alder-cucina", companyId: "alder", name: "Cucina", address: "Via Esempio 1 (interno), Roma" },
+  { id: "sas-negozio", companyId: "riposati-sas", name: "Negozio", address: "Via Esempio 2, Roma" },
+  { id: "srl-ristorante", companyId: "riposati-srl", name: "Ristorante", address: "Via Esempio 3, Roma" },
 ];
 
 const OWNER_ID = "owner";

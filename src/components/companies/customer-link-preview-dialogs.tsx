@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LINK_STATUS_LABELS, REFUSAL_REASONS, type LinkRequest, type LinkRequestCompany } from "@/lib/company-link-requests";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   LINK_GROUP_COLORS,
@@ -102,6 +103,7 @@ export function AssociateCompaniesDialog({
   groupColors,
   candidates = [],
   needsChoice = false,
+  initialEmail,
   onClose,
   onConfirm,
 }: {
@@ -109,6 +111,8 @@ export function AssociateCompaniesDialog({
   /** Email già collegate fra i selezionati: se serve la scelta, una di queste può diventare il titolare. */
   candidates?: OwnerEmailCandidate[];
   needsChoice?: boolean;
+  /** «Correggi email e reinvia»: la finestra si apre con l'email della richiesta precedente, da correggere. */
+  initialEmail?: string | undefined;
   /** Colori dei gruppi già presenti: servono a proporre la prima tinta libera. */
   groupColors: LinkGroupColors;
   onClose: () => void;
@@ -119,8 +123,8 @@ export function AssociateCompaniesDialog({
   const [color, setColor] = useState<LinkGroupColor>(() => nextFreeGroupColor(groupColors));
   useEffect(() => {
     if (customers) {
-      setTyped("");
-      setPick(needsChoice && candidates[0] ? candidates[0].email : OTHER_EMAIL);
+      setTyped(initialEmail ?? "");
+      setPick(initialEmail ? OTHER_EMAIL : needsChoice && candidates[0] ? candidates[0].email : OTHER_EMAIL);
       setColor(nextFreeGroupColor(groupColors));
     }
     // Si azzera solo all'apertura: la scelta dell'utente non va persa mentre scrive.
@@ -206,7 +210,7 @@ export function AssociateCompaniesDialog({
           </div>
         </div>
         <Notice />
-        {needsChoice ? <Notice text="Nella versione reale ogni azienda dovrà confermare" /> : null}
+        <Notice text="Ogni azienda deve confermare: fino ad allora resta in attesa" />
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Annulla
@@ -255,6 +259,52 @@ export function UnlinkCompaniesDialog({
           </Button>
           <Button variant="destructive" onClick={onConfirm}>
             Scollega
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** «Vedi risposta»: ciò che il cliente o l'amministratore attuale ha risposto per quell'azienda. */
+export function LinkResponseDialog({
+  found,
+  onClose,
+}: {
+  found: { request: LinkRequest; company: LinkRequestCompany } | null;
+  onClose: () => void;
+}) {
+  const company = found?.company;
+  const rows: [string, string][] = company
+    ? [
+        ["Stato", LINK_STATUS_LABELS[company.status]],
+        ["Email del titolare", found.request.ownerEmail],
+        ...(company.decidedBy ? ([["Risposta di", company.decidedBy === "titolare" ? "Nuovo titolare" : `Amministratore attuale (${company.currentAdminEmail})`]] as [string, string][]) : []),
+        ...(company.refusal ? ([["Motivo", REFUSAL_REASONS.find((item) => item.key === company.refusal!.reason)?.label ?? "Altro"]] as [string, string][]) : []),
+        ...(company.refusal?.note ? ([["Nota", company.refusal.note]] as [string, string][]) : []),
+        ...(found.request.message ? ([["Messaggio per il fornitore", found.request.message]] as [string, string][]) : []),
+      ]
+    : [];
+  return (
+    <Dialog open={Boolean(found)} onOpenChange={(open) => (open ? null : onClose())}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Risposta del cliente</DialogTitle>
+          <DialogDescription>{company?.name}</DialogDescription>
+        </DialogHeader>
+        <dl className="space-y-2">
+          {rows.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="break-words text-sm">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {company?.status === "in_attesa" ? <p className="text-sm text-muted-foreground">Il cliente non ha ancora risposto.</p> : null}
+        <Notice />
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Chiudi
           </Button>
         </DialogFooter>
       </DialogContent>
