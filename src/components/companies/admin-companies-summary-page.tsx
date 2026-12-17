@@ -43,7 +43,7 @@ function Tile({ label, value, note }: { label: string; value: string; note?: str
   return (
     <Card><CardContent className="p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="truncate text-lg font-semibold tabular-nums">{value}</p>
+      <p className="truncate text-base font-semibold tabular-nums sm:text-lg">{value}</p>
       {note ? <p className="truncate text-xs text-muted-foreground">{note}</p> : null}
     </CardContent></Card>
   );
@@ -54,16 +54,16 @@ function ProductRows({ rows, withPrices }: { rows: readonly SummaryProduct[]; wi
   return (
     <ol className="divide-y">
       {rows.map((row, index) => (
-        <li key={`${row.code}|${row.unit ?? ""}|${row.supplier ?? ""}`} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 p-3 text-sm">
-          <span className="w-5 text-xs tabular-nums text-muted-foreground">{index + 1}.</span>
+        <li key={`${row.code}|${row.unit ?? ""}|${row.supplier ?? ""}`} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-1.5 p-2 text-xs leading-4 sm:gap-2 sm:p-3 sm:text-sm sm:leading-5">
+          <span className="w-5 text-[11px] tabular-nums text-muted-foreground sm:text-xs">{index + 1}.</span>
           <span className="min-w-0">
-            <span className="block truncate font-medium">{row.description ?? row.code}</span>
-            <span className="block truncate text-xs text-muted-foreground">{[row.code, row.supplier].filter(Boolean).join(" · ")}</span>
-            {withPrices ? <span className="block truncate text-xs text-muted-foreground">Ultimo prezzo {euro(row.lastPrice)} · medio {euro(row.averagePrice)}{row.unit ? ` / ${row.unit}` : ""}</span> : null}
+            <span className="block break-words font-medium sm:truncate">{row.description ?? row.code}</span>
+            <span className="block break-words text-[11px] text-muted-foreground sm:truncate sm:text-xs">{[row.code, row.supplier].filter(Boolean).join(" · ")}</span>
+            {withPrices ? <span className="block break-words text-[11px] text-muted-foreground sm:truncate sm:text-xs">Ultimo prezzo {euro(row.lastPrice)} · medio {euro(row.averagePrice)}{row.unit ? ` / ${row.unit}` : ""}</span> : null}
           </span>
-          <span className="shrink-0 text-right">
-            <span className="block font-medium tabular-nums">{QTY.format(row.quantity)}{row.unit ? ` ${row.unit}` : ""}</span>
-            <span className="block text-xs tabular-nums text-muted-foreground">{euro(row.total)}</span>
+          <span className="max-w-20 min-w-0 text-right sm:max-w-none">
+            <span className="block break-words font-medium tabular-nums">{QTY.format(row.quantity)}{row.unit ? ` ${row.unit}` : ""}</span>
+            <span className="block text-[11px] tabular-nums text-muted-foreground sm:text-xs">{euro(row.total)}</span>
           </span>
         </li>
       ))}
@@ -199,9 +199,9 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
               {data.recent === null ? <p className="p-3 text-sm text-muted-foreground">In arrivo</p> : data.recent.length === 0 ? <p className="p-3 text-sm text-muted-foreground">Nessun movimento nel periodo.</p> : (
                 <ul className="divide-y">
                   {data.recent.map((movement, index) => (
-                    <li key={`${movement.kind}|${movement.companyId}|${movement.number ?? ""}|${movement.date}|${index}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 p-3 text-sm">
+                    <li key={`${movement.kind}|${movement.companyId}|${movement.number ?? ""}|${movement.date}|${index}`} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 p-2 text-xs leading-4 sm:gap-3 sm:p-3 sm:text-sm sm:leading-5">
                       <span className="min-w-0">
-                        <span className="block truncate font-medium">{MOVEMENT_LABEL[movement.kind]} {movement.number ?? ""} · {shortDay(movement.date)}</span>
+                        <span className="block break-words font-medium sm:truncate">{MOVEMENT_LABEL[movement.kind]} {movement.number ?? ""} · {shortDay(movement.date)}</span>
                         <span className="block truncate text-xs text-muted-foreground">{[names.get(movement.companyId), movement.supplier].filter(Boolean).join(" · ")}</span>
                       </span>
                       <span className="shrink-0 text-right font-medium tabular-nums">{movement.kind === "ordine" ? <span className="text-xs font-normal text-muted-foreground">senza importo</span> : euro(movement.total)}</span>
@@ -221,7 +221,7 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
   const rows = packAdminRows(visibleBlocks(layout, "sezioni").filter((block) => block.key !== "perAzienda" || withCompanies));
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 max-w-full space-y-3">
       {adminCompanies.length > 1 ? <p className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-lg border border-border bg-accent/15 px-3 py-2 text-xs text-foreground"><Eye className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span>{section ? "Solo consultazione: nessuna modifica alle aziende, agli ordini o alle quantità." : "In questo ambito il menu è quello dell'amministratore: niente Acquisti, B2B o Vendite di una sola azienda. Per lavorare dentro un'azienda tocca il suo nome e trovi la struttura di sempre."}</span></p> : null}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Select value={selected ?? ALL} onValueChange={(value) => { const { azienda: _drop, ...rest } = search; onSearch(value === ALL ? rest : { ...rest, azienda: value }); }}>
@@ -259,7 +259,7 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
         <>
           {section ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{sectionTiles.map((key) => <Fragment key={key}>{tileNodes[key]}</Fragment>)}</div> : tiles.length ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">{tiles.map((block) => <Fragment key={block.key}>{tileNodes[block.key]}</Fragment>)}</div> : null}
 
-          {section === "spese" ? <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 [&>section]:min-w-0">{sectionNodes["grafico"]}{sectionNodes["prodotti"]}</div> : !section && rows.length ? <div className="grid gap-3 lg:grid-cols-6 lg:items-start">{rows.map((row) => <div key={row.key} className={SPAN[row.span] ?? "lg:col-span-6"}>{sectionNodes[row.key]}</div>)}</div> : null}
+          {section === "spese" ? <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 [&>section]:min-w-0">{sectionNodes["grafico"]}{sectionNodes["prodotti"]}</div> : !section && rows.length ? <div className="grid min-w-0 gap-3 lg:grid-cols-6 lg:items-start">{rows.map((row) => <div key={row.key} className={`min-w-0 ${SPAN[row.span] ?? "lg:col-span-6"}`}>{sectionNodes[row.key]}</div>)}</div> : null}
           {section === "movimenti" ? sectionNodes["movimenti"] : null}
 
           {!section && data.sells ? (
@@ -275,9 +275,9 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
               {data.documents.length === 0 ? <p className="p-3 text-sm text-muted-foreground">Nessun documento nel periodo.</p> : (
                 <ul className="divide-y">
                   {data.documents.map((document) => (
-                    <li key={`${document.companyId}|${document.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 p-3 text-sm">
+                    <li key={`${document.companyId}|${document.id}`} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 p-2 text-xs leading-4 sm:gap-3 sm:p-3 sm:text-sm sm:leading-5">
                       <span className="min-w-0">
-                        <span className="block truncate font-medium">{documentKind(document)} {document.number ?? ""} · {shortDay(document.date)}</span>
+                        <span className="block break-words font-medium sm:truncate">{documentKind(document)} {document.number ?? ""} · {shortDay(document.date)}</span>
                         <span className="block truncate text-xs text-muted-foreground">{[names.get(document.companyId), document.supplier].filter(Boolean).join(" · ")}</span>
                       </span>
                       <span className="shrink-0 text-right">
