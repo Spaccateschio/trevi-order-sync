@@ -12,12 +12,14 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   LINK_GROUP_COLORS,
   existingGroupColor,
   nextFreeGroupColor,
   type LinkGroupColor,
   type LinkGroupColors,
+  type OwnerEmailCandidate,
 } from "@/lib/sites-preview";
 import { SUPPLIER_COLOR_NAMES, supplierColorVar, type SupplierColorCode } from "@/lib/supplier-color";
 
@@ -83,45 +85,56 @@ function CustomerList({ customers }: { customers: LinkPreviewCustomer[] }) {
   );
 }
 
-function Notice() {
+function Notice({ text = LINK_PREVIEW_NOTICE.replace("Anteprima: ", "") }: { text?: string }) {
   return (
     <div className="flex items-center gap-2 text-xs text-muted-foreground">
       <Badge variant="outline">Anteprima</Badge>
-      <span>{LINK_PREVIEW_NOTICE.replace("Anteprima: ", "")}</span>
+      <span>{text}</span>
     </div>
   );
 }
+
+const OTHER_EMAIL = "altra";
 
 /** Anteprima isolata: le finestre restituiscono solo la scelta, non leggono né scrivono dati. */
 export function AssociateCompaniesDialog({
   customers,
   groupColors,
+  candidates = [],
+  needsChoice = false,
   onClose,
   onConfirm,
 }: {
   customers: LinkPreviewCustomer[] | null;
+  /** Email già collegate fra i selezionati: se serve la scelta, una di queste può diventare il titolare. */
+  candidates?: OwnerEmailCandidate[];
+  needsChoice?: boolean;
   /** Colori dei gruppi già presenti: servono a proporre la prima tinta libera. */
   groupColors: LinkGroupColors;
   onClose: () => void;
   onConfirm: (email: string, color: LinkGroupColor) => void;
 }) {
-  const [email, setEmail] = useState("");
+  const [typed, setTyped] = useState("");
+  const [pick, setPick] = useState(OTHER_EMAIL);
   const [color, setColor] = useState<LinkGroupColor>(() => nextFreeGroupColor(groupColors));
   useEffect(() => {
     if (customers) {
-      setEmail("");
+      setTyped("");
+      setPick(needsChoice && candidates[0] ? candidates[0].email : OTHER_EMAIL);
       setColor(nextFreeGroupColor(groupColors));
     }
     // Si azzera solo all'apertura: la scelta dell'utente non va persa mentre scrive.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customers]);
+  const other = !needsChoice || pick === OTHER_EMAIL;
+  const email = other ? typed : pick;
   const existing = existingGroupColor(groupColors, email);
   const shown = existing ?? color;
   const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const many = (customers?.length ?? 0) > 1;
   return (
     <Dialog open={Boolean(customers)} onOpenChange={(open) => (open ? null : onClose())}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{many ? "Associa aziende" : "Associa azienda"}</DialogTitle>
           <DialogDescription>
@@ -129,19 +142,49 @@ export function AssociateCompaniesDialog({
             azienda resta separata (ordini, prezzi, dati).
           </DialogDescription>
         </DialogHeader>
+        {needsChoice ? (
+          <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm font-medium">
+            {candidates.length > 1
+              ? "Questi clienti sono già collegati ma non associati. Quale email vuoi usare per unirli?"
+              : "Uno di questi clienti è già collegato. Vuoi usare la sua email per unirli?"}
+          </p>
+        ) : null}
         <CustomerList customers={customers ?? []} />
-        <div className="space-y-1">
-          <Label htmlFor="link-owner-email">Email del titolare</Label>
-          <Input
-            id="link-owner-email"
-            type="email"
-            inputMode="email"
-            autoComplete="off"
-            placeholder="titolare@esempio.it"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </div>
+        {needsChoice ? (
+          <div className="space-y-2">
+            <RadioGroup value={pick} onValueChange={setPick} aria-label="Email del titolare da usare" className="gap-1.5">
+              {[...candidates.map((c) => ({ value: c.email, text: `${c.email} — ${c.companyName}` })), { value: OTHER_EMAIL, text: "Un'altra email" }].map(
+                (option) => (
+                  <label
+                    key={option.value}
+                    className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-md border border-border px-3 py-2 text-sm"
+                  >
+                    <RadioGroupItem value={option.value} />
+                    <span className="min-w-0 break-words">{option.text}</span>
+                  </label>
+                ),
+              )}
+            </RadioGroup>
+            <p className="text-xs text-muted-foreground">
+              L'email scelta diventa il titolare e vede tutte le aziende sotto un unico accesso. Gli altri utenti restano
+              sulla loro azienda finché non vengono gestiti dall'amministratore.
+            </p>
+          </div>
+        ) : null}
+        {other ? (
+          <div className="space-y-1">
+            <Label htmlFor="link-owner-email">Email del titolare</Label>
+            <Input
+              id="link-owner-email"
+              type="email"
+              inputMode="email"
+              autoComplete="off"
+              placeholder="titolare@esempio.it"
+              value={typed}
+              onChange={(event) => setTyped(event.target.value)}
+            />
+          </div>
+        ) : null}
         <div className="space-y-1.5">
           <p className="text-sm font-medium">Colore di sfondo del gruppo</p>
           {existing ? (
@@ -163,6 +206,7 @@ export function AssociateCompaniesDialog({
           </div>
         </div>
         <Notice />
+        {needsChoice ? <Notice text="Nella versione reale ogni azienda dovrà confermare" /> : null}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Annulla

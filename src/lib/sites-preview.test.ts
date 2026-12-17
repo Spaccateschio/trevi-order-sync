@@ -6,7 +6,9 @@ import {
   canAssociate,
   canUnlink,
   chooseGroupColor,
+  EXAMPLE_LINKED_CUSTOMERS,
   existingGroupColor,
+  ownerEmailChoice,
   nextFreeGroupColor,
   syncGroupColors,
   customerIsLinked,
@@ -186,5 +188,47 @@ describe("colore scelto in Associa aziende e dal menu Azioni", () => {
     const changed = chooseGroupColor(colors, state["c"]!.ownerEmail!, "p10");
     expect(changed["b@esempio.it"]).toBe("p10");
     expect(changed["a@esempio.it"]).toBe(colors["a@esempio.it"]);
+  });
+});
+
+describe("unire clienti già collegati sotto una delle loro email", () => {
+  const item = (id: string, linked: boolean, email: string | null) => ({ id, name: id.toUpperCase(), linked, email });
+
+  test("nessun collegato: nessuna scelta, resta il solo campo email", () => {
+    expect(ownerEmailChoice([item("a", false, null), item("b", false, "b@esempio.it")])).toEqual({ candidates: [], needsChoice: false });
+  });
+
+  test("tre collegati con tre email: tre candidate nell'ordine di selezione, con l'azienda", () => {
+    const choice = ownerEmailChoice([item("riposati", true, "R1@riposati.it"), item("alder", true, "a@alder.it"), item("srl", true, "r2@riposati.it")]);
+    expect(choice.needsChoice).toBe(true);
+    expect(choice.candidates).toEqual([
+      { email: "r1@riposati.it", companyName: "RIPOSATI" },
+      { email: "a@alder.it", companyName: "ALDER" },
+      { email: "r2@riposati.it", companyName: "SRL" },
+    ]);
+  });
+
+  test("collegati già nello stesso gruppo: nessuna scelta", () => {
+    const choice = ownerEmailChoice([item("a", true, "t@esempio.it"), item("b", true, "T@esempio.it")]);
+    expect(choice).toEqual({ candidates: [{ email: "t@esempio.it", companyName: "A, B" }], needsChoice: false });
+  });
+
+  test("un collegato e uno no: si propone la sua email", () => {
+    expect(ownerEmailChoice([item("a", true, "t@esempio.it"), item("b", false, null)]).needsChoice).toBe(true);
+  });
+
+  test("l'email scelta diventa il titolare di tutti e resta l'email di provenienza degli altri", () => {
+    const ids = Object.keys(EXAMPLE_LINKED_CUSTOMERS);
+    expect(ids.map((id) => customerLinkLabel(id, false, EXAMPLE_LINKED_CUSTOMERS))).toEqual(["Collegato", "Collegato", "Collegato"]);
+    const state = associateCustomers(EXAMPLE_LINKED_CUSTOMERS, ids, "r1@riposati.it");
+    expect(ids.map((id) => state[id]!.ownerEmail)).toEqual(["r1@riposati.it", "r1@riposati.it", "r1@riposati.it"]);
+    expect(ids.map((id) => state[id]!.originEmail)).toEqual(["a@alder.it", null, "r2@riposati.it"]);
+    expect(customerLinkLabel(ids[0]!, false, state)).toBe("Collegato · 3");
+  });
+
+  test("un cliente collegato fuori dall'anteprima porta la sua email come provenienza", () => {
+    const state = associateCustomers({}, ["vero", "nuovo"], "titolare@esempio.it", { vero: "Ordini@bar.it" });
+    expect(state["vero"]!.originEmail).toBe("ordini@bar.it");
+    expect(state["nuovo"]!.originEmail).toBeNull();
   });
 });

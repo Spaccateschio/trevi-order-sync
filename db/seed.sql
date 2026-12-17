@@ -749,3 +749,10 @@ INSERT INTO danea_sync_runs (id, company_id, mode, outcome, archive_id, source, 
 ('2e000000-0000-4000-8000-000000000002', '01000000-0000-4000-8000-000000000001', 'full', 'fallito', '05000000-0000-4000-8000-000000000001', 'manuale', '00000000-0000-4000-8000-000000000001', 0, now() - interval '3 hours 1 minute', now() - interval '3 hours', 'Esempio: invio interrotto')
 ON CONFLICT (id) DO NOTHING;
 SET LOCAL session_replication_role = origin;
+
+-- Clienti di esempio per l'anteprima «Associa aziende» (pagina Clienti): tre aziende dello stesso proprietario.
+-- Gli id fissi sono quelli che l'anteprima mostra come «Collegato» con email diverse (EXAMPLE_LINKED_CUSTOMERS).
+INSERT INTO customer_records (id, seller_company_id, legal_name, vat_number, internal_reference, city, province) VALUES
+('08000000-0000-4000-8000-000000000021', '01000000-0000-4000-8000-000000000001', 'ALDER SRL', '05580771003', '0758', 'Roma', 'RM'),
+('08000000-0000-4000-8000-000000000022', '01000000-0000-4000-8000-000000000001', 'RIPOSATI GIOVANNI SAS', '04367801000', '0931', 'Roma', 'RM'),
+('08000000-0000-4000-8000-000000000023', '01000000-0000-4000-8000-000000000001', 'RIPOSATI GIOVANNI SRL', '07278431007', '0867', 'Roma', 'RM');

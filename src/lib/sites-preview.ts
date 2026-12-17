@@ -72,7 +72,15 @@ export function linkedCompanyIds(links: readonly CompanyLink[]): string[] {
  * Anteprima «Associa / Scollega aziende» nella pagina Clienti: contiene solo le righe cambiate
  * nella pagina aperta. Il gruppo è l'email del titolare; nulla viene letto o scritto altrove.
  */
-export type CustomerLinkState = Record<string, { linked: boolean; ownerEmail: string | null }>;
+export type CustomerLinkState = Record<
+  string,
+  {
+    linked: boolean;
+    ownerEmail: string | null;
+    /** Email con cui l'azienda era collegata prima di entrare nel gruppo, se diversa dal titolare. */
+    originEmail?: string | null;
+  }
+>;
 
 const ownerKey = (email: string) => email.trim().toLowerCase();
 
@@ -92,11 +100,54 @@ export function canUnlink(ids: readonly string[], isLinked: (id: string) => bool
 }
 
 /** Collega i clienti all'email del titolare; chi era in un altro gruppo lo lascia. */
-export function associateCustomers(state: CustomerLinkState, ids: readonly string[], email: string): CustomerLinkState {
+export function associateCustomers(
+  state: CustomerLinkState,
+  ids: readonly string[],
+  email: string,
+  /** Email con cui ciascun cliente è collegato oggi, quando non è già nello stato dell'anteprima. */
+  currentEmails: Record<string, string | null | undefined> = {},
+): CustomerLinkState {
   const next = { ...state };
-  for (const id of ids) next[id] = { linked: true, ownerEmail: ownerKey(email) };
+  const owner = ownerKey(email);
+  for (const id of ids) {
+    const before = state[id];
+    const known = before?.originEmail ?? (before?.linked ? before.ownerEmail : null) ?? currentEmails[id] ?? null;
+    const origin = known ? ownerKey(known) : null;
+    next[id] = { linked: true, ownerEmail: owner, originEmail: origin && origin !== owner ? origin : null };
+  }
   return next;
 }
+
+export type LinkCandidateInput = { id: string; name: string; linked: boolean; email: string | null };
+export type OwnerEmailCandidate = { email: string; companyName: string };
+
+/**
+ * Email fra cui scegliere il titolare quando alcuni selezionati sono già collegati: distinte, nell'ordine
+ * di selezione, con l'azienda di provenienza. Nessuna scelta se nessuno è collegato o se tutti i
+ * selezionati stanno già sotto la stessa email (gruppo esistente).
+ */
+export function ownerEmailChoice(selected: readonly LinkCandidateInput[]): { candidates: OwnerEmailCandidate[]; needsChoice: boolean } {
+  const byEmail = new Map<string, string[]>();
+  for (const item of selected) {
+    if (!item.linked || !item.email?.trim()) continue;
+    const email = ownerKey(item.email);
+    byEmail.set(email, [...(byEmail.get(email) ?? []), item.name]);
+  }
+  const candidates = [...byEmail].map(([email, names]) => ({ email, companyName: names.join(", ") }));
+  const sameGroup =
+    candidates.length === 1 && selected.every((item) => item.linked && item.email && ownerKey(item.email) === candidates[0]!.email);
+  return { candidates, needsChoice: candidates.length > 0 && !sameGroup };
+}
+
+/**
+ * Stato iniziale dell'anteprima: tre clienti di esempio già collegati, ognuno con la propria email e non
+ * associati fra loro. Gli id esistono solo fra i dati di esempio: su altri clienti non ha alcun effetto.
+ */
+export const EXAMPLE_LINKED_CUSTOMERS: CustomerLinkState = {
+  "08000000-0000-4000-8000-000000000021": { linked: true, ownerEmail: "a@alder.it" },
+  "08000000-0000-4000-8000-000000000022": { linked: true, ownerEmail: "r1@riposati.it" },
+  "08000000-0000-4000-8000-000000000023": { linked: true, ownerEmail: "r2@riposati.it" },
+};
 
 export function unlinkCustomers(state: CustomerLinkState, ids: readonly string[]): CustomerLinkState {
   const next = { ...state };

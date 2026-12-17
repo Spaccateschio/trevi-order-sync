@@ -7,7 +7,9 @@ import { toast } from "sonner";
 import { useIdentity } from "@/hooks/use-identity";
 import { linkStatusOf } from "@/lib/relation-link-status";
 import {
+  EXAMPLE_LINKED_CUSTOMERS,
   associateCustomers,
+  ownerEmailChoice,
   canAssociate,
   canUnlink,
   chooseGroupColor,
@@ -213,7 +215,7 @@ export function CustomerRecordsPanel({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [deleteFor, setDeleteFor] = useState<CustomerRecord | null>(null);
   // Anteprima «Associa / Scollega aziende»: solo stato della pagina, nessuna scrittura.
-  const [linkPreview, setLinkPreview] = useState<CustomerLinkState>({});
+  const [linkPreview, setLinkPreview] = useState<CustomerLinkState>(EXAMPLE_LINKED_CUSTOMERS);
   const [groupColors, setGroupColors] = useState<LinkGroupColors>({});
   const [associateFor, setAssociateFor] = useState<CustomerRecord[] | null>(null);
   const [unlinkFor, setUnlinkFor] = useState<{ records: CustomerRecord[]; selected: number } | null>(null);
@@ -816,7 +818,21 @@ export function CustomerRecordsPanel({
     const record = records.find((item) => item.id === id);
     return record ? shownLink(record).linked : false;
   };
-  const selectedRecords = records.filter((record) => selectedIds.has(record.id));
+  // Nell'ordine in cui sono stati spuntati: decide l'ordine delle email proposte in «Associa aziende».
+  const selectedRecords = [...selectedIds]
+    .map((id) => records.find((record) => record.id === id))
+    .filter((record): record is CustomerRecord => Boolean(record));
+  /** Email con cui il cliente è collegato oggi: quella dell'anteprima, altrimenti quella in anagrafica. */
+  const associateItems = (associateFor ?? []).map((record) => {
+    const shown = shownLink(record);
+    return {
+      id: record.id,
+      name: record.legal_name,
+      linked: shown.linked,
+      email: shown.linked ? (linkPreview[record.id]?.ownerEmail ?? record.email ?? null) : null,
+    };
+  });
+  const associateChoice = ownerEmailChoice(associateItems);
   const selectedCanUnlink = canUnlink(
     selectedRecords.map((record) => record.id),
     isShownLinked,
@@ -970,6 +986,9 @@ export function CustomerRecordsPanel({
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">{member.legal_name}</span>
                     <span className="block truncate text-xs text-muted-foreground">P.IVA {member.vat_number || "—"}</span>
+                    {linkPreview[id]?.originEmail ? (
+                      <span className="block truncate text-xs text-muted-foreground">Prima: {linkPreview[id]!.originEmail}</span>
+                    ) : null}
                   </span>
                   <span className="text-xs font-medium text-destructive">Scollega</span>
                 </DropdownMenuItem>
@@ -1672,10 +1691,17 @@ export function CustomerRecordsPanel({
       <AssociateCompaniesDialog
         customers={associateFor}
         groupColors={groupColors}
+        candidates={associateChoice.candidates}
+        needsChoice={associateChoice.needsChoice}
         onClose={() => setAssociateFor(null)}
         onConfirm={(email, color) => {
           const chosen = associateFor ?? [];
-          const next = associateCustomers(linkPreview, chosen.map((record) => record.id), email);
+          const next = associateCustomers(
+            linkPreview,
+            chosen.map((record) => record.id),
+            email,
+            Object.fromEntries(associateItems.map((item) => [item.id, item.email])),
+          );
           setLinkPreview(next);
           setGroupColors((colors) => syncGroupColors(colors, next, { email, color }));
           setAssociateFor(null);
