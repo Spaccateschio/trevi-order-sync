@@ -39,8 +39,8 @@ export function CustomerLinkInbox() {
     onSuccess: async (state, variables) => {
       const companyId = customerLinkCompanyToActivate(query.data ?? [], variables.itemId, state);
       if (companyId && identity?.userId) {
-        selectActiveCompany(identity.userId, companyId);
         await client.cancelQueries();
+        selectActiveCompany(identity.userId, companyId, client);
         await client.resetQueries();
         await navigate({ to: "/dashboard" });
         toast.success("Conferma salvata. Azienda aperta nella Dashboard.");

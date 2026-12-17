@@ -102,20 +102,18 @@ export function AppShell({ title, description, actions, compact = false, wide = 
 
   async function handleCompanyChange(companyId: string) {
     if (!identity) return;
-    selectActiveCompany(identity.userId, companyId);
     await queryClient.cancelQueries();
-    queryClient.clear();
-    navigate({ to: "/dashboard" });
+    selectActiveCompany(identity.userId, companyId, queryClient);
+    // Non rimuovere l'identità osservata: aggiorna i dati aziendali con le loro chiavi.
+    await Promise.all([
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] !== "identity" }),
+      navigate({ to: "/dashboard" }),
+    ]);
   }
 
-  // Clic su un'azienda nell'elenco sotto Panoramica: stessa scelta del selettore (selectActiveCompany) e stessa ricarica usata dalla
-  // conferma aziende in Dashboard (resetQueries), così la pagina mostra subito i dati veri dell'azienda scelta anche se si è già in Panoramica.
-  async function openCompany(companyId: string) {
-    if (!identity) return;
-    selectActiveCompany(identity.userId, companyId);
-    await queryClient.cancelQueries();
-    await queryClient.resetQueries();
-    navigate({ to: "/dashboard" });
+  // Elenco e selettore condividono l'aggiornamento immediato.
+  function openCompany(companyId: string) {
+    return handleCompanyChange(companyId);
   }
 
   return <div className="min-h-screen bg-background">

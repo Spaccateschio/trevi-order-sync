@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type QueryClient } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 
@@ -190,8 +190,15 @@ export function useIdentity() {
   return useQuery({ queryKey: identityQueryKey, queryFn: fetchIdentity });
 }
 
-export function selectActiveCompany(userId: string, companyId: string) {
+export function selectActiveCompany(userId: string, companyId: string, client?: QueryClient) {
   window.localStorage.setItem(`${ACTIVE_COMPANY_KEY}:${userId}`, companyId);
+  // La selezione deve notificare subito tutti i lettori, anche restando sulla stessa pagina.
+  client?.setQueryData<Identity | null>(identityQueryKey, (identity) => {
+    if (!identity || identity.userId !== userId) return identity;
+    const membership = identity.memberships.find((item) => item.companyId === companyId);
+    if (!membership || identity.memberships[0]?.companyId === companyId) return identity;
+    return { ...identity, memberships: [membership, ...identity.memberships.filter((item) => item.companyId !== companyId)] };
+  });
 }
 
 /** L'azienda della persona che ha effettuato l'accesso. */
