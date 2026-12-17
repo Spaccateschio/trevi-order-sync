@@ -846,3 +846,8 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [ ] Collaudo reale invio email → conferma/accesso con Andrea, usando soltanto dati di prova autorizzati; non eseguito dall’assistente.
 - [ ] Pubblicazione: attende il comando esplicito di Andrea; per Alder occorre una nuova richiesta dopo la pubblicazione, quelle vecchie non vengono inviate.
 - Vecchi accessi invariati: disattivazione/trasferimento proprietà fuori da questo intervento.
+
+## Associa aziende: versione scelta (17/12)
+- Andrea tiene la versione già nell’app (richiesta, riquadro Dashboard, email). Il «passo 1 · stati reali» della bozza è abbandonato e non è stato riportato dopo l’aggiornamento.
+- [ ] Collaudo su 3 EMME ROMA fatto da Andrea; l’assistente legge solo i dati. Richiesta reale ad ALDER e Riposati: non toccare.
+- [ ] Regola vecchia email (10 giorni) non costruita: decisione di Andrea.
