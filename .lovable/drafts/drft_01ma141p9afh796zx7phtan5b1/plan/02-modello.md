@@ -1,63 +1,67 @@
-## Modello proposto (un solo modello per A e B)
+## Modello
 
 ```text
-Gruppo (facoltativo)      es. «Locali di Mario»
-  └─ Azienda (P.IVA)      Albergo Trevi S.R.L.        ← come oggi
-       └─ Locale          AL MANTHIA · Via dei Giardini 35/B
-            ├─ Inventario e giacenza propri
-            ├─ Lista della Spesa propria
-            └─ Ordini propri → Danea con quell'indirizzo
+Email del proprietario ── vede ──> Azienda (P.IVA) ──> Locale
+                                   ALDER SRL            Via delle Muratte 11
+                                   RIPOSATI SAS         Via delle Muratte 8
+                                   RIPOSATI SRL         Via delle Muratte 11
+Locale = nome del cliente  +  soprannome del fornitore (solo fornitore)
+         + inventario, giacenza, lista e ordini propri
 ```
 
-- Caso A: un'azienda, più locali. Caso B: più aziende nello stesso gruppo, ognuna con almeno un locale. Nell'app sono sempre schede: una per locale, raggruppate per azienda, più «Riepilogo» per l'amministratore.
-- Un'azienda con un solo locale non vede nessuna scheda: tutto resta com'è oggi.
-- Ordini mai uniti: la lista è di un locale, quindi ogni ordine nasce con un solo locale e un solo indirizzo.
+- **Locale**: il cliente gli dà il suo nome; il fornitore ha il proprio soprannome e i dati Danea, che il cliente non vede mai. Un'azienda con un solo locale non vede schede: resta com'è oggi.
+- **Nascita dei locali**: proposti al cliente da nome + indirizzo già noti al fornitore; il cliente conferma e rinomina. Creazione a mano per chi non è cliente di Trevi.
+- **Si lavora su uno per volta**: Lista, Inventario, Clienti e Fornitori sempre dentro una sola azienda e un solo locale. Ordini mai uniti: un ordine = un locale = un documento Danea.
+- **«Collega azienda»** in Clienti: selezionatore + pulsante che associa più partite IVA alla stessa email.
+- **Collaboratori**: propria email; l'amministratore assegna una o più aziende/locali; vedono solo quelli. Prezzi nascosti di default, attivabili per singolo collaboratore.
 
-### Scelte secondarie che ho deciso io
-1. Il locale è una **tabella nuova**, non le zone di magazzino: le zone (`inventory_locations`) restano «dove sta la merce» dentro il locale.
-2. La giacenza per locale si ricava dalla zona (`stock_lots.location_id` → zona → locale): nessuna colonna nuova sulla giacenza, storico intatto.
-3. Collaboratore senza locali assegnati = non vede nulla di operativo; amministratore e titolare vedono sempre tutti i locali.
-4. Il gruppo è solo una comodità per vedere insieme più aziende: non dà permessi. Gli accessi restano per azienda e per locale.
-5. I locali di un cliente di Trevi vengono **proposti** dalle destinazioni di Incassi (nome + indirizzo) e l'amministratore li conferma e li rinomina; mai creati da soli.
-6. Niente trasferimenti di merce tra locali in questa fase.
-7. Ordini già inviati o già scaricati da Danea restano senza locale e non vengono toccati.
+### Danea: nome e indirizzo identici all'anagrafica
+1. Il fornitore carica nell'Hub un export Danea dei documenti (lo stesso che hai usato per il 1372). L'Hub legge per ogni codice cliente le coppie distinte `DeliveryName` / `DeliveryAddress` / `DeliveryPostcode` / `DeliveryCity` / `DeliveryProvince` e le salva **così come sono scritte**, carattere per carattere. Nessuno le ridigita.
+2. Il fornitore abbina ogni locale del cliente a una di queste destinazioni; una è marcata «Sede operativa».
+3. Allo scarico l'ordine scrive i campi `Delivery…` copiati dalla destinazione abbinata; per la sede operativa non scrive nessun campo `Delivery`, come fa Danea.
+4. Quello che è stato scritto resta fotografato sull'ordine: i riscarichi ripetono lo stesso testo.
+5. **Locale non abbinato**: in Ordini clienti il fornitore vede «Locale da abbinare» con abbinamento in un tocco; quell'ordine resta fuori dallo scarico e compare nell'elenco degli esclusi con il motivo, finché non è abbinato. Meglio un ordine fermo che una fattura alla destinazione sbagliata.
+6. Destinazione cambiata in Danea: si ricarica l'export; le destinazioni non più presenti vengono segnalate, mai cancellate.
 
-### Migrazioni (tutte additive, nessuna colonna tolta o resa obbligatoria)
-- Nuova `company_sites`: `company_id`, `name`, `address_id` → `addresses`, `is_default`, `status`, `incassi_luogo_id` (testo, facoltativo).
-- Nuova `company_member_sites`: `member_id`, `site_id`.
-- Nuove `company_groups` e `company_group_companies` (`group_id`, `company_id`).
-- Colonna facoltativa `site_id` su: `inventory_locations`, `inventory_sessions`, `shopping_lists`, `purchase_orders`, acquisti diretti.
-- Colonna facoltativa `buyer_site_id` su `customer_destinations` (già esistente e vuota): è il ponte fornitore → destinazione Danea, con `danea_reference` e `separate_documents` già presenti.
-- Funzioni: `can_access_site`, `manage_company_site`, `manage_member_sites`; RLS su ogni tabella nuova. Poi `site_id` nei controlli di inventario, lista, generazione ordini e carico merce.
-- Indici «una sola aperta» da rifare per locale: `inventory_sessions_open_general_key` e la regola di una sola lista aperta per azienda.
+### Scelte che ho preso io
+1. Parto con **uno alla volta** (azienda → locale); la vista «tutte insieme» in sola lettura arriva dopo come Riepilogo.
+2. Le destinazioni Danea si leggono da un file caricato, non dai dati di Incassi: lì l'indirizzo è su una riga sola e manca «Sala nuova».
+3. «Collega azienda» fatto dal fornitore **non dà accesso da solo**: l'email vede un'azienda solo se ne è già amministratore o se l'amministratore di quell'azienda accetta. Altrimenti un fornitore potrebbe aprire i dati di un cliente a chiunque.
+4. Il locale è una cosa nuova, distinta dalle zone di magazzino; la giacenza per locale si ricava dalla zona, senza toccare lo storico.
+5. Amministratore e titolare vedono sempre tutti i locali e i prezzi.
+6. Ordini già inviati o scaricati restano senza locale, intoccabili. Niente trasferimenti tra locali per ora.
 
-### File toccati (fase reale)
-- Inventario: `acquisti.inventario.tsx`, `src/components/inventory/*`, `inventory.functions.ts`, `inventory-count.functions.ts`.
-- Lista e ordini: `acquisti.lista-spesa.tsx`, `src/components/shopping/*` (`generate-orders-dialog.tsx`, `supplier-orders-dialog.tsx`), `purchase.functions.ts`.
-- Carico merce: `src/components/purchase/*`.
-- Accessi: `use-identity.ts`, `app-shell.tsx`, `collaborators.ts`, pannello Collaboratori, `role-access-freeze.test.ts`.
-- Fornitore: `received-orders-panel.tsx`, `destination-manager.tsx`, Preparazione.
-- Danea: `danea_orders_export_candidates`, `danea-orders-xml.ts` (campi `Delivery…` solo al primo scarico; `danea-orders-xml.legacy.ts` invariato).
-- Documenti e saldo: riepilogo per locale già presente (`contabilita-view.ts`).
+## Fasi
+1. **Anteprima, dati finti** (dopo il tuo sì): estendo `/acquisti/locali-anteprima` con le tre aziende d'esempio, scelta azienda → locale, nome cliente e soprannome fornitore, «Collega azienda» in Clienti, collaboratori con aziende/locali e interruttore prezzi, abbinamento a Danea con «Locale da abbinare», esempio del documento con i campi `Delivery`.
+2. **Dopo «collega»**, una parte alla volta: locali e abbinamento Danea → lista e ordini per locale → export → inventario e giacenza → collaboratori e prezzi → più aziende per email.
+3. **Test reali**, in tre passi:
+   - prima nei dati separati di questa bozza: nulla arriva all'app vera;
+   - poi su 3 EMME con un cliente di prova in Danea;
+   - solo alla fine, e solo con tua conferma esplicita, ALDER e i due Riposati con trevisrl2012@gmail.com.
 
-### Rischi
-- **Danea**: se Easyfatt non riconosce l'indirizzo importato come destinazione dell'anagrafica, la fattura per destinazione non funziona. Da provare prima di tutto.
-- **Storico**: inventari, giacenze e ordini fatti finora non hanno locale; vanno attribuiti al locale principale solo con la tua conferma.
-- **Giacenza**: dividere un magazzino unico tra locali richiede un conteggio iniziale per locale.
-- **Accessi**: ogni lettura va filtrata anche nel database; è la parte più lunga e tocca molte funzioni.
-- **Più aziende per utente**: previsto ma mai usato con dati veri; va collaudato su 3 EMME.
-- **Nomi uguali**: Incassi ha locali con lo stesso nome; servono nomi scelti da te.
-- **Numerazione Danea e riscarichi**: restano invariati; un ordine per locale significa più documenti Danea per cliente nello stesso giorno.
-- Regole già decise e non rispettate dal codice sui giorni di consegna (giorno mensile esclusivo, blocco date non servite): il lavoro sui locali le tocca da vicino, dimmi se correggerle insieme o lasciarle.
+### Come non sporcare la contabilità
+- In Danea: cliente di prova con 2–3 destinazioni, scarico prima su una copia dell'archivio, documenti di prova eliminati subito dopo.
+- Nell'Hub: ordini di prova con nota «PROVA», solo verso trevi srl; nessun invio a fornitori esterni, nessuna email.
+- Dati reali toccati con ALDER/Riposati: nuovi accessi per quell'email, locali delle tre aziende, ordini di prova visibili in Ordini clienti, Preparazione e tramogge di trevi, numeri progressivi Danea consumati (restano buchi), ordini visibili ai 3 utenti veri. I 51 ordini esistenti non vengono toccati.
+- Attenzione: la regola salvata dice «collaudi solo su 3 EMME, mai aziende reali». Il test su ALDER/Riposati la supera: serve il tuo sì esplicito.
 
-### Fasi
-1. **Anteprima con dati finti** (unica cosa che farei ora, dopo il tuo sì): estendo `/acquisti/locali-anteprima` con gruppo → aziende → locali, schede per locale, «Riepilogo», assegnazione collaboratori ai locali ed esempio del documento Danea diviso per indirizzo. Nessun dato vero, nessuna migrazione.
-2. Prova Danea con un file di esempio su un cliente di prova.
-3. Solo dopo il tuo «collega»: tabelle e locali, poi inventario e lista, poi ordini e carico, poi accessi, poi Danea. Una parte alla volta, collaudo su 3 EMME.
+## Modifiche previste (solo dopo «collega», tutte additive)
+- Nuove tabelle: locali dell'azienda, locali/aziende assegnati al collaboratore (con interruttore prezzi), collegamento email–aziende.
+- `customer_destinations`: campi Danea esatti, locale del cliente abbinato, segno «Sede operativa».
+- Locale facoltativo su zone, inventari, liste, ordini, acquisti diretti; testo `Delivery` fotografato sull'ordine.
+- File: `danea-orders-xml.ts` e funzioni di scarico (legacy invariato), `destination-manager.tsx`, `customer-records-panel.tsx`, `received-orders-panel.tsx`, Lista (`src/components/shopping/*`), Inventario (`src/components/inventory/*`), carico merce, `use-identity.ts`, `app-shell.tsx`, Collaboratori, `role-access-freeze.test.ts`.
 
-### Cosa serve da te
-1. Da Danea: esporta un ordine cliente che abbia una destinazione diversa dalla sede (Utilità → Esporta documenti Easyfatt-Xml) e mandami il file: così vedo i campi esatti che usa.
-2. I nomi che vuoi per i locali di Albergo Trevi e Fratelli Ciccazzo.
-3. Per il caso B: quali aziende sono dello stesso proprietario.
-4. Se ogni locale deve avere fatture separate o solo DDT separati.
-5. Se un collaboratore può vedere i prezzi del proprio locale.
+## Rischi
+- Nome o indirizzo diverso di un solo carattere: Danea crea una destinazione nuova. Coperto dalla copia letterale, da provare.
+- Prezzi nascosti: vanno bloccati anche nei dati, non solo a schermo; tocca molte letture.
+- Più aziende per utente: mai usato finora con dati veri.
+- Storico e giacenza senza locale: serve un conteggio iniziale per locale.
+- Più documenti Danea per cliente nello stesso giorno.
+- Regole sui giorni di consegna già decise ma non rispettate dal codice (giorno mensile esclusivo, blocco date non servite): dimmi se sistemarle insieme.
+
+## Cosa serve da te
+1. Chi approva «Collega azienda»: l'amministratore di ogni azienda, oppure tu come responsabile dell'app.
+2. Conferma che ALDER e i due Riposati sono dello stesso proprietario, e il sì esplicito al test su aziende reali.
+3. L'export Danea del 1372 (e uno con «Sala nuova») da usare come prova.
+4. Nome del cliente di prova in Danea e se puoi usare una copia dell'archivio.
+5. Fatture separate per locale o solo DDT separati.
