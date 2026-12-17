@@ -37,7 +37,24 @@ Indirizzo `/conferma-aziende-anteprima`, dentro l'app (serve l'accesso, così no
 - In Clienti, sulla barra della selezione e in Azioni delle righe in attesa, il comando **«Simula risposta del cliente»** (etichetta Anteprima) apre la pagina del cliente sulla richiesta appena creata, senza ricaricare.
 - Aprendo la pagina del cliente direttamente, senza una richiesta in memoria, mostra una richiesta d'esempio con ALDER e i due RIPOSATI, così si può vedere anche da sola.
 
+## 6. Periodo di transizione per le vecchie email (10 giorni)
+Parte dalla conferma dell'azienda, o dall'approvazione dell'amministratore attuale, e riguarda le email diverse da quella del titolare.
+
+- **Nuova vista «Vecchia email»** nel selettore «Guarda come», con la scelta dell'email (es. `r2@riposati.it`) e il controllo **«Giorni trascorsi»** da 0 a 12.
+- **Da 0 a 9 giorni**: la persona entra normalmente e vede in alto un avviso ben visibile: «Dal [data] questa email non sarà più attiva (tra N giorni). Da ora usa [email titolare] per entrare in tutte le tue aziende.», con i pulsanti «Invia il link di accesso a [email titolare]» (simulato, nessuna email) e «Ho capito». «Ho capito» lo chiude solo per quell'accesso: un comando «Simula nuovo accesso» lo fa riapparire.
+- **Ultimi 3 giorni**: lo stesso avviso con il colore di attenzione.
+- **Dal decimo giorno**: al posto dell'app la schermata «Questa email non è più attiva. Usa [email titolare]» con il pulsante di invio del link. Nessun utente viene cancellato: l'email è solo disattivata per l'accesso.
+- **Riattivazione**: il titolare e il fornitore possono riattivare una vecchia email disattivata (simulato); torna a entrare normalmente.
+- **Riepilogo «Email in transizione»** nelle viste del titolare e dell'amministratore attuale: «r2@riposati.it — scade tra N giorni», con la scelta per ciascuna fra «Disattiva alla scadenza» (già scelta) e «Mantieni come collaboratore», che è solo un segnaposto con l'etichetta «Ruoli: fase successiva» e non cambia nulla.
+- **Campanello del fornitore**: voce finta «RIPOSATI GIOVANNI SRL: vecchia email in transizione, scade tra N giorni».
+
+Limite dell'anteprima: l'avviso «in ogni pagina» si vede dentro la vista «Vecchia email», sopra una pagina d'esempio; non lo metto sulle pagine vere dell'app, perché nell'anteprima nessuno entra davvero con una vecchia email.
+
 ## Scelte mie
+- Giorni contati per data di calendario: giorno 0 = giorno della conferma, «tra 10 giorni»; al giorno 10 l'email è disattivata.
+- «Avviso urgente» quando restano 3 giorni o meno.
+- La riattivazione dal lato fornitore sta in Clienti, Azioni → «Riattiva vecchia email», visibile solo se disattivata.
+- «Mantieni come collaboratore» nell'anteprima non ferma il conto alla rovescia: è solo la scelta registrata sullo schermo.
 - Una richiesta per email del titolare; un nuovo invio alla stessa email sostituisce quello in attesa.
 - «Rifiuta tutte» chiede comunque un motivo per ogni azienda, come hai indicato.
 - L'amministratore attuale, se rifiuta, dà un motivo con lo stesso menu.
@@ -48,6 +65,8 @@ Indirizzo `/conferma-aziende-anteprima`, dentro l'app (serve l'accesso, così no
 File nuovi:
 - `src/lib/company-link-requests.ts` — regole pure: stati per azienda (`in_attesa`, `in_attesa_amministratore`, `confermata`, `rifiutata`), `needsCurrentAdmin`, `validateResponse` (motivo obbligatorio, nota obbligatoria con «Altro»), `submitLabel` («Conferma N aziende» / «Rifiuta tutte»), `applyCustomerResponse`, `applyAdminDecision`, `notificationText`, `confirmedIds`.
 - `src/lib/company-link-requests.test.ts` — test per ognuna delle regole sopra.
+- `src/lib/old-email-transition.ts` — regole pure: `daysLeft`, `transitionStatus` (attiva / avviso / avviso urgente / disattivata), `deactivationDate`, `transitionNotice` (testo con data ed email), `reactivate` (reversibile), testo della notifica.
+- `src/lib/old-email-transition.test.ts` — test: giorni rimanenti a 0, 7, 9, 10 e 12 giorni; i quattro stati; testo con data ed email; disattivata poi riattivata; nessuna transizione per l'email del titolare.
 - `src/lib/company-link-requests-store.ts` — stato in memoria condiviso (`useSyncExternalStore`), modificato solo da azioni nel browser e con istantanea vuota lato server, così non si condivide nulla fra utenti.
 - `src/components/companies/company-link-confirm-preview.tsx` — pagina del cliente e schermata dell'amministratore attuale.
 - `src/routes/_authenticated/conferma-aziende-anteprima.tsx` — rotta.
@@ -64,4 +83,5 @@ Non toccati: tabelle, funzioni del database, inviti e relazioni reali, pagina Co
 ## Verifica
 - Test delle regole e ricerca nel progetto che non restino le P.IVA e i codici reali fuori dai piani archiviati.
 - Prova nella bozza a 1280×1800 e 390×844: associa i tre clienti d'esempio → In attesa → pagina cliente con spunta spenta sulle aziende di un altro amministratore → una conferma, un rifiuto con motivo e messaggio → riepilogo → campanello con le voci → Clienti con Confermata/Rifiutata, «Vedi risposta», gruppo colorato solo sulle confermate → approvazione dell'amministratore attuale → reinvio. Controllo che non parta nessuna richiesta di scrittura.
+- Vista «Vecchia email» a 0, 7 e 10 giorni: avviso normale, avviso di attenzione, schermata «non più attiva»; «Ho capito» e «Simula nuovo accesso»; riattivazione; riepilogo «Email in transizione»; voce nel campanello.
 - Alla fine: file e righe modificati.
