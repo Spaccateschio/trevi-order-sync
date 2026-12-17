@@ -882,3 +882,5 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [x] Scheda Collaboratori: per chi amministra più aziende, filtro Tutte/azienda e un riquadro reale per azienda; permessi invariati (decide il database).
 - [x] Tolte dalla pagina Azienda la scheda «Reparti (anteprima)» e i riquadri «In arrivo».
 - [ ] Prova in browser con accesso reale non eseguita (sessione di prova non disponibile): da guardare con Andrea.
+- [x] Invito collaboratore via email automatica (link per registrarsi e scegliere la password); il link resta copiabile se l'invio non riesce.
+- [ ] Invio reale non provato dall'assistente: collaudo di Andrea su 3 EMME ROMA.

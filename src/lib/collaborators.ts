@@ -89,11 +89,11 @@ export function parseInvitations(payload: unknown): CollaboratorInvitation[] {
 }
 
 /** Il link nasce una sola volta: nel database resta solo l'impronta del codice. */
-export function parseInviteToken(payload: unknown): { token: string; email: string; expiresAt: string | null } | null {
+export function parseInviteToken(payload: unknown): { token: string; email: string; expiresAt: string | null; sendId: string | null; sendToken: string | null } | null {
   const row = asRow(payload);
   const token = asText(row["token"]);
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
-  return { token, email: asText(row["email"]) ?? "", expiresAt: asText(row["expires_at"]) };
+  return { token, email: asText(row["email"]) ?? "", expiresAt: asText(row["expires_at"]), sendId: asText(row["send_id"]), sendToken: asText(row["send_token"]) };
 }
 
 export function collaboratorInviteUrl(origin: string, token: string) {

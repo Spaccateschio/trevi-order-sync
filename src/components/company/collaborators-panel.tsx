@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, Crown, RefreshCw, UserPlus } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
 import {
@@ -21,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { identityQueryKey, type AppRole } from "@/hooks/use-identity";
 import { supabase } from "@/integrations/supabase/client";
+import { sendCollaboratorInviteEmail } from "@/lib/collaborator-invite-email.functions";
 import {
   COLLABORATOR_ROLES,
   INVITATION_STATUS_LABEL,
@@ -43,7 +45,7 @@ import {
   type Viewer,
 } from "@/lib/collaborators";
 
-type InviteLink = { url: string; email: string; expiresAt: string | null };
+type InviteLink = { url: string; email: string; expiresAt: string | null; emailSent: boolean | null };
 
 const formatDateTime = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
@@ -108,10 +110,16 @@ export function CollaboratorsPanel({ memberId }: { memberId: string }) {
     onError,
   });
 
+  const sendEmail = useServerFn(sendCollaboratorInviteEmail);
+  /** Mostra subito il link e, intanto, spedisce l'email: se l'invio non riesce il link resta da mandare a mano. */
   const showLink = (payload: unknown) => {
     const parsed = parseInviteToken(payload);
     if (!parsed) return;
-    setLink({ url: collaboratorInviteUrl(window.location.origin, parsed.token), email: parsed.email, expiresAt: parsed.expiresAt });
+    const base = { url: collaboratorInviteUrl(window.location.origin, parsed.token), email: parsed.email, expiresAt: parsed.expiresAt };
+    if (!parsed.sendId || !parsed.sendToken) return setLink({ ...base, emailSent: false });
+    setLink({ ...base, emailSent: null });
+    const settle = (emailSent: boolean) => setLink((current) => (current?.url === base.url ? { ...current, emailSent } : current));
+    sendEmail({ data: { sendId: parsed.sendId, sendToken: parsed.sendToken, token: parsed.token } }).then((result) => settle(result.sent), () => settle(false));
   };
 
   const invite = useMutation({
@@ -252,7 +260,7 @@ export function CollaboratorsPanel({ memberId }: { memberId: string }) {
               {viewer.isOwner ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" disabled={renew.isPending} onClick={() => renew.mutate(inv.id)}>
-                    <RefreshCw className="mr-1 h-4 w-4" /> Nuovo link
+                    <RefreshCw className="mr-1 h-4 w-4" /> Reinvia invito
                   </Button>
                   <Button variant="outline" size="sm" onClick={() => setRevoking(inv)}>Annulla invito</Button>
                 </div>
@@ -326,9 +334,13 @@ export function CollaboratorsPanel({ memberId }: { memberId: string }) {
       <Dialog open={Boolean(link)} onOpenChange={(open) => !open && setLink(null)}>
         <DialogContent className="w-[calc(100vw-1rem)]">
           <DialogHeader>
-            <DialogTitle>Link di invito</DialogTitle>
+            <DialogTitle>{link?.emailSent ? "Invito inviato" : link?.emailSent === null ? "Invio dell'invito…" : "Email non partita"}</DialogTitle>
             <DialogDescription>
-              Copialo adesso e mandalo a {link?.email}: non sarà più visibile dopo la chiusura. Nessuna email parte in automatico.
+              {link?.emailSent
+                ? `Abbiamo mandato l'invito a ${link.email}. Qui sotto trovi lo stesso link, se vuoi mandarlo anche tu: non sarà più visibile dopo la chiusura.`
+                : link?.emailSent === null
+                  ? `Stiamo mandando l'invito a ${link.email}.`
+                  : `Non siamo riusciti a mandare l'email a ${link?.email ?? ""}. Copia il link e mandalo tu: non sarà più visibile dopo la chiusura.`}
             </DialogDescription>
           </DialogHeader>
           <Input readOnly value={link?.url ?? ""} onFocus={(event) => event.currentTarget.select()} aria-label="Link di invito" />
@@ -383,7 +395,7 @@ function InviteDialog({ busy, onClose, onSubmit }: { busy: boolean; onClose: () 
       <DialogContent className="max-h-[90vh] w-[calc(100vw-1rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Invita un collaboratore</DialogTitle>
-          <DialogDescription>Riceverai un link da mandare alla persona: vale 72 ore e solo per la sua email.</DialogDescription>
+          <DialogDescription>La persona riceve un'email con il link: si registra con quell'indirizzo, sceglie la sua password ed entra nell'azienda. Il link vale 72 ore.</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <div><Label htmlFor="collab-first">Nome</Label><Input id="collab-first" maxLength={80} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} /></div>
@@ -396,7 +408,7 @@ function InviteDialog({ busy, onClose, onSubmit }: { busy: boolean; onClose: () 
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Annulla</Button>
-          <Button disabled={busy || Boolean(error)} onClick={() => onSubmit(form)}>Crea invito</Button>
+          <Button disabled={busy || Boolean(error)} onClick={() => onSubmit(form)}>Invia invito</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

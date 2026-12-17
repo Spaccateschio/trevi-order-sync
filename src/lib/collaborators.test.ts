@@ -115,3 +115,12 @@ describe("collaboratori di più aziende", () => {
     expect(shownAdminCompanies(memberships, "b")).toEqual([]);
   });
 });
+
+describe("ricevute dell'invito per l'email", () => {
+  it("conserva le ricevute dell'invio solo insieme a un codice valido", async () => {
+    const { parseInviteToken } = await import("./collaborators");
+    const token = "a".repeat(64);
+    expect(parseInviteToken({ token, email: "x@y.it", send_id: "s1", send_token: "b".repeat(64) })).toMatchObject({ sendId: "s1", sendToken: "b".repeat(64) });
+    expect(parseInviteToken({ token: "corto", send_id: "s1", send_token: "b".repeat(64) })).toBeNull();
+  });
+});
