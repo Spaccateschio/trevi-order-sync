@@ -47,10 +47,11 @@ function Clienti() {
   return (
     <AppShell
       wide
+      fixedContent
       title="Clienti"
       description="La tua anagrafica commerciale: un cliente esiste qui anche se non usa Trevi Fruit."
     >
-      <div className="space-y-6">
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
         {company ? <SellerDocumentRequests /> : null}
         {company ? <ProposedUpdatesPanel companyId={company.companyId} isAdmin={isAdmin} /> : null}
         {company ? <CustomerRecordsPanel companyId={company.companyId} isAdmin={isAdmin} /> : null}

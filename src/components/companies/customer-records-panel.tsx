@@ -1328,8 +1328,8 @@ export function CustomerRecordsPanel({
   );
 
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap sm:justify-between">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap sm:justify-between">
         <h2 className="truncate font-display text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           Anagrafica clienti
         </h2>
@@ -1476,8 +1476,8 @@ export function CustomerRecordsPanel({
       ) : !filtered.length ? (
         <p className="text-sm text-muted-foreground">Nessun cliente corrisponde alla ricerca.</p>
       ) : (
-        <div className={isDesktop ? "grid grid-cols-[minmax(0,1fr)_minmax(420px,36%)] items-start gap-3" : ""}>
-          <div className="min-w-0 space-y-3">
+        <div className={`min-h-0 flex-1 ${isDesktop ? "grid grid-cols-[minmax(0,1fr)_minmax(420px,36%)] gap-3" : "flex flex-col"}`}>
+          <div className="min-h-0 min-w-0 overflow-y-auto overscroll-contain" role="region" aria-label="Elenco clienti" tabIndex={0}>
           {/* Elenco gestionale: una riga per cliente, testo compatto. */}
           <div
             className="hidden rounded-lg border border-border bg-card outline-none sm:block"
@@ -1500,7 +1500,7 @@ export function CustomerRecordsPanel({
                 ))}
                 <col className="w-14" />
               </colgroup>
-              <thead className="sticky top-14 z-10 bg-muted shadow-sm lg:top-0">
+              <thead className="sticky top-0 z-10 bg-muted shadow-sm">
                 <tr>
                   <th className="h-8 border-b border-r border-border px-1 text-left">
                     <Checkbox
@@ -1673,7 +1673,7 @@ export function CustomerRecordsPanel({
           </div>
           </div>
           {isDesktop ? (
-            <aside aria-label="Scheda cliente" className="sticky top-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
+            <aside aria-label="Scheda cliente" className="min-h-0 overflow-y-auto overscroll-contain">
               {panelRecord ? (
                 <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
                   <p className="mb-3 truncate text-sm font-semibold">{panelRecord.legal_name}</p>
