@@ -4,7 +4,7 @@ import { NotificationBell } from "@/components/notification-bell";
 import { HeaderCart } from "@/components/navigation/header-cart";
 import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ChevronDown, LifeBuoy, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ArrowLeft, ChevronDown, LifeBuoy, PanelLeftClose, PanelLeftOpen, Building2 } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
@@ -120,7 +120,15 @@ export function AppShell({ title, description, actions, compact = false, wide = 
         ? company ? <Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" onClick={toggleSidebar} className="mt-4 h-10 w-10 shrink-0 border border-sidebar-border bg-sidebar-accent p-0 text-xs font-semibold text-sidebar-accent-foreground hover:bg-sidebar-accent">{companyInitials(company.companyName)}</Button></TooltipTrigger><TooltipContent side="right" sideOffset={8}>{company.companyName} — tocca per ingrandire la barra</TooltipContent></Tooltip> : null
         : identity && identity.memberships.length > 1 ? <div className="mt-5 px-2"><Select value={company?.companyId ?? ""} onValueChange={handleCompanyChange}><SelectTrigger className="border-sidebar-border bg-sidebar-accent text-sidebar-accent-foreground" aria-label="Azienda attiva"><SelectValue /></SelectTrigger><SelectContent>{identity.memberships.map((membership) => <SelectItem key={membership.companyId} value={membership.companyId}>{membership.companyName}</SelectItem>)}</SelectContent></Select></div> : company ? <p className="mt-5 truncate px-3 text-xs font-medium text-sidebar-foreground/60">{company.companyName}</p> : null}
         <nav className={cn("mt-4 flex flex-1 flex-col", collapsed ? "items-center gap-2" : "gap-4")}>
-          {home ? <NavLink item={home} pathname={pathname} collapsed={collapsed} /> : null}
+          <div className={cn(collapsed ? "flex flex-col items-center gap-1" : "space-y-1")}>
+            {home ? <NavLink item={home} pathname={pathname} collapsed={collapsed} /> : null}
+            {/* Anteprima con dati di esempio: voce fuori da NAV_ITEMS, così permessi e preferenze del menu restano invariati. */}
+            <Link to="/amministratore-anteprima" aria-label={collapsed ? "Aziende e locali (anteprima)" : undefined} title={collapsed ? "Aziende e locali (anteprima)" : undefined}
+              className={cn("flex items-center gap-2.5 rounded-md text-sm font-medium transition-colors", collapsed ? "h-10 w-10 justify-center" : "px-3 py-2", pathname === "/amministratore-anteprima" ? "bg-sidebar-primary text-sidebar-primary-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground")}>
+              <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {collapsed ? null : <><span className="min-w-0 flex-1 truncate">Aziende e locali</span><span className="shrink-0 rounded-full border border-current/40 px-1.5 text-[10px] font-semibold leading-4">Anteprima</span></>}
+            </Link>
+          </div>
           {(["OPERATIVITÀ", "SISTEMA"] as const).map((section) => {
             const sectionGroups = groups.filter((group) => group.section === section);
             if (!sectionGroups.length) return null;

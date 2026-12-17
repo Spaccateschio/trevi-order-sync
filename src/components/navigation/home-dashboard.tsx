@@ -3,8 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft, ArrowRight, BadgeCheck, CalendarDays, CheckCircle2, ChevronDown, ChevronRight, CircleAlert, ClipboardList, Info, LayoutGrid, MoreVertical,
-  RefreshCw, Star, Truck, Wallet, type LucideIcon,
-} from "lucide-react";
+  RefreshCw, Star, Truck, Wallet, type LucideIcon, Building2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -278,6 +277,12 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
               ? <Link key={item.key} to={item.to} search={item.search} className={cn(className, TAP)}>{content}</Link>
               : <Link key={item.key} to={item.to} className={cn(className, TAP)}>{content}</Link>;
           })}
+          {/* Anteprima con dati di esempio: scheda aggiunta in coda, fuori dalle aree autorizzate e dalle preferenze. */}
+          <Link to="/amministratore-anteprima" className={cn(CARD, FOCUS, TAP, "relative flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-1")}>
+            <Building2 className="h-5 w-5 text-primary" aria-hidden="true" />
+            <span className="text-center text-xs font-semibold leading-4">Aziende e locali</span>
+            <span className="absolute -top-1.5 right-1 rounded-full border border-border bg-background px-1.5 text-[9px] font-semibold leading-4 text-muted-foreground">Anteprima</span>
+          </Link>
         </div>
       </Section>
     ) : null,
