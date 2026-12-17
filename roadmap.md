@@ -870,7 +870,8 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [x] «Aggiornato alle HH:MM» e rotella in Riepilogo, Documenti e fatture e Dashboard, al massimo una richiesta ogni 5 minuti per azienda.
 - [ ] Da fare in una bozza di Trevi Incassi (pubblicazione dopo le 15:00 con l'ok di Andrea): risposta «documenti di questo cliente più nuovi di…» o invio automatico; oggi il prelievo esistente restituisce solo i DDT senza ordine, fatture e DDT normali arrivano quando Incassi li invia.
 - [x] Cambio immediato «Azienda attiva» e aziende sotto Panoramica: aggiornamento dell’identità osservata senza cancellare la cache; verificati cambi consecutivi desktop/mobile con risposte simulate, nessuna scrittura reale.
-- [ ] Su telefono con più aziende la campanella esce in parte dallo schermo (già esistente, fuori da questa correzione).
+- [x] Nomi aziende spostati dalla barra mobile al menu «Dashboard amministratore»; campanella e carrello mantengono spazio.
+- [x] Menu con le tre aziende e «Tutte le aziende» verificato a 320/392/1280 px; cambio immediato e ritorno dal riepilogo, campanella e carrello interamente visibili. Nessuna scrittura aziendale.
 - [ ] Storico prezzi da supplier_price_observations non incluso nel Riepilogo (oggi prezzi dalle righe dei DDT).
 
 ## Vista unica «Tutte le aziende» (17/12)
