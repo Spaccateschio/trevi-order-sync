@@ -52,21 +52,8 @@ const toNumber = (value: string | undefined) => {
 const show = (n: number) => n.toLocaleString("it-IT", { maximumFractionDigits: 2 });
 
 /** Anteprima isolata: locali, prodotti e quantità sono esempi tenuti solo nello stato della pagina. */
-/** `fixedArea` e `singleSite` servono allo spazio di un solo locale: l'area la sceglie il menu esterno e le schede dei locali non compaiono. */
-export function LocationsTabsMockup({
-  startLocali = START_LOCALI,
-  showPrices = false,
-  canManage = true,
-  fixedArea,
-  singleSite = false,
-}: {
-  startLocali?: Locale[];
-  showPrices?: boolean;
-  canManage?: boolean;
-  fixedArea?: "inventario" | "lista";
-  singleSite?: boolean;
-}) {
-  const [area, setArea] = useState<Area>(fixedArea ?? "inventario");
+export function LocationsTabsMockup({ startLocali = START_LOCALI, showPrices = false, canManage = true }: { startLocali?: Locale[]; showPrices?: boolean; canManage?: boolean }) {
+  const [area, setArea] = useState<Area>("inventario");
   const [locali, setLocali] = useState(startLocali);
   const [active, setActive] = useState<string>(startLocali[0]?.id ?? SUMMARY);
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -138,16 +125,13 @@ export function LocationsTabsMockup({
         <span className="text-xs text-muted-foreground">Locali, prodotti e quantità di esempio</span>
       </div>
 
-      {fixedArea ? null : (
       <Tabs value={area} onValueChange={(value) => setArea(value === "lista" ? "lista" : "inventario")}>
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="inventario"><ClipboardList className="mr-1.5 size-4" aria-hidden="true" />Inventario</TabsTrigger>
           <TabsTrigger value="lista"><ShoppingCart className="mr-1.5 size-4" aria-hidden="true" />Lista della Spesa</TabsTrigger>
         </TabsList>
       </Tabs>
-      )}
 
-      {singleSite ? null : (
       <div role="tablist" aria-label="Locali" className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1">
         {locali.map((locale) => {
           const selected = locale.id === active;
@@ -171,7 +155,6 @@ export function LocationsTabsMockup({
           </Button>
         ) : null}
       </div>
-      )}
 
       {current ? (
         <>

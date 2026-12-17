@@ -7,7 +7,12 @@ import {
   OVERVIEW_ORDERS as orders,
   OVERVIEW_PURCHASES,
   OVERVIEW_SITES as sites,
+  addQuickQuantity,
   canOpenSite,
+  cardVisibleInFavorites,
+  countDifference,
+  parseCardQuantity,
+  siteCards,
   dailySpend,
   filterByScope,
   groupSitesByCompany,
@@ -108,5 +113,42 @@ describe("locali visibili per ruolo", () => {
     expect(pricesVisibleInSite(member("marco"), site("trevi-manthia"))).toBe(true);
     expect(pricesVisibleInSite(member("giulia"), site("alder-bar"))).toBe(false);
     expect(pricesVisibleInSite(member("owner"), site("alder-bar"))).toBe(true);
+  });
+});
+
+describe("card di Lista e Inventario del locale", () => {
+  test("ogni locale ha solo le proprie card, con i suoi numeri", () => {
+    expect(siteCards("alder-bar").map((c) => c.product.id)).toEqual(["limoni", "burrata", "arance", "insalata"]);
+    expect(siteCards("trevi-sala").map((c) => [c.product.id, c.list])).toEqual([["arance", 20], ["patate", 15], ["olio", null]]);
+    expect(siteCards("non-esiste")).toEqual([]);
+    for (const site of sites) expect(siteCards(site.id).length).toBeGreaterThan(0);
+  });
+
+  test("lo stesso prodotto ha quantità diverse in locali diversi", () => {
+    const limoni = (siteId: string) => siteCards(siteId).find((c) => c.product.id === "limoni");
+    expect(limoni("alder-bar")?.list).toBe(5);
+    expect(limoni("sas-negozio")?.list).toBeNull();
+    expect(limoni("alder-bar")?.supplier.name).toBe("Ortofrutta Esempio");
+  });
+
+  test("tasti rapidi: sommano alla quantità scritta, il vuoto non è zero", () => {
+    expect(addQuickQuantity("", 3)).toBe("3");
+    expect(addQuickQuantity("2,5", 1)).toBe("3,5");
+    expect(parseCardQuantity("")).toBeNull();
+    expect(parseCardQuantity("abc")).toBeNull();
+    expect(parseCardQuantity("0")).toBe(0);
+  });
+
+  test("differenza di inventario sconosciuta finché manca un dato", () => {
+    expect(countDifference(3, 4)).toBe(-1);
+    expect(countDifference(null, 4)).toBeNull();
+    expect(countDifference(3, null)).toBeNull();
+  });
+
+  test("Preferiti non nasconde un prodotto che ha già una quantità", () => {
+    expect(cardVisibleInFavorites(true, null)).toBe(true);
+    expect(cardVisibleInFavorites(false, null)).toBe(false);
+    expect(cardVisibleInFavorites(false, 2)).toBe(true);
+    expect(cardVisibleInFavorites(false, 0)).toBe(false);
   });
 });

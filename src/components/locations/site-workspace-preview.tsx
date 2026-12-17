@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowLeft, Building2, ClipboardList, EyeOff, FileText, PackageCheck, Receipt, ShoppingBasket, ShoppingCart, Store, Truck, Users, type LucideIcon } from "lucide-react";
 
-import { LocationsTabsMockup } from "@/components/locations/locations-tabs-mockup";
+import { SiteCardsPreview } from "@/components/locations/site-cards-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -173,14 +173,7 @@ export function SiteWorkspacePreview({
 
       <section aria-label={`${current.label} di ${site.name}`} className="space-y-2">
         {current.key === "lista" || current.key === "inventario" ? (
-          <LocationsTabsMockup
-            key={`${site.id}-${current.key}`}
-            startLocali={[{ id: site.id, name: site.name, address: site.address }]}
-            showPrices={prices}
-            canManage={false}
-            fixedArea={current.key}
-            singleSite
-          />
+          <SiteCardsPreview key={`${site.id}-${current.key}`} site={site} mode={current.key} showPrices={prices} />
         ) : null}
 
         {current.key === "ordini" || current.key === "ricezione" ? (

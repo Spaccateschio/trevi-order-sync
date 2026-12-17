@@ -79,7 +79,7 @@ export function AdminOverviewPreview() {
 
   if (openSite) {
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-3">
+      <div className="mx-auto w-full max-w-6xl space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline">Anteprima — nessun salvataggio</Badge>
           {viewAs}
