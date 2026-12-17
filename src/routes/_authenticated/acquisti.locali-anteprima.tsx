@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/app-shell";
-import { LocationsTabsMockup } from "@/components/locations/locations-tabs-mockup";
+import { SitesPreview } from "@/components/locations/sites-preview";
 
-const title = "Locali — Inventario e Lista della Spesa — anteprima — Trevi Fruit";
-const description = "Proposta visiva di Inventario e Lista della Spesa divisi per locale con schede, dati di esempio e nessun salvataggio.";
+const title = "Locali e più aziende — anteprima — Trevi Fruit";
+const description = "Proposta visiva di locali, più aziende, collaboratori per locale e abbinamento a Danea, con dati di esempio e nessun salvataggio.";
 
 export const Route = createFileRoute("/_authenticated/acquisti/locali-anteprima")({
   head: () => ({
@@ -18,8 +18,8 @@ export const Route = createFileRoute("/_authenticated/acquisti/locali-anteprima"
     ],
   }),
   component: () => (
-    <AppShell title="Locali — anteprima">
-      <LocationsTabsMockup />
+    <AppShell title="Locali e aziende — anteprima">
+      <SitesPreview />
     </AppShell>
   ),
 });

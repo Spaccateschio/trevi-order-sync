@@ -801,3 +801,7 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 ## 16/12 — Locali (più destinazioni, stessa partita IVA)
 - [x] Anteprima con una scheda per locale in Inventario e Lista della Spesa, riepilogo e ordini con indirizzo del locale (/acquisti/locali-anteprima), solo dimostrativa.
 - [ ] Aspetta Andrea: approvare l'anteprima prima di collegare locali, conteggi, giacenze e liste ai dati veri.
+
+## 17/12 — Locali e più aziende (piano approvato, Fase 1 solo anteprima)
+- [x] Anteprima estesa in /acquisti/locali-anteprima: lavoro per azienda e locale, collaboratori con locali e interruttore prezzi, «Collega azienda», abbinamento locali–Danea con «Locale da abbinare». Dati finti, nessuna migrazione.
+- [ ] Aspetta Andrea: «collega» per partire con i dati veri; chi approva «Collega azienda»; sì esplicito ai test su ALDER e Riposati; export Danea del 1372 e con «Sala nuova»; cliente di prova in Danea; fatture o solo DDT separati per locale.

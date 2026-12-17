@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Check, ClipboardList, LayoutGrid, Lock, MapPin, Plus, ShoppingCart, Store, Truck } from "lucide-react";
+import { Check, ClipboardList, LayoutGrid, Lock, MapPin, Pencil, Plus, ShoppingCart, Store, Truck } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -11,8 +11,8 @@ import { supplierColorVar, type SupplierColorCode } from "@/lib/supplier-color";
 import { cn } from "@/lib/utils";
 
 type Area = "inventario" | "lista";
-type Locale = { id: string; name: string; address: string };
-type Product = { id: string; name: string; unit: string; supplier: string };
+export type Locale = { id: string; name: string; address: string };
+type Product = { id: string; name: string; unit: string; supplier: string; price: string };
 
 const SUMMARY = "riepilogo";
 
@@ -23,14 +23,14 @@ const SUPPLIERS: Record<string, { name: string; color: SupplierColorCode }> = {
 };
 
 const PRODUCTS: Product[] = [
-  { id: "zucchine", name: "Zucchine", unit: "cassette", supplier: "orto" },
-  { id: "pomodori", name: "Pomodori ciliegino", unit: "cassette", supplier: "orto" },
-  { id: "limoni", name: "Limoni", unit: "kg", supplier: "orto" },
-  { id: "insalata", name: "Insalata gentile", unit: "cassette", supplier: "orto" },
-  { id: "mozzarella", name: "Mozzarella fiordilatte", unit: "kg", supplier: "latte" },
-  { id: "burrata", name: "Burrata", unit: "pezzi", supplier: "latte" },
-  { id: "farina", name: "Farina 00", unit: "sacchi", supplier: "dispensa" },
-  { id: "olio", name: "Olio extravergine", unit: "latte", supplier: "dispensa" },
+  { id: "zucchine", name: "Zucchine", unit: "cassette", supplier: "orto", price: "18,00 €/cassetta" },
+  { id: "pomodori", name: "Pomodori ciliegino", unit: "cassette", supplier: "orto", price: "22,50 €/cassetta" },
+  { id: "limoni", name: "Limoni", unit: "kg", supplier: "orto", price: "1,90 €/kg" },
+  { id: "insalata", name: "Insalata gentile", unit: "cassette", supplier: "orto", price: "9,00 €/cassetta" },
+  { id: "mozzarella", name: "Mozzarella fiordilatte", unit: "kg", supplier: "latte", price: "8,40 €/kg" },
+  { id: "burrata", name: "Burrata", unit: "pezzi", supplier: "latte", price: "1,60 €/pezzo" },
+  { id: "farina", name: "Farina 00", unit: "sacchi", supplier: "dispensa", price: "21,00 €/sacco" },
+  { id: "olio", name: "Olio extravergine", unit: "latte", supplier: "dispensa", price: "54,00 €/latta" },
 ];
 
 const START_LOCALI: Locale[] = [
@@ -40,8 +40,8 @@ const START_LOCALI: Locale[] = [
 ];
 
 const START_VALUES: Record<Area, Record<string, string>> = {
-  inventario: { "centro:zucchine": "2", "centro:limoni": "4,5", "centro:mozzarella": "3", "stazione:limoni": "6", "stazione:burrata": "10" },
-  lista: { "centro:zucchine": "3", "centro:pomodori": "2", "centro:mozzarella": "5", "stazione:limoni": "8" },
+  inventario: { "centro:zucchine": "2", "centro:limoni": "4,5", "centro:mozzarella": "3", "stazione:limoni": "6", "stazione:burrata": "10", "alder-bar:limoni": "3", "alder-bar:burrata": "6", "alder-cucina:zucchine": "1" },
+  lista: { "centro:zucchine": "3", "centro:pomodori": "2", "centro:mozzarella": "5", "stazione:limoni": "8", "alder-bar:limoni": "5", "alder-cucina:zucchine": "2", "alder-cucina:farina": "1" },
 };
 
 const key = (localeId: string, productId: string) => `${localeId}:${productId}`;
@@ -52,10 +52,11 @@ const toNumber = (value: string | undefined) => {
 const show = (n: number) => n.toLocaleString("it-IT", { maximumFractionDigits: 2 });
 
 /** Anteprima isolata: locali, prodotti e quantità sono esempi tenuti solo nello stato della pagina. */
-export function LocationsTabsMockup() {
+export function LocationsTabsMockup({ startLocali = START_LOCALI, showPrices = false, canManage = true }: { startLocali?: Locale[]; showPrices?: boolean; canManage?: boolean }) {
   const [area, setArea] = useState<Area>("inventario");
-  const [locali, setLocali] = useState(START_LOCALI);
-  const [active, setActive] = useState<string>("centro");
+  const [locali, setLocali] = useState(startLocali);
+  const [active, setActive] = useState<string>(startLocali[0]?.id ?? SUMMARY);
+  const [renaming, setRenaming] = useState<string | null>(null);
   const [values, setValues] = useState(START_VALUES);
   const [done, setDone] = useState<Record<Area, string[]>>({ inventario: [], lista: [] });
   const [adding, setAdding] = useState(false);
@@ -135,7 +136,7 @@ export function LocationsTabsMockup() {
         {locali.map((locale) => {
           const selected = locale.id === active;
           return (
-            <button key={locale.id} type="button" role="tab" aria-selected={selected} onClick={() => setActive(locale.id)} className={tabClass(selected)}>
+            <button key={locale.id} type="button" role="tab" aria-selected={selected} onClick={() => { setActive(locale.id); setRenaming(null); }} className={tabClass(selected)}>
               {isDone(locale.id) ? <Check className="size-4" aria-hidden="true" /> : <Store className="size-4" aria-hidden="true" />}
               <span>{locale.name}</span>
               <span className={cn("rounded-full px-1.5 text-[11px] tabular-nums", selected ? "bg-primary-foreground/20" : "bg-muted text-muted-foreground")}>
@@ -148,9 +149,11 @@ export function LocationsTabsMockup() {
           <LayoutGrid className="size-4" aria-hidden="true" />
           <span>Riepilogo</span>
         </button>
-        <Button type="button" size="sm" variant="ghost" className="shrink-0 rounded-full" onClick={() => setAdding(true)}>
-          <Plus aria-hidden="true" />Locale
-        </Button>
+        {canManage ? (
+          <Button type="button" size="sm" variant="ghost" className="shrink-0 rounded-full" onClick={() => setAdding(true)}>
+            <Plus aria-hidden="true" />Locale
+          </Button>
+        ) : null}
       </div>
 
       {current ? (
@@ -159,7 +162,29 @@ export function LocationsTabsMockup() {
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">{inventory ? "Stai contando" : "Stai ordinando per"}</p>
-                <h2 className="truncate font-display text-lg font-semibold">{current.name}</h2>
+                {renaming === null ? (
+                  <h2 className="flex items-center gap-1 font-display text-lg font-semibold">
+                    <span className="truncate">{current.name}</span>
+                    {canManage ? (
+                      <Button type="button" size="icon" variant="ghost" className="size-7 shrink-0" aria-label={`Rinomina ${current.name}`} onClick={() => setRenaming(current.name)}>
+                        <Pencil aria-hidden="true" />
+                      </Button>
+                    ) : null}
+                  </h2>
+                ) : (
+                  <form
+                    className="flex items-center gap-2"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      const name = renaming.trim();
+                      if (name) setLocali((list) => list.map((l) => (l.id === current.id ? { ...l, name } : l)));
+                      setRenaming(null);
+                    }}
+                  >
+                    <Input autoFocus aria-label="Nome del locale" className="h-8" value={renaming} onChange={(event) => setRenaming(event.target.value)} />
+                    <Button type="submit" size="sm">Salva nella demo</Button>
+                  </form>
+                )}
                 <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
                   <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
                   {current.address || "Indirizzo da inserire"}
@@ -188,6 +213,7 @@ export function LocationsTabsMockup() {
                   <div className="min-w-0">
                     <p className="truncate text-[10px] font-semibold text-foreground/70">{supplier?.name}</p>
                     <p className="truncate text-sm font-medium">{product.name}</p>
+                    {showPrices ? <p className="truncate text-xs text-muted-foreground">Prezzo indicativo {product.price}</p> : null}
                     {!inventory ? (
                       <p className="truncate text-xs text-muted-foreground">
                         {counted === null ? "Non contato in questo locale" : `In questo locale: ${show(counted)} ${product.unit}`}
