@@ -31,14 +31,14 @@ Account → «Cambia email» → nuova email + password attuale
         └─ alla VECCHIA: «È stata chiesta la modifica… Se non sei stato tu, blocca»
 
 Conferma dalla nuova  → l'email di accesso cambia; il blocco resta valido 24 ore
-Blocco dalla vecchia  → richiesta annullata (o email riportata alla vecchia),
-                        tutti i dispositivi scollegati, password resa inutilizzabile
-                        → si rientra con «Password dimenticata» sulla vecchia email
+Blocco dalla vecchia  → prima della conferma: richiesta annullata, l'email resta com'è
+                        entro 24 ore dalla conferma: l'email torna quella vecchia
+                        (nessun dispositivo scollegato, password invariata)
 ```
 
 - Finché la nuova email non conferma, l'accesso resta sulla vecchia.
 - Una sola richiesta aperta per persona: una nuova richiesta annulla la precedente. Dalla pagina Account si vede «In attesa di conferma su …» con «Annulla richiesta».
 - I due link aprono una pagina con un pulsante da premere: il link da solo non fa nulla, così i controlli automatici della posta non confermano né bloccano per errore.
 - Risposta sempre uguale dopo la richiesta: «Se l'indirizzo può essere usato, riceverai un link di conferma». Se l'email è già di un altro accesso non parte nessun messaggio e non lo si dice.
-- Il blocco rende inutilizzabile la password perché chi ha chiesto il cambio la conosceva: per questo si rientra solo con «Password dimenticata».
+- Il blocco non scollega nessun dispositivo e non tocca la password. Nella pagina dopo il blocco compare solo un consiglio, non obbligatorio: «Per sicurezza ti consigliamo di cambiare la password», con collegamento ad Account.
 - Registro: una riga per richiesta, conferma e blocco, in ogni azienda di cui la persona fa parte, con le email mascherate (n•••@dominio.it). Mai password, mai link.
