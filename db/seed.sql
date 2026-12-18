@@ -1076,3 +1076,11 @@ INSERT INTO purchase_order_items (id, order_id, company_id, product_id, product_
 ('17000000-0000-4000-8000-200000000006', '14000000-0000-4000-8000-000200000004', '01000000-0000-4000-8000-000000000201', '10000000-0000-4000-8000-000000000202', '18000000-0000-4000-8000-000000000301', 6, 'kg', 6, 'kg', 'Limoni', 'AE-LIM')
 ON CONFLICT (id) DO NOTHING;
 SET LOCAL session_replication_role = origin;
+
+-- U.M. base per le aziende d'esempio inserite con i trigger spenti: stesse 8 sigle del trigger companies_seed_units_of_measure, solo dove non ce n'è nessuna.
+INSERT INTO units_of_measure (company_id, code, description)
+SELECT c.id, s.code, s.description
+FROM companies c
+CROSS JOIN (VALUES ('kg', 'Chilogrammo'), ('pz', 'Pezzo'), ('cs', 'Cassa'), ('ct', 'Cartone'), ('vasch', 'Vaschetta'), ('mz', 'Mazzo'), ('lt', 'Litro'), ('ml', 'Millilitro')) AS s(code, description)
+WHERE NOT EXISTS (SELECT 1 FROM units_of_measure u WHERE u.company_id = c.id)
+ON CONFLICT DO NOTHING;

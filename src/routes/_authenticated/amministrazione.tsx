@@ -86,7 +86,7 @@ function Amministrazione() {
 
               <CompanyPhoneForm companyId={company.companyId} isAdmin={allowed} />
 
-              {sells ? <UnitCatalogue companyId={company.companyId} /> : null}
+              <UnitCatalogue companyId={company.companyId} />
             </div>
           </TabsContent>
 

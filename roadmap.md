@@ -926,3 +926,10 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [x] Passo A: scarico Danea con un documento per destinazione (migrazione 0192). Abbinamento locale del cliente ↔ destinazione Danea e casella «Sede» nella scheda cliente; Delivery* copiati, niente per la sede; locale non abbinato esce con la sola nota e avviso «Locale da abbinare»; riscarico dallo storico. Provato con la postazione d'esempio su quattro ordini di Albergo Esempio.
 - [ ] Passo A, da verificare con un'importazione vera in Danea: posizione e nomi dei campi Delivery* accettati da Easyfatt.
 - In attesa dell'ok di Andrea: B (lista per destinazione), C2, D1, E, D2
+
+## Prodotto a mano: unità di misura (bozza)
+- [x] Passo 1: dati d'esempio con le 8 U.M. base per le aziende che non ne avevano.
+- [x] Passo 2: riquadro «Unità di misura» in Azienda → Dati generali anche per chi compra soltanto; il pulsante del dialogo porta lì.
+- [x] Passo 3: «Aggiungi unità…» nei menu «Unità di misura» e «U.M. del prezzo» del nuovo prodotto.
+- [x] Passo 4: provato su computer e cellulare come Trattoria Da Lino.
+- [ ] Attendere l'ok di Andrea per accettare.

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Settings2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { Plus, Settings2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -8,6 +9,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -25,6 +27,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { manageUnitOfMeasure } from "@/lib/sales-units.functions";
+
+/** Voce del menu che apre la creazione di una U.M.: non è mai un valore salvato. */
+const ADD_UNIT = "__aggiungi_unita__";
+type NewUnitTarget = "base" | "prezzo";
 
 export type InternalProductDraft = {
   id?: string;
@@ -72,6 +79,12 @@ export function InternalProductDialog({
   const [notes, setNotes] = useState("");
   // U.M. a cui è riferito il prezzo: tutti i listini del prodotto si leggono su questa U.M.
   const [priceUnitId, setPriceUnitId] = useState("");
+  // Creazione al volo di una U.M.: il campo da cui è stata aperta riceve la nuova unità.
+  const [newUnitTarget, setNewUnitTarget] = useState<NewUnitTarget | null>(null);
+  const [newUnitCode, setNewUnitCode] = useState("");
+  const [newUnitDescription, setNewUnitDescription] = useState("");
+  const [newUnitError, setNewUnitError] = useState<string | null>(null);
+  const manageUnit = useServerFn(manageUnitOfMeasure);
 
   const nextCodeQuery = useQuery({
     queryKey: ["prossimo-codice-interno", companyId],
@@ -120,7 +133,46 @@ export function InternalProductDialog({
     setProducer(product?.producer_name ?? "");
     setNotes(product?.notes ?? "");
     setPriceUnitId(product?.price_unit_id ?? "");
+    setNewUnitTarget(null);
   }, [open, product]);
+
+  const openNewUnit = (target: NewUnitTarget) => {
+    setNewUnitCode("");
+    setNewUnitDescription("");
+    setNewUnitError(null);
+    setNewUnitTarget(target);
+  };
+
+  // Stesso comando e stessa anagrafica di Azienda → Unità di misura (solo amministratore).
+  const createUnit = useMutation({
+    mutationFn: async () => {
+      if (!companyId) throw new Error("Azienda non disponibile");
+      const unitCode = newUnitCode.trim().toLowerCase();
+      const result = await manageUnit({
+        data: {
+          companyId,
+          unitId: null,
+          action: "create",
+          code: unitCode,
+          description: newUnitDescription.trim(),
+          usage: "entrambi",
+        },
+      });
+      return { id: result.id as string, code: unitCode };
+    },
+    onMutate: () => setNewUnitError(null),
+    onSuccess: async (unit) => {
+      await queryClient.invalidateQueries({ queryKey: ["company-units", companyId] });
+      if (newUnitTarget === "prezzo") setPriceUnitId(unit.id);
+      else setUm(unit.code);
+      setNewUnitTarget(null);
+      toast.success(`Unità «${unit.code}» creata`);
+    },
+    onError: (error: Error) =>
+      setNewUnitError(
+        /duplicate|unique/i.test(error.message) ? "Esiste già un'unità con questa sigla" : error.message,
+      ),
+  });
 
   useEffect(() => {
     if (open && !editing && !code && nextCodeQuery.data) setCode(nextCodeQuery.data);
@@ -188,7 +240,7 @@ export function InternalProductDialog({
           <div className="sm:col-span-1">
             <Label htmlFor="ip-um">Unità di misura</Label>
             <div className="mt-1 flex items-center gap-2">
-              <Select value={um} onValueChange={setUm}>
+              <Select value={um} onValueChange={(value) => (value === ADD_UNIT ? openNewUnit("base") : setUm(value))}>
                 <SelectTrigger id="ip-um" className="flex-1" aria-label="Unità di misura">
                   <SelectValue placeholder="Scegli U.M." />
                 </SelectTrigger>
@@ -198,6 +250,10 @@ export function InternalProductDialog({
                       {option}
                     </SelectItem>
                   ))}
+                  <SelectSeparator />
+                  <SelectItem value={ADD_UNIT} className="font-semibold text-primary">
+                    Aggiungi unità…
+                  </SelectItem>
                 </SelectContent>
               </Select>
               <Button
@@ -206,21 +262,21 @@ export function InternalProductDialog({
                 variant="outline"
                 title="Gestisci le unità di misura nelle impostazioni"
               >
-                <Link to="/amministrazione" onClick={() => onOpenChange(false)}>
+                <Link to="/amministrazione" hash="unita-di-misura" onClick={() => onOpenChange(false)}>
                   <Settings2 className="size-4" />
                 </Link>
               </Button>
             </div>
             {unitOptions.length === 0 ? (
               <p className="mt-1 text-xs text-muted-foreground">
-                Nessuna unità di misura in anagrafica: creala nelle impostazioni dell'azienda.
+                Nessuna unità di misura in anagrafica: aggiungila dal menu.
               </p>
             ) : null}
             <p className="mt-1 text-xs text-muted-foreground">U.M. base: giacenze e conteggi.</p>
           </div>
           <div className="sm:col-span-1">
             <Label htmlFor="ip-price-um">U.M. del prezzo</Label>
-            <Select value={priceUnitId} onValueChange={setPriceUnitId}>
+            <Select value={priceUnitId} onValueChange={(value) => (value === ADD_UNIT ? openNewUnit("prezzo") : setPriceUnitId(value))}>
               <SelectTrigger id="ip-price-um" className="mt-1" aria-label="U.M. del prezzo">
                 <SelectValue placeholder="Come l'U.M. base" />
               </SelectTrigger>
@@ -230,12 +286,73 @@ export function InternalProductDialog({
                     {unit.code}
                   </SelectItem>
                 ))}
+                <SelectSeparator />
+                <SelectItem value={ADD_UNIT} className="font-semibold text-primary">
+                  Aggiungi unità…
+                </SelectItem>
               </SelectContent>
             </Select>
             <p className="mt-1 text-xs text-muted-foreground">
               Tutti i listini del prodotto si leggono su questa U.M. (es. €2,00/kg).
             </p>
           </div>
+
+          {newUnitTarget ? (
+            <section
+              aria-label="Nuova unità di misura"
+              className="rounded-lg border-2 border-primary/35 bg-secondary/40 p-3 sm:col-span-2"
+            >
+              <p className="flex items-center gap-1.5 text-sm font-semibold">
+                <Plus className="size-4 text-primary" />
+                Nuova unità di misura
+                <span className="font-normal text-muted-foreground">
+                  {newUnitTarget === "prezzo" ? "per il prezzo" : "per il prodotto"}
+                </span>
+              </p>
+              <div className="mt-2 grid gap-2 sm:grid-cols-[8rem_minmax(0,1fr)]">
+                <div>
+                  <Label htmlFor="ip-new-unit-code">Sigla</Label>
+                  <Input
+                    id="ip-new-unit-code"
+                    value={newUnitCode}
+                    maxLength={20}
+                    onChange={(event) => setNewUnitCode(event.target.value)}
+                    placeholder="es. sc"
+                    className="mt-1 font-mono"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="ip-new-unit-description">Nome dell'unità</Label>
+                  <Input
+                    id="ip-new-unit-description"
+                    value={newUnitDescription}
+                    maxLength={100}
+                    onChange={(event) => setNewUnitDescription(event.target.value)}
+                    placeholder="es. Sacco"
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+              {newUnitError ? (
+                <p role="alert" className="mt-2 text-xs font-medium text-destructive">
+                  {newUnitError}
+                </p>
+              ) : null}
+              <div className="mt-3 flex justify-end gap-2">
+                <Button type="button" size="sm" variant="outline" onClick={() => setNewUnitTarget(null)}>
+                  Annulla
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={!newUnitCode.trim() || !newUnitDescription.trim() || createUnit.isPending}
+                  onClick={() => createUnit.mutate()}
+                >
+                  Crea unità
+                </Button>
+              </div>
+            </section>
+          ) : null}
 
           <div className="sm:col-span-2">
             <Label htmlFor="ip-description">Descrizione</Label>
