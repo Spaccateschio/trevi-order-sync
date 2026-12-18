@@ -37,6 +37,19 @@ export function rememberedAllScope(userId: string, memberships: readonly ScopeMe
   return isAllScope(store?.getItem(`${SCOPE_KEY}:${userId}`), memberships);
 }
 
+/**
+ * Ingresso: chi amministra almeno due aziende entra sempre su «Tutte le aziende».
+ * Resta su una singola azienda solo dopo averla scelta in questa sessione (stessa scheda, stesso utente).
+ */
+const SESSION_COMPANY_KEY = "trevi-fruit-session-company";
+export function markCompanyChosen(userId: string, chosen: boolean, store: Store | null = session()) {
+  if (chosen) store?.setItem(SESSION_COMPANY_KEY, userId);
+  else store?.removeItem(SESSION_COMPANY_KEY);
+}
+export function entersAllScope(userId: string, memberships: readonly ScopeMembership[] | null | undefined, store: Store | null = session()): boolean {
+  return canUseAllScope(memberships) && store?.getItem(SESSION_COMPANY_KEY) !== userId;
+}
+
 /** «← Torna a Tutte le aziende»: visibile solo a chi ha aperto l'azienda partendo dall'ambito «tutte», in questa sessione. */
 export function markOpenedFromAll(userId: string, opened: boolean, store: Store | null = session()) {
   if (opened) store?.setItem(`${FROM_ALL_KEY}:${userId}`, "1");

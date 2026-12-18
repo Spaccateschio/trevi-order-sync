@@ -20,7 +20,7 @@ import { activeCompany, companyBuys, hasCompany, selectActiveCompany, useIdentit
 import { orderedKeys, useNavigationPreferences } from "@/hooks/use-navigation-preferences";
 import { companyInitials, loadSidebarCollapsed, saveSidebarCollapsed, sidebarMainClass, sidebarRailClass, sidebarToggleLabel } from "@/lib/sidebar-collapse";
 import { ADMIN_SCOPE_NAV, isAdminScopeNavActive, authorizedNavItems, isPathAllowedForProfile, NAV_GROUPS, type NavGroupKey, type NavItem } from "@/lib/navigation";
-import { ALL_SCOPE, adminScopeCompanies, scopeCompanyColor, selectedAdminScopeCompany, sortScopeCompanies, canUseAllScope, isAllScope, markOpenedFromAll, openedFromAll, rememberScope } from "@/lib/company-scope";
+import { ALL_SCOPE, adminScopeCompanies, scopeCompanyColor, selectedAdminScopeCompany, sortScopeCompanies, canUseAllScope, isAllScope, markCompanyChosen, markOpenedFromAll, openedFromAll, rememberScope } from "@/lib/company-scope";
 import { cn } from "@/lib/utils";
 import { parseSummarySearch, type SummarySearch } from "@/lib/admin-companies-summary";
 import { GuideButton } from "@/components/guide/guide-button";
@@ -96,7 +96,7 @@ export function AppShell({ title, description, actions, compact = false, wide = 
 
   useEffect(() => {
     if (!identity) return;
-    if (allScope) rememberScope(identity.userId, true);
+    if (allScope) { rememberScope(identity.userId, true); markCompanyChosen(identity.userId, false); }
     setCameFromAll(!allScope && openedFromAll(identity.userId, identity.memberships));
   }, [identity, allScope, pathname]);
 
@@ -173,6 +173,7 @@ export function AppShell({ title, description, actions, compact = false, wide = 
   function openCompany(companyId: string) {
     if (identity) {
       rememberScope(identity.userId, false);
+      markCompanyChosen(identity.userId, true);
       // Il ritorno a «Tutte le aziende» resta visibile a chi è partito da lì.
       markOpenedFromAll(identity.userId, allScope || cameFromAll);
     }

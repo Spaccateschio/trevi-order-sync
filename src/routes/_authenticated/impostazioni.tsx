@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { markCompanyChosen } from "@/lib/company-scope";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
@@ -16,6 +17,7 @@ function Impostazioni() {
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
+    markCompanyChosen("", false);
     navigate({ to: "/auth", replace: true });
   }
 

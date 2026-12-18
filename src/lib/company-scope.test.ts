@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { scopeCompanyColor, sortScopeCompanies, selectedAdminScopeCompany, canUseAllScope, isAllScope, markOpenedFromAll, openedFromAll, rememberScope, rememberedAllScope } from "./company-scope";
+import { scopeCompanyColor, sortScopeCompanies, selectedAdminScopeCompany, canUseAllScope, isAllScope, markOpenedFromAll, openedFromAll, rememberScope, rememberedAllScope, entersAllScope, markCompanyChosen } from "./company-scope";
 
 function memoryStore() {
   const values = new Map<string, string>();
@@ -32,6 +32,19 @@ describe("ambito «Tutte le aziende»", () => {
     expect(rememberedAllScope("u1", [admin("a")], store)).toBe(false);
     rememberScope("u1", false, store);
     expect(rememberedAllScope("u1", two, store)).toBe(false);
+  });
+
+  it("chi amministra più aziende entra su «Tutte le aziende» finché non sceglie un'azienda nella sessione", () => {
+    const store = memoryStore();
+    const two = [admin("a"), admin("b")];
+    expect(entersAllScope("u1", two, store)).toBe(true);
+    expect(entersAllScope("u1", [admin("a")], store)).toBe(false);
+    expect(entersAllScope("u1", [admin("a"), operator("b")], store)).toBe(false);
+    markCompanyChosen("u1", true, store);
+    expect(entersAllScope("u1", two, store)).toBe(false);
+    expect(entersAllScope("u2", two, store)).toBe(true);
+    markCompanyChosen("u1", false, store);
+    expect(entersAllScope("u1", two, store)).toBe(true);
   });
 
   it("colori per azienda: stesso ordine per nome ovunque", () => {
