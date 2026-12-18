@@ -1,4 +1,4 @@
-# Carica più immagini con bozze salvate, e cestino nella Galleria
+# Carica più immagini con bozze salvate, cestino e cambio foto nella Galleria
 
 ## Parte 1 · Bozze salvate: cosa cambia per te
 
@@ -13,15 +13,16 @@
 
 L'anteprima `/caricamento-immagini-anteprima` resta com'è.
 
-## Migrazione: sì, una sola per entrambe le parti, solo aggiunte
+## Migrazione: sì, una sola per le tre parti, solo aggiunte
 
-Serve una migrazione, la stessa per bozze e cestino. Non cancella nulla di esistente.
+Serve una migrazione, la stessa per bozze, cestino e cambio foto. Non cancella nulla di esistente.
 
 - **Nuova tabella delle bozze**: proprietario, nome del file, nome, tag, settore, categoria, sottocategoria, stato (da sistemare / confermata), impronta, posizione del file, peso, data di creazione e data dell'ultima modifica.
 - **Chi legge**: solo il proprietario, e solo se è super amministratore attivo.
 - **Chi scrive**: nessuno direttamente. Creazione, modifica e scarto passano da un comando protetto che controlla super amministratore, proprietà della bozza e limite di 100.
 - **File**: nella cartella separata `bozze/` del deposito privato già usato dalla galleria. Le regole attuali mostrano agli utenti solo i file delle immagini di galleria, quindi le bozze restano invisibili a tutti gli altri senza cambiare nessuna regola.
 - **Archiviazione delle immagini di galleria**: due campi nuovi sull'immagine, data di archiviazione e utente che l'ha archiviata, vuoti per tutte le immagini di oggi. Un comando protetto nuovo per archiviare e ripristinare, solo super amministratore, con riga nel registro.
+- **Versioni precedenti delle foto**: una tabella nuova che conserva, per ogni immagine, i file sostituiti con data e utente. Leggibile solo dal super amministratore. Il comando di salvataggio esistente viene esteso per accettare una foto nuova su un'immagine già presente.
 
 La migrazione agisce subito solo su questa bozza. Arriva alla tua app solo quando accetti la bozza; i dati di prova non si spostano mai.
 
@@ -33,6 +34,19 @@ La migrazione agisce subito solo su questa bozza. Arriva alla tua app solo quand
 4. **«Archiviate (n)»** in fondo alla Galleria, visibile solo se ce n'è almeno una: apre l'elenco con «Ripristina», che rimette l'immagine in galleria com'era.
 5. **Solo super amministratore**, con una riga nel registro attività per ogni archiviazione e per ogni ripristino.
 6. **Doppioni.** Ho verificato che la protezione «stessa foto» della galleria guarda tutte le righe: resta valida anche per le archiviate. In «Aggiungi immagine» e in «Carica più immagini» una foto identica a una archiviata resta segnalata come «Stessa foto», con il testo «È identica a «…», archiviata: ripristinala dalla Galleria». L'avviso «Forse già in galleria» per nome simile, invece, non considera le archiviate.
+
+## Parte 3 · Modifica immagine: cambiare la foto
+
+1. **«Cambia immagine»** nel modulo «Modifica immagine», sotto l'anteprima: stesso selettore e stessa preparazione 512×512 di «Aggiungi immagine». L'anteprima mostra subito la foto nuova; nulla cambia finché non premi «Salva immagine». Con «Annulla» resta la foto di prima.
+2. **Stessa immagine, foto nuova.** L'identificativo non cambia: i prodotti già collegati mostrano la foto nuova senza ricollegarli. Su uno schermo già aperto la foto si aggiorna al prossimo caricamento della pagina.
+3. **La foto di prima resta salvata** come «versione precedente»: nessun file viene cancellato, nemmeno dopo più sostituzioni.
+4. **«Ripristina la foto precedente»**, sotto l'anteprima, visibile solo se una versione precedente esiste: rimette quella di prima e la nuova diventa a sua volta la precedente. Chiede conferma prima di agire.
+5. **Controlli uguali alle foto nuove**: formato, misura, peso e impronta. Se la foto nuova è identica a un'altra immagine della galleria, archiviate comprese, compare «Stessa foto» e il salvataggio è rifiutato. Lo stesso vale per il ripristino.
+6. **Registro attività**: una riga per ogni sostituzione e una per ogni ripristino. Solo super amministratore.
+
+**Verifica fatta nel codice:** il comando di salvataggio con l'identificativo esiste già, ma oggi aggiorna solo nome, categorie e tag e ignora la foto. Va quindi esteso, nella stessa migrazione, perché cambi anche la foto; per le immagini nuove e per le modifiche senza foto si comporta come oggi.
+
+«Carica più immagini» resta solo aggiunte: la sostituzione avviene soltanto da «Modifica immagine», una foto alla volta.
 
 ## Due scelte che ti segnalo
 
@@ -58,6 +72,11 @@ Su computer (1280 px) e cellulare (392 px):
 - foto identica a una archiviata, caricata da «Carica più immagini» e da «Aggiungi immagine»: segnalata, con il suggerimento di ripristinarla;
 - due righe nel registro: archiviazione e ripristino; un utente non super amministratore non vede il cestino e il comando lo rifiuta.
 
+- cambio foto: scelgo una foto nuova e premo «Annulla», resta quella di prima; la scelgo di nuovo e salvo, la Galleria e un prodotto di prova collegato mostrano la nuova, con lo stesso identificativo;
+- «Ripristina la foto precedente»: torna la prima, e un secondo ripristino riporta la nuova; i file di entrambe esistono ancora;
+- foto nuova identica a un'altra immagine: «Stessa foto», nulla salvato;
+- due righe nel registro: sostituzione e ripristino.
+
 Nessun dato reale. I salvataggi veri partono solo dopo il tuo ok ad accettare la bozza.
 
 ## Dettagli tecnici
@@ -72,6 +91,10 @@ Migrazione `shared_image_drafts`:
 - `archive_shared_product_image(_id, _archive boolean)` SECURITY DEFINER, `search_path = public`: solo super amministratore attivo; scrive i due campi e una riga in `platform_audit_log` (`galleria_immagine_archiviata` / `galleria_immagine_ripristinata`).
 - `select_product_library_image`: rifiuta un nuovo collegamento a un'immagine archiviata; i collegamenti esistenti non vengono toccati. `manage_shared_product_image` resta invariata.
 - La policy di lettura dei file resta com'è: i prodotti collegati continuano ad aprire il file.
+- `shared_product_image_versions`: `id`, `image_id` (riferimento all'immagine, senza cancellazione a cascata), `image_path` UNIQUE, `checksum_sha256`, `byte_size`, `replaced_at`, `replaced_by`; RLS attiva, sola lettura per `_is_active_platform_super()`, nessuna scrittura diretta.
+- `manage_shared_product_image` (stessa firma, `CREATE OR REPLACE`): con `_id` e `_path` valorizzati, sotto blocco della riga, inserisce la foto attuale nelle versioni e scrive percorso, impronta e peso nuovi; registro `galleria_immagine_sostituita`. Senza `_path` resta l'aggiornamento di oggi; con `_id` nullo resta l'inserimento di oggi.
+- `restore_shared_product_image_version(_id)` SECURITY DEFINER: scambia la foto attuale con la versione più recente, nella stessa riga di versione, così la storia non si duplica; l'indice unico sull'impronta rifiuta lo scambio se un'altra immagine ha quella foto; registro `galleria_immagine_foto_ripristinata`.
+- I file delle versioni precedenti restano nel deposito: la policy attuale li rende illeggibili agli utenti perché non sono più il percorso di un'immagine.
 
 Codice:
 
@@ -83,3 +106,4 @@ Codice:
 - Test: regole pure e funzioni server; `src/components/platform/AGENTS.md` e memoria della galleria aggiornati.
 - `shared-images.functions.ts`: `listSharedImages` e le proposte per nome in `product-images.functions.ts` escludono le archiviate; le letture per id dei prodotti collegati restano invariate. Nuove `listArchivedSharedImages` e `archiveSharedImage`. Il controllo doppione di `saveSharedImage` e `findSharedImageMatches` dicono anche se l'immagine identica è archiviata; il confronto per nome simile esclude le archiviate.
 - Galleria (`platform-image-library.tsx`, `image-library-shared.tsx`): cestino con `AlertDialog`, sezione «Archiviate (n)» con «Ripristina». `platform-audit-labels.ts`: due frasi nuove.
+- Cambio foto: `saveSharedImage` accetta `imageBase64` anche con `id` (oggi lo ignora), con gli stessi controlli del nuovo inserimento; in caso di rifiuto rimuove solo il file appena caricato. Nuova `restoreSharedImagePhoto`. Modulo «Modifica immagine» in `platform-image-library.tsx`: «Cambia immagine» e «Ripristina la foto precedente»; dopo il salvataggio si invalidano galleria e immagini dei prodotti (`product-image-cache.ts`). Altre due frasi in `platform-audit-labels.ts`.
