@@ -53,8 +53,15 @@ function Clienti() {
       description="La tua anagrafica commerciale: un cliente esiste qui anche se non usa Trevi Fruit."
     >
       <div className="flex min-h-0 flex-1 flex-col gap-3">
-        {company ? <SellerDocumentRequests /> : null}
-        {company ? <ProposedUpdatesPanel companyId={company.companyId} isAdmin={isAdmin} /> : null}
+        <div
+          role="region"
+          aria-label="Richieste e aggiornamenti clienti"
+          tabIndex={0}
+          className="min-h-0 max-h-[30%] shrink-0 space-y-3 overflow-y-auto overscroll-contain empty:hidden"
+        >
+          {company ? <SellerDocumentRequests /> : null}
+          {company ? <ProposedUpdatesPanel companyId={company.companyId} isAdmin={isAdmin} /> : null}
+        </div>
         {company ? <CustomerRecordsPanel companyId={company.companyId} isAdmin={isAdmin} /> : null}
         {isLoading ? <p className="text-sm text-muted-foreground">Caricamento…</p> : null}
       </div>
