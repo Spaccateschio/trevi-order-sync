@@ -14,6 +14,7 @@ import { AppUpdateBanner } from "@/components/app-update-banner";
 import { ConsentBanner } from "@/components/consent/consent-banner";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { accessLinkKind } from "@/lib/access-link";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { getPlatformUsagePage, type PlatformUsagePageKey } from "../lib/platform-usage";
@@ -275,7 +276,15 @@ function RootComponent() {
     } catch {
       // storage unavailable: guard disabled, ignore
     }
+    // Un link di recupero può atterrare su qualunque pagina: lo portiamo sempre a «Scegli la tua password».
+    const toPasswordPage = (hash?: string) => {
+      if (window.location.pathname === "/reset-password") return;
+      void router.navigate({ to: "/reset-password", replace: true, ...(hash ? { hash } : {}) });
+    };
+    const landedHash = window.location.hash.replace(/^#/, "");
+    if (accessLinkKind(landedHash, window.location.search)) toPasswordPage(landedHash || "error=access_denied");
     const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") toPasswordPage();
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();

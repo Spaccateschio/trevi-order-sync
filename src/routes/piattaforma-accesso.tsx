@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { FORGOT_PASSWORD_NOTICE } from "@/lib/access-link";
 import { getPlatformAccess } from "@/lib/platform.functions";
 
 export const Route = createFileRoute("/piattaforma-accesso")({
@@ -53,7 +54,7 @@ function PlatformLogin() {
       toast.error(error.message);
       return;
     }
-    toast.success("Ti abbiamo inviato il link per reimpostare la password");
+    toast.success(FORGOT_PASSWORD_NOTICE);
   }
 
 

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { FORGOT_PASSWORD_NOTICE } from "@/lib/access-link";
 import { inviteUrl, readInviteToken, rememberInviteToken } from "@/lib/invite-token";
 import { validatePhone } from "@/lib/phone";
 import { CONSENT_SIGNUP_KEY, CONSENT_TEXT, CONSENT_VERSION } from "@/lib/platform-consent";
@@ -162,7 +163,7 @@ function AuthPage() {
       toast.error(error.message);
       return;
     }
-    toast.success("Ti abbiamo inviato il link per reimpostare la password");
+    toast.success(FORGOT_PASSWORD_NOTICE);
   }
 
   return (

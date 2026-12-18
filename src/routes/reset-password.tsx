@@ -4,20 +4,22 @@ import { toast } from "sonner";
 
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { FORGOT_PASSWORD_NOTICE } from "@/lib/access-link";
 
 export const Route = createFileRoute("/reset-password")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Nuova password — Trevi Fruit" },
-      { name: "description", content: "Imposta una nuova password per il tuo accesso Trevi Fruit." },
-      { property: "og:title", content: "Nuova password — Trevi Fruit" },
+      { title: "Scegli la tua password — Trevi Fruit" },
+      { name: "description", content: "Scegli la password del tuo accesso Trevi Fruit." },
+      { property: "og:title", content: "Scegli la tua password — Trevi Fruit" },
       {
         property: "og:description",
-        content: "Imposta una nuova password per il tuo accesso Trevi Fruit.",
+        content: "Scegli la password del tuo accesso Trevi Fruit.",
       },
     ],
   }),
@@ -32,6 +34,24 @@ function ResetPassword() {
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [linkState, setLinkState] = useState<LinkState>("checking");
+  const [email, setEmail] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sentNotice, setSentNotice] = useState(false);
+
+  async function requestNewLink(event: React.FormEvent) {
+    event.preventDefault();
+    if (sending) return;
+    setSending(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setSending(false);
+    if (error) {
+      toast.error(/rate limit|security purposes/i.test(error.message) ? "Hai appena chiesto un link: attendi un minuto e riprova" : error.message);
+      return;
+    }
+    setSentNotice(true);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -47,9 +67,10 @@ function ResetPassword() {
       const query = new URLSearchParams(window.location.search);
 
       // Link già usato o scaduto: la sessione di recupero non esiste.
+      // Mai «pronta» grazie a un accesso già aperto su questo dispositivo: la password si cambia solo con un link valido.
       if (hash.get("error") || query.get("error")) {
-        const { data } = await supabase.auth.getSession();
-        if (!cancelled) setLinkState(data.session ? "ready" : "invalid");
+        window.history.replaceState(null, "", window.location.pathname);
+        if (!cancelled) setLinkState("invalid");
         return;
       }
 
@@ -96,7 +117,7 @@ function ResetPassword() {
     if (error) {
       if (/session/i.test(error.message)) {
         setLinkState("invalid");
-        toast.error("Il link non è più valido: richiedine uno nuovo");
+        toast.error("Il link non è più valido: chiedine uno nuovo qui sotto");
       } else {
         toast.error(error.message);
       }
@@ -118,12 +139,27 @@ function ResetPassword() {
               <>
                 <h1 className="font-display text-xl font-semibold">Link scaduto o già usato</h1>
                 <p className="mt-3 text-sm text-muted-foreground">
-                  Ogni link per reimpostare la password funziona una sola volta. Torna
-                  all'accesso, inserisci la tua email e premi di nuovo «Password dimenticata»,
-                  poi apri soltanto l'ultima email ricevuta.
+                  Ogni link funziona una sola volta e per un tempo limitato. Scrivi la tua email
+                  e te ne mandiamo uno nuovo.
                 </p>
+                {sentNotice ? (
+                  <p role="status" className="mt-5 rounded-lg border border-border bg-secondary p-3 text-sm font-medium text-foreground">
+                    {FORGOT_PASSWORD_NOTICE}
+                  </p>
+                ) : (
+                  <form onSubmit={requestNewLink} className="mt-5 space-y-3 text-left">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="newLinkEmail">Email</Label>
+                      <Input id="newLinkEmail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" />
+                    </div>
+                    <Button type="submit" className="w-full" size="lg" disabled={sending}>
+                      Inviami un nuovo link
+                    </Button>
+                  </form>
+                )}
                 <Button
-                  className="mt-6 w-full"
+                  variant="outline"
+                  className="mt-3 w-full"
                   size="lg"
                   onClick={() => navigate({ to: "/auth", replace: true })}
                 >
@@ -142,7 +178,7 @@ function ResetPassword() {
       <BrandMark tone="dark" />
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8">
         <div className="rounded-2xl border border-border bg-card p-6 shadow-lg sm:p-8">
-          <h1 className="font-display text-xl font-semibold">Imposta una nuova password</h1>
+          <h1 className="font-display text-xl font-semibold">Scegli la tua password</h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
             Scegli una password di almeno 8 caratteri.
           </p>
