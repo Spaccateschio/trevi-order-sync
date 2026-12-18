@@ -25,4 +25,4 @@
 
 # Confini
 
-Nessuna migrazione, nessuna modifica a dati o struttura del database, nessuna nuova regola di accesso, nessuna scrittura operativa, nessun invio reale ed nessuna email. Le verifiche useranno esclusivamente dati di esempio di questo draft; nessun dato reale verrà usato o modificato.
+Nessuna migrazione, nessuna modifica a dati o struttura del database, nessuna nuova regola di accesso, nessuna scrittura operativa, nessun invio reale e nessuna email. Le verifiche useranno esclusivamente dati di esempio di questo draft; nessun dato reale verrà usato o modificato.
