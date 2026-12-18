@@ -1,4 +1,4 @@
-# Account: cambio email con conferma sulla nuova e blocco dalla vecchia
+# Account: cambio email con doppia conferma, dalla vecchia e dalla nuova
 
 ## Cosa ho letto oggi
 
@@ -15,30 +15,32 @@
 
 Il sistema di accesso ha un cambio email proprio, ma da solo non basta per quello che chiedi:
 
-- il suo messaggio non può contenere il pulsante «Blocca» per la vecchia email;
+- il suo messaggio alla vecchia email non può avere i due pulsanti «Sono io» e «Non sono io»;
 - risponde con un errore diverso quando l'email è già usata, quindi rivela se un'email esiste;
 - non offre un comando per annullare una richiesta in sospeso;
 - senza una rotta dedicata, il messaggio parte con il modello predefinito.
 
-Proposta: **l'indirizzo resta custodito solo dal sistema di accesso** (nessuna copia nell'app), ma richiesta, due messaggi, conferma e blocco li governa l'app. Al momento della conferma il server chiede al sistema di accesso di sostituire l'indirizzo, già verificato. Così la vecchia email non deve confermare nulla.
+Proposta: **l'indirizzo resta custodito solo dal sistema di accesso** (nessuna copia nell'app), ma richiesta, due messaggi, conferme e rifiuto li governa l'app. Solo quando sono arrivate entrambe le conferme il server chiede al sistema di accesso di sostituire l'indirizzo.
 
 ## Percorso per la persona
 
 ```text
 Account → «Cambia email» → nuova email + password attuale
         │
-        ├─ alla NUOVA: «Conferma la nuova email» (link valido 24 ore)
-        └─ alla VECCHIA: «È stata chiesta la modifica… Se non sei stato tu, blocca»
+        ├─ alla VECCHIA (email principale): «Sono io» / «Non sono io»
+        └─ alla NUOVA: «Conferma la nuova email»
+           (link validi 14 giorni)
 
-Conferma dalla nuova  → l'email di accesso cambia; il blocco resta valido 24 ore
-Blocco dalla vecchia  → prima della conferma: richiesta annullata, l'email resta com'è
-                        entro 24 ore dalla conferma: l'email torna quella vecchia
-                        (nessun dispositivo scollegato, password invariata)
+«Sono io» dalla vecchia + conferma dalla nuova, in qualsiasi ordine
+                        → l'email di accesso cambia
+«Non sono io»           → richiesta annullata, l'email di accesso resta com'è
+Nessuna risposta        → non cambia niente; dopo 14 giorni la richiesta scade
 ```
 
-- Finché la nuova email non conferma, l'accesso resta sulla vecchia.
-- Una sola richiesta aperta per persona: una nuova richiesta annulla la precedente. Dalla pagina Account si vede «In attesa di conferma su …» con «Annulla richiesta».
-- I due link aprono una pagina con un pulsante da premere: il link da solo non fa nulla, così i controlli automatici della posta non confermano né bloccano per errore.
-- Risposta sempre uguale dopo la richiesta: «Se l'indirizzo può essere usato, riceverai un link di conferma». Se l'email è già di un altro accesso non parte nessun messaggio e non lo si dice.
-- Il blocco non scollega nessun dispositivo e non tocca la password. Nella pagina dopo il blocco compare solo un consiglio, non obbligatorio: «Per sicurezza ti consigliamo di cambiare la password», con collegamento ad Account.
-- Registro: una riga per richiesta, conferma e blocco, in ogni azienda di cui la persona fa parte, con le email mascherate (n•••@dominio.it). Mai password, mai link.
+- L'email di accesso cambia **solo** dopo entrambe le conferme. Con una sola non succede nulla.
+- I pulsanti nelle email aprono una pagina con un pulsante da premere: il link da solo non fa nulla, così i controlli automatici della posta non confermano né rifiutano per errore.
+- «Non sono io» non scollega nessun dispositivo e non tocca la password. Nella pagina compare solo un consiglio, non obbligatorio: «Per sicurezza ti consigliamo di cambiare la password», con collegamento ad Account.
+- Una sola richiesta aperta per persona: una nuova richiesta annulla la precedente. In Account si legge «In attesa di conferma dalla vecchia email e dalla nuova» (dopo la prima conferma resta indicata solo quella mancante) con «Annulla richiesta».
+- Risposta sempre uguale dopo la richiesta: «Se l'indirizzo può essere usato, riceverai i messaggi di conferma». Se l'email è già di un altro accesso non parte nessun messaggio e non lo si dice.
+- Registro: una riga per richiesta, conferma dalla vecchia, conferma dalla nuova, completamento e rifiuto, in ogni azienda di cui la persona fa parte, con le email mascherate (n•••@dominio.it). Mai password, mai link.
+- Chi non ha più accesso alla vecchia email non può cambiarla da solo: lo fa l'amministratore, fuori da questo intervento.
