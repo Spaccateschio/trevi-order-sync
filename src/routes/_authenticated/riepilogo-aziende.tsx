@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { AppShell } from "@/components/app-shell";
 import { AdminCompaniesSummaryPage } from "@/components/companies/admin-companies-summary-page";
 import { useIdentity } from "@/hooks/use-identity";
-import { canUseAllScope } from "@/lib/company-scope";
+import { canUseAllScope, isAllScope, selectedAdminScopeCompany } from "@/lib/company-scope";
 import { parseSummarySearch, type SummarySearch } from "@/lib/admin-companies-summary";
 
 const title = "Dashboard amministratore — Trevi Fruit";
@@ -32,12 +32,17 @@ function Page() {
   const { data: identity } = useIdentity();
   const canAll = canUseAllScope(identity?.memberships);
   const sectionTitle = search.sezione === "spese" ? "Spese e acquisti" : search.sezione === "liste" ? "Liste e inventari" : search.sezione === "attivita" ? "Chi ha fatto cosa" : search.sezione === "movimenti" ? "Movimenti" : null;
+  const selectedScope = isAllScope(search.ambito, identity?.memberships) ? selectedAdminScopeCompany(identity?.memberships ?? [], search.azienda) : null;
+  const selectedName = selectedScope?.company.companyName;
+  const baseTitle = sectionTitle ?? (canAll ? "Dashboard amministratore" : "Riepilogo aziende");
+  const pageTitle = selectedName ? (sectionTitle ? `${sectionTitle} · ${selectedName}` : selectedName) : baseTitle;
+  const pageDescription = selectedName ? "Vista di sola lettura di questa azienda." : sectionTitle ? "Tutte le aziende che amministri, in sola lettura." : "Le tue aziende messe insieme, in sola lettura: spese, prezzi, prodotti e documenti.";
   // La Panoramica dell'amministratore vive nell'ambito «Tutte le aziende»: i vecchi collegamenti senza ambito lo ricevono qui.
   useEffect(() => {
     if (canAll && !search.ambito) void navigate({ search: { ...search, ambito: "tutte" }, replace: true });
   }, [canAll, search, navigate]);
   return (
-    <AppShell title={sectionTitle ?? (canAll ? "Dashboard amministratore" : "Riepilogo aziende")} description={sectionTitle ? "Tutte le aziende che amministri, in sola lettura." : "Le tue aziende messe insieme, in sola lettura: spese, prezzi, prodotti e documenti."}>
+    <AppShell title={pageTitle} description={pageDescription}>
       <AdminCompaniesSummaryPage search={search} onSearch={(next) => {
         const filtersChanged = next.azienda !== search.azienda || next.dal !== search.dal || next.al !== search.al || next.sezione !== search.sezione;
         const { cursore: _drop, ...withoutCursor } = next;

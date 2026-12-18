@@ -4,7 +4,7 @@ import { AppShell } from "@/components/app-shell";
 import { AllCollaborators } from "@/components/company/all-collaborators";
 import { Card, CardContent } from "@/components/ui/card";
 import { useIdentity } from "@/hooks/use-identity";
-import { adminScopeCompanies } from "@/lib/company-scope";
+import { adminScopeCompanies, isAllScope, selectedAdminScopeCompany } from "@/lib/company-scope";
 
 const title = "Persone e ruoli — Trevi Fruit";
 const description = "Collaboratori e ruoli delle aziende che amministri, in un'unica pagina.";
@@ -34,10 +34,12 @@ function Page() {
   const memberships = identity?.memberships ?? [];
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+  const selectedScope = isAllScope(search.ambito, memberships) ? selectedAdminScopeCompany(memberships, search.azienda) : null;
+  const selectedName = selectedScope?.company.companyName;
   // L'azienda scelta sta nell'indirizzo: resta dopo una ricarica o tornando indietro.
   const select = (companyId: string | null) => void navigate({ to: ".", replace: true, search: (prev) => { const { azienda: _drop, ...rest } = prev; return companyId ? { ...rest, azienda: companyId } : rest; } });
   return (
-    <AppShell title="Persone e ruoli" description="Collaboratori e ruoli delle aziende che amministri. Ogni modifica vale per la singola azienda.">
+    <AppShell title={selectedName ? `Persone e ruoli · ${selectedName}` : "Persone e ruoli"} description={selectedName ? `Collaboratori e ruoli di ${selectedName}. Ogni modifica vale solo per questa azienda.` : "Collaboratori e ruoli delle aziende che amministri. Ogni modifica vale per la singola azienda."}>
       {isLoading ? <p className="text-sm text-muted-foreground">Caricamento…</p> : adminScopeCompanies(memberships).length
         ? <AllCollaborators memberships={memberships} selected={search.azienda} onSelect={select} />
         : <Card><CardContent className="p-4 text-sm"><p className="font-medium">Pagina riservata all'amministratore</p><p className="text-muted-foreground">Persone e ruoli sono visibili solo a chi è amministratore di almeno un'azienda.</p></CardContent></Card>}

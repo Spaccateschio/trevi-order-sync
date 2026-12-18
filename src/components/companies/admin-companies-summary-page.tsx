@@ -21,7 +21,7 @@ import {
   type SummaryMovement, type SummaryProduct, type SummarySearch,
 } from "@/lib/admin-companies-summary";
 import { packAdminRows, visibleBlocks } from "@/lib/admin-dashboard-layout";
-import { scopeCompanyColor, sortScopeCompanies } from "@/lib/company-scope";
+import { scopeCompanyColor, selectedAdminScopeCompany, sortScopeCompanies } from "@/lib/company-scope";
 import { getAdminCompaniesSummary } from "@/lib/admin-companies-summary.functions";
 
 const EURO = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
@@ -79,6 +79,7 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
   const section = search.sezione && ["spese", "liste", "attivita", "movimenti"].includes(search.sezione) ? search.sezione : null;
   const period = resolvePeriod(search, today);
   const selected = adminCompanies.find((membership) => membership.companyId === search.azienda)?.companyId;
+  const selectedScope = search.ambito === "tutte" && adminCompanies.length > 1 ? selectedAdminScopeCompany(adminCompanies, search.azienda) : null;
   const openCompany = useOpenCompany();
   const { layout, setLayout } = useAdminDashboardLayout(identity.data?.userId);
   const fetchSummary = useServerFn(getAdminCompaniesSummary);
@@ -222,7 +223,7 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
 
   return (
     <div className="min-w-0 max-w-full space-y-3">
-      {adminCompanies.length > 1 ? <p className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-lg border border-border bg-accent/15 px-3 py-2 text-xs text-foreground"><Eye className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span>{section ? "Solo consultazione: nessuna modifica alle aziende, agli ordini o alle quantità." : "In questo ambito il menu è quello dell'amministratore: niente Acquisti, B2B o Vendite di una sola azienda. Per lavorare dentro un'azienda tocca il suo nome e trovi la struttura di sempre."}</span></p> : null}
+      {adminCompanies.length > 1 ? <p className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-lg border border-border bg-accent/15 px-3 py-2 text-xs text-foreground"><Eye className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span>{selectedScope ? `Stai guardando solo ${selectedScope.company.companyName}. Per lavorare dentro l'azienda aprila.` : section ? "Solo consultazione: nessuna modifica alle aziende, agli ordini o alle quantità." : "In questo ambito il menu è quello dell'amministratore: niente Acquisti, B2B o Vendite di una sola azienda. Per lavorare dentro un'azienda tocca il suo nome e trovi la struttura di sempre."}</span></p> : null}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Select value={selected ?? ALL} onValueChange={(value) => { const { azienda: _drop, ...rest } = search; onSearch(value === ALL ? rest : { ...rest, azienda: value }); }}>
           <SelectTrigger aria-label="Azienda" className="col-span-2 sm:col-span-1"><SelectValue /></SelectTrigger>

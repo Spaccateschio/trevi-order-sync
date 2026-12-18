@@ -56,6 +56,15 @@ export function sortScopeCompanies<T>(companies: readonly T[], name: (company: T
   return [...companies].sort((a, b) => name(a).localeCompare(name(b), "it", { sensitivity: "base" }) || 0);
 }
 
+/** Azienda e colore da mostrare per il filtro dell'ambito amministratore; ID non amministrati equivalgono a «tutte». */
+export function selectedAdminScopeCompany<T extends ScopeMembership & { companyName: string }>(memberships: readonly T[], companyId: string | null | undefined): { company: T; color: string } | null {
+  if (!companyId) return null;
+  const companies = sortScopeCompanies(adminScopeCompanies(memberships), (membership) => membership.companyName);
+  const index = companies.findIndex((membership) => membership.companyId === companyId);
+  const company = index >= 0 ? companies[index] : undefined;
+  return company ? { company, color: scopeCompanyColor(index) } : null;
+}
+
 /**
  * Secondo livello dell'ambito: dentro l'azienda, «Tutte le destinazioni» oppure una sola.
  * È solo una scelta di vista ricordata per utente e azienda su questo dispositivo: non decide permessi e non scrive dati.

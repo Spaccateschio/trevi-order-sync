@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { scopeCompanyColor, sortScopeCompanies, canUseAllScope, isAllScope, markOpenedFromAll, openedFromAll, rememberScope, rememberedAllScope } from "./company-scope";
+import { scopeCompanyColor, sortScopeCompanies, selectedAdminScopeCompany, canUseAllScope, isAllScope, markOpenedFromAll, openedFromAll, rememberScope, rememberedAllScope } from "./company-scope";
 
 function memoryStore() {
   const values = new Map<string, string>();
@@ -38,6 +38,18 @@ describe("ambito «Tutte le aziende»", () => {
     expect(sortScopeCompanies(["Zeta", "alfa", "Beta"], (name) => name)).toEqual(["alfa", "Beta", "Zeta"]);
     expect(scopeCompanyColor(0)).toBe(scopeCompanyColor(5));
     expect(scopeCompanyColor(0)).not.toBe(scopeCompanyColor(1));
+  });
+
+  it("nome e colore seguono solo un'azienda amministrata, nello stesso ordine del grafico", () => {
+    const zeta = { companyId: "z", companyName: "Zeta", roles: ["amministratore"] };
+    const alfa = { companyId: "a", companyName: "alfa", roles: ["amministratore"] };
+    const beta = { companyId: "b", companyName: "Beta", roles: ["amministratore"] };
+    const outsider = { companyId: "o", companyName: "Altro", roles: ["operatore"] };
+    const memberships = [zeta, alfa, beta, outsider];
+    expect(selectedAdminScopeCompany(memberships, null)).toBeNull();
+    expect(selectedAdminScopeCompany(memberships, "mancante")).toBeNull();
+    expect(selectedAdminScopeCompany(memberships, "o")).toBeNull();
+    expect(selectedAdminScopeCompany(memberships, "b")).toEqual({ company: beta, color: scopeCompanyColor(1) });
   });
 
   it("«Torna a Tutte le aziende» compare solo dopo aver aperto un'azienda dall'ambito «tutte»", () => {
