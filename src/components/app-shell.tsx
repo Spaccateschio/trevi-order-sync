@@ -4,8 +4,8 @@ import { NotificationBell } from "@/components/notification-bell";
 import { HeaderCart } from "@/components/navigation/header-cart";
 import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Info, ChevronDown, LifeBuoy, PanelLeftClose, PanelLeftOpen, Building2, LayoutGrid } from "lucide-react";
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArrowLeft, Info, ChevronDown, LifeBuoy, PanelLeftClose, PanelLeftOpen, Building2, LayoutGrid, MapPin } from "lucide-react";
+import { createContext, Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { DestinationSelect } from "@/components/locations/destination-select";
+import { useDestinationScope } from "@/components/locations/use-destination-scope";
 import { activeCompany, companyBuys, hasCompany, selectActiveCompany, useIdentity, type Membership } from "@/hooks/use-identity";
 import { orderedKeys, useNavigationPreferences } from "@/hooks/use-navigation-preferences";
 import { companyInitials, loadSidebarCollapsed, saveSidebarCollapsed, sidebarMainClass, sidebarRailClass, sidebarToggleLabel } from "@/lib/sidebar-collapse";
@@ -36,6 +38,8 @@ export function useOpenCompany() {
 export function DashboardCompanyMenu() {
   const { data: identity } = useIdentity();
   const openCompany = useOpenCompany();
+  const destinations = useDestinationScope();
+  const activeId = activeCompany(identity)?.companyId ?? null;
   if (!identity || !openCompany || identity.memberships.length < 2 || !identity.memberships.some((membership) => membership.roles.includes("amministratore"))) return null;
   return <DropdownMenu>
     <DropdownMenuTrigger asChild><Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs"><LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />Dashboard amministratore<ChevronDown className="h-3.5 w-3.5" aria-hidden="true" /></Button></DropdownMenuTrigger>
@@ -43,7 +47,14 @@ export function DashboardCompanyMenu() {
       <DropdownMenuLabel className="mb-1 rounded-md bg-secondary px-3 py-2 text-sm font-bold text-secondary-foreground">Dove vuoi andare?</DropdownMenuLabel>
       <DropdownMenuItem asChild className="rounded-md px-3 py-3 font-semibold text-popover-foreground [&_svg]:text-primary"><Link to="/riepilogo-aziende" search={{ ambito: "tutte" }} onClick={() => { rememberScope(identity.userId, true); markOpenedFromAll(identity.userId, false); }}><LayoutGrid aria-hidden="true" /><span>Tutte le aziende<span className="block text-xs text-muted-foreground">Riepilogo di sola lettura</span></span></Link></DropdownMenuItem>
       <DropdownMenuSeparator className="mx-0 my-2 h-0.5 bg-primary/50" />
-      {sortScopeCompanies(identity.memberships, (membership) => membership.companyName).map((membership) => <DropdownMenuItem key={membership.companyId} onSelect={() => openCompany(membership.companyId)} className="items-start rounded-md px-3 py-3 font-semibold text-popover-foreground [&_svg]:text-primary"><Building2 className="mt-0.5" aria-hidden="true" /><span className="min-w-0 whitespace-normal break-words">{membership.companyName}</span></DropdownMenuItem>)}
+      {sortScopeCompanies(identity.memberships, (membership) => membership.companyName).map((membership) => <Fragment key={membership.companyId}>
+        <DropdownMenuItem onSelect={() => openCompany(membership.companyId)} className="items-start rounded-md px-3 py-3 font-semibold text-popover-foreground [&_svg]:text-primary"><Building2 className="mt-0.5" aria-hidden="true" /><span className="min-w-0 whitespace-normal break-words">{membership.companyName}</span></DropdownMenuItem>
+        {/* Secondo livello: destinazioni dell'azienda attiva. Solo scelta di vista per Lista e Inventario. */}
+        {membership.companyId === activeId && destinations.available ? [{ id: null as string | null, name: "Tutte le destinazioni" }, ...destinations.options].map((option) => {
+          const current = (destinations.selected?.id ?? null) === option.id;
+          return <DropdownMenuItem key={option.id ?? "tutte"} onSelect={() => destinations.select(option.id)} aria-current={current ? "true" : undefined} className={cn("ml-6 rounded-md px-3 py-2 text-sm text-popover-foreground [&_svg]:text-primary", current && "bg-secondary font-semibold")}><MapPin aria-hidden="true" /><span className="min-w-0 whitespace-normal break-words">{option.name}</span></DropdownMenuItem>;
+        }) : null}
+      </Fragment>)}
     </DropdownMenuContent>
   </DropdownMenu>;
 }
@@ -191,6 +202,7 @@ export function AppShell({ title, description, actions, compact = false, wide = 
       {collapsed
         ? allScope ? <Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" onClick={toggleSidebar} aria-label="Tutte le aziende — tocca per ingrandire la barra" className="mt-4 h-10 w-10 shrink-0 border border-sidebar-border bg-sidebar-accent p-0 text-sidebar-accent-foreground hover:bg-sidebar-accent"><LayoutGrid className="h-4 w-4" aria-hidden="true" /></Button></TooltipTrigger><TooltipContent side="right" sideOffset={8}>Tutte le aziende — tocca per ingrandire la barra</TooltipContent></Tooltip> : company ? <Tooltip><TooltipTrigger asChild><Button type="button" variant="ghost" onClick={toggleSidebar} className="mt-4 h-10 w-10 shrink-0 border border-sidebar-border bg-sidebar-accent p-0 text-xs font-semibold text-sidebar-accent-foreground hover:bg-sidebar-accent">{companyInitials(company.companyName)}</Button></TooltipTrigger><TooltipContent side="right" sideOffset={8}>{company.companyName} — tocca per ingrandire la barra</TooltipContent></Tooltip> : null
         : identity && identity.memberships.length > 1 ? <div className="mt-5 px-2">{canAll ? <p className="px-1 pb-1 text-[11px] font-semibold uppercase text-sidebar-foreground/50">Ambito</p> : null}<Select value={scopeValue} onValueChange={chooseScope}><SelectTrigger className="border-sidebar-border bg-sidebar-accent text-sidebar-accent-foreground" aria-label="Ambito di lavoro"><SelectValue /></SelectTrigger><SelectContent>{scopeItems}</SelectContent></Select></div> : company ? <p className="mt-5 truncate px-3 text-xs font-medium text-sidebar-foreground/60">{company.companyName}</p> : null}
+        {!collapsed && !allScope ? <div className="mt-2 px-2"><DestinationSelect tone="sidebar" /></div> : null}
         {allScope ? <AdminScopeNav collapsed={collapsed} pathname={pathname} search={{ ...scopeFilters, ...(scopeSection ? { sezione: scopeSection } : {}) }} memberships={identity?.memberships ?? []} onOpen={(companyId) => void openCompany(companyId)} /> : <nav className={cn("mt-4 flex flex-1 flex-col", collapsed ? "items-center gap-2" : "gap-4")}>
           <div className={cn(collapsed ? "flex flex-col items-center gap-1" : "space-y-1")}>
             {/* Sottomenu della Panoramica: aziende vere dell'utente (company_members). Nessuna regola nuova: handleCompanyChange. */}

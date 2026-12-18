@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/app-shell";
 import { SentOrdersBanner } from "@/components/purchase/sent-orders-banner";
+import { DestinationScopeBar } from "@/components/locations/destination-select";
+import { useDestinationScope } from "@/components/locations/use-destination-scope";
 import { ShoppingListPanel } from "@/components/shopping/shopping-list-panel";
 import { activeCompany, companyBuys, useIdentity } from "@/hooks/use-identity";
 
@@ -35,6 +37,7 @@ function ListaSpesa() {
   const { lista, filtro } = Route.useSearch();
   const { data: identity, isLoading } = useIdentity();
   const company = activeCompany(identity);
+  const destination = useDestinationScope();
 
   if (!isLoading && !companyBuys(identity)) {
     return (
@@ -52,7 +55,8 @@ function ListaSpesa() {
       guide="lista-spesa"
     >
       {company ? <SentOrdersBanner companyId={company.companyId} measuredScroll untilPickup /> : null}
-      {company ? <ShoppingListPanel companyId={company.companyId} initialListId={lista ?? null} onlyWithQuantity={filtro === "con_quantita"} /> : null}
+      {company ? <DestinationScopeBar page="lista" /> : null}
+      {company ? <ShoppingListPanel companyId={company.companyId} initialListId={lista ?? null} onlyWithQuantity={filtro === "con_quantita"} onlyProductIds={destination.productIds} /> : null}
       {isLoading ? <p className="text-sm text-muted-foreground">Caricamento…</p> : null}
     </AppShell>
   );

@@ -51,3 +51,29 @@ describe("ambito «Tutte le aziende»", () => {
     expect(openedFromAll("u1", two, store)).toBe(false);
   });
 });
+
+describe("destinazione dentro l'azienda", () => {
+  it("nessuna scelta = tutte; la scelta vale per utente e azienda", async () => {
+    const { rememberDestination, rememberedDestination } = await import("./company-scope");
+    const store = memoryStore();
+    expect(rememberedDestination("u1", "c1", ["d1", "d2"], store)).toBeNull();
+    rememberDestination("u1", "c1", "d2", store);
+    expect(rememberedDestination("u1", "c1", ["d1", "d2"], store)).toBe("d2");
+    expect(rememberedDestination("u1", "c2", ["d1", "d2"], store)).toBeNull();
+    expect(rememberedDestination("u2", "c1", ["d1", "d2"], store)).toBeNull();
+    rememberDestination("u1", "c1", null, store);
+    expect(rememberedDestination("u1", "c1", ["d1", "d2"], store)).toBeNull();
+  });
+  it("una destinazione che non esiste più torna a tutte", async () => {
+    const { rememberDestination, rememberedDestination } = await import("./company-scope");
+    const store = memoryStore();
+    rememberDestination("u1", "c1", "d9", store);
+    expect(rememberedDestination("u1", "c1", ["d1", "d2"], store)).toBeNull();
+  });
+  it("il secondo livello compare solo con almeno due destinazioni", async () => {
+    const { canChooseDestination } = await import("./company-scope");
+    expect(canChooseDestination([])).toBe(false);
+    expect(canChooseDestination(["d1"])).toBe(false);
+    expect(canChooseDestination(["d1", "d2"])).toBe(true);
+  });
+});

@@ -919,3 +919,8 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [ ] Trasportatore: oggi il database gli lascia liste, ordini, inventario e arrivo merce come a ogni membro; restringerlo richiede regole nel database, aspetta l'ok di Andrea.
 - [ ] Trasportatore in aziende che non vendono: il rifiuto nel database richiede una migrazione, aspetta l'ok di Andrea.
 - [ ] Persone e ruoli su telefono: la pagina scorre di lato per via dei filtri azienda in alto (già presente, non toccato nel passo 1): aspetta l'ok di Andrea.
+
+## Destinazioni (bozza «Lista per luogo di consegna»)
+- [x] Passo 0: dati d'esempio del gruppo alberghi nella bozza
+- [x] Passo C1: selettore azienda → destinazione nel menu, solo vista su Lista e Inventario
+- In attesa dell'ok di Andrea: A (export Danea), B (lista per destinazione), C2, D1, E, D2

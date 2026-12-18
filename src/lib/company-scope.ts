@@ -55,3 +55,27 @@ export function scopeCompanyColor(index: number): string {
 export function sortScopeCompanies<T>(companies: readonly T[], name: (company: T) => string): T[] {
   return [...companies].sort((a, b) => name(a).localeCompare(name(b), "it", { sensitivity: "base" }) || 0);
 }
+
+/**
+ * Secondo livello dell'ambito: dentro l'azienda, «Tutte le destinazioni» oppure una sola.
+ * È solo una scelta di vista ricordata per utente e azienda su questo dispositivo: non decide permessi e non scrive dati.
+ */
+export const ALL_DESTINATIONS = "tutte";
+const DESTINATION_KEY = "trevi-fruit-destination";
+const destinationKey = (userId: string, companyId: string) => `${DESTINATION_KEY}:${userId}:${companyId}`;
+
+export function rememberDestination(userId: string, companyId: string, destinationId: string | null, store: Store | null = local()) {
+  if (destinationId) store?.setItem(destinationKey(userId, companyId), destinationId);
+  else store?.removeItem(destinationKey(userId, companyId));
+}
+
+/** Destinazione ricordata, solo se esiste ancora tra quelle dell'azienda: altrimenti si torna a «tutte». */
+export function rememberedDestination(userId: string, companyId: string, validIds: readonly string[], store: Store | null = local()): string | null {
+  const value = store?.getItem(destinationKey(userId, companyId)) ?? null;
+  return value && validIds.includes(value) ? value : null;
+}
+
+/** Il secondo livello compare solo quando c'è una scelta vera: almeno due destinazioni con luoghi. */
+export function canChooseDestination(destinations: readonly unknown[]): boolean {
+  return destinations.length >= 2;
+}

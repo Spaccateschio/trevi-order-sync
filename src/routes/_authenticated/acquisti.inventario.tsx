@@ -4,6 +4,8 @@ import { AppShell } from "@/components/app-shell";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 
+import { DestinationScopeBar } from "@/components/locations/destination-select";
+import { useDestinationScope } from "@/components/locations/use-destination-scope";
 import { InventoryCountPanel } from "@/components/inventory/inventory-count-panel";
 import { SentOrdersBanner } from "@/components/purchase/sent-orders-banner";
 import { ensureInventoryArchive } from "@/lib/inventory.functions";
@@ -37,6 +39,7 @@ function Inventario() {
   const { sezione } = Route.useSearch();
   const { data: identity, isLoading } = useIdentity();
   const company = activeCompany(identity);
+  const destination = useDestinationScope();
   const isAdmin = hasRole(identity, "amministratore");
   const ensureArchive = useServerFn(ensureInventoryArchive);
   const archiveQuery = useQuery({
@@ -63,11 +66,14 @@ function Inventario() {
       wide
     >
       {!isLoading && company ? <SentOrdersBanner companyId={company.companyId} measuredScroll /> : null}
+      {!isLoading && company ? <DestinationScopeBar page="inventario" /> : null}
       {!isLoading && company ? (
         <InventoryCountPanel
           companyId={company.companyId}
           archiveId={archiveQuery.data?.id ?? null}
           isAdmin={isAdmin}
+          onlyLocationIds={destination.locationIds}
+          onlyProductIds={destination.productIds}
           {...(sezione ? { initialTab: sezione } : {})}
         />
       ) : null}
