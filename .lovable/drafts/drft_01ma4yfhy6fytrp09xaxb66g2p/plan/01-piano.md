@@ -1,6 +1,6 @@
-# Carica più immagini: le foto da sistemare restano salvate
+# Carica più immagini con bozze salvate, e cestino nella Galleria
 
-## Cosa cambia per te
+## Parte 1 · Bozze salvate: cosa cambia per te
 
 1. **Bozza salvata subito.** Appena una foto è pronta ed entra in «Da sistemare», viene messa al sicuro sul server insieme a nome, tag, settore, categoria e sottocategoria. Ogni correzione aggiorna la bozza da sola, dopo una breve pausa mentre scrivi. Anche «Conferma» e «Rimetti da sistemare» vengono ricordati.
 2. **Rientro da qualsiasi dispositivo.** Riaprendo la pagina, da computer o cellulare, ritrovi «Da sistemare» e «Confermate, da salvare» com'erano. Ogni super amministratore vede solo le proprie bozze.
@@ -13,16 +13,26 @@
 
 L'anteprima `/caricamento-immagini-anteprima` resta com'è.
 
-## Migrazione: sì, una sola, solo aggiunte
+## Migrazione: sì, una sola per entrambe le parti, solo aggiunte
 
-Serve una migrazione. Non modifica e non cancella nulla di esistente.
+Serve una migrazione, la stessa per bozze e cestino. Non cancella nulla di esistente.
 
 - **Nuova tabella delle bozze**: proprietario, nome del file, nome, tag, settore, categoria, sottocategoria, stato (da sistemare / confermata), impronta, posizione del file, peso, data di creazione e data dell'ultima modifica.
 - **Chi legge**: solo il proprietario, e solo se è super amministratore attivo.
 - **Chi scrive**: nessuno direttamente. Creazione, modifica e scarto passano da un comando protetto che controlla super amministratore, proprietà della bozza e limite di 100.
 - **File**: nella cartella separata `bozze/` del deposito privato già usato dalla galleria. Le regole attuali mostrano agli utenti solo i file delle immagini di galleria, quindi le bozze restano invisibili a tutti gli altri senza cambiare nessuna regola.
+- **Archiviazione delle immagini di galleria**: due campi nuovi sull'immagine, data di archiviazione e utente che l'ha archiviata, vuoti per tutte le immagini di oggi. Un comando protetto nuovo per archiviare e ripristinare, solo super amministratore, con riga nel registro.
 
 La migrazione agisce subito solo su questa bozza. Arriva alla tua app solo quando accetti la bozza; i dati di prova non si spostano mai.
+
+## Parte 2 · Cestino accanto alla matita (archiviazione, non cancellazione)
+
+1. **Cestino su ogni immagine della Galleria**, accanto alla matita. Apre la conferma: «Togliere questa immagine dalla galleria? Non viene cancellata: puoi ripristinarla quando vuoi.» con «Annulla» e «Togli dalla galleria».
+2. **Archiviata, non cancellata.** L'immagine sparisce dalla Galleria, dalla galleria che gli amministratori aprono dai prodotti e dalle proposte automatiche per nome. Il file e la riga restano.
+3. **Prodotti già collegati.** Continuano a mostrarla, anche nel catalogo visto dai clienti. Un'immagine archiviata non può essere scelta per nuovi prodotti finché non viene ripristinata.
+4. **«Archiviate (n)»** in fondo alla Galleria, visibile solo se ce n'è almeno una: apre l'elenco con «Ripristina», che rimette l'immagine in galleria com'era.
+5. **Solo super amministratore**, con una riga nel registro attività per ogni archiviazione e per ogni ripristino.
+6. **Doppioni.** Ho verificato che la protezione «stessa foto» della galleria guarda tutte le righe: resta valida anche per le archiviate. In «Aggiungi immagine» e in «Carica più immagini» una foto identica a una archiviata resta segnalata come «Stessa foto», con il testo «È identica a «…», archiviata: ripristinala dalla Galleria». L'avviso «Forse già in galleria» per nome simile, invece, non considera le archiviate.
 
 ## Due scelte che ti segnalo
 
@@ -41,7 +51,12 @@ Su computer (1280 px) e cellulare (392 px):
 - «Aggiungi…» su tutti e tre i livelli, senza perdere le bozze;
 - 22 file insieme: ne entrano 20; con 100 bozze presenti: avviso e nessuna nuova foto;
 - bozza con data vecchia di 31 giorni: avviso, nessuna cancellazione;
-- conteggio delle immagini di galleria prima e dopo ogni prova: cambia solo con «Salva».
+- conteggio delle immagini di galleria prima e dopo ogni prova: cambia solo con «Salva»;
+- cestino: «Annulla» non cambia nulla; «Togli dalla galleria» fa sparire l'immagine e compare «Archiviate (1)»; il file e la riga esistono ancora;
+- un prodotto di prova collegato all'immagine archiviata la mostra ancora; l'immagine non compare più tra le proposte per nome;
+- «Ripristina» la rimette in galleria e «Archiviate» sparisce quando è vuoto;
+- foto identica a una archiviata, caricata da «Carica più immagini» e da «Aggiungi immagine»: segnalata, con il suggerimento di ripristinarla;
+- due righe nel registro: archiviazione e ripristino; un utente non super amministratore non vede il cestino e il comando lo rifiuta.
 
 Nessun dato reale. I salvataggi veri partono solo dopo il tuo ok ad accettare la bozza.
 
@@ -53,6 +68,10 @@ Migrazione `shared_image_drafts`:
 - RLS attiva; sola policy SELECT: `owner_user_id = auth.uid() AND _is_active_platform_super()`. Nessun INSERT/UPDATE/DELETE per `authenticated`.
 - `manage_shared_image_draft(_action, _id, …)` SECURITY DEFINER, `search_path = public`: verifica super amministratore attivo e proprietà; in creazione prende `pg_advisory_xact_lock` per utente e rifiuta oltre 100; il percorso deve iniziare con `bozze/<utente>/`. Ogni controllo avviene prima della prima scrittura.
 - Nessuna policy nuova su `storage.objects`: caricamento, lettura firmata e rimozione dei file `bozze/` avvengono lato server dopo il controllo super amministratore, come il caricamento attuale.
+- `shared_product_images`: `archived_at timestamptz NULL`, `archived_by uuid NULL`. L'indice unico sull'impronta resta su tutte le righe, archiviate comprese.
+- `archive_shared_product_image(_id, _archive boolean)` SECURITY DEFINER, `search_path = public`: solo super amministratore attivo; scrive i due campi e una riga in `platform_audit_log` (`galleria_immagine_archiviata` / `galleria_immagine_ripristinata`).
+- `select_product_library_image`: rifiuta un nuovo collegamento a un'immagine archiviata; i collegamenti esistenti non vengono toccati. `manage_shared_product_image` resta invariata.
+- La policy di lettura dei file resta com'è: i prodotti collegati continuano ad aprire il file.
 
 Codice:
 
@@ -62,3 +81,5 @@ Codice:
 - `bulk-image-upload-preview.tsx`: `BulkLive` esteso (bozze iniziali, crea, aggiorna, scarta, salva per bozza, aggiungi voce); voce «Aggiungi…» nei tre menu solo con `live`; avvisi 30 giorni e 100 bozze.
 - `bulk-image-upload.tsx`: collega le nuove funzioni e `addSharedImageCategory`, ricaricando l'elenco categorie.
 - Test: regole pure e funzioni server; `src/components/platform/AGENTS.md` e memoria della galleria aggiornati.
+- `shared-images.functions.ts`: `listSharedImages` e le proposte per nome in `product-images.functions.ts` escludono le archiviate; le letture per id dei prodotti collegati restano invariate. Nuove `listArchivedSharedImages` e `archiveSharedImage`. Il controllo doppione di `saveSharedImage` e `findSharedImageMatches` dicono anche se l'immagine identica è archiviata; il confronto per nome simile esclude le archiviate.
+- Galleria (`platform-image-library.tsx`, `image-library-shared.tsx`): cestino con `AlertDialog`, sezione «Archiviate (n)» con «Ripristina». `platform-audit-labels.ts`: due frasi nuove.
