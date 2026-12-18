@@ -1,37 +1,45 @@
 ## Piano a passi piccoli
 
-Ogni passo si ferma e aspetta il tuo ok. Prove solo con gli utenti d'esempio della bozza.
+Ogni passo si ferma e aspetta il tuo ok. Dove c'è «Sì» in Migrazione o Regole di accesso mi fermo prima di registrare qualunque cosa.
 
-| Passo | Cosa ottieni | Migrazione | Nuova regola di accesso |
-|---|---|---|---|
-| 1 | Nella Lista della Spesa vera, filtro «Destinazione / Luogo» come nell'Inventario | No | No |
-| 2 | «Genera ordini» propone un ordine per fornitore e per destinazione | No | No |
-| 3 | Luoghi assegnati al collaboratore, in Persone e ruoli (vista filtrata) | Sì | Sì (lettura/scrittura della nuova tabella) |
-| 4 | Stesso prodotto con quantità diverse per luogo | Sì | Sì (nuova tabella) |
-| 5 | Il limite per luogo diventa una regola del database | Sì | Sì (controlli nei salvataggi) |
-| 6 | «Lista del gruppo»: più aziende in una schermata, documenti separati | No | No |
+| Ordine | Passo | Cosa ottieni | Migrazione | Nuove regole di accesso | Rischio |
+|---|---|---|---|---|---|
+| 0 | Dati d'esempio | Gruppo alberghi inventato nella bozza per provare tutto | No | No | Nullo |
+| 1 | C1 – Selettore a due livelli (vista) | Azienda → destinazione nel menu; Lista e Inventario filtrati sulla destinazione | No | No | Basso |
+| 2 | A – Export Danea con `Delivery*` | Un documento per destinazione con i dati copiati lettera per lettera | Sì | Sì (scrittura dell'abbinamento) | Medio |
+| 3 | B – Lista per destinazione | Più liste aperte per azienda, una per destinazione | Sì | No | Alto |
+| 4 | C2 – Pagina della destinazione | Lista, Inventario e Ordini veri della destinazione, uguali per amministratore e collaboratore | No | No | Basso |
+| 5 | D1 – Destinazioni del collaboratore (vista) | In Persone e ruoli assegni le destinazioni; vede solo quelle | Sì | Sì (nuova tabella) | Basso |
+| 6 | E – Luoghi dentro la destinazione | Inventario per destinazione diviso per celle, frigo bar ecc. | Sì | No | Medio |
+| 7 | D2 – Limite nel database | Il collaboratore non può leggere né scrivere altre destinazioni | Sì | Sì (letture e salvataggi) | Alto |
 
-### Passo 1 — Filtro per destinazione e luogo nella Lista
-La pagina reale usa il filtro già pronto (`onlyProductIds` + regole di `location-scope.ts`): scegli una destinazione o un luogo e vedi solo i prodotti che stanno lì di solito. Senza scelta resta tutto come oggi. I prodotti senza luogo abituale restano visibili sotto «Senza luogo». Solo vista.
+### 0 – Dati d'esempio
+Aggiungo a questa bozza: Albergo Esempio S.r.l. (P.IVA 00000000001) con sede, «Albergo Esempio» Via Prova 29 e «Bar Esempio» Via Prova 35/B; Hotel Collezione Esempio S.r.l. (00000000002) con una destinazione; Rome Art Esempio S.r.l. (00000000003) con la sede. Luoghi: Sala colazioni, Bar (frigo bar), Cella frigorifera 1 e 2 dentro «Albergo Esempio»; Cucina e Dispensa nella seconda struttura. Persone: cuoco e barista (operatori), responsabile acquisti (amministratore), con la password d'esempio già usata nella bozza. Le assegnazioni alle destinazioni arrivano col passo D1.
 
-### Passo 2 — Ordini divisi per destinazione
-Nella finestra «Genera ordini» le righe di ogni fornitore vengono raggruppate per destinazione del luogo principale del prodotto (`product_habitual_locations.is_primary` → `inventory_locations.destination_address_id`). Ogni gruppo diventa un ordine con il suo indirizzo, usando `generate_supplier_order` così com'è. Tu vedi la proposta e puoi spostare un prodotto prima di generare. Prodotti senza luogo → indirizzo della Lista, come oggi.
+### C1 – Selettore a due livelli
+Nel menu, sotto l'azienda: «Tutte le destinazioni» oppure una. Riusa il selettore aziende e le destinazioni già lette da `use-site-scope.ts`. In questo passo la scelta filtra soltanto ciò che vedi in Lista e Inventario (prodotti dei luoghi di quella destinazione); la lista resta una per azienda.
 
-Decisione tua: oggi i luoghi abituali sono dichiarati «solo informativi». Con questo passo servono anche a proporre la divisione degli ordini (mai a scriverla da soli).
+### A – Export Danea
+Il fornitore abbina ogni destinazione del cliente alla propria destinazione Danea («Locale da abbinare» finché manca). Lo scarico scrive `DeliveryName`, `DeliveryAddress`, `DeliveryPostcode`, `DeliveryCity`, `DeliveryProvince` copiati senza ritocchi; nessun `Delivery*` per la sede. Ordini già scaricati e riscarico restano come oggi.
+Da decidere: un ordine con destinazione non abbinata resta fermo (come nell'anteprima) oppure esce con la sola nota come oggi?
 
-### Passo 3 — Luoghi del collaboratore
-Nuova tabella con le coppie persona↔luogo. Nessuna riga = vede tutti i luoghi dell'azienda. Si imposta in Persone e ruoli, nella stessa finestra in cui si danno i ruoli, solo dal titolare o dall'amministratore. Lista e Inventario si aprono già filtrati sui luoghi assegnati. In questo passo il limite è sullo schermo.
+### B – Lista per destinazione
+Ogni lista porta la sua destinazione; l'azienda può avere una lista aperta per destinazione. Liste esistenti e aziende senza destinazioni restano «senza destinazione» e funzionano come oggi. Home, carrello, semaforo Inventario→Lista→Ordini e memoria fornitori ragionano per destinazione. È il passo più delicato: tocca le funzioni centrali degli acquisti.
 
-### Passo 4 — Quantità per luogo sullo stesso prodotto
-Sotto la riga della Lista, una ripartizione facoltativa: «10 kg sala A, 5 kg bar». Il totale della riga resta la somma. In «Genera ordini» le parti con destinazioni diverse vanno in ordini diversi; dentro la stessa destinazione il luogo è scritto nella riga per il fornitore («Porta in: …»). È il passo più delicato perché tocca la creazione degli ordini: va fatto dopo aver usato i passi 1 e 2.
+### C2 – Pagina della destinazione
+Scegliendo una destinazione si apre la sua Lista, il suo Inventario e i suoi Ordini; la stessa pagina che vede il collaboratore.
 
-### Passo 5 — Limite per luogo nel database
-I salvataggi di Lista e Inventario rifiutano un luogo non assegnato alla persona. Da fare solo quando il passo 3 è stato provato, perché una regola sbagliata blocca il lavoro.
+### D1 – Destinazioni del collaboratore
+In Persone e ruoli, insieme ai ruoli: una o più destinazioni; nessuna = tutte. Titolare e amministratore vedono sempre tutto. I prezzi restano una scelta dell'amministratore. Limite solo a schermo.
 
-### Passo 6 — Lista del gruppo
-Schermata unica per chi amministra più aziende: una sezione per P.IVA, dentro ognuna le destinazioni. Ogni quantità va nella lista della sua azienda; «Genera ordini» lavora un'azienda alla volta. Prima versione consultabile, poi con inserimento.
+### E – Luoghi di conservazione
+Inventario aperto per destinazione, contato luogo per luogo; totali per destinazione; ordine unico per destinazione. I luoghi abituali restano informativi.
 
-## Da decidere prima di partire
-- Passo 2: confermi che i luoghi abituali possano proporre la divisione degli ordini?
-- Passo 3: il limite vale per l'operatore soltanto, o anche per l'amministratore?
-- Danea: oggi il luogo arriva solo nelle note dell'ordine. Scrivere i campi di destinazione di Danea è un lavoro separato, non incluso qui.
+### D2 – Limite nel database
+Da fare solo dopo aver usato D1: una regola sbagliata blocca il lavoro di tutti.
+
+## Nota d'ordine, da non costruire ora
+Dopo questi passi si riprende «Associa aziende»: P.IVA diverse dello stesso gruppo collegate a un solo account, con il selettore che parte da «Tutte le aziende».
+
+## Regole che restano
+Solo aggiunte, niente cancellazioni, nessun invio vero, nessuna email, nessun dato reale. Le migrazioni cambiano solo i dati di questa bozza finché non la accetti.
