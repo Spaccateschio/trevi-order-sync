@@ -45,12 +45,12 @@ function Body({ layout, onChange }: { layout: AdminLayout; onChange: (next: Admi
 }
 
 /** Pulsante «Personalizza» e pannello: solo presentazione, nessuna lettura o scrittura di dati operativi. */
-export function AdminDashboardCustomize({ layout, onChange }: { layout: AdminLayout; onChange: (next: AdminLayout) => void }) {
+export function AdminDashboardCustomize({ layout, onChange, className = "h-10 shrink-0" }: { layout: AdminLayout; onChange: (next: AdminLayout) => void; className?: string }) {
   const [open, setOpen] = useState(false);
   const mobile = useIsMobile();
   return (
     <>
-      <Button type="button" variant="outline" className="h-10 shrink-0" onClick={() => setOpen(true)}><SlidersHorizontal className="mr-1.5 h-4 w-4" aria-hidden="true" />Personalizza</Button>
+      <Button type="button" variant="outline" className={className} onClick={() => setOpen(true)}><SlidersHorizontal className="mr-1.5 h-4 w-4 shrink-0" aria-hidden="true" /><span className="min-w-0 truncate">Personalizza</span></Button>
       {mobile ? (
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto">

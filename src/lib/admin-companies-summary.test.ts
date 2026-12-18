@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bucketSeries, bucketSeriesByCompany, countTotal, monthOptions, monthRange, parseAdminSummary, parseSummarySearch, purchaseTotals, resolvePeriod } from "./admin-companies-summary";
+import { bucketSeries, bucketSeriesByCompany, countTotal, monthOptions, monthRange, parseAdminSummary, parseSummarySearch, periodLabel, periodPresets, purchaseTotals, resolvePeriod } from "./admin-companies-summary";
 
 describe("riepilogo aziende", () => {
   it("somma solo gli importi dei DDT e lascia «—» quando non ce ne sono", () => {
@@ -68,5 +68,18 @@ describe("riepilogo aziende", () => {
   it("grafico diviso per azienda: ogni azienda nella sua colonna", () => {
     const series = bucketSeriesByCompany([{ day: "2026-01-02", companyId: "a", total: 10 }, { day: "2026-01-02", companyId: "b", total: 4 }, { day: "2026-01-03", companyId: "a", total: 1.5 }, { day: "2026-01-03", companyId: "zzz", total: 9 }], ["a", "b"], "2026-01-02", "2026-01-03");
     expect(series.points).toEqual([{ key: "2026-01-02", a0: 10, a1: 4 }, { key: "2026-01-03", a0: 1.5, a1: 0 }]);
+  });
+
+  it("il pulsante Periodo propone mese e anno, corrente e scorso, e mostra un solo testo", () => {
+    expect(periodPresets("2026-12-18").map((item) => [item.label, item.from, item.to])).toEqual([
+      ["Mese corrente", "2026-12-01", "2026-12-31"],
+      ["Mese scorso", "2026-11-01", "2026-11-30"],
+      ["Anno corrente", "2026-01-01", "2026-12-31"],
+      ["Anno scorso", "2025-01-01", "2025-12-31"],
+    ]);
+    expect(periodPresets("2027-01-05")[1]).toMatchObject({ from: "2026-12-01", to: "2026-12-31" });
+    expect(periodLabel({ from: "2026-12-01", to: "2026-12-31" }, "2026-12-18")).toBe("Mese corrente");
+    expect(periodLabel({ from: "2026-10-01", to: "2026-10-31" }, "2026-12-18")).toBe("Ottobre 2026");
+    expect(periodLabel({ from: "2026-10-03", to: "2026-10-20" }, "2026-12-18")).toBe("03/10/26 – 20/10/26");
   });
 });

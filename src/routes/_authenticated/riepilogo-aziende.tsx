@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { AppShell } from "@/components/app-shell";
+import { DocumentsFreshness } from "@/components/documents/documents-freshness";
 import { AdminCompaniesSummaryPage } from "@/components/companies/admin-companies-summary-page";
 import { useIdentity } from "@/hooks/use-identity";
 import { canUseAllScope, isAllScope, selectedAdminScopeCompany } from "@/lib/company-scope";
@@ -37,12 +38,16 @@ function Page() {
   const baseTitle = sectionTitle ?? (canAll ? "Dashboard amministratore" : "Riepilogo aziende");
   const pageTitle = selectedName ? (sectionTitle ? `${sectionTitle} · ${selectedName}` : selectedName) : baseTitle;
   const pageDescription = selectedName ? "Vista di sola lettura di questa azienda." : sectionTitle ? "Tutte le aziende che amministri, in sola lettura." : "Le tue aziende messe insieme, in sola lettura: spese, prezzi, prodotti e documenti.";
+  const adminIds = (identity?.memberships ?? []).filter((membership) => membership.roles.includes("amministratore")).map((membership) => membership.companyId);
+  const shownIds = search.azienda && adminIds.includes(search.azienda) ? [search.azienda] : adminIds;
+  // Le spiegazioni della pagina stanno tutte nella «i» accanto al titolo.
+  const scopeNote = adminIds.length > 1 ? (selectedName ? `Stai guardando solo ${selectedName}. Per lavorare dentro l'azienda aprila.` : sectionTitle ? "Solo consultazione: nessuna modifica alle aziende, agli ordini o alle quantità." : "In questo ambito il menu è quello dell'amministratore: niente Acquisti, B2B o Vendite di una sola azienda. Per lavorare dentro un'azienda tocca il suo nome e trovi la struttura di sempre.") : null;
   // La Panoramica dell'amministratore vive nell'ambito «Tutte le aziende»: i vecchi collegamenti senza ambito lo ricevono qui.
   useEffect(() => {
     if (canAll && !search.ambito) void navigate({ search: { ...search, ambito: "tutte" }, replace: true });
   }, [canAll, search, navigate]);
   return (
-    <AppShell title={pageTitle} description={pageDescription}>
+    <AppShell title={pageTitle} description={scopeNote ? `${pageDescription}\n\n${scopeNote}` : pageDescription} descriptionInInfo compact {...(!sectionTitle && shownIds.length ? { actions: <DocumentsFreshness companyIds={shownIds} className="ml-auto shrink-0 text-[11px] sm:text-xs lg:ml-0" /> } : {})}>
       <AdminCompaniesSummaryPage search={search} onSearch={(next) => {
         const filtersChanged = next.azienda !== search.azienda || next.dal !== search.dal || next.al !== search.al || next.sezione !== search.sezione;
         const { cursore: _drop, ...withoutCursor } = next;

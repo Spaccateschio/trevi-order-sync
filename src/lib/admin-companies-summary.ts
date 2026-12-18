@@ -164,6 +164,35 @@ export function monthOptions(today: string, howMany = 12): string[] {
   return Array.from({ length: howMany }, (_, i) => new Date(Date.UTC(year, month - 1 - i, 1)).toISOString().slice(0, 7));
 }
 
+export type PeriodPreset = { key: string; label: string; from: string; to: string };
+
+/** Scorciatoie del pulsante «Periodo»: un solo comando al posto di mese e date insieme. */
+export function periodPresets(today: string): PeriodPreset[] {
+  const [year = 0, month = 1] = today.split("-").map(Number);
+  const previous = new Date(Date.UTC(year, month - 2, 1)).toISOString().slice(0, 7);
+  return [
+    { key: "mese", label: "Mese corrente", ...monthRange(today.slice(0, 7)) },
+    { key: "mese_scorso", label: "Mese scorso", ...monthRange(previous) },
+    { key: "anno", label: "Anno corrente", from: `${year}-01-01`, to: `${year}-12-31` },
+    { key: "anno_scorso", label: "Anno scorso", from: `${year - 1}-01-01`, to: `${year - 1}-12-31` },
+  ];
+}
+
+const PERIOD_MONTH = new Intl.DateTimeFormat("it-IT", { month: "long", year: "numeric", timeZone: "UTC" });
+const periodDay = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(2, 4)}`;
+
+/** Testo del pulsante «Periodo»: scorciatoia, mese intero oppure le due date scelte. */
+export function periodLabel(period: { from: string; to: string }, today: string): string {
+  const preset = periodPresets(today).find((item) => item.from === period.from && item.to === period.to);
+  if (preset) return preset.label;
+  const month = monthRange(period.from.slice(0, 7));
+  if (month.from === period.from && month.to === period.to) {
+    const text = PERIOD_MONTH.format(new Date(`${period.from.slice(0, 7)}-01T12:00:00Z`));
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+  return `${periodDay(period.from)} – ${periodDay(period.to)}`;
+}
+
 export type SummarySearch = { azienda?: string; dal?: string; al?: string; ambito?: "tutte"; sezione?: string; cursore?: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

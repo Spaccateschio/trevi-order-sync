@@ -1,8 +1,8 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Eye } from "lucide-react";
+import { ArrowRight, CalendarRange, ChevronDown, ChevronRight, Info } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { useOpenCompany } from "@/components/app-shell";
@@ -10,17 +10,20 @@ import { useOpenCompany } from "@/components/app-shell";
 import { AdminDashboardCustomize } from "@/components/companies/admin-dashboard-customize";
 import { AdminScopeRecords } from "@/components/companies/admin-scope-records";
 import { useAdminDashboardLayout } from "@/components/companies/use-admin-dashboard-layout";
-import { DocumentsFreshness } from "@/components/documents/documents-freshness";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useIdentity } from "@/hooks/use-identity";
 import {
-  bucketSeries, bucketSeriesByCompany, countTotal, documentKind, monthOptions, monthRange, purchaseTotals, resolvePeriod, romeToday,
+  bucketSeries, bucketSeriesByCompany, countTotal, documentKind, monthOptions, monthRange, periodLabel, periodPresets, purchaseTotals, resolvePeriod, romeToday,
   type SummaryMovement, type SummaryProduct, type SummarySearch,
 } from "@/lib/admin-companies-summary";
-import { packAdminRows, visibleBlocks } from "@/lib/admin-dashboard-layout";
+import { visibleBlocks } from "@/lib/admin-dashboard-layout";
 import { scopeCompanyColor, selectedAdminScopeCompany, sortScopeCompanies } from "@/lib/company-scope";
 import { getAdminCompaniesSummary } from "@/lib/admin-companies-summary.functions";
 
@@ -32,20 +35,80 @@ const euro = (value: number | null) => (value === null ? "—" : EURO.format(val
 const shortDay = (day: string | null) => (day ? `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(2, 4)}` : "—");
 const monthLabel = (month: string) => MONTH.format(new Date(`${month}-01T12:00:00Z`));
 const ALL = "tutte";
-const CUSTOM = "personalizzato";
 const chartConfig = { total: { label: "Acquisti", color: "var(--chart-1)" } } satisfies ChartConfig;
 const companyColor = scopeCompanyColor;
-const SPAN: Record<number, string> = { 2: "lg:col-span-2", 3: "lg:col-span-3", 4: "lg:col-span-4", 5: "lg:col-span-5", 6: "lg:col-span-6" };
+const DETAIL_TITLE: Record<string, string> = {
+  spese: "Spese: prodotti acquistati e prezzi", documenti: "Fatture e documenti", daPagare: "Documenti da pagare", liste: "Liste e inventari", inventari: "Liste e inventari",
+  perAzienda: "Per azienda", prodotti: "Prodotti più acquistati e prezzi", attivita: "Chi ha fatto cosa", movimenti: "Movimenti recenti", venduti: "Prodotti più venduti",
+};
 const countLabel = (value: number | null) => (value === null ? "—" : String(value));
 const MOVEMENT_LABEL: Record<SummaryMovement["kind"], string> = { ddt: "DDT ricevuto", fattura: "Fattura", ordine: "Ordine inviato" };
 
-function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
+/** Riquadro piccolo: con `onOpen` diventa un pulsante che apre il dettaglio. */
+function Tile({ label, value, note, onOpen }: { label: string; value: string; note?: string; onOpen?: (() => void) | undefined }) {
+  const body = (
+    <>
+      <span className="block truncate text-xs text-muted-foreground">{label}</span>
+      <span className="block truncate text-base font-semibold tabular-nums sm:text-lg">{value}</span>
+      {note ? <span className="block truncate text-xs text-muted-foreground">{note}</span> : null}
+    </>
+  );
+  if (!onOpen) return <Card><CardContent className="p-3">{body}</CardContent></Card>;
   return (
-    <Card><CardContent className="p-3">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="truncate text-base font-semibold tabular-nums sm:text-lg">{value}</p>
-      {note ? <p className="truncate text-xs text-muted-foreground">{note}</p> : null}
-    </CardContent></Card>
+    <button type="button" onClick={onOpen} className="relative block w-full min-w-0 cursor-pointer rounded-xl border border-border bg-card p-3 pr-7 text-left shadow-xs transition-colors hover:border-primary/60 hover:bg-muted/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+      {body}
+      <ChevronRight className="absolute right-2 top-3 h-4 w-4 text-primary" aria-hidden="true" />
+    </button>
+  );
+}
+
+/** Spiegazione chiusa dietro una «i»: si legge solo al tocco. */
+function InfoHint({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild><Button type="button" size="icon" variant="ghost" className="h-6 w-6 shrink-0" aria-label={label}><Info className="h-3.5 w-3.5" aria-hidden="true" /></Button></PopoverTrigger>
+      <PopoverContent align="start" className="border-2 border-primary/35 text-sm text-popover-foreground">{children}</PopoverContent>
+    </Popover>
+  );
+}
+
+/** Un solo pulsante per il periodo: scorciatoie, mesi precedenti oppure due date a scelta. */
+function PeriodMenu({ period, today, onPick }: { period: { from: string; to: string }; today: string; onPick: (range: { from: string; to: string }) => void }) {
+  const [custom, setCustom] = useState(false);
+  const [from, setFrom] = useState(period.from);
+  const [to, setTo] = useState(period.to);
+  const label = periodLabel(period, today);
+  const isCurrent = (range: { from: string; to: string }) => range.from === period.from && range.to === period.to;
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="outline" aria-label={`Periodo: ${label}`} className="h-9 min-w-0 justify-between gap-0.5 px-1.5 text-xs font-medium sm:gap-1 sm:px-3 sm:text-sm">
+            <CalendarRange className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" /><span className="min-w-0 flex-1 truncate text-left">{label}</span><ChevronDown className="h-4 w-4 shrink-0 opacity-60" aria-hidden="true" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="max-h-[70dvh] w-56 overflow-y-auto border-2 border-primary/35 text-popover-foreground">
+          <DropdownMenuLabel>Periodo</DropdownMenuLabel>
+          {periodPresets(today).map((preset) => <DropdownMenuItem key={preset.key} onSelect={() => onPick(preset)} className={isCurrent(preset) ? "font-semibold" : undefined}>{preset.label}</DropdownMenuItem>)}
+          <DropdownMenuSeparator className="h-0.5 bg-primary/40" />
+          {monthOptions(today, 14).slice(2).map((value) => { const range = monthRange(value); return <DropdownMenuItem key={value} onSelect={() => onPick(range)} className={isCurrent(range) ? "font-semibold" : undefined}>{periodLabel(range, "0000-00-00")}</DropdownMenuItem>; })}
+          <DropdownMenuSeparator className="h-0.5 bg-primary/40" />
+          <DropdownMenuItem onSelect={() => { setFrom(period.from); setTo(period.to); setCustom(true); }}>Da… a…</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Dialog open={custom} onOpenChange={setCustom}>
+        <DialogContent className="w-[calc(100%-1.5rem)] max-w-sm border-2 border-primary text-foreground">
+          <DialogHeader className="text-left"><DialogTitle>Scegli il periodo</DialogTitle><DialogDescription className="text-foreground/80">Dal primo all'ultimo giorno da guardare.</DialogDescription></DialogHeader>
+          <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); if (from && to) { onPick({ from, to }); setCustom(false); } }}>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="grid min-w-0 gap-1 text-xs font-medium">Dal<Input type="date" aria-label="Dal" value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} /></label>
+              <label className="grid min-w-0 gap-1 text-xs font-medium">Al<Input type="date" aria-label="Al" value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} /></label>
+            </div>
+            <Button type="submit" disabled={!from || !to}>Applica</Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -82,6 +145,7 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
   const selectedScope = search.ambito === "tutte" && adminCompanies.length > 1 ? selectedAdminScopeCompany(adminCompanies, search.azienda) : null;
   const openCompany = useOpenCompany();
   const { layout, setLayout } = useAdminDashboardLayout(identity.data?.userId);
+  const [detail, setDetail] = useState<string | null>(null);
   const fetchSummary = useServerFn(getAdminCompaniesSummary);
   const summary = useQuery({
     queryKey: ["admin-companies-summary", identity.data?.userId, selected ?? ALL, period.from, period.to],
@@ -94,9 +158,6 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
     return <Card><CardContent className="p-4 text-sm"><p className="font-medium">Pagina riservata all'amministratore</p><p className="text-muted-foreground">Il riepilogo delle aziende è visibile solo a chi è amministratore di almeno un'azienda.</p></CardContent></Card>;
   }
 
-  const months = monthOptions(today);
-  const month = months.find((value) => { const range = monthRange(value); return range.from === period.from && range.to === period.to; }) ?? CUSTOM;
-  const shownIds = selected ? [selected] : adminCompanies.map((membership) => membership.companyId);
   const data = summary.data;
   const names = new Map((data?.companies ?? []).map((company) => [company.id, company.name]));
   const totals = purchaseTotals(data?.byCompany ?? []);
@@ -113,17 +174,49 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
   const perCompanyCount = (rows: readonly { companyId: string; count: number }[] | null | undefined, companyId: string) => (rows ? String(rows.find((row) => row.companyId === companyId)?.count ?? 0) : "—");
   const tick = (key: string) => (series.grain === "giorno" ? key.slice(8, 10) : MONTH_SHORT.format(new Date(`${key}-01T12:00:00Z`)));
   const withCompanies = !selected && !!data && data.companies.length > 1;
+  // Nella Dashboard ogni riquadro apre il proprio dettaglio; nelle sezioni restano semplici numeri.
+  const open = (key: string) => (section ? undefined : () => setDetail(key));
   const tileNodes: Record<string, ReactNode> = data ? {
-    spese: <Tile label="Spese" value={euro(totals.total)} note={`${totals.documents} DDT ricevuti`} />,
-    documenti: <Tile label="Fatture e documenti" value={String(data.documentTotals.count)} note={data.documentTotals.count ? `Totale ${euro(data.documentTotals.total)}` : "Nessuno nel periodo"} />,
-    daPagare: <Tile label="Da pagare" value={data.documentTotals.count ? euro(data.documentTotals.residual) : "—"} note="Residuo dei documenti del periodo" />,
-    liste: <Tile label="Liste realizzate" value={countLabel(lists)} note={lists === null ? "In arrivo" : "Liste confermate nel periodo"} />,
-    inventari: <Tile label="Inventari fatti" value={countLabel(inventories)} note={inventories === null ? "In arrivo" : "Inventari chiusi nel periodo"} />,
+    spese: <Tile label="Spese" value={euro(totals.total)} note={`${totals.documents} DDT ricevuti`} onOpen={open("spese")} />,
+    documenti: <Tile label="Fatture e documenti" value={String(data.documentTotals.count)} note={data.documentTotals.count ? `Totale ${euro(data.documentTotals.total)}` : "Nessuno nel periodo"} onOpen={open("documenti")} />,
+    daPagare: <Tile label="Da pagare" value={data.documentTotals.count ? euro(data.documentTotals.residual) : "—"} note="Residuo dei documenti del periodo" onOpen={open("daPagare")} />,
+    liste: <Tile label="Liste realizzate" value={countLabel(lists)} note={lists === null ? "In arrivo" : "Liste confermate nel periodo"} onOpen={open("liste")} />,
+    inventari: <Tile label="Inventari fatti" value={countLabel(inventories)} note={inventories === null ? "In arrivo" : "Inventari chiusi nel periodo"} onOpen={open("inventari")} />,
+    perAzienda: <Tile label="Per azienda" value={String(data.companies.length)} note="Totali di ogni azienda" onOpen={open("perAzienda")} />,
+    prodotti: <Tile label="Prodotti più acquistati" value={String(data.topBought.length)} note="Primi per spesa, con prezzi" onOpen={open("prodotti")} />,
+    attivita: <Tile label="Chi ha fatto cosa" value="Registro" note="Attività registrate" onOpen={open("attivita")} />,
+    movimenti: <Tile label="Movimenti recenti" value={data.recent === null ? "—" : String(data.recent.length)} note={`${data.orders} ordini inviati`} onOpen={open("movimenti")} />,
+    venduti: <Tile label="Prodotti più venduti" value={String(data.topSold.length)} note="Primi nel periodo" onOpen={open("venduti")} />,
   } : {};
+  const documentsSection = (documents: NonNullable<typeof data>["documents"]) => !data ? null : (
+    <section aria-label="Fatture e documenti">
+      <h2 className="mb-1.5 text-sm font-semibold">Fatture e documenti</h2>
+      <Card><CardContent className="p-0">
+        {documents.length === 0 ? <p className="p-3 text-sm text-muted-foreground">Nessun documento nel periodo.</p> : (
+          <ul className="divide-y">
+            {documents.map((document) => (
+              <li key={`${document.companyId}|${document.id}`} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 p-2 text-xs leading-4 sm:gap-3 sm:p-3 sm:text-sm sm:leading-5">
+                <span className="min-w-0">
+                  <span className="block break-words font-medium sm:truncate">{documentKind(document)} {document.number ?? ""} · {shortDay(document.date)}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{[names.get(document.companyId), document.supplier].filter(Boolean).join(" · ")}</span>
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className="block font-medium tabular-nums">{euro(document.total)}</span>
+                  <span className="block text-xs tabular-nums text-muted-foreground">{document.residual === null ? "—" : document.residual > 0.005 ? `Da pagare ${EURO.format(document.residual)}` : "Pagato"}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent></Card>
+      {data.documentTotals.count > data.documents.length ? <p className="mt-1 text-[11px] text-muted-foreground">Letti i {data.documents.length} più recenti su {data.documentTotals.count}. Restringi il periodo per vederli tutti.</p> : null}
+      <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Elenco separato dal totale acquisti: la stessa merce non viene contata due volte.</p>
+    </section>
+  );
   const sectionNodes: Record<string, ReactNode> = data ? {
     grafico: (
           <section aria-label="Andamento degli acquisti">
-            <h2 className="mb-1.5 text-sm font-semibold">Spese nel periodo <span className="font-normal text-muted-foreground">· {series.grain === "giorno" ? "giorno per giorno" : "mese per mese"}</span></h2>
+            <h2 className="mb-1 flex min-w-0 items-center gap-1 text-sm font-semibold"><span className="min-w-0 truncate">Spese nel periodo <span className="font-normal text-muted-foreground">· {series.grain === "giorno" ? "giorno per giorno" : "mese per mese"}</span></span><InfoHint label="Informazioni sul grafico">Importi dei soli DDT ricevuti. Gli ordini non entrano mai nei totali.</InfoHint></h2>
             <Card><CardContent className="p-3">
               {hasSeries && stacked && stackCompanies ? (
                 <>
@@ -151,7 +244,6 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
                   </BarChart>
                 </ChartContainer>
               ) : <p className="flex h-24 items-center justify-center rounded-lg bg-muted/50 text-sm text-muted-foreground">Nessun documento nel periodo</p>}
-              <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">Importi dei soli DDT ricevuti. Gli ordini non entrano mai nei totali.</p>
             </CardContent></Card>
           </section>
     ),
@@ -218,39 +310,36 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
   } : {};
   const tiles = visibleBlocks(layout, "numeri");
   const sectionTiles = section === "spese" ? ["spese", "documenti", "daPagare"] : section === "liste" ? ["liste", "inventari"] : [];
-  // Le schede per azienda esistono solo guardando più aziende insieme.
-  const rows = packAdminRows(visibleBlocks(layout, "sezioni").filter((block) => block.key !== "perAzienda" || withCompanies));
+  // Sotto i numeri: il grafico resta aperto, il resto è a blocchi piccoli. Le schede per azienda esistono solo guardando più aziende insieme.
+  const sections = visibleBlocks(layout, "sezioni").filter((block) => block.key !== "perAzienda" || withCompanies);
+  const smallBlocks = [...sections.filter((block) => block.key !== "grafico").map((block) => block.key), ...(data?.sells ? ["venduti"] : [])];
+  const showChart = sections.some((block) => block.key === "grafico");
+  const closeDetail = () => {
+    setDetail(null);
+    if (search.cursore) { const { cursore: _drop, ...rest } = search; onSearch(rest); }
+  };
+  const detailBody: ReactNode = !detail || !data ? null
+    : detail === "spese" || detail === "prodotti" ? sectionNodes["prodotti"]
+    : detail === "documenti" ? documentsSection(data.documents)
+    : detail === "daPagare" ? documentsSection(data.documents.filter((document) => (document.residual ?? 0) > 0.005))
+    : detail === "liste" || detail === "inventari" ? <AdminScopeRecords search={search} onSearch={onSearch} kind="liste" />
+    : detail === "attivita" ? <AdminScopeRecords search={search} onSearch={onSearch} kind="attivita" />
+    : detail === "venduti" ? <Card><CardContent className="p-0"><ProductRows rows={data.topSold} withPrices={false} /></CardContent></Card>
+    : sectionNodes[detail] ?? null;
 
   return (
-    <div className="min-w-0 max-w-full space-y-3">
-      {adminCompanies.length > 1 ? <p className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-lg border border-border bg-accent/15 px-3 py-2 text-xs text-foreground"><Eye className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span>{selectedScope ? `Stai guardando solo ${selectedScope.company.companyName}. Per lavorare dentro l'azienda aprila.` : section ? "Solo consultazione: nessuna modifica alle aziende, agli ordini o alle quantità." : "In questo ambito il menu è quello dell'amministratore: niente Acquisti, B2B o Vendite di una sola azienda. Per lavorare dentro un'azienda tocca il suo nome e trovi la struttura di sempre."}</span></p> : null}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div className="min-w-0 max-w-full space-y-2.5">
+      <div className={section ? "grid grid-cols-2 gap-2 sm:max-w-md" : "grid grid-cols-[minmax(0,1.3fr)_minmax(0,1.15fr)_minmax(0,0.95fr)] gap-1.5 sm:max-w-2xl sm:grid-cols-3 sm:gap-2"}>
         <Select value={selected ?? ALL} onValueChange={(value) => { const { azienda: _drop, ...rest } = search; onSearch(value === ALL ? rest : { ...rest, azienda: value }); }}>
-          <SelectTrigger aria-label="Azienda" className="col-span-2 sm:col-span-1"><SelectValue /></SelectTrigger>
-          <SelectContent>
+          <SelectTrigger aria-label="Azienda" className="h-9 min-w-0 gap-0.5 px-1.5 text-xs font-medium sm:gap-1 sm:px-3 sm:text-sm [&>span]:min-w-0 [&>span]:truncate"><SelectValue /></SelectTrigger>
+          <SelectContent className="border-2 border-primary/35">
             <SelectItem value={ALL}>Tutte le aziende</SelectItem>
             {adminCompanies.map((membership) => <SelectItem key={membership.companyId} value={membership.companyId}>{membership.companyName}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Select value={month} onValueChange={(value) => { if (value !== CUSTOM) { const range = monthRange(value); onSearch({ ...search, dal: range.from, al: range.to }); } }}>
-          <SelectTrigger aria-label="Mese" className="col-span-2 capitalize sm:col-span-1"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {month === CUSTOM ? <SelectItem value={CUSTOM}>Periodo scelto</SelectItem> : null}
-            {months.map((value) => <SelectItem key={value} value={value} className="capitalize">{monthLabel(value)}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <label className="grid gap-0.5 text-[11px] text-muted-foreground">Dal
-          <Input type="date" aria-label="Dal" value={period.from} max={period.to} onChange={(event) => { if (event.target.value) onSearch({ ...search, dal: event.target.value, al: period.to }); }} />
-        </label>
-        <label className="grid gap-0.5 text-[11px] text-muted-foreground">Al
-          <Input type="date" aria-label="Al" value={period.to} min={period.from} onChange={(event) => { if (event.target.value) onSearch({ ...search, dal: period.from, al: event.target.value }); }} />
-        </label>
+        <PeriodMenu period={period} today={today} onPick={(range) => onSearch({ ...search, dal: range.from, al: range.to })} />
+        {!section ? <AdminDashboardCustomize layout={layout} onChange={setLayout} className="h-9 min-w-0 px-1.5 text-xs font-medium sm:px-3 sm:text-sm [&>svg]:hidden sm:[&>svg]:block" /> : null}
       </div>
-
-      {!section ? <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <DocumentsFreshness companyIds={shownIds} />
-        <AdminDashboardCustomize layout={layout} onChange={setLayout} />
-      </div> : null}
 
       {section !== "attivita" && summary.isLoading ? <p className="text-sm text-muted-foreground">Caricamento del riepilogo…</p> : null}
       {section !== "attivita" && summary.isError ? <p className="text-sm text-destructive">Non riesco a leggere il riepilogo. Riprova tra poco.</p> : null}
@@ -260,41 +349,24 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
         <>
           {section ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{sectionTiles.map((key) => <Fragment key={key}>{tileNodes[key]}</Fragment>)}</div> : tiles.length ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">{tiles.map((block) => <Fragment key={block.key}>{tileNodes[block.key]}</Fragment>)}</div> : null}
 
-          {section === "spese" ? <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 [&>section]:min-w-0">{sectionNodes["grafico"]}{sectionNodes["prodotti"]}</div> : !section && rows.length ? <div className="grid min-w-0 gap-3 lg:grid-cols-6 lg:items-start">{rows.map((row) => <div key={row.key} className={`min-w-0 ${SPAN[row.span] ?? "lg:col-span-6"}`}>{sectionNodes[row.key]}</div>)}</div> : null}
+          {section === "spese" ? <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 [&>section]:min-w-0">{sectionNodes["grafico"]}{sectionNodes["prodotti"]}</div> : null}
           {section === "movimenti" ? sectionNodes["movimenti"] : null}
+          {section === "spese" ? documentsSection(data.documents) : null}
 
-          {!section && data.sells ? (
-            <section aria-label="Prodotti più venduti">
-              <h2 className="mb-1.5 text-sm font-semibold">Prodotti più venduti</h2>
-              <Card><CardContent className="p-0"><ProductRows rows={data.topSold} withPrices={false} /></CardContent></Card>
-            </section>
-          ) : null}
-
-          {section === "spese" || !section ? <section aria-label="Fatture e documenti">
-            <h2 className="mb-1.5 text-sm font-semibold">Fatture e documenti</h2>
-            <Card><CardContent className="p-0">
-              {data.documents.length === 0 ? <p className="p-3 text-sm text-muted-foreground">Nessun documento nel periodo.</p> : (
-                <ul className="divide-y">
-                  {data.documents.map((document) => (
-                    <li key={`${document.companyId}|${document.id}`} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 p-2 text-xs leading-4 sm:gap-3 sm:p-3 sm:text-sm sm:leading-5">
-                      <span className="min-w-0">
-                        <span className="block break-words font-medium sm:truncate">{documentKind(document)} {document.number ?? ""} · {shortDay(document.date)}</span>
-                        <span className="block truncate text-xs text-muted-foreground">{[names.get(document.companyId), document.supplier].filter(Boolean).join(" · ")}</span>
-                      </span>
-                      <span className="shrink-0 text-right">
-                        <span className="block font-medium tabular-nums">{euro(document.total)}</span>
-                        <span className="block text-xs tabular-nums text-muted-foreground">{document.residual === null ? "—" : document.residual > 0.005 ? `Da pagare ${EURO.format(document.residual)}` : "Pagato"}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent></Card>
-            {data.documentTotals.count > data.documents.length ? <p className="mt-1 text-[11px] text-muted-foreground">Mostrati i {data.documents.length} più recenti su {data.documentTotals.count}. Restringi il periodo per vederli tutti.</p> : null}
-            <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Elenco separato dal totale acquisti: la stessa merce non viene contata due volte.</p>
-          </section> : null}
+          {!section && showChart ? sectionNodes["grafico"] : null}
+          {!section && smallBlocks.length ? <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">{smallBlocks.map((key) => <Fragment key={key}>{tileNodes[key]}</Fragment>)}</div> : null}
         </>
       ) : null}
+
+      <Dialog open={!!detail && !!data} onOpenChange={(next) => { if (!next) closeDetail(); }}>
+        <DialogContent className="flex max-h-[85dvh] w-[calc(100%-1.5rem)] max-w-2xl flex-col gap-0 overflow-hidden border-2 border-primary p-0 text-foreground">
+          <DialogHeader className="shrink-0 border-b-2 border-primary/40 bg-secondary px-4 py-3 pr-10 text-left">
+            <DialogTitle className="text-base font-bold text-foreground">{detail ? DETAIL_TITLE[detail] ?? "Dettaglio" : "Dettaglio"}</DialogTitle>
+            <DialogDescription className="text-xs font-medium text-foreground/80">{selectedScope ? selectedScope.company.companyName : "Tutte le aziende"} · {periodLabel(period, today)} · sola lettura</DialogDescription>
+          </DialogHeader>
+          <div className="min-h-0 flex-1 overflow-y-auto p-3 text-foreground [&_.divide-y]:divide-primary/30 [&_.text-muted-foreground]:text-foreground/80 [&_h2]:hidden [&_li]:border-primary/30">{detailBody}</div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
