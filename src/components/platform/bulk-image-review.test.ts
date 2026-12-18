@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BULK_DEMO_GALLERY_NAMES as GALLERY, BULK_DEMO_TAXONOMY as TAXONOMY, bulkSaveSummary, bulkStatus, bulkStatusWithGallery, draftFromFile, fitToTaxonomy, nameFromFileName, similarGalleryName, takeBatch, taxonomyFromCategories } from "./bulk-image-review";
+import { BULK_DEMO_GALLERY_NAMES as GALLERY, BULK_DEMO_TAXONOMY as TAXONOMY, bulkSaveSummary, bulkStatus, bulkStatusWithGallery, draftFromFile, fitToTaxonomy, nameFromFileName, similarGalleryName, takeBatch, taxonomyFromCategories, isStaleDraft, takeDraftBatch } from "./bulk-image-review";
 
 describe("caricamento massivo: proposte dal nome del file", () => {
   it("ricava il nome togliendo codice, estensione e provenienza", () => {
@@ -68,6 +68,23 @@ describe("caricamento massivo reale: galleria vera", () => {
     expect(fitToTaxonomy(sedano, taxonomy)).toMatchObject({ sector: "Alimentari", category: "Frutta e verdura", subcategory: "" });
     expect(fitToTaxonomy(sedano, {})).toMatchObject({ sector: "", category: "", subcategory: "" });
     expect(bulkStatusWithGallery(fitToTaxonomy(sedano, taxonomy), [sedano], null, taxonomy)).toBe("incompleta");
+  });
+  it("prende 20 foto per caricamento e non porta le bozze oltre 100", () => {
+    const files = Array.from({ length: 22 }, (_, index) => index);
+    expect(takeDraftBatch(files, 0)).toEqual({ accepted: files.slice(0, 20), overBatch: 2, overTotal: 0 });
+    expect(takeDraftBatch(files.slice(0, 20), 95)).toEqual({ accepted: files.slice(0, 5), overBatch: 0, overTotal: 15 });
+    expect(takeDraftBatch(files.slice(0, 3), 100)).toEqual({ accepted: [], overBatch: 0, overTotal: 3 });
+    expect(takeDraftBatch(files.slice(0, 3), 40)).toEqual({ accepted: [0, 1, 2], overBatch: 0, overTotal: 0 });
+  });
+  it("segnala la bozza ferma da più di 30 giorni, senza toccare le altre", () => {
+    const now = new Date("2026-12-18T12:00:00Z");
+    expect(isStaleDraft("2026-11-17T11:00:00Z", now)).toBe(true);
+    expect(isStaleDraft("2026-11-18T12:00:00Z", now)).toBe(false);
+    expect(isStaleDraft("2026-12-17T12:00:00Z", now)).toBe(false);
+    expect(isStaleDraft(null, now)).toBe(false);
+  });
+  it("lascia in «Da sistemare» anche la foto identica a un'immagine archiviata", () => {
+    expect(bulkStatusWithGallery(sedano, [sedano], { same: "Sedano", similar: null, archived: true }, TAXONOMY)).toBe("doppione");
   });
   it("riassume il salvataggio senza nascondere le foto non salvate", () => {
     expect(bulkSaveSummary(3, 0)).toBe("3 immagini salvate in galleria.");

@@ -102,10 +102,14 @@ export function draftFromFile(id: string, fileName: string, checksum: string): B
 
 // ===== Funzione reale: stesse regole, confrontate con la galleria vera =====
 
-/** Foto in attesa nella pagina (da sistemare + confermate): al massimo 20 per volta. */
+/** Foto accettate in un singolo caricamento. */
 export const BULK_MAX_FILES = 20;
-/** Esito del confronto con la galleria: `same` = immagine identica già salvata, `similar` = nome uguale o simile. */
-export type GalleryMatch = { same: string | null; similar: string | null };
+/** Bozze totali (da sistemare + confermate) di un super amministratore. */
+export const BULK_MAX_DRAFTS = 100;
+/** Giorni senza modifiche dopo i quali una bozza viene segnalata, mai cancellata. */
+export const BULK_STALE_DAYS = 30;
+/** Esito del confronto con la galleria: `same` = immagine identica già salvata (`archived` se tolta dalla galleria), `similar` = nome uguale o simile. */
+export type GalleryMatch = { same: string | null; similar: string | null; archived?: boolean };
 
 /** Elenco gestito (settore → categoria → sottocategoria) nella forma usata dalle regole dell'anteprima. */
 export function taxonomyFromCategories(rows: readonly { id: string; name: string; parentId: string | null }[]): BulkTaxonomy {
@@ -132,6 +136,20 @@ export function bulkStatusWithGallery(item: BulkItem, queue: readonly BulkItem[]
 export function takeBatch<T>(files: readonly T[], pending: number, limit: number = BULK_MAX_FILES): { accepted: T[]; left: number } {
   const accepted = files.slice(0, Math.max(0, limit - pending));
   return { accepted, left: files.length - accepted.length };
+}
+
+/** Un caricamento prende al massimo 20 foto e non porta le bozze oltre 100: le escluse sono contate per motivo. */
+export function takeDraftBatch<T>(files: readonly T[], drafts: number): { accepted: T[]; overBatch: number; overTotal: number } {
+  const batch = files.slice(0, BULK_MAX_FILES);
+  const accepted = batch.slice(0, Math.max(0, BULK_MAX_DRAFTS - drafts));
+  return { accepted, overBatch: files.length - batch.length, overTotal: batch.length - accepted.length };
+}
+
+/** Bozza mai toccata da più di 30 giorni: solo un avviso. */
+export function isStaleDraft(updatedAt: string | null, now: Date): boolean {
+  if (!updatedAt) return false;
+  const time = Date.parse(updatedAt);
+  return Number.isFinite(time) && now.getTime() - time > BULK_STALE_DAYS * 24 * 60 * 60 * 1000;
 }
 
 export function bulkSaveSummary(saved: number, failed: number): string {

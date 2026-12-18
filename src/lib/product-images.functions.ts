@@ -184,7 +184,7 @@ export const getProductImageUrls = createServerFn({ method: "POST" })
       const covered = new Set(rows.map((row) => row.product_id));
       const uncovered = (allowedProducts ?? []).filter((product) => !covered.has(product.id));
       if (uncovered.length) {
-        const { data: gallery } = await context.supabase.from("shared_product_images").select("id,name,category,keywords,image_path").order("name").order("id").limit(1000);
+        const { data: gallery } = await context.supabase.from("shared_product_images").select("id,name,category,keywords,image_path").is("archived_at", null).order("name").order("id").limit(1000);
         const items = (gallery ?? []).map((item) => ({ ...item, keywords: item.keywords ?? [] }));
         for (const product of uncovered) {
           const match = proposedLibraryImage(items, product.description);

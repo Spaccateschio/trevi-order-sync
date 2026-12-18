@@ -1352,6 +1352,20 @@
       "when": 1797579254915,
       "tag": "0192_danea_delivery_per_destination",
       "breakpoints": true
+    },
+    {
+      "idx": 193,
+      "version": "7",
+      "when": 1797614827348,
+      "tag": "0193_shared_image_drafts_archive_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 194,
+      "version": "7",
+      "when": 1797615328897,
+      "tag": "0194_shared_image_drafts_read_policies",
+      "breakpoints": true
     }
   ]
 }

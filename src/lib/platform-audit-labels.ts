@@ -53,6 +53,18 @@ const TABLE: Record<string, Entry> = {
       return `${p.actor} ha salvato un'immagine nella galleria${typeof name === "string" && name.trim() !== "" ? `: ${name.trim()}` : ""}`;
     },
   },
+  ...Object.fromEntries(([
+    ["galleria_immagine_archiviata", "ha tolto un'immagine dalla galleria (archiviata, non cancellata)"],
+    ["galleria_immagine_ripristinata", "ha rimesso in galleria un'immagine archiviata"],
+    ["galleria_immagine_sostituita", "ha cambiato la foto di un'immagine della galleria"],
+    ["galleria_immagine_foto_ripristinata", "ha rimesso la foto precedente a un'immagine della galleria"],
+  ] as const).map(([action, words]) => [`impostazioni/${action}`, {
+    kind: "altro" as const,
+    sentence: (p: Parameters<Entry["sentence"]>[0]) => {
+      const name = p.details["name"];
+      return `${p.actor} ${words}${typeof name === "string" && name.trim() !== "" ? `: ${name.trim()}` : ""}`;
+    },
+  }])),
   "impostazioni/galleria_categoria_aggiunta": {
     kind: "altro",
     sentence: (p) => {

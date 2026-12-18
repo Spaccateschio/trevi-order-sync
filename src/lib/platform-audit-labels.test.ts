@@ -9,7 +9,8 @@ describe("traduzione del registro piattaforma", () => {
   it("copre le azioni esistenti", () => {
     expect(TRANSLATED_AUDIT_KEYS.sort()).toEqual([
       "analisi/aperta", "aziende/sell_request.approved", "aziende/sell_request.rejected",
-      "impostazioni/galleria_categoria_aggiunta", "impostazioni/galleria_immagini_salvata",
+      "impostazioni/galleria_categoria_aggiunta", "impostazioni/galleria_immagine_archiviata", "impostazioni/galleria_immagine_foto_ripristinata",
+      "impostazioni/galleria_immagine_ripristinata", "impostazioni/galleria_immagine_sostituita", "impostazioni/galleria_immagini_salvata",
       "team/aggiungi_membro", "team/disattiva_membro", "team/modifica_membro", "team/riattiva_membro",
     ]);
   });
@@ -34,6 +35,12 @@ describe("traduzione del registro piattaforma", () => {
     expect(d.text).toBe("Richiesta di vendita rifiutata a Bar Aurora");
     expect(d.reason).toBe("Partita IVA non valida");
     expect(d.kind).toBe("vendita");
+  });
+  it("archiviazione, ripristino e cambio foto della galleria hanno ciascuno la sua frase", () => {
+    expect(text("impostazioni", "galleria_immagine_archiviata", { name: "Litchi" })).toBe("Marco Rossi ha tolto un'immagine dalla galleria (archiviata, non cancellata): Litchi");
+    expect(text("impostazioni", "galleria_immagine_ripristinata", { name: "Litchi" })).toBe("Marco Rossi ha rimesso in galleria un'immagine archiviata: Litchi");
+    expect(text("impostazioni", "galleria_immagine_sostituita", { name: "Sedano" })).toBe("Marco Rossi ha cambiato la foto di un'immagine della galleria: Sedano");
+    expect(text("impostazioni", "galleria_immagine_foto_ripristinata", {})).toBe("Marco Rossi ha rimesso la foto precedente a un'immagine della galleria");
   });
   it("galleria_immagini_salvata porta il nome dell'immagine", () => {
     expect(describeAuditEvent({ section: "impostazioni", action: "galleria_immagini_salvata", details: { name: "Lattuga", image_id: "x" } }, names).text)
