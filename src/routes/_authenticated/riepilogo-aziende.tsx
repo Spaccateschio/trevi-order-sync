@@ -36,7 +36,8 @@ function Page() {
   const selectedScope = isAllScope(search.ambito, identity?.memberships) ? selectedAdminScopeCompany(identity?.memberships ?? [], search.azienda) : null;
   const selectedName = selectedScope?.company.companyName;
   const baseTitle = sectionTitle ?? (canAll ? "Dashboard amministratore" : "Riepilogo aziende");
-  const pageTitle = selectedName ? (sectionTitle ? `${sectionTitle} · ${selectedName}` : selectedName) : baseTitle;
+  // Filtrare su un'azienda non è «entrarci»: il titolo resta quello dell'amministratore.
+  const pageTitle = baseTitle;
   const pageDescription = selectedName ? "Vista di sola lettura di questa azienda." : sectionTitle ? "Tutte le aziende che amministri, in sola lettura." : "Le tue aziende messe insieme, in sola lettura: spese, prezzi, prodotti e documenti.";
   const adminIds = (identity?.memberships ?? []).filter((membership) => membership.roles.includes("amministratore")).map((membership) => membership.companyId);
   const shownIds = search.azienda && adminIds.includes(search.azienda) ? [search.azienda] : adminIds;

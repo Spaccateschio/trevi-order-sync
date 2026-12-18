@@ -341,6 +341,13 @@ export function AdminCompaniesSummaryPage({ search, onSearch }: { search: Summar
         {!section ? <AdminDashboardCustomize layout={layout} onChange={setLayout} className="h-9 min-w-0 px-1.5 text-xs font-medium sm:px-3 sm:text-sm [&>svg]:hidden sm:[&>svg]:block" /> : null}
       </div>
 
+      {selected && openCompany ? (() => { const name = adminCompanies.find((membership) => membership.companyId === selected)?.companyName ?? "questa azienda"; return (
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border-2 border-primary/40 bg-secondary p-2">
+          <p className="min-w-0 text-xs font-medium text-foreground">Stai solo guardando i numeri. Per Lista della Spesa, Inventario e Ordini entra nell'azienda.</p>
+          <Button type="button" className="h-9 max-w-44 gap-1 px-3 text-xs sm:max-w-xs sm:text-sm" onClick={() => openCompany(selected)}><span className="min-w-0 truncate">Entra in {name}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Button>
+        </div>
+      ); })() : null}
+
       {section !== "attivita" && summary.isLoading ? <p className="text-sm text-muted-foreground">Caricamento del riepilogo…</p> : null}
       {section !== "attivita" && summary.isError ? <p className="text-sm text-destructive">Non riesco a leggere il riepilogo. Riprova tra poco.</p> : null}
       {section === "liste" || section === "attivita" ? <AdminScopeRecords search={search} onSearch={onSearch} kind={section} /> : null}
