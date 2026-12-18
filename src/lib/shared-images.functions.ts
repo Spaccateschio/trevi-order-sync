@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { decodeBase64, parseWebp, sha256 } from "@/lib/image-upload";
+import { similarGalleryName } from "@/components/platform/bulk-image-review";
 
 // PostgreSQL accepts NULL for these arguments; generated RPC types omit SQL nullability.
 type LibraryRpcClient = { rpc: (name: "manage_shared_product_image" | "select_product_library_image" | "manage_shared_image_category", args: Record<string, unknown>) => Promise<{ data: string | null; error: { code: string; message: string } | null }> };
@@ -56,6 +57,27 @@ export const saveSharedImage = createServerFn({ method: "POST" })
    throw new Error(error.code === "23505" ? "Questa immagine è già nella galleria" : error.message);
   }
   return { id };
+ });
+
+/** Caricamento di più immagini: confronto di sola lettura con la galleria (stesso contenuto o nome simile). Non scrive nulla e non blocca: l'esito è solo un avviso. */
+export const findSharedImageMatches = createServerFn({ method: "POST" })
+ .middleware([requireSupabaseAuth])
+ .inputValidator((value: unknown) => z.object({ items: z.array(z.object({ id: z.string().min(1).max(40), checksum: z.string().regex(/^[0-9a-f]{64}$/), name: z.string().max(60) })).max(20) }).parse(value))
+ .handler(async ({ data, context }) => {
+  const { data: member, error: memberError } = await context.supabase.from("platform_team_members").select("is_super").eq("user_id", context.userId).eq("status", "attivo").maybeSingle();
+  if (memberError || member?.is_super !== true) throw new Error("Operazione riservata al super amministratore");
+  if (!data.items.length) return { matches: [] };
+  const { data: same, error } = await context.supabase.from("shared_product_images").select("name,checksum_sha256").in("checksum_sha256", [...new Set(data.items.map((item) => item.checksum))]);
+  if (error) throw new Error(error.message);
+  // Due nomi «simili» hanno sempre almeno una parola in comune: bastano le immagini che ne contengono una.
+  const words = [...new Set(data.items.flatMap((item) => item.name.replace(/[^\p{L}\p{N}]+/gu, " ").toLowerCase().split(" ").filter((word) => word.length >= 2)))].slice(0, 80);
+  let names: string[] = [];
+  if (words.length) {
+   const { data: rows, error: namesError } = await context.supabase.from("shared_product_images").select("name").or(words.map((word) => `name.ilike.%${word}%`).join(",")).order("name").order("id").limit(1000);
+   if (namesError) throw new Error(namesError.message);
+   names = (rows ?? []).map((row) => row.name);
+  }
+  return { matches: data.items.map((item) => ({ id: item.id, same: (same ?? []).find((row) => row.checksum_sha256 === item.checksum)?.name ?? null, similar: similarGalleryName(item.name, names) })) };
  });
 
 /** Elenco gestito di settori, categorie e sottocategorie: lettura per chi vede la galleria. */

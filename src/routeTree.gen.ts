@@ -58,6 +58,7 @@ import { Route as PiattaformaAbbonamentiRouteImport } from './routes/piattaforma
 import { Route as PiattaformaAnalisiRouteImport } from './routes/piattaforma.analisi'
 import { Route as PiattaformaAssistenzaRouteImport } from './routes/piattaforma.assistenza'
 import { Route as PiattaformaAziendeRouteImport } from './routes/piattaforma.aziende'
+import { Route as PiattaformaCaricamentoImmaginiRouteImport } from './routes/piattaforma.caricamento-immagini'
 import { Route as PiattaformaIconeAppRouteImport } from './routes/piattaforma.icone-app'
 import { Route as PiattaformaImpostazioniRouteImport } from './routes/piattaforma.impostazioni'
 import { Route as PiattaformaLibreriaImmaginiRouteImport } from './routes/piattaforma.libreria-immagini'
@@ -373,6 +374,12 @@ const PiattaformaAziendeRoute = PiattaformaAziendeRouteImport.update({
   path: '/aziende',
   getParentRoute: () => PiattaformaRoute,
 } as any)
+const PiattaformaCaricamentoImmaginiRoute =
+  PiattaformaCaricamentoImmaginiRouteImport.update({
+    id: '/caricamento-immagini',
+    path: '/caricamento-immagini',
+    getParentRoute: () => PiattaformaRoute,
+  } as any)
 const PiattaformaIconeAppRoute = PiattaformaIconeAppRouteImport.update({
   id: '/icone-app',
   path: '/icone-app',
@@ -689,6 +696,7 @@ export interface FileRoutesByFullPath {
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
+  '/piattaforma/caricamento-immagini': typeof PiattaformaCaricamentoImmaginiRoute
   '/piattaforma/icone-app': typeof PiattaformaIconeAppRoute
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
   '/piattaforma/libreria-immagini': typeof PiattaformaLibreriaImmaginiRoute
@@ -784,6 +792,7 @@ export interface FileRoutesByTo {
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
+  '/piattaforma/caricamento-immagini': typeof PiattaformaCaricamentoImmaginiRoute
   '/piattaforma/icone-app': typeof PiattaformaIconeAppRoute
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
   '/piattaforma/libreria-immagini': typeof PiattaformaLibreriaImmaginiRoute
@@ -882,6 +891,7 @@ export interface FileRoutesById {
   '/piattaforma/analisi': typeof PiattaformaAnalisiRoute
   '/piattaforma/assistenza': typeof PiattaformaAssistenzaRoute
   '/piattaforma/aziende': typeof PiattaformaAziendeRouteWithChildren
+  '/piattaforma/caricamento-immagini': typeof PiattaformaCaricamentoImmaginiRoute
   '/piattaforma/icone-app': typeof PiattaformaIconeAppRoute
   '/piattaforma/impostazioni': typeof PiattaformaImpostazioniRoute
   '/piattaforma/libreria-immagini': typeof PiattaformaLibreriaImmaginiRoute
@@ -980,6 +990,7 @@ export interface FileRouteTypes {
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
     | '/piattaforma/aziende'
+    | '/piattaforma/caricamento-immagini'
     | '/piattaforma/icone-app'
     | '/piattaforma/impostazioni'
     | '/piattaforma/libreria-immagini'
@@ -1075,6 +1086,7 @@ export interface FileRouteTypes {
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
     | '/piattaforma/aziende'
+    | '/piattaforma/caricamento-immagini'
     | '/piattaforma/icone-app'
     | '/piattaforma/impostazioni'
     | '/piattaforma/libreria-immagini'
@@ -1172,6 +1184,7 @@ export interface FileRouteTypes {
     | '/piattaforma/analisi'
     | '/piattaforma/assistenza'
     | '/piattaforma/aziende'
+    | '/piattaforma/caricamento-immagini'
     | '/piattaforma/icone-app'
     | '/piattaforma/impostazioni'
     | '/piattaforma/libreria-immagini'
@@ -1592,6 +1605,13 @@ declare module '@tanstack/react-router' {
       path: '/aziende'
       fullPath: '/piattaforma/aziende'
       preLoaderRoute: typeof PiattaformaAziendeRouteImport
+      parentRoute: typeof PiattaformaRoute
+    }
+    '/piattaforma/caricamento-immagini': {
+      id: '/piattaforma/caricamento-immagini'
+      path: '/caricamento-immagini'
+      fullPath: '/piattaforma/caricamento-immagini'
+      preLoaderRoute: typeof PiattaformaCaricamentoImmaginiRouteImport
       parentRoute: typeof PiattaformaRoute
     }
     '/piattaforma/icone-app': {
@@ -2076,6 +2096,7 @@ interface PiattaformaRouteChildren {
   PiattaformaAnalisiRoute: typeof PiattaformaAnalisiRoute
   PiattaformaAssistenzaRoute: typeof PiattaformaAssistenzaRoute
   PiattaformaAziendeRoute: typeof PiattaformaAziendeRouteWithChildren
+  PiattaformaCaricamentoImmaginiRoute: typeof PiattaformaCaricamentoImmaginiRoute
   PiattaformaIconeAppRoute: typeof PiattaformaIconeAppRoute
   PiattaformaImpostazioniRoute: typeof PiattaformaImpostazioniRoute
   PiattaformaLibreriaImmaginiRoute: typeof PiattaformaLibreriaImmaginiRoute
@@ -2095,6 +2116,7 @@ const PiattaformaRouteChildren: PiattaformaRouteChildren = {
   PiattaformaAnalisiRoute: PiattaformaAnalisiRoute,
   PiattaformaAssistenzaRoute: PiattaformaAssistenzaRoute,
   PiattaformaAziendeRoute: PiattaformaAziendeRouteWithChildren,
+  PiattaformaCaricamentoImmaginiRoute: PiattaformaCaricamentoImmaginiRoute,
   PiattaformaIconeAppRoute: PiattaformaIconeAppRoute,
   PiattaformaImpostazioniRoute: PiattaformaImpostazioniRoute,
   PiattaformaLibreriaImmaginiRoute: PiattaformaLibreriaImmaginiRoute,

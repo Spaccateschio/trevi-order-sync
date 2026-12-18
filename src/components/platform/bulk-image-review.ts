@@ -99,3 +99,43 @@ export function draftFromFile(id: string, fileName: string, checksum: string): B
   const placement = guessPlacement(name);
   return { id, fileName, checksum, name, sector: placement?.sector ?? "", category: placement?.category ?? "", subcategory: placement?.subcategory ?? "", tags: name ? proposedTags(name, placement) : "" };
 }
+
+// ===== Funzione reale: stesse regole, confrontate con la galleria vera =====
+
+/** Foto in attesa nella pagina (da sistemare + confermate): al massimo 20 per volta. */
+export const BULK_MAX_FILES = 20;
+/** Esito del confronto con la galleria: `same` = immagine identica già salvata, `similar` = nome uguale o simile. */
+export type GalleryMatch = { same: string | null; similar: string | null };
+
+/** Elenco gestito (settore → categoria → sottocategoria) nella forma usata dalle regole dell'anteprima. */
+export function taxonomyFromCategories(rows: readonly { id: string; name: string; parentId: string | null }[]): BulkTaxonomy {
+  const children = (parentId: string | null) => rows.filter((row) => row.parentId === parentId);
+  return Object.fromEntries(children(null).map((sector) => [sector.name, Object.fromEntries(children(sector.id).map((category) => [category.name, children(category.id).map((sub) => sub.name)]))]));
+}
+
+/** Una proposta vale solo se è nell'elenco gestito: il livello non riconosciuto e quelli sotto restano da scegliere. */
+export function fitToTaxonomy<T extends BulkPlacement>(item: T, taxonomy: BulkTaxonomy): T {
+  const categories = taxonomy[item.sector];
+  if (!categories) return { ...item, sector: "", category: "", subcategory: "" };
+  const subcategories = categories[item.category];
+  if (!subcategories) return { ...item, category: "", subcategory: "" };
+  return subcategories.includes(item.subcategory) ? item : { ...item, subcategory: "" };
+}
+
+/** Stato con la galleria vera: l'immagine identica già salvata resta «Stessa foto»; il nome simile è solo un avviso. */
+export function bulkStatusWithGallery(item: BulkItem, queue: readonly BulkItem[], match: GalleryMatch | null, taxonomy: BulkTaxonomy): BulkStatus {
+  if (match?.same) return "doppione";
+  return bulkStatus(item, queue, match?.similar ? [match.similar] : [], taxonomy);
+}
+
+/** Entrano solo le foto che stanno nel limite; le altre restano fuori e vengono contate. */
+export function takeBatch<T>(files: readonly T[], pending: number, limit: number = BULK_MAX_FILES): { accepted: T[]; left: number } {
+  const accepted = files.slice(0, Math.max(0, limit - pending));
+  return { accepted, left: files.length - accepted.length };
+}
+
+export function bulkSaveSummary(saved: number, failed: number): string {
+  const ok = saved === 1 ? "1 immagine salvata in galleria" : `${saved} immagini salvate in galleria`;
+  if (!failed) return `${ok}.`;
+  return `${ok}, ${failed === 1 ? "1 non salvata: è tornata" : `${failed} non salvate: sono tornate`} in «Da sistemare» con il motivo.`;
+}

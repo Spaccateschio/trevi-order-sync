@@ -6,7 +6,7 @@ vi.mock("@tanstack/react-start", () => ({ createServerFn: () => ({ middleware: (
  if (!guards.includes(middleware)) throw new Error("Missing authentication");
  return { handler: (handler: (input: unknown) => unknown) => async () => handler({ context: { supabase: { rpc, from }, userId: "session-user" } }), inputValidator: (validate: (input: unknown) => unknown) => ({ handler: (handler: (input: unknown) => unknown) => async ({ data }: { data: unknown }) => handler({ data: validate(data), context: { supabase: { rpc, from }, userId: "session-user" } }) }) };
 } }) }));
-import { addSharedImageCategory, selectProductLibraryImage, saveSharedImage } from "./shared-images.functions";
+import { addSharedImageCategory, findSharedImageMatches, selectProductLibraryImage, saveSharedImage } from "./shared-images.functions";
 const productId = "00000000-0000-4000-8000-000000000001";
 const imageId = "00000000-0000-4000-8000-000000000002";
 describe("Shared gallery permissions and reference-only selection", () => {
@@ -40,5 +40,23 @@ describe("Shared gallery permissions and reference-only selection", () => {
   from.mockReturnValue(query);
   await expect(saveSharedImage({ data: { id: null, name: "Mela", sector: "Alimentari", category: "Frutta e verdura", subcategory: "Frutta", keywords: [], imageBase64: "x" } })).rejects.toThrow("super amministratore");
   expect(rpc).not.toHaveBeenCalled();
+ });
+ it("compares a batch with the gallery read-only: same content and similar name are reported, nothing is written", async () => {
+  const checksum = "a".repeat(64); const other = "b".repeat(64);
+  const member = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), maybeSingle: vi.fn().mockResolvedValue({ data: { is_super: true }, error: null }) };
+  const gallery = (rows: unknown[]) => { const query: Record<string, unknown> = {}; for (const key of ["select", "in", "or", "order", "limit"]) query[key] = vi.fn(() => query); query["then"] = (resolve: (value: unknown) => unknown) => resolve({ data: rows, error: null }); return query; };
+  from.mockReturnValueOnce(member).mockReturnValueOnce(gallery([{ name: "Sedano verde", checksum_sha256: checksum }])).mockReturnValueOnce(gallery([{ name: "Pere Abate" }, { name: "Sedano verde" }]));
+  const result = await findSharedImageMatches({ data: { items: [{ id: "foto-1", checksum, name: "Costa" }, { id: "foto-2", checksum: other, name: "Pere Abate Extra" }] } });
+  expect(result).toEqual({ matches: [{ id: "foto-1", same: "Sedano verde", similar: null }, { id: "foto-2", same: null, similar: "Pere Abate" }] });
+  expect(rpc).not.toHaveBeenCalled();
+ });
+ it("refuses the gallery comparison to anyone who is not an active super admin", async () => {
+  from.mockReturnValue({ select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }) });
+  await expect(findSharedImageMatches({ data: { items: [{ id: "foto-1", checksum: "a".repeat(64), name: "Mela" }] } })).rejects.toThrow("super amministratore");
+  expect(from).toHaveBeenCalledTimes(1);
+ });
+ it("rejects more than 20 files in one comparison", async () => {
+  const items = Array.from({ length: 21 }, (_, index) => ({ id: `foto-${index}`, checksum: "a".repeat(64), name: "Mela" }));
+  await expect(findSharedImageMatches({ data: { items } })).rejects.toThrow();
  });
 });

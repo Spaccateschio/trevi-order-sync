@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BULK_DEMO_GALLERY_NAMES as GALLERY, BULK_DEMO_TAXONOMY as TAXONOMY, bulkStatus, draftFromFile, nameFromFileName, similarGalleryName } from "./bulk-image-review";
+import { BULK_DEMO_GALLERY_NAMES as GALLERY, BULK_DEMO_TAXONOMY as TAXONOMY, bulkSaveSummary, bulkStatus, bulkStatusWithGallery, draftFromFile, fitToTaxonomy, nameFromFileName, similarGalleryName, takeBatch, taxonomyFromCategories } from "./bulk-image-review";
 
 describe("caricamento massivo: proposte dal nome del file", () => {
   it("ricava il nome togliendo codice, estensione e provenienza", () => {
@@ -43,5 +43,34 @@ describe("caricamento massivo: stato di ogni foto", () => {
     expect(bulkStatus(scarola, [scarola], GALLERY, TAXONOMY)).toBe("simile");
     expect(similarGalleryName("Pere Abate Extra", GALLERY)).toBe("Pere Abate");
     expect(similarGalleryName("Sedano", GALLERY)).toBeNull();
+  });
+});
+
+describe("caricamento massivo reale: galleria vera", () => {
+  const sedano = draftFromFile("a", "0102_-_SEDANO_IT.webp", "x");
+  it("accetta al massimo 20 foto per volta, contando quelle già in attesa", () => {
+    const files = Array.from({ length: 25 }, (_, index) => index);
+    expect(takeBatch(files, 0)).toEqual({ accepted: files.slice(0, 20), left: 5 });
+    expect(takeBatch(files.slice(0, 5), 18)).toEqual({ accepted: [0, 1], left: 3 });
+    expect(takeBatch(files.slice(0, 3), 20)).toEqual({ accepted: [], left: 3 });
+  });
+  it("non blocca il nome simile: resta un avviso e la foto si può confermare", () => {
+    expect(bulkStatusWithGallery(sedano, [sedano], { same: null, similar: "Sedano" }, TAXONOMY)).toBe("simile");
+    expect(bulkStatusWithGallery({ ...sedano, name: "Finocchi" }, [sedano], { same: null, similar: "Sedano" }, TAXONOMY)).toBe("pronta");
+    expect(bulkStatusWithGallery(sedano, [sedano], null, TAXONOMY)).toBe("pronta");
+  });
+  it("lascia in «Da sistemare» la foto identica a una già in galleria", () => {
+    expect(bulkStatusWithGallery(sedano, [sedano], { same: "Sedano verde", similar: null }, TAXONOMY)).toBe("doppione");
+  });
+  it("usa l'elenco gestito e non propone voci che non ne fanno parte", () => {
+    const taxonomy = taxonomyFromCategories([{ id: "s", name: "Alimentari", parentId: null }, { id: "c", name: "Frutta e verdura", parentId: "s" }, { id: "u", name: "Frutta", parentId: "c" }, { id: "k", name: "Carne", parentId: "s" }]);
+    expect(taxonomy).toEqual({ Alimentari: { "Frutta e verdura": ["Frutta"], Carne: [] } });
+    expect(fitToTaxonomy(sedano, taxonomy)).toMatchObject({ sector: "Alimentari", category: "Frutta e verdura", subcategory: "" });
+    expect(fitToTaxonomy(sedano, {})).toMatchObject({ sector: "", category: "", subcategory: "" });
+    expect(bulkStatusWithGallery(fitToTaxonomy(sedano, taxonomy), [sedano], null, taxonomy)).toBe("incompleta");
+  });
+  it("riassume il salvataggio senza nascondere le foto non salvate", () => {
+    expect(bulkSaveSummary(3, 0)).toBe("3 immagini salvate in galleria.");
+    expect(bulkSaveSummary(2, 1)).toContain("1 non salvata");
   });
 });
