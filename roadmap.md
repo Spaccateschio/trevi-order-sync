@@ -1,5 +1,12 @@
 # Roadmap
 
+## Foto prodotto — finestra unica
+- [x] Migrazione minima permessi foto per operatore applicata solo alla bozza; rimozione solo amministratore.
+- [x] Finestra unica Galleria/Carica/Scatta su Lista, Inventario e Prodotti, segnaposto cliccabile e conferma sostituzione.
+- [x] Due prodotti/foto d’esempio aggiunti; riutilizzati i tre utenti d’esempio presenti. Browser computer/cellulare: quattro viste, operatore galleria/file e foto propria, amministratore rimozione, trasportatore senza comandi; RPC con sessione reale: operatore ammesso, trasportatore e scollegamento senza foto propria rifiutati. 23 test Vitest + 8 Bun, compilazione OK.
+- [ ] Fotocamera/webcam vera: attende collaudo manuale di Andrea su 3 EMME; nessuna email o foto reale toccata.
+
+
 ## 17/12 — Titolari mancanti nelle richieste Riposati
 - [x] Su autorizzazione di Andrea, assegnato il titolare registrato ai soli amministratori che hanno creato RIPOSATI GIOVANNI SAS e RIPOSATI GIOVANNI SRL; rilettura confermata. Le richieste restano «In attesa del titolare attuale» finché il rispettivo titolare non preme «Approva accesso»; nessun accesso completato al posto degli utenti.
 - [ ] Dopo l’approvazione dei due titolari, il destinatario deve premere «Completa accesso» su ciascuna azienda. La correzione che apre ALDER dopo la conferma è in anteprima; il controllo degli asset del 17/12 non la trova ancora sul sito pubblicato.

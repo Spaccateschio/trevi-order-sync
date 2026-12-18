@@ -440,6 +440,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
   // Eccezione «solo oggi»: solo gli amministratori, la regola standard resta in Azienda → Preferenze.
   const { data: identity } = useIdentity();
   const isAdmin = hasRole(identity, "amministratore");
+  const imageEditable = isAdmin || hasRole(identity, "operatore");
   // La lista da aprire la dice il server, con la stessa regola della card Home: non dipende dal dispositivo.
   const currentListQuery = useQuery({
     queryKey: ["shopping-current-list", companyId],
@@ -2642,7 +2643,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
                     stock={entry.ownProductId ? stockQuery.data?.get(entry.ownProductId) : undefined}
                     layout={viewMode}
                     imageUrl={catalogImages.get(entry.key) ?? null}
-                    imageEditable={isAdmin}
+                    imageEditable={imageEditable}
                     isFavorite={Boolean(entry.ownProductId && catalog.favorites.has(entry.ownProductId))}
                     favoriteDisabled={catalogActions.favorite.isPending || (Boolean(entry.ownProductId) && !catalog.favoritesReady)}
                     canAdd={ready.canPrepare || previewMode}
@@ -2706,7 +2707,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
                   extra={extra}
                   stock={stock}
                   editable={Boolean(editable || previewMode)}
-                  imageEditable={isAdmin}
+                  imageEditable={imageEditable}
                   quantityInput={pendingInput(row)}
                   onQuickAdd={stable(`${row.item_id}:p:onQuickAdd`, (step) => pendingQuickAdd(row, step))}
                   companyId={companyId}
@@ -2735,7 +2736,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
                 extra={unitEdits[row.item_id] && extra ? { ...extra, decidedUnitId: unitEdits[row.item_id]?.unitId ?? null, decidedUnitCode: unitEdits[row.item_id]?.unitCode ?? null } : extra}
                 stock={stock}
                 editable={Boolean(editable)}
-                imageEditable={isAdmin}
+                imageEditable={imageEditable}
                 listConfirmed={list?.status === "confermata"}
                 quantityInput={quantityInput(row, "h-9 max-md:h-8 min-w-0 flex-1 text-right text-base max-md:text-sm font-bold")}
                 favoritePending={favoriteMutation.isPending}

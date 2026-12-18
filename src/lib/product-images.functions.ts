@@ -24,7 +24,7 @@ const urlsSchema = z.object({ productIds: z.array(z.string().uuid()).min(1).max(
 async function getAuthorizedProduct(
   context: { supabase: any; userId: string },
   productId: string,
-  requireAdmin: boolean,
+  permission: "foto" | "amministratore",
 ) {
   const { data: product, error } = await context.supabase
     .from("products")
@@ -32,9 +32,9 @@ async function getAuthorizedProduct(
     .eq("id", productId)
     .maybeSingle();
   if (error || !product) throw new Error("Prodotto non trovato o non accessibile");
-  if (requireAdmin) {
-    const { data: isAdmin } = await context.supabase.rpc("is_company_admin", { _company_id: product.company_id });
-    if (isAdmin !== true) throw new Error("Operazione riservata agli amministratori dell’azienda");
+  {
+    const { data: isAdmin } = await context.supabase.rpc(permission === "foto" ? "can_change_product_photo" : "is_company_admin", { _company_id: product.company_id });
+    if (isAdmin !== true) throw new Error(permission === "foto" ? "Operazione riservata ad amministratori e operatori dell’azienda" : "Operazione riservata agli amministratori dell’azienda");
   }
   return product as { id: string; company_id: string; archive_id: string };
 }
@@ -208,7 +208,7 @@ export const saveProductImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => uploadSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const product = await getAuthorizedProduct(context, data.productId, true);
+    const product = await getAuthorizedProduct(context, data.productId, "foto");
     const imageBytes = decodeBase64(data.imageBase64);
     const thumbnailBytes = decodeBase64(data.thumbnailBase64);
     if (imageBytes.byteLength > MAX_MAIN_BYTES || thumbnailBytes.byteLength > MAX_THUMB_BYTES) {
@@ -273,7 +273,7 @@ export const removeProductImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => productSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const product = await getAuthorizedProduct(context, data.productId, true);
+    const product = await getAuthorizedProduct(context, data.productId, "amministratore");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: removed, error } = await supabaseAdmin.rpc("remove_product_image", {
       _company_id: product.company_id,

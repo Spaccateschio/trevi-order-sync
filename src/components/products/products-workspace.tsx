@@ -15,7 +15,7 @@ import { ProductGrid } from "@/components/products/product-grid";
 import { adjacentProduct } from "@/components/products/product-row-navigation";
 import { InternalProductDialog } from "@/components/products/internal-product-dialog";
 import { ProductMobileList } from "@/components/products/product-mobile-list";
-import { ProductImageGalleryDialog } from "@/components/products/product-image-gallery-dialog";
+import { ProductImagePicker } from "@/components/products/product-image-picker";
 import { SalesUnitBatchDialog } from "@/components/products/sales-unit-batch-dialog";
 import { useUnitConfigIssues } from "@/components/products/stock-unit-config";
 import type { CompanyUnit, ProductSaleUnit } from "@/components/products/sales-unit-manager";
@@ -111,6 +111,7 @@ export function ProductsWorkspace({ gridKey: baseGridKey, view, prodottoParam, i
   const companyId = company?.companyId ?? null;
   const userId = identity?.userId ?? null;
   const isAdmin = hasRole(identity, "amministratore");
+  const imageEditable = isAdmin || hasRole(identity, "operatore");
   // Preferenze per utente + azienda + vista (+ dispositivo): una vista non sovrascrive l'altra.
   const gridKey = companyId ? `${baseGridKey}:${companyId}` : baseGridKey;
   const caps = useMemo(() => ({ buys: companyBuys(identity), sells: companySells(identity) }), [identity]);
@@ -626,8 +627,8 @@ export function ProductsWorkspace({ gridKey: baseGridKey, view, prodottoParam, i
           {unitConfigFilter !== "tutte" ? <ul className="divide-y divide-border rounded-md border border-border text-sm" aria-label="Motivi configurazione U.M.">
             {visible.map((product) => <li key={product.id}><button type="button" className="w-full px-3 py-1.5 text-left hover:bg-muted" onClick={() => setSelected(product)}><span className="font-medium">{product.description ?? product.code}</span><span className="block text-xs text-muted-foreground">{(unitIssuesByProduct.get(product.id) ?? []).join(" · ")}</span></button></li>)}
           </ul> : null}
-          <ProductGrid products={visible} archives={archiveNameById} isAdmin={isAdmin} allowedColumnIds={capsColumnIds} selectedIds={selectedIds} activeProductId={currentProduct?.id ?? null} keyboardNavigation={deviceClass === "desktop"} onNavigate={navigateProduct} visibility={visibility} order={columnOrder} sizing={columnSizing} sorting={sorting} onSelectionChange={setSelectedIds} onVisibilityChange={setVisibility} onOrderChange={setColumnOrder} onSizingChange={setColumnSizing} onSortingChange={(next) => { setSorting(next); setPage(0); }} onOpen={setSelected} onOpenImage={isAdmin ? setImageProduct : null} imageUrls={imageUrls} listName={listName} />
-          <ProductMobileList products={visible} selectedIds={selectedIds} imageUrls={imageUrls} columns={mobileColumns} archives={archiveNameById} listName={listName} onSelect={(id, checked) => setSelectedIds((current) => { const next = new Set(current); if (checked) next.add(id); else next.delete(id); return next; })} onOpen={setSelected} onOpenImage={isAdmin ? setImageProduct : null} />
+          <ProductGrid products={visible} archives={archiveNameById} isAdmin={isAdmin} allowedColumnIds={capsColumnIds} selectedIds={selectedIds} activeProductId={currentProduct?.id ?? null} keyboardNavigation={deviceClass === "desktop"} onNavigate={navigateProduct} visibility={visibility} order={columnOrder} sizing={columnSizing} sorting={sorting} onSelectionChange={setSelectedIds} onVisibilityChange={setVisibility} onOrderChange={setColumnOrder} onSizingChange={setColumnSizing} onSortingChange={(next) => { setSorting(next); setPage(0); }} onOpen={setSelected} onOpenImage={imageEditable ? setImageProduct : null} imageUrls={imageUrls} listName={listName} />
+          <ProductMobileList products={visible} selectedIds={selectedIds} imageUrls={imageUrls} columns={mobileColumns} archives={archiveNameById} listName={listName} onSelect={(id, checked) => setSelectedIds((current) => { const next = new Set(current); if (checked) next.add(id); else next.delete(id); return next; })} onOpen={setSelected} onOpenImage={imageEditable ? setImageProduct : null} />
 
 
           {pageCount > 1 && !showAll ? <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3"><Button variant="outline" size="sm" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Precedenti</Button><span className="truncate text-center text-xs text-muted-foreground">Pagina {currentPage + 1} di {pageCount}</span><Button variant="outline" size="sm" disabled={currentPage >= pageCount - 1} onClick={() => setPage(currentPage + 1)}>Successivi</Button></div> : null}
@@ -658,7 +659,7 @@ export function ProductsWorkspace({ gridKey: baseGridKey, view, prodottoParam, i
     {printTarget ? createPortal(<div id="product-print-area" className="hidden print:block"><h1 className="mb-3 text-lg font-semibold">Prodotti</h1><p className="mb-3 text-xs">{outputProducts.length} prodotti · {new Intl.DateTimeFormat("it-IT").format(new Date())}</p><table className="w-full border-collapse text-[9pt]"><thead><tr>{visibleColumns.map((column) => <th key={column?.id} className="border border-border p-1 text-left">{column ? columnLabel(column, listName) : ""}</th>)}</tr></thead><tbody>{outputProducts.map((product) => <tr key={product.id}>{visibleColumns.map((column) => <td key={column?.id} className="border border-border p-1">{column ? formatGridValue(column, column.value(product, archiveNameById)) : ""}</td>)}</tr>)}</tbody></table></div>, printTarget) : null}
 
     <ProductDetailSheet product={deviceClass === "desktop" ? null : currentProduct} archiveName={currentProduct ? archiveNameById.get(currentProduct.archive_id) ?? "—" : "—"} listName={listName} isAdmin={isAdmin} cost={costsQuery.data ?? null} companyId={companyId} companyUnits={companyUnitsQuery.data ?? []} saleUnits={(saleUnitsQuery.data ?? []).filter((row) => row.product_id === currentProduct?.id)} onClose={() => setSelected(null)} initialTab={detailTab} caps={caps} />
-    {imageProduct ? <ProductImageGalleryDialog key={imageProduct.id} productId={imageProduct.id} productName={imageProduct.description ?? imageProduct.code} open onOpenChange={(open) => { if (!open) setImageProduct(null); }} /> : null}
+    {imageProduct ? <ProductImagePicker key={imageProduct.id} productId={imageProduct.id} productName={imageProduct.description ?? imageProduct.code} open onOpenChange={(open) => { if (!open) setImageProduct(null); }} /> : null}
     {companyId ? <SalesUnitBatchDialog open={unitBatchOpen} onOpenChange={setUnitBatchOpen} companyId={companyId} productIds={selectedProducts.map((product) => product.id)} units={companyUnitsQuery.data ?? []} /> : null}
     <InternalProductDialog open={newProductOpen} onOpenChange={setNewProductOpen} companyId={companyId} userId={userId} />
     <ImportDialog open={importOpen} onOpenChange={setImportOpen} companyId={companyId} archives={archives.filter((archive) => archive.status === "attivo").map((archive) => ({ id: archive.id, name: archive.name, isDefault: archive.is_default }))} onImported={() => { void queryClient.invalidateQueries({ queryKey: ["prodotti", companyId] }); void queryClient.invalidateQueries({ queryKey: ["danea-ultimi-invii", companyId] }); void queryClient.invalidateQueries({ queryKey: ["danea-listini", companyId] }); }} />

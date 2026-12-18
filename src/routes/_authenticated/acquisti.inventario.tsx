@@ -72,6 +72,7 @@ function Inventario() {
           companyId={company.companyId}
           archiveId={archiveQuery.data?.id ?? null}
           isAdmin={isAdmin}
+          imageEditable={isAdmin || hasRole(identity, "operatore")}
           onlyLocationIds={destination.locationIds}
           onlyProductIds={destination.productIds}
           {...(sezione ? { initialTab: sezione } : {})}

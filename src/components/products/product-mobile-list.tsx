@@ -1,4 +1,5 @@
-import { Check, ImageIcon } from "lucide-react";
+import { ProductImageTrigger } from "./product-image-trigger";
+import { Check } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -71,13 +72,7 @@ export function ProductMobileList({
               className="mt-1 h-5 w-5"
             />
             <div className="flex min-w-0 items-start gap-2.5">
-              <button type="button" aria-label={onOpenImage ? `${url ? "Cambia" : "Scegli"} immagine per ${name}` : `Apri ${name}`} onClick={() => onOpenImage ? onOpenImage(product) : onOpen(product)} className="shrink-0 cursor-pointer rounded focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
-                {url ? (
-                  <img src={url} alt="" loading="lazy" className="h-11 w-11 rounded border border-border object-cover" />
-                ) : (
-                  <span className="grid h-11 w-11 place-items-center rounded border border-dashed border-border text-muted-foreground" aria-hidden="true"><ImageIcon className="h-4 w-4" /></span>
-                )}
-              </button>
+              <ProductImageTrigger productId={product.id} productName={name} url={url} editable={Boolean(onOpenImage)} className="h-11 w-11" {...(onOpenImage ? { onOpen: () => onOpenImage(product) } : {})} />
               <button type="button" className="min-w-0 flex-1 text-left" onClick={() => onOpen(product)}>
                 <div className="flex min-w-0 items-start gap-2.5">
                   <div className="min-w-0 flex-1">

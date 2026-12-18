@@ -1,3 +1,5 @@
+import { activeCompany, useIdentity } from "@/hooks/use-identity";
+import { canChangeProductPhoto } from "@/lib/product-image-picker";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -263,6 +265,8 @@ export function ProductDetailContent({ product, archiveName, listName, isAdmin, 
   tab?: ProductDetailTab | undefined;
   onTabChange?: ((tab: ProductDetailTab) => void) | undefined;
 }) {
+  const { data: identity } = useIdentity();
+  const imageEditable = canChangeProductPhoto(activeCompany(identity)?.roles ?? []);
   const [daneaOpen, setDaneaOpen] = useState(false);
   return <>
     {variant === "panel" ? (
@@ -295,7 +299,7 @@ export function ProductDetailContent({ product, archiveName, listName, isAdmin, 
 
         {/* Prodotto: anagrafica generale e dati originali Danea. */}
         <TabsContent value="prodotto" className="space-y-3">
-          <ProductImageManager productId={product.id} productName={product.description ?? product.code} image={product.product_images ?? null} editable={isAdmin} top />
+          <ProductImageManager productId={product.id} productName={product.description ?? product.code} image={product.product_images ?? null} editable={imageEditable} canRemove={isAdmin} top />
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
             <Field label="Codice" value={product.code} />
             <Field label="U.M. base" value={product.danea_um ?? "—"} />

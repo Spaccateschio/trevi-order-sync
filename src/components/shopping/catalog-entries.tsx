@@ -33,7 +33,8 @@ import { catalogSupplierLabel } from "@/lib/card-labels";
 import { parseQuantity, qty as formatQuantity } from "@/lib/inventory";
 import { ALL_VISIBLE, type DisplayPrefs } from "./card-display";
 import { shortPrice } from "./row-price";
-import { ShoppingProductImage, type StockInfo } from "./shopping-list-card";
+import { type StockInfo } from "./shopping-list-card";
+import { ProductImageTrigger } from "@/components/products/product-image-trigger";
 import {
   adoptCatalogProduct,
   getFavoriteProductIds,
@@ -595,7 +596,7 @@ export function CatalogProductCard({
     </Button>
   );
   const image = entry.ownProductId && imageEditable ? (
-    <ShoppingProductImage productId={entry.ownProductId} productName={name} url={imageUrl} proposed={false} category={entry.category} editable className={layout === "card" ? "size-11" : "size-9"} />
+    <ProductImageTrigger productId={entry.ownProductId} productName={name} url={imageUrl} proposed={false} editable className={layout === "card" ? "size-11" : "size-9"} />
   ) : imageUrl ? (
     <img src={imageUrl} alt="" loading="lazy" className={cn("shrink-0 rounded object-cover", layout === "card" ? "size-11" : "size-9")} />
   ) : (

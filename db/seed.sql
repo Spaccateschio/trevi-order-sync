@@ -1101,3 +1101,14 @@ INSERT INTO public.shared_image_categories (id, name, parent_id) VALUES
 ('5a000000-0000-4000-8000-00000000000c', 'Erbe aromatiche', '5a000000-0000-4000-8000-000000000002'),
 ('5a000000-0000-4000-8000-00000000000d', 'Frutta secca', '5a000000-0000-4000-8000-000000000002')
 ON CONFLICT DO NOTHING;
+
+-- Product photo picker: extra example products/images; existing demo/admin, operatore and autista users.
+INSERT INTO public.products(id,company_id,archive_id,code,description,category,danea_um) VALUES
+('c5000000-0000-4000-8000-000000000001','01000000-0000-4000-8000-000000000001','05000000-0000-4000-8000-000000000001','FOTO-01','Mele esempio','Frutta','kg'),
+('c5000000-0000-4000-8000-000000000002','01000000-0000-4000-8000-000000000001','05000000-0000-4000-8000-000000000001','FOTO-02','Kiwi esempio','Frutta','kg') ON CONFLICT DO NOTHING;
+INSERT INTO public.company_product_favorites(company_id,product_id) VALUES
+('01000000-0000-4000-8000-000000000001','c5000000-0000-4000-8000-000000000001'),
+('01000000-0000-4000-8000-000000000001','c5000000-0000-4000-8000-000000000002') ON CONFLICT DO NOTHING;
+INSERT INTO public.shared_product_images(id,name,category,keywords,image_path,checksum_sha256,byte_size,uploaded_by) VALUES ('c6000000-0000-4000-8000-000000000001','Mele esempio','Frutta',ARRAY['mele'],'example-photo-picker/mele.webp','5301d63f03d989c9cd646ab607f46e7ebe7c5bf47c60f2030ee84588cc4d3c09',1532,'00000000-0000-4000-8000-000000000001') ON CONFLICT DO NOTHING;
+INSERT INTO public.shared_product_images(id,name,category,keywords,image_path,checksum_sha256,byte_size,uploaded_by) VALUES ('c6000000-0000-4000-8000-000000000002','Kiwi esempio','Frutta',ARRAY['kiwi'],'example-photo-picker/kiwi.webp','cd4de5f2b3dda827857a6aec2fa62e4b06b3324d98b8c7f713e32edf27b82295',1334,'00000000-0000-4000-8000-000000000001') ON CONFLICT DO NOTHING;
+

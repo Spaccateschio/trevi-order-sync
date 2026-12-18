@@ -117,7 +117,7 @@ import {
 } from "@/lib/inventory-count.functions";
 import { getProductImageUrls } from "@/lib/product-images.functions";
 import { proposedLibraryImageId } from "@/lib/proposed-image";
-import { ProposedPhotoButton } from "@/components/products/proposed-photo-button";
+import { ProductImageTrigger } from "@/components/products/product-image-trigger";
 import { ProductPlaceholderIcon } from "@/components/products/product-placeholder-icon";
 import { cn } from "@/lib/utils";
 import {
@@ -256,11 +256,12 @@ const CardLockContext = createContext<{
   /** false = schermata non allineata al server: nessun salvataggio finché non si ricarica. */
   canSave: boolean;
   isAdmin: boolean;
+  imageEditable: boolean;
   toggleCardFavorite: (row: InventoryCountRow) => void;
   cardFavoritePending: boolean;
   /** Numero di card per prodotto+ubicazione nell'elenco visibile. */
   groupSize: Map<string, number>;
-}>({ unlocked: new Set(), toggle: () => {}, pending: false, saving: new Set(), canSave: true, isAdmin: false, toggleCardFavorite: () => {}, cardFavoritePending: false, groupSize: new Map() });
+}>({ unlocked: new Set(), toggle: () => {}, pending: false, saving: new Set(), canSave: true, isAdmin: false, imageEditable: false, toggleCardFavorite: () => {}, cardFavoritePending: false, groupSize: new Map() });
 
 /** Card compilate da Tom (solo presentazione) e card corrente della modalità guidata. */
 const TomMarksContext = createContext<{ keys: Set<string>; current: string | null }>({ keys: new Set(), current: null });
@@ -303,6 +304,7 @@ type InventoryCountPanelProps = {
   companyId: string;
   archiveId: string | null;
   isAdmin: boolean;
+  imageEditable?: boolean;
   initialTab?: "fabbisogno";
   /** Densità proposta finché l'utente non sceglie: nelle pagine vere resta «Normale». */
   defaultDensity?: DisplayDensity;
@@ -334,6 +336,7 @@ function InventoryCountPanelInner({
   companyId,
   archiveId,
   isAdmin,
+  imageEditable = false,
   initialTab,
   hidePrices = false,
   onlyLocationIds = null,
@@ -1386,7 +1389,7 @@ function InventoryCountPanelInner({
     () => new Map((imagesQuery.data ?? []).filter((image) => image && image.productId).map((image) => [image.productId, image.url])),
     [imagesQuery.data],
   );
-  // Foto solo proposte dalla galleria: un tocco sulla card le salva sul prodotto.
+  // Foto proposte solo a schermo: un tocco apre la finestra unica, mai un salvataggio.
   const proposedImages = useMemo(
     () => new Map((imagesQuery.data ?? []).flatMap((image) => { const id = image ? proposedLibraryImageId(image) : null; return id ? [[image.productId, id] as const] : []; })),
     [imagesQuery.data],
@@ -2214,6 +2217,7 @@ function InventoryCountPanelInner({
             saving: savingCards,
             canSave: !screenOutdated,
             isAdmin,
+            imageEditable,
             toggleCardFavorite: (row) => cardFavoriteMutation.mutate(row),
             cardFavoritePending: cardFavoriteMutation.isPending,
             groupSize: cardGroupSize,
@@ -4035,15 +4039,7 @@ const ProductCard = memo(function ProductCard({
           ) : null}
         </div>
         <div className={rowLayout ? "hidden" : "col-start-1 row-start-2 flex min-w-0 items-start gap-2"}>
-          {imageUrl && proposedImageId ? (
-            <ProposedPhotoButton productId={row.product_id} imageId={proposedImageId} url={imageUrl} productName={name} className="size-10 @[340px]:size-12 dense:@[340px]:size-10" />
-          ) : imageUrl ? (
-            <img src={imageUrl} alt="" loading="lazy" className="size-10 shrink-0 rounded-sm border border-border object-cover @[340px]:size-12 dense:@[340px]:size-10" />
-          ) : (
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-sm border border-border bg-muted @[340px]:size-12 dense:@[340px]:size-10">
-              <ProductPlaceholderIcon category={row.category} className="size-5" />
-            </span>
-          )}
+          <ProductImageTrigger productId={row.product_id} productName={name} url={imageUrl} proposed={Boolean(proposedImageId)} editable={cardLock.imageEditable} className="size-10 @[340px]:size-12 dense:@[340px]:size-10" />
           <div className="min-w-0 flex-1">
           <p className="text-[11px] leading-tight text-muted-foreground">
             {[isVisible("codice") ? `Cod. ${row.code}` : null, unit || null, isVisible("zona") ? `Zona conteggio: ${row.location_name}` : null].filter(Boolean).join(" · ")}

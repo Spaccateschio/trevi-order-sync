@@ -10,19 +10,17 @@ import {
   type SortingState,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ArrowUpDown, GripVertical, ImageOff } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, GripVertical } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { ProductImageTrigger } from "./product-image-trigger";
 import { SupplierUnitsCell } from "@/components/products/supplier-units-cell";
 import { Checkbox } from "@/components/ui/checkbox";
 import { columnLabel, formatGridValue, PRODUCT_COLUMNS, type ProductRow } from "@/lib/product-grid";
 import { cn } from "@/lib/utils";
 
 function ProductGridImage({ product, url, onOpenImage }: { product: ProductRow; url: string | undefined; onOpenImage: ((product: ProductRow) => void) | null }) {
-  const content = url ? <img src={url} alt="" loading="lazy" className="mx-auto h-7 w-10 object-contain" /> : <ImageOff className="mx-auto h-4 w-4 text-muted-foreground" aria-hidden="true" />;
-  if (!onOpenImage) return content;
-  const name = product.description ?? product.code;
-  return <button type="button" aria-label={`${url ? "Cambia" : "Scegli"} immagine per ${name}`} onClick={() => onOpenImage(product)} className="mx-auto flex h-8 w-12 cursor-pointer items-center justify-center rounded hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">{content}</button>;
+  return <ProductImageTrigger productId={product.id} productName={product.description ?? product.code} url={url} editable={Boolean(onOpenImage)} className="mx-auto h-8 w-12" {...(onOpenImage ? { onOpen: () => onOpenImage(product) } : {})} />;
 }
 
 export function ProductGrid({

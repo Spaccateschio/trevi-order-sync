@@ -1366,6 +1366,13 @@
       "when": 1797615328897,
       "tag": "0194_shared_image_drafts_read_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 195,
+      "version": "7",
+      "when": 1797618467227,
+      "tag": "0195_product_photo_operator_permission",
+      "breakpoints": true
     }
   ]
 }
