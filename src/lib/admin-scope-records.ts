@@ -51,6 +51,8 @@ const ACTIONS: Record<string, string> = {
   "account.email_change_new_confirmed": "Cambio email confermato dalla nuova email",
   "account.email_change_completed": "Email di accesso cambiata",
   "account.email_change_rejected": "Cambio email rifiutato dalla vecchia email",
+  "customer_link.owner_email_updated": "Email titolare delle associazioni aggiornata",
+  "customer_link.owner_email_update_failed": "Email titolare delle associazioni non aggiornata",
   "company_members.update": "Collaboratore aggiornato",
   "company_member_roles.insert": "Ruolo assegnato",
   "company_member_roles.delete": "Ruolo rimosso",

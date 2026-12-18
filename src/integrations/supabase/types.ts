@@ -9080,6 +9080,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _account_email_change_follow_links: {
+        Args: {
+          _req: Database["public"]["Tables"]["account_email_change_requests"]["Row"]
+        }
+        Returns: undefined
+      }
       _account_email_change_log: {
         Args: {
           _action: string

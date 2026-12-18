@@ -1387,6 +1387,13 @@
       "when": 1797626077628,
       "tag": "0197_account_email_change",
       "breakpoints": true
+    },
+    {
+      "idx": 198,
+      "version": "7",
+      "when": 1797626896268,
+      "tag": "0198_account_email_change_follows_links",
+      "breakpoints": true
     }
   ]
 }
