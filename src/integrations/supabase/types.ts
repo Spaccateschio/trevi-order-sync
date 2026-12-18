@@ -9767,6 +9767,10 @@ export type Database = {
         Args: { _buyer_company_id?: string; _seller_company_id: string }
         Returns: string
       }
+      can_change_product_photo: {
+        Args: { _company_id: string }
+        Returns: boolean
+      }
       can_declare_on_order: { Args: { _order_id: string }; Returns: boolean }
       can_read_company_address: {
         Args: { _company_id: string; _visible: boolean }
