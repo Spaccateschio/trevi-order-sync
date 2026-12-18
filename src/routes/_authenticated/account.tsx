@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/app-shell";
+import { EmailChangeSection } from "@/components/account/email-change-section";
 import { RoleCapabilitiesSection } from "@/components/company/role-capabilities";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -122,9 +123,13 @@ function Account() {
   return (
     <AppShell title="Account" description="I dati della persona che accede.">
       <section className="rounded-xl border border-border bg-card p-5 shadow-sm sm:max-w-xl">
-        <p className="text-sm text-muted-foreground">
-          Email di accesso: <span className="text-foreground">{identity?.email}</span>
-        </p>
+        {identity?.userId ? (
+          <EmailChangeSection userId={identity.userId} email={identity.email} />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Email di accesso: <span className="text-foreground">{identity?.email}</span>
+          </p>
+        )}
         <form onSubmit={handleSave} className="mt-5 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">

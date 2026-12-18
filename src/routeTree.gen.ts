@@ -50,6 +50,8 @@ import { Route as AuthenticatedTramoggePostazioniRouteImport } from './routes/_a
 import { Route as AuthenticatedTramoggeProvaRouteImport } from './routes/_authenticated/tramogge-prova'
 import { Route as AuthenticatedTutteLeAziendeAnteprimaRouteImport } from './routes/_authenticated/tutte-le-aziende-anteprima'
 import { Route as AuthenticatedVenditeRouteImport } from './routes/_authenticated/vendite'
+import { Route as CambioEmailConfermaRouteImport } from './routes/cambio-email.conferma'
+import { Route as CambioEmailRifiutaRouteImport } from './routes/cambio-email.rifiuta'
 import { Route as ConsegnaTokenRouteImport } from './routes/consegna.$token'
 import { Route as InvitoCollaboratoreTokenRouteImport } from './routes/invito-collaboratore.$token'
 import { Route as InvitoTokenRouteImport } from './routes/invito.$token'
@@ -332,6 +334,16 @@ const AuthenticatedVenditeRoute = AuthenticatedVenditeRouteImport.update({
   id: '/vendite',
   path: '/vendite',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const CambioEmailConfermaRoute = CambioEmailConfermaRouteImport.update({
+  id: '/cambio-email/conferma',
+  path: '/cambio-email/conferma',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CambioEmailRifiutaRoute = CambioEmailRifiutaRouteImport.update({
+  id: '/cambio-email/rifiuta',
+  path: '/cambio-email/rifiuta',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ConsegnaTokenRoute = ConsegnaTokenRouteImport.update({
   id: '/consegna/$token',
@@ -695,6 +707,8 @@ export interface FileRoutesByFullPath {
   '/tramogge-prova': typeof AuthenticatedTramoggeProvaRoute
   '/tutte-le-aziende-anteprima': typeof AuthenticatedTutteLeAziendeAnteprimaRoute
   '/vendite': typeof AuthenticatedVenditeRoute
+  '/cambio-email/conferma': typeof CambioEmailConfermaRoute
+  '/cambio-email/rifiuta': typeof CambioEmailRifiutaRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
@@ -792,6 +806,8 @@ export interface FileRoutesByTo {
   '/tramogge-prova': typeof AuthenticatedTramoggeProvaRoute
   '/tutte-le-aziende-anteprima': typeof AuthenticatedTutteLeAziendeAnteprimaRoute
   '/vendite': typeof AuthenticatedVenditeRoute
+  '/cambio-email/conferma': typeof CambioEmailConfermaRoute
+  '/cambio-email/rifiuta': typeof CambioEmailRifiutaRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
@@ -892,6 +908,8 @@ export interface FileRoutesById {
   '/_authenticated/tramogge-prova': typeof AuthenticatedTramoggeProvaRoute
   '/_authenticated/tutte-le-aziende-anteprima': typeof AuthenticatedTutteLeAziendeAnteprimaRoute
   '/_authenticated/vendite': typeof AuthenticatedVenditeRoute
+  '/cambio-email/conferma': typeof CambioEmailConfermaRoute
+  '/cambio-email/rifiuta': typeof CambioEmailRifiutaRoute
   '/consegna/$token': typeof ConsegnaTokenRoute
   '/invito-collaboratore/$token': typeof InvitoCollaboratoreTokenRoute
   '/invito/$token': typeof InvitoTokenRoute
@@ -992,6 +1010,8 @@ export interface FileRouteTypes {
     | '/tramogge-prova'
     | '/tutte-le-aziende-anteprima'
     | '/vendite'
+    | '/cambio-email/conferma'
+    | '/cambio-email/rifiuta'
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
     | '/invito/$token'
@@ -1089,6 +1109,8 @@ export interface FileRouteTypes {
     | '/tramogge-prova'
     | '/tutte-le-aziende-anteprima'
     | '/vendite'
+    | '/cambio-email/conferma'
+    | '/cambio-email/rifiuta'
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
     | '/invito/$token'
@@ -1188,6 +1210,8 @@ export interface FileRouteTypes {
     | '/_authenticated/tramogge-prova'
     | '/_authenticated/tutte-le-aziende-anteprima'
     | '/_authenticated/vendite'
+    | '/cambio-email/conferma'
+    | '/cambio-email/rifiuta'
     | '/consegna/$token'
     | '/invito-collaboratore/$token'
     | '/invito/$token'
@@ -1261,6 +1285,8 @@ export interface RootRouteChildren {
   PiattaformaAnteprimaRoute: typeof PiattaformaAnteprimaRoute
   RegistrazioneFornitoreAnteprimaRoute: typeof RegistrazioneFornitoreAnteprimaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  CambioEmailConfermaRoute: typeof CambioEmailConfermaRoute
+  CambioEmailRifiutaRoute: typeof CambioEmailRifiutaRoute
   ConsegnaTokenRoute: typeof ConsegnaTokenRoute
   InvitoCollaboratoreTokenRoute: typeof InvitoCollaboratoreTokenRoute
   InvitoTokenRoute: typeof InvitoTokenRoute
@@ -1563,6 +1589,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/vendite'
       preLoaderRoute: typeof AuthenticatedVenditeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/cambio-email/conferma': {
+      id: '/cambio-email/conferma'
+      path: '/cambio-email/conferma'
+      fullPath: '/cambio-email/conferma'
+      preLoaderRoute: typeof CambioEmailConfermaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cambio-email/rifiuta': {
+      id: '/cambio-email/rifiuta'
+      path: '/cambio-email/rifiuta'
+      fullPath: '/cambio-email/rifiuta'
+      preLoaderRoute: typeof CambioEmailRifiutaRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/consegna/$token': {
       id: '/consegna/$token'
@@ -2170,6 +2210,8 @@ const rootRouteChildren: RootRouteChildren = {
   PiattaformaAnteprimaRoute: PiattaformaAnteprimaRoute,
   RegistrazioneFornitoreAnteprimaRoute: RegistrazioneFornitoreAnteprimaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  CambioEmailConfermaRoute: CambioEmailConfermaRoute,
+  CambioEmailRifiutaRoute: CambioEmailRifiutaRoute,
   ConsegnaTokenRoute: ConsegnaTokenRoute,
   InvitoCollaboratoreTokenRoute: InvitoCollaboratoreTokenRoute,
   InvitoTokenRoute: InvitoTokenRoute,
