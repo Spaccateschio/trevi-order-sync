@@ -6,6 +6,8 @@
  */
 import {
   buildDaneaOrdersXml,
+  daneaDeliverySnapshot,
+  daneaDeliveryWarnings,
   daneaTruncatedNoteWarnings,
   filterHasNumberRange,
   matchesDaneaFilter,
@@ -107,13 +109,29 @@ export async function exportDaneaOrders(
       _order_ids: newIds,
       _excluded: check.excluded,
       // Solo al primo scarico: note del cliente accorciate nell'XML (la nota intera resta in Hub).
-      _warnings: [...warnings, ...daneaTruncatedNoteWarnings(candidates, newIds)],
+      // «Locale da abbinare»: l'ordine esce lo stesso, con il luogo solo nelle note.
+      _warnings: [
+        ...warnings,
+        ...daneaTruncatedNoteWarnings(candidates, newIds),
+        ...daneaDeliveryWarnings(candidates, newIds),
+      ],
     });
     if (markError) {
       if (markError.message.includes("DANEA_CONCURRENT")) continue;
       throw new Error(markError.message);
     }
     const result = priced as unknown as { export_id: string; lines: DaneaExportPrice[] };
+    // Fotografia dei dati di consegna scritti nel file: i riscarichi la riusano e restano identici.
+    // Gli ordini sono già registrati: un errore qui non deve fermare la consegna del file.
+    const deliveries = daneaDeliverySnapshot(candidates, newIds);
+    if (Object.keys(deliveries).length) {
+      const { error: deliveryError } = await supabaseAdmin.rpc("danea_set_export_deliveries", {
+        _station_id: station.id,
+        _export_id: result.export_id,
+        _deliveries: deliveries,
+      });
+      if (deliveryError) console.error("[Danea] dati di consegna non registrati:", deliveryError.message);
+    }
     const built = buildDaneaOrdersXml(
       company?.legal_name ?? null,
       attachPrices(candidates, [...stored, ...result.lines]),

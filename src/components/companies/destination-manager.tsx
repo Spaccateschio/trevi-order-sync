@@ -2,7 +2,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -41,9 +43,22 @@ type DestinationRow = {
   is_default: boolean;
   status: "attivo" | "disattivato" | "revocato";
   address_id: string | null;
+  buyer_address_id: string | null;
+  is_head_office: boolean;
 };
 
 type AddressOption = { id: string; label: string; city: string | null };
+/** Locale di consegna dell'azienda cliente collegata alla scheda (creato dal cliente). */
+type BuyerAddressOption = {
+  id: string;
+  label: string;
+  address_line: string | null;
+  street_number: string | null;
+  city: string | null;
+};
+
+const buyerAddressText = (a: BuyerAddressOption) =>
+  [a.label, [a.address_line, a.street_number].filter(Boolean).join(" "), a.city].filter(Boolean).join(" · ");
 
 const emptyForm = {
   label: "",
@@ -54,6 +69,8 @@ const emptyForm = {
   notes: "",
   separate_documents: false,
   address_id: "",
+  buyer_address_id: "",
+  is_head_office: false,
 };
 
 type FormState = typeof emptyForm;
@@ -80,7 +97,7 @@ export function DestinationManager({
       const { data, error } = await supabase
         .from("customer_destinations")
         .select(
-          "id, label, internal_code, danea_reference, contact_name, phone, notes, separate_documents, is_default, status, address_id",
+          "id, label, internal_code, danea_reference, contact_name, phone, notes, separate_documents, is_default, status, address_id, buyer_address_id, is_head_office",
         )
         .eq("customer_record_id", customerRecordId)
         .order("label");
@@ -102,6 +119,18 @@ export function DestinationManager({
     },
   });
 
+  // Locali del cliente collegato: vuoto se la scheda non è collegata a un'azienda cliente.
+  const buyerAddressesQuery = useQuery({
+    queryKey: ["customer-destination-buyer-addresses", customerRecordId],
+    queryFn: async (): Promise<BuyerAddressOption[]> => {
+      const { data, error } = await supabase.rpc("customer_destination_buyer_addresses", {
+        _customer_record_id: customerRecordId,
+      });
+      if (error) throw error;
+      return (data ?? []) as BuyerAddressOption[];
+    },
+  });
+
   function openNew() {
     setEditing(null);
     setForm(emptyForm);
@@ -119,6 +148,8 @@ export function DestinationManager({
       notes: row.notes ?? "",
       separate_documents: row.separate_documents,
       address_id: row.address_id ?? "",
+      buyer_address_id: row.buyer_address_id ?? "",
+      is_head_office: row.is_head_office,
     });
     setOpen(true);
   }
@@ -145,6 +176,14 @@ export function DestinationManager({
       _phone: form.phone,
       _notes: form.notes,
       _separate_documents: form.separate_documents,
+      // L'abbinamento si scrive solo se la scheda è collegata a un'azienda cliente.
+      ...(buyerAddresses.length
+        ? {
+            _set_delivery_match: true,
+            ...(form.buyer_address_id ? { _buyer_address_id: form.buyer_address_id } : {}),
+            _is_head_office: form.is_head_office,
+          }
+        : {}),
     });
     setBusy(false);
     if (error) {
@@ -171,6 +210,7 @@ export function DestinationManager({
 
   const rows = destinationsQuery.data ?? [];
   const addresses = addressesQuery.data ?? [];
+  const buyerAddresses = buyerAddressesQuery.data ?? [];
 
   return (
     <div className="space-y-3">
@@ -192,6 +232,7 @@ export function DestinationManager({
         <ul className="space-y-2">
           {rows.map((row) => {
             const address = addresses.find((a) => a.id === row.address_id);
+            const buyerAddress = buyerAddresses.find((a) => a.id === row.buyer_address_id);
             return (
               <li
                 key={row.id}
@@ -208,6 +249,20 @@ export function DestinationManager({
                       ? [address.label, address.city].filter(Boolean).join(" · ")
                       : "Indirizzo da collegare"}
                   </p>
+                  {buyerAddresses.length ? (
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                      {buyerAddress ? (
+                        <span className="text-muted-foreground">
+                          Locale del cliente: {buyerAddressText(buyerAddress)}
+                        </span>
+                      ) : row.status === "attivo" ? (
+                        <Badge variant="outline" className="border-destructive/50 text-destructive">
+                          Locale da abbinare
+                        </Badge>
+                      ) : null}
+                      {row.is_head_office ? <Badge variant="secondary">Sede</Badge> : null}
+                    </div>
+                  ) : null}
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {[
                       row.internal_code ? `Codice ${row.internal_code}` : null,
@@ -290,6 +345,48 @@ export function DestinationManager({
                 </SelectContent>
               </Select>
             </div>
+            {buyerAddresses.length ? (
+              <div className="grid gap-2 rounded-lg border border-border p-3 sm:col-span-2">
+                <div className="grid gap-1.5">
+                  <Label>Locale del cliente abbinato</Label>
+                  <Select
+                    value={form.buyer_address_id || NO_ADDRESS}
+                    onValueChange={(value) =>
+                      setForm({ ...form, buyer_address_id: value === NO_ADDRESS ? "" : value })
+                    }
+                  >
+                    <SelectTrigger aria-label="Locale del cliente abbinato">
+                      <SelectValue placeholder="Scegli il locale del cliente" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NO_ADDRESS}>Locale da abbinare</SelectItem>
+                      {buyerAddresses.map((a) => (
+                        <SelectItem key={a.id} value={a.id}>
+                          {buyerAddressText(a)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Gli ordini del cliente verso questo locale escono in Danea con l'indirizzo
+                    collegato qui sopra come destinazione merce.
+                  </p>
+                </div>
+                <div className="flex items-start gap-2">
+                  <Checkbox
+                    id="dest-head-office"
+                    checked={form.is_head_office}
+                    onCheckedChange={(value) => setForm({ ...form, is_head_office: value === true })}
+                  />
+                  <div className="grid gap-0.5">
+                    <Label htmlFor="dest-head-office">Sede</Label>
+                    <p className="text-xs text-muted-foreground">
+                      È la sede del cliente: il documento Danea esce senza destinazione merce.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : null}
             <div className="grid gap-1.5">
               <Label htmlFor="dest-code">Codice interno</Label>
               <Input

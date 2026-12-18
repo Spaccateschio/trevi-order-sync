@@ -118,6 +118,19 @@ export function DaneaOrderDownloadPanel({ companyId }: { companyId: string }) {
     },
   });
 
+  // Ordini in attesa di scarico con il locale del cliente non ancora abbinato: avviso, mai un blocco.
+  const unmatchedQuery = useQuery({
+    queryKey: ["danea", "delivery-unmatched", companyId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("danea_orders_delivery_unmatched", {
+        _company_id: companyId,
+      });
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    },
+  });
+  const unmatched = unmatchedQuery.data ?? [];
+
   const orderIds = (ordersQuery.data ?? []).map((o) => o.id);
   const linesQuery = useQuery({
     queryKey: ["danea", "export-lines", companyId, orderIds],
@@ -210,6 +223,31 @@ export function DaneaOrderDownloadPanel({ companyId }: { companyId: string }) {
           </p>
         ) : null}
       </div>
+
+      {unmatched.length ? (
+        <div
+          role="region"
+          aria-label="Locale da abbinare"
+          className="mt-3 rounded-md border border-destructive/40 p-2 text-xs"
+        >
+          <p className="font-medium text-destructive">
+            Locale da abbinare: {unmatched.length === 1 ? "1 ordine" : `${unmatched.length} ordini`} in attesa di scarico
+          </p>
+          <p className="mt-1 text-muted-foreground">
+            Lo scarico non è bloccato: questi ordini escono con il luogo di consegna solo nelle note. Per farli uscire
+            con la destinazione merce, abbina il locale nella scheda del cliente (Destinazioni).
+          </p>
+          <ul className="mt-1 space-y-0.5">
+            {unmatched.map((o) => (
+              <li key={o.order_id} className="break-words">
+                <span className="font-medium">{o.number}</span>
+                {o.buyer_name ? ` · ${o.buyer_name}` : ""}
+                {o.place ? ` · ${o.place}` : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       {lastExcluded ? (
         <div className="mt-3 rounded-md border border-destructive/40 p-2 text-xs">

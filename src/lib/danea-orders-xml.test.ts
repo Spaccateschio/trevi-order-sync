@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { XMLParser } from "fast-xml-parser";
 import {
   buildDaneaOrdersXml,
+  daneaDeliveryFields,
+  daneaDeliverySnapshot,
+  daneaDeliveryWarnings,
   daneaLinePrice,
   daneaOrderNumber,
   daneaTruncatedNoteWarnings,
@@ -211,4 +214,68 @@ test("riscarico: stessa regola del primo scarico, la nota accorciata resta ident
   const n1 = String(parse(first.xml).Documents.Document[0].Rows.Row[0].Notes);
   const n2 = String(parse(again.xml).Documents.Document[0].Rows.Row[0].Notes);
   assert.ok(n1.includes(`${"y".repeat(119)}…`) && n2.includes(`${"y".repeat(119)}…`));
+});
+
+// ---- Destinazione merce: un documento per destinazione, campi Delivery* copiati senza ritocchi ----
+const dest = {
+  status: "destinazione" as const, destination_id: "d1", name: "Albergo Esempio", address: "Via Prova 29",
+  postcode: "00100", city: "Roma", province: "RM",
+};
+
+test("destinazione abbinata: Delivery* copiati senza ritocchi dentro il Document, uno per ordine", () => {
+  const bar = { ...dest, destination_id: "d2", name: "Bar  Esempio & C.", address: "Via Prova 35/B" };
+  const r = buildDaneaOrdersXml("TREVI SRL", [
+    order({ order_id: "o1", danea_number: 1, delivery: dest }),
+    order({ order_id: "o2", danea_number: 2, delivery: bar }),
+  ]);
+  const docs = parse(r.xml).Documents.Document;
+  assert.equal(docs.length, 2);
+  assert.equal(docs[0].DeliveryName, "Albergo Esempio");
+  assert.equal(docs[0].DeliveryAddress, "Via Prova 29");
+  assert.equal(String(docs[0].DeliveryPostcode).padStart(5, "0"), "00100");
+  assert.equal(docs[0].DeliveryCity, "Roma");
+  assert.equal(docs[0].DeliveryProvince, "RM");
+  // Copia lettera per lettera: doppio spazio e «&» restano (solo codifica XML).
+  assert.ok(r.xml.includes("<DeliveryName>Bar  Esempio &amp; C.</DeliveryName>"));
+  assert.equal(docs[1].DeliveryAddress, "Via Prova 35/B");
+  // Stesso cliente su entrambi i documenti.
+  assert.equal(docs[0].CustomerVatCode, docs[1].CustomerVatCode);
+});
+
+test("sede: nessun campo Delivery* nel documento", () => {
+  const r = buildDaneaOrdersXml("TREVI SRL", [order({ delivery: { status: "sede", destination_id: "d0" } })]);
+  assert.ok(!r.xml.includes("<Delivery"));
+  assert.deepEqual(r.exportedIds, ["o1"]);
+});
+
+test("locale da abbinare: l'ordine esce lo stesso, luogo solo nelle note, con avviso", () => {
+  const o = order({ delivery: { status: "da_abbinare", place: "Bar Esempio, Via Prova 35/B, 00100 Roma RM" } });
+  const r = buildDaneaOrdersXml("TREVI SRL", [o]);
+  assert.deepEqual(r.exportedIds, ["o1"]);
+  assert.ok(!r.xml.includes("<Delivery"));
+  assert.ok(String(parse(r.xml).Documents.Document[0].FootNotes).includes("Luogo di consegna: Bar Esempio, Via Prova 35/B, 00100 Roma RM"));
+  assert.deepEqual(daneaDeliveryWarnings([o], ["o1"]), [
+    "Locale da abbinare: ORD-2026-99999 · Bar Esempio, Via Prova 35/B, 00100 Roma RM (uscito con il luogo solo nelle note)",
+  ]);
+  // Il testo scritto dal cliente sull'ordine ha la precedenza e non viene raddoppiato.
+  const withText = buildDaneaOrdersXml("TREVI SRL", [{ ...o, delivery_address_text: "Ingresso retro" }]);
+  const notes = String(parse(withText.xml).Documents.Document[0].FootNotes);
+  assert.ok(notes.includes("Luogo di consegna: Ingresso retro") && !notes.includes("Via Prova 35/B"));
+});
+
+test("senza blocco di consegna (ordini di prima o senza locale): XML identico a oggi", () => {
+  const base = buildDaneaOrdersXml("TREVI SRL", [order({ delivery_address_text: "VIA CONSEGNA 2" })]);
+  const withNull = buildDaneaOrdersXml("TREVI SRL", [order({ delivery_address_text: "VIA CONSEGNA 2", delivery: null })]);
+  assert.equal(withNull.xml, base.xml);
+  assert.ok(!base.xml.includes("<Delivery"));
+  assert.equal(daneaDeliveryFields(order()), null);
+  assert.deepEqual(daneaDeliveryWarnings([order()], ["o1"]), []);
+});
+
+test("fotografia allo scarico: solo gli ordini scaricati che hanno un blocco di consegna", () => {
+  const snap = daneaDeliverySnapshot(
+    [order({ order_id: "o1", delivery: dest }), order({ order_id: "o2" }), order({ order_id: "o3", delivery: { status: "sede" } })],
+    ["o1", "o2"],
+  );
+  assert.deepEqual(snap, { o1: dest });
 });

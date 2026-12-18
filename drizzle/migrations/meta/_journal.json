@@ -1345,6 +1345,13 @@
       "when": 1797526168755,
       "tag": "0191_customer_link_supplier_chosen_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 192,
+      "version": "7",
+      "when": 1797579254915,
+      "tag": "0192_danea_delivery_per_destination",
+      "breakpoints": true
     }
   ]
 }

@@ -20,6 +20,11 @@
  *   maiuscole/minuscole ignorate), a parità per codice. Nei riscarichi le righe
  *   restano nell'ordine con cui erano state inviate.
  * - Filtri di Danea (firstdate/lastdate/firstnum/lastnum) applicati.
+ * - Destinazione: se il locale del cliente è abbinato a una destinazione Danea
+ *   del fornitore, il documento porta DeliveryName/Address/Postcode/City/Province
+ *   copiati dalla scheda senza ritocchi; per la sede nessun Delivery*. Locale non
+ *   abbinato: l'ordine esce lo stesso, con il luogo solo nelle note. Il blocco è
+ *   scelto dal database e fotografato al primo scarico: i riscarichi lo riusano.
  */
 
 import { daneaCustomerNote, PRODUCT_NOTE_MAX } from "./product-notes";
@@ -73,6 +78,22 @@ export type DaneaExportPrice = {
   customer_price_unit_code: string | null;
 };
 
+/**
+ * Blocco di consegna deciso dal database (_danea_order_delivery):
+ * «destinazione» = campi Delivery* da scrivere; «sede» = nessun Delivery*;
+ * «da_abbinare» = locale del cliente non abbinato, solo nota («place» = locale del cliente).
+ */
+export type DaneaOrderDelivery = {
+  status: "destinazione" | "sede" | "da_abbinare";
+  destination_id?: string | null;
+  name?: string | null;
+  address?: string | null;
+  postcode?: string | null;
+  city?: string | null;
+  province?: string | null;
+  place?: string | null;
+};
+
 export type DaneaOrderCandidate = {
   order_id: string;
   number: string | null;
@@ -86,6 +107,8 @@ export type DaneaOrderCandidate = {
   delivery_time_from: string | null;
   delivery_time_to: string | null;
   delivery_address_text: string | null;
+  /** Assente o null: ordine senza locale oppure scaricato prima dei campi Delivery*. */
+  delivery?: DaneaOrderDelivery | null;
   notes: string | null;
   buyer_name: string | null;
   customer: DaneaOrderCustomer | null;
@@ -289,8 +312,57 @@ function footNotes(order: DaneaOrderCandidate): string | null {
     parts.push(`Consegna richiesta: ${d}/${m}/${y}${time}`);
   }
   if (order.delivery_address_text) parts.push(`Luogo di consegna: ${order.delivery_address_text}`);
+  // Locale non abbinato e nessun testo sull'ordine: il luogo resta almeno nelle note.
+  else if (order.delivery?.status === "da_abbinare" && order.delivery.place) {
+    parts.push(`Luogo di consegna: ${order.delivery.place}`);
+  }
   if (order.notes) parts.push(`Note cliente: ${order.notes}`);
   return parts.length ? parts.join(" — ") : null;
+}
+
+export type DaneaDeliveryFields = {
+  name: string | null;
+  address: string | null;
+  postcode: string | null;
+  city: string | null;
+  province: string | null;
+};
+
+/** Campi Delivery* da scrivere: solo per una destinazione abbinata, mai per la sede o per un locale da abbinare. */
+export function daneaDeliveryFields(order: Pick<DaneaOrderCandidate, "delivery">): DaneaDeliveryFields | null {
+  const d = order.delivery;
+  if (!d || d.status !== "destinazione") return null;
+  return {
+    name: d.name ?? null,
+    address: d.address ?? null,
+    postcode: d.postcode ?? null,
+    city: d.city ?? null,
+    province: d.province ?? null,
+  };
+}
+
+/** Avviso per lo storico: ordini usciti con il locale solo nelle note. Non blocca lo scarico. */
+export function daneaDeliveryWarnings(candidates: DaneaOrderCandidate[], orderIds: string[]): string[] {
+  const wanted = new Set(orderIds);
+  return candidates
+    .filter((o) => wanted.has(o.order_id) && o.delivery?.status === "da_abbinare")
+    .map((o) => {
+      const place = o.delivery_address_text ?? o.delivery?.place ?? null;
+      return `Locale da abbinare: ${o.number ?? o.order_id}${place ? ` · ${place}` : ""} (uscito con il luogo solo nelle note)`;
+    });
+}
+
+/** Blocco di consegna scritto nel file, per ordine: registrato allo scarico e riusato nei riscarichi. */
+export function daneaDeliverySnapshot(
+  candidates: DaneaOrderCandidate[],
+  orderIds: string[],
+): Record<string, DaneaOrderDelivery> {
+  const wanted = new Set(orderIds);
+  const out: Record<string, DaneaOrderDelivery> = {};
+  for (const o of candidates) {
+    if (wanted.has(o.order_id) && o.delivery) out[o.order_id] = o.delivery;
+  }
+  return out;
 }
 
 function documentXml(order: DaneaOrderCandidate): string {
@@ -310,6 +382,14 @@ function documentXml(order: DaneaOrderCandidate): string {
   x += el("CustomerEmail", c.email, i);
   x += el("CustomerPec", c.pec, i);
   x += el("CustomerEInvoiceDestCode", c.sdi_code, i);
+  const delivery = daneaDeliveryFields(order);
+  if (delivery) {
+    x += el("DeliveryName", delivery.name, i);
+    x += el("DeliveryAddress", delivery.address, i);
+    x += el("DeliveryPostcode", delivery.postcode, i);
+    x += el("DeliveryCity", delivery.city, i);
+    x += el("DeliveryProvince", delivery.province, i);
+  }
   x += el("DocumentType", "C", i);
   x += el("Date", order.order_date, i);
   x += el("Number", daneaDocumentNumber(order), i);
