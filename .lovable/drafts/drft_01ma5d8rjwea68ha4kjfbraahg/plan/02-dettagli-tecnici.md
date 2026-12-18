@@ -18,22 +18,21 @@
   - `requestEmailChange` (con accesso): persona ricavata dalla sessione, password verificata sul server con `verifyOwnPassword`, risposta sempre uguale;
   - `cancelEmailChange`, `getMyEmailChange` (con accesso);
   - `previewEmailChangeLink`, `confirmEmailChange`, `blockEmailChange` (pubbliche: decide il token).
-- `src/lib/account-email-change.server.ts`: sostituzione dell'indirizzo e messa in sicurezza tramite le funzioni amministrative del sistema di accesso (mai SQL sulle tabelle di accesso).
+- `src/lib/account-email-change.server.ts`: sostituzione dell'indirizzo (alla conferma) e ritorno alla vecchia email (al blocco entro 24 ore) tramite le funzioni amministrative del sistema di accesso; mai SQL sulle tabelle di accesso, nessuna modifica a password o sessioni.
 - Modelli `cambio-email-conferma.tsx` e `cambio-email-avviso.tsx`, aggiunti a `registry.ts`.
 - Pagine pubbliche `src/routes/cambio-email.conferma.tsx` e `src/routes/cambio-email.blocca.tsx`.
 - `account.tsx`: sezione «Email di accesso» con «Cambia email» (finestra con nuova email e password attuale) e stato in attesa. La sezione Password resta invariata.
 - Etichette italiane delle tre nuove azioni dove «Attività» traduce le azioni del registro (da individuare al primo passo).
 - Interruttore `ACCOUNT_EMAIL_CHANGE_EMAILS_ENABLED = false`: finché è spento non parte nessun messaggio.
 
-### Da verificare come primi passi nella bozza
+### Da verificare come primo passo nella bozza
 
-1. Che cambiare la password dal lato amministrativo scolleghi davvero tutti i dispositivi. Se non basta, mi fermo e ti propongo l'alternativa prima di procedere.
-2. Che la sostituzione dell'indirizzo già verificato non faccia partire un secondo messaggio predefinito del sistema di accesso.
+1. Che la sostituzione dell'indirizzo già verificato (e il ritorno alla vecchia email) non faccia partire un messaggio predefinito del sistema di accesso.
 
 ### Prove
 
 - Solo utenti inventati creati in questa bozza (dati separati dall'app), invio spento: i link li leggo dal server della bozza.
-- Casi: password sbagliata; email già usata (stessa risposta, nessun messaggio); conferma; link scaduto; link usato due volte; blocco prima della conferma; blocco entro 24 ore (email tornata la vecchia, vecchia password rifiutata, sessioni chiuse); blocco dopo 24 ore rifiutato; tre righe nel registro senza password né link.
+- Casi: password sbagliata; email già usata (stessa risposta, nessun messaggio); conferma; link scaduto; link usato due volte; blocco prima della conferma (richiesta annullata, email e password invariate, il link di conferma non funziona più); blocco entro 24 ore (email tornata la vecchia, password invariata e ancora valida, dispositivi ancora collegati, consiglio con collegamento ad Account); blocco dopo 24 ore rifiutato; tre righe nel registro senza password né link.
 - Dopo il tuo ok: accendo l'invio e una sola prova reale con la tua email personale.
 
 ## Da decidere (non blocca il piano)
