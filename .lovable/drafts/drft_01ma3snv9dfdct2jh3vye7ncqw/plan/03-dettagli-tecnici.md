@@ -1,0 +1,9 @@
+## Dettagli tecnici
+
+- Passo 1: `src/routes/_authenticated/acquisti.lista-spesa.tsx` e `shopping-list-panel.tsx`; riuso di `destinationOptions`, `scopedLocationIds`, `productIdsInLocations`; scelta nell'indirizzo della pagina. Nessuna scrittura.
+- Passo 2: `generate-orders-dialog.tsx`; un `generation_key` per coppia fornitore+destinazione, `_assignment_ids` del gruppo, `_delivery.address_id` = destinazione. Regola di raggruppamento in un helper puro con test. `purchase_orders.destination_location_id` resta il luogo predefinito.
+- Passo 3: tabella `company_member_locations (id, company_id, member_id → company_members, location_id → inventory_locations, created_by, created_at, UNIQUE(member_id, location_id))`; RLS con lettura `is_company_member(company_id)`; nessuna scrittura diretta, solo RPC `set_member_locations(_member_id, _location_ids)` SECURITY DEFINER, `search_path = public`, controllo `is_company_admin` da `auth.uid()`, evento nello storico collaborazioni. Il valore passa ad `assigned` di `scopedLocationIds`.
+- Passo 4: tabella `shopping_list_item_places (id, company_id, item_id → shopping_list_items, location_id → inventory_locations, quantity, unit_id, UNIQUE(item_id, location_id))`, RLS per azienda, scrittura via RPC su liste aperte; nuova versione di `generate_supplier_order` che divide il residuo dell'assegnazione per destinazione. `shopping_list_items_unique (list_id, product_id)` resta.
+- Passo 5: controllo in `commit_shopping_list_item_quantity` e `record_inventory_count_entry` tramite una funzione `member_can_use_location(_company_id, _location_id)`; nessuna riga = tutti i luoghi.
+- Passo 6: nuova vista nell'ambito «Tutte» che monta un pannello Lista per azienda (`adminScopeCompanies`), ognuno con il proprio `companyId`; nessuna tabella nuova, nessuna RPC nuova.
+- Le migrazioni dei passi 3, 4 e 5 cambiano solo i dati di questa bozza finché non accetti la bozza.
