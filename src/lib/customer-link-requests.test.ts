@@ -37,4 +37,35 @@ describe("email di associazione", () => {
     expect(html).toContain('href="https://suitefficio.com/dashboard"');
     expect(html).toContain("diventa amministratore delle aziende confermate");
   });
+
+  it("il pulsante «Crea il tuo accesso» porta alla pagina della password", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { createElement } = await import("react");
+    const { template } = await import("./email-templates/associazione-aziende");
+    const html = renderToStaticMarkup(
+      createElement(template.component, {
+        sellerName: "Fornitore collaudo",
+        companies: ["Azienda A"],
+        dashboardLink: "https://suitefficio.com/dashboard",
+        accessLink: "https://suitefficio.com/crea-accesso?r=3f2a1b4c-5d6e-7f80-91a2-b3c4d5e6f708&t=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      }),
+    );
+    expect(html).toContain("Crea il tuo accesso");
+    expect(html).toContain("https://suitefficio.com/crea-accesso?r=");
+  });
+
+  it("senza token l'email resta leggibile e porta alla Dashboard", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { createElement } = await import("react");
+    const { template } = await import("./email-templates/associazione-aziende");
+    const html = renderToStaticMarkup(
+      createElement(template.component, {
+        sellerName: "Fornitore collaudo",
+        companies: ["Azienda A"],
+        dashboardLink: "https://suitefficio.com/dashboard",
+      }),
+    );
+    expect(html).not.toContain("Crea il tuo accesso");
+    expect(html).toContain('href="https://suitefficio.com/dashboard"');
+  });
 });

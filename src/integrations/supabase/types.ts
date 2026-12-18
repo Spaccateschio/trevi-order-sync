@@ -1396,6 +1396,33 @@ export type Database = {
           },
         ]
       }
+      customer_link_request_access_secrets: {
+        Row: {
+          created_at: string
+          request_id: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          request_id: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          request_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_link_request_access_secrets_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "customer_link_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_link_request_items: {
         Row: {
           buyer_company_id: string | null
@@ -10026,6 +10053,10 @@ export type Database = {
           province: string
           street_number: string
         }[]
+      }
+      customer_link_access_preview: {
+        Args: { _request_id: string; _token: string }
+        Returns: Json
       }
       customer_link_inbox: {
         Args: { _seller_company_id?: string }

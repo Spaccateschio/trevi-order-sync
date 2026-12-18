@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CaricamentoImmaginiAnteprimaRouteImport } from './routes/caricamento-immagini-anteprima'
 import { Route as CataloghiImmaginiAnteprimaRouteImport } from './routes/cataloghi-immagini-anteprima'
+import { Route as CreaAccessoRouteImport } from './routes/crea-accesso'
 import { Route as DiventaFornitoreRouteImport } from './routes/diventa-fornitore'
 import { Route as InformativaPrivacyRouteImport } from './routes/informativa-privacy'
 import { Route as InformativaPrivacyAnteprimaRouteImport } from './routes/informativa-privacy-anteprima'
@@ -132,6 +133,11 @@ const CataloghiImmaginiAnteprimaRoute =
     path: '/cataloghi-immagini-anteprima',
     getParentRoute: () => rootRouteImport,
   } as any)
+const CreaAccessoRoute = CreaAccessoRouteImport.update({
+  id: '/crea-accesso',
+  path: '/crea-accesso',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiventaFornitoreRoute = DiventaFornitoreRouteImport.update({
   id: '/diventa-fornitore',
   path: '/diventa-fornitore',
@@ -653,6 +659,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/caricamento-immagini-anteprima': typeof CaricamentoImmaginiAnteprimaRoute
   '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
+  '/crea-accesso': typeof CreaAccessoRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/informativa-privacy': typeof InformativaPrivacyRoute
   '/informativa-privacy-anteprima': typeof InformativaPrivacyAnteprimaRoute
@@ -750,6 +757,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/caricamento-immagini-anteprima': typeof CaricamentoImmaginiAnteprimaRoute
   '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
+  '/crea-accesso': typeof CreaAccessoRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/informativa-privacy': typeof InformativaPrivacyRoute
   '/informativa-privacy-anteprima': typeof InformativaPrivacyAnteprimaRoute
@@ -848,6 +856,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/caricamento-immagini-anteprima': typeof CaricamentoImmaginiAnteprimaRoute
   '/cataloghi-immagini-anteprima': typeof CataloghiImmaginiAnteprimaRoute
+  '/crea-accesso': typeof CreaAccessoRoute
   '/diventa-fornitore': typeof DiventaFornitoreRoute
   '/informativa-privacy': typeof InformativaPrivacyRoute
   '/informativa-privacy-anteprima': typeof InformativaPrivacyAnteprimaRoute
@@ -947,6 +956,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/caricamento-immagini-anteprima'
     | '/cataloghi-immagini-anteprima'
+    | '/crea-accesso'
     | '/diventa-fornitore'
     | '/informativa-privacy'
     | '/informativa-privacy-anteprima'
@@ -1044,6 +1054,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/caricamento-immagini-anteprima'
     | '/cataloghi-immagini-anteprima'
+    | '/crea-accesso'
     | '/diventa-fornitore'
     | '/informativa-privacy'
     | '/informativa-privacy-anteprima'
@@ -1141,6 +1152,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/caricamento-immagini-anteprima'
     | '/cataloghi-immagini-anteprima'
+    | '/crea-accesso'
     | '/diventa-fornitore'
     | '/informativa-privacy'
     | '/informativa-privacy-anteprima'
@@ -1240,6 +1252,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CaricamentoImmaginiAnteprimaRoute: typeof CaricamentoImmaginiAnteprimaRoute
   CataloghiImmaginiAnteprimaRoute: typeof CataloghiImmaginiAnteprimaRoute
+  CreaAccessoRoute: typeof CreaAccessoRoute
   DiventaFornitoreRoute: typeof DiventaFornitoreRoute
   InformativaPrivacyRoute: typeof InformativaPrivacyRoute
   InformativaPrivacyAnteprimaRoute: typeof InformativaPrivacyAnteprimaRoute
@@ -1297,6 +1310,13 @@ declare module '@tanstack/react-router' {
       path: '/cataloghi-immagini-anteprima'
       fullPath: '/cataloghi-immagini-anteprima'
       preLoaderRoute: typeof CataloghiImmaginiAnteprimaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crea-accesso': {
+      id: '/crea-accesso'
+      path: '/crea-accesso'
+      fullPath: '/crea-accesso'
+      preLoaderRoute: typeof CreaAccessoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/diventa-fornitore': {
@@ -2141,6 +2161,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CaricamentoImmaginiAnteprimaRoute: CaricamentoImmaginiAnteprimaRoute,
   CataloghiImmaginiAnteprimaRoute: CataloghiImmaginiAnteprimaRoute,
+  CreaAccessoRoute: CreaAccessoRoute,
   DiventaFornitoreRoute: DiventaFornitoreRoute,
   InformativaPrivacyRoute: InformativaPrivacyRoute,
   InformativaPrivacyAnteprimaRoute: InformativaPrivacyAnteprimaRoute,

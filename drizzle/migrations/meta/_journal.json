@@ -1373,6 +1373,13 @@
       "when": 1797618467227,
       "tag": "0195_product_photo_operator_permission",
       "breakpoints": true
+    },
+    {
+      "idx": 196,
+      "version": "7",
+      "when": 1797618788261,
+      "tag": "0196_customer_link_access_token",
+      "breakpoints": true
     }
   ]
 }
