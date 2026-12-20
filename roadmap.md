@@ -170,7 +170,7 @@
 - [x] Anteprima con dati finti in /impostazioni/notifiche-anteprima: interruttore per azienda, stati del telefono, tipi di avviso per ruolo (amministratore, operatore, trasportatore), dispositivi con «Scollega», notifica di prova finta, guida iPhone/Android riusata; 10 test sulle regole, verificata a 390 px. Nessuna tabella, funzione, Firebase o invio reale.
 - [x] 09/12: anteprima aggiornata ai sei tipi; separati In consegna e Consegnato, default approvati, sorgenti simulate e test di deduplicazione/autore. Verifica campi Incassi e piano tecnico aggiornato, nessun collegamento reale.
 - [x] 09/12 parte reale nella bozza (piano approvato, limiti accettati: autore escluso solo per eventi Hub; Preparato solo da DDT): migrazioni 0158/0159, cinque tabelle con permessi espliciti, RPC personali, quattro agganci aggiuntivi con errori assorbiti, sezione reale in Impostazioni. Invio spento. 66 prove sul database della bozza + prova a schermo come trasportatore di esempio; nessuna prova su aziende reali.
-- [ ] Firebase e invio reale: solo dopo l'autorizzazione di Andrea (credenziali, servizio di invio, accensione). Non verificato: ricezione su un telefono vero, creazione reale dell'ordine telefonico (righe simulate), push reale da Trevi Incassi (scritture del servizio simulate).
+- [x] 20/12: Firebase collegato e invio diretto autorizzato da Andrea; registrazione vera del telefono e consegna su evento, senza storico. Ricezione e suono sui telefoni reali restano al collaudo di Andrea.
 - [ ] Bozza da non accettare né pubblicare finché Andrea non lo chiede: accettandola gli agganci iniziano a riempire la coda nell'app, sempre con invio spento.
 
 ## 07/12 — Abbonamento fornitori con Stripe (piano approvato)
@@ -772,7 +772,7 @@
 
 ## App installabile e notifiche (bozza, non pubblicata)
 - [ ] Icona e nome gestiti dalla piattaforma: collegamento reale dopo approvazione dell'anteprima /icona-app-anteprima.
-- [ ] Fase 2 notifiche push: in attesa del via di Andrea e del collegamento Firebase.
+- [x] 20/12: via di Andrea e Firebase collegato; invio pronto alla prima registrazione del telefono dopo la pubblicazione.
 - [ ] Decidere se sostituire «Trevi Fruit» con «Suitefficio» nei titoli delle singole pagine.
 
 ## 09/12 — Lista della Spesa: una sola lista per Home e pagina (bozza, non pubblicata)
@@ -940,3 +940,10 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [x] Passo 3: «Aggiungi unità…» nei menu «Unità di misura» e «U.M. del prezzo» del nuovo prodotto.
 - [x] Passo 4: provato su computer e cellulare come Trattoria Da Lino.
 - [ ] Attendere l'ok di Andrea per accettare.
+
+## 20/12 — Invio reale notifiche autorizzato
+- [x] Firebase collegato con web push e verifica senza consegna riuscita.
+- [x] Registrazione Firebase, messaggio specifico per anteprima, guida iPhone/Android; «Attivo» solo con token vero.
+- [x] Invio diretto su evento, nessuno storico; tre tentativi brevi per errori temporanei, altri tentativi pendenti ripresi all'arrivo del successivo avviso (nessun controllo periodico).
+- [x] 29 test superati, schermata su 3 EMME e anteprima incorporata verificate senza scritture; chiamate errate/non autorizzate rifiutate, token non leggibili dagli utenti.
+- [ ] Pubblicazione e prima registrazione reale: Andrea apre l'app dall'icona, accende l'interruttore per 3 EMME e usa «Invia notifica di prova» su iPhone e Android. Ricezione, suono e consegna da ordine reale non verificati: oggi nessun telefono ha un token Firebase.

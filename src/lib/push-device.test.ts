@@ -28,13 +28,14 @@ describe("riconoscimento del dispositivo", () => {
 });
 
 describe("stato mostrato", () => {
-  const settings = parsePushSettings({ enabled: true, allowed_types: ["ordine_preparato"], switched_off_types: [], devices: [{ id: "1", device_id: "questo-telefono", platform: "ios", label: "iPhone · app installata", last_seen_at: null }], sending_active: false });
+  const settings = parsePushSettings({ enabled: true, allowed_types: ["ordine_preparato"], switched_off_types: [], devices: [{ id: "1", device_id: "questo-telefono", platform: "ios", label: "iPhone · app installata", last_seen_at: null, token_ready: true }], sending_active: false });
   it("attivo solo con interruttore acceso e questo dispositivo collegato", () => {
     expect(pushScreenStatus("pronto", settings, "questo-telefono")).toBe("attivo");
     expect(pushScreenStatus("pronto", settings, "altro-telefono")).toBe("spento");
     expect(pushScreenStatus("pronto", { ...settings, enabled: false }, "questo-telefono")).toBe("spento");
     expect(pushScreenStatus("bloccato", settings, "questo-telefono")).toBe("bloccato");
     expect(pushScreenStatus("pronto", null, "questo-telefono")).toBe("spento");
+    expect(pushScreenStatus("pronto", { ...settings, devices: settings.devices.map((device) => ({ ...device, tokenReady: false })) }, "questo-telefono")).toBe("spento");
   });
 });
 
@@ -44,7 +45,7 @@ describe("lettura delle impostazioni", () => {
     expect(parsed.enabled).toBe(false);
     expect(parsed.allowedTypes).toEqual(["ordine_inserito", "richiesta_modifica"]);
     expect(parsed.switchedOffTypes).toEqual(["ordine_inserito"]);
-    expect(parsed.devices).toEqual([{ id: "a", deviceId: "b", label: "Android · Chrome", platform: "altro", lastSeenAt: null }]);
+    expect(parsed.devices).toEqual([{ id: "a", deviceId: "b", label: "Android · Chrome", platform: "altro", lastSeenAt: null, tokenReady: false }]);
     expect(parsed.sendingActive).toBe(false);
     expect(parsePushSettings(null).devices).toEqual([]);
   });

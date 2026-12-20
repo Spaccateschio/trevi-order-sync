@@ -1394,6 +1394,20 @@
       "when": 1797626896268,
       "tag": "0198_account_email_change_follows_links",
       "breakpoints": true
+    },
+    {
+      "idx": 199,
+      "version": "7",
+      "when": 1797763773647,
+      "tag": "0199_push_direct_dispatch",
+      "breakpoints": true
+    },
+    {
+      "idx": 200,
+      "version": "7",
+      "when": 1797763897804,
+      "tag": "0200_push_device_ready_status",
+      "breakpoints": true
     }
   ]
 }

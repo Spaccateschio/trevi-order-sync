@@ -11,7 +11,7 @@ export type PushEnv = {
   permission: "default" | "granted" | "denied" | null;
   standalone: boolean;
 };
-export type PushDevice = { id: string; deviceId: string; platform: PushPlatform; label: string; lastSeenAt: string | null };
+export type PushDevice = { id: string; deviceId: string; platform: PushPlatform; label: string; lastSeenAt: string | null; tokenReady: boolean };
 export type PushSettings = { enabled: boolean; allowedTypes: PushType[]; switchedOffTypes: PushType[]; devices: PushDevice[]; sendingActive: boolean };
 
 export function pushPlatform(userAgent: string): PushPlatform {
@@ -46,7 +46,7 @@ export function pushDeviceCondition(env: PushEnv): PushDeviceCondition {
 
 /** «Attivo» solo se il telefono è pronto, l'interruttore dell'azienda è acceso e questo dispositivo è collegato. */
 export function pushScreenStatus(condition: PushDeviceCondition, settings: PushSettings | null, deviceId: string | null): PushStatus {
-  const linked = Boolean(settings && deviceId && settings.devices.some((device) => device.deviceId === deviceId));
+  const linked = Boolean(settings && deviceId && settings.devices.some((device) => device.deviceId === deviceId && device.tokenReady));
   return pushStatus(condition, Boolean(settings?.enabled) && linked);
 }
 
@@ -66,7 +66,7 @@ export function parsePushSettings(raw: unknown): PushSettings {
       const row = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
       const id = row["id"], deviceId = row["device_id"], label = row["label"], seen = row["last_seen_at"];
       if (typeof id !== "string" || typeof deviceId !== "string" || typeof label !== "string") return [];
-      return [{ id, deviceId, label, platform: isPlatform(row["platform"]) ? row["platform"] : "altro", lastSeenAt: typeof seen === "string" ? seen : null }];
+      return [{ id, deviceId, label, platform: isPlatform(row["platform"]) ? row["platform"] : "altro", lastSeenAt: typeof seen === "string" ? seen : null, tokenReady: row["token_ready"] === true }];
     }),
     sendingActive: data["sending_active"] === true,
   };

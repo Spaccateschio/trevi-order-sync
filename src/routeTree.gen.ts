@@ -101,6 +101,7 @@ import { Route as AuthenticatedAcquistiListaSpesaStoricoRouteImport } from './ro
 import { Route as ApiPublicDaneaOrdersRouteImport } from './routes/api/public/danea/orders'
 import { Route as ApiPublicDaneaProductsRouteImport } from './routes/api/public/danea/products'
 import { Route as ApiPublicJobsAutoCloseOrdersRouteImport } from './routes/api/public/jobs/auto-close-orders'
+import { Route as ApiPublicPushDeliverRouteImport } from './routes/api/public/push/deliver'
 import { Route as ApiPublicTramoggeComandoRouteImport } from './routes/api/public/tramogge/comando'
 import { Route as ApiPublicTramoggeProssimoOrdineRouteImport } from './routes/api/public/tramogge/prossimo-ordine'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -623,6 +624,11 @@ const ApiPublicJobsAutoCloseOrdersRoute =
     path: '/api/public/jobs/auto-close-orders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPushDeliverRoute = ApiPublicPushDeliverRouteImport.update({
+  id: '/api/public/push/deliver',
+  path: '/api/public/push/deliver',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTramoggeComandoRoute =
   ApiPublicTramoggeComandoRouteImport.update({
     id: '/api/public/tramogge/comando',
@@ -757,6 +763,7 @@ export interface FileRoutesByFullPath {
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
   '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
+  '/api/public/push/deliver': typeof ApiPublicPushDeliverRoute
   '/api/public/tramogge/comando': typeof ApiPublicTramoggeComandoRoute
   '/api/public/tramogge/prossimo-ordine': typeof ApiPublicTramoggeProssimoOrdineRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -856,6 +863,7 @@ export interface FileRoutesByTo {
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
   '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
+  '/api/public/push/deliver': typeof ApiPublicPushDeliverRoute
   '/api/public/tramogge/comando': typeof ApiPublicTramoggeComandoRoute
   '/api/public/tramogge/prossimo-ordine': typeof ApiPublicTramoggeProssimoOrdineRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -958,6 +966,7 @@ export interface FileRoutesById {
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
   '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
+  '/api/public/push/deliver': typeof ApiPublicPushDeliverRoute
   '/api/public/tramogge/comando': typeof ApiPublicTramoggeComandoRoute
   '/api/public/tramogge/prossimo-ordine': typeof ApiPublicTramoggeProssimoOrdineRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -1060,6 +1069,7 @@ export interface FileRouteTypes {
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
     | '/api/public/jobs/auto-close-orders'
+    | '/api/public/push/deliver'
     | '/api/public/tramogge/comando'
     | '/api/public/tramogge/prossimo-ordine'
     | '/lovable/email/transactional/preview'
@@ -1159,6 +1169,7 @@ export interface FileRouteTypes {
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
     | '/api/public/jobs/auto-close-orders'
+    | '/api/public/push/deliver'
     | '/api/public/tramogge/comando'
     | '/api/public/tramogge/prossimo-ordine'
     | '/lovable/email/transactional/preview'
@@ -1260,6 +1271,7 @@ export interface FileRouteTypes {
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
     | '/api/public/jobs/auto-close-orders'
+    | '/api/public/push/deliver'
     | '/api/public/tramogge/comando'
     | '/api/public/tramogge/prossimo-ordine'
     | '/lovable/email/transactional/preview'
@@ -1295,6 +1307,7 @@ export interface RootRouteChildren {
   ApiPublicDaneaOrdersRoute: typeof ApiPublicDaneaOrdersRoute
   ApiPublicDaneaProductsRoute: typeof ApiPublicDaneaProductsRoute
   ApiPublicJobsAutoCloseOrdersRoute: typeof ApiPublicJobsAutoCloseOrdersRoute
+  ApiPublicPushDeliverRoute: typeof ApiPublicPushDeliverRoute
   ApiPublicTramoggeComandoRoute: typeof ApiPublicTramoggeComandoRoute
   ApiPublicTramoggeProssimoOrdineRoute: typeof ApiPublicTramoggeProssimoOrdineRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -1947,6 +1960,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsAutoCloseOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/push/deliver': {
+      id: '/api/public/push/deliver'
+      path: '/api/public/push/deliver'
+      fullPath: '/api/public/push/deliver'
+      preLoaderRoute: typeof ApiPublicPushDeliverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/tramogge/comando': {
       id: '/api/public/tramogge/comando'
       path: '/api/public/tramogge/comando'
@@ -2220,6 +2240,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDaneaOrdersRoute: ApiPublicDaneaOrdersRoute,
   ApiPublicDaneaProductsRoute: ApiPublicDaneaProductsRoute,
   ApiPublicJobsAutoCloseOrdersRoute: ApiPublicJobsAutoCloseOrdersRoute,
+  ApiPublicPushDeliverRoute: ApiPublicPushDeliverRoute,
   ApiPublicTramoggeComandoRoute: ApiPublicTramoggeComandoRoute,
   ApiPublicTramoggeProssimoOrdineRoute: ApiPublicTramoggeProssimoOrdineRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,

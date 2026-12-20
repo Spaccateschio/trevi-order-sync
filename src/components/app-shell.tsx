@@ -27,6 +27,7 @@ import { GuideButton } from "@/components/guide/guide-button";
 import { SupportRequestDialogMockup } from "@/components/support-request-mockup";
 import { useMobileKeyboardFlag } from "@/hooks/use-visual-viewport-bottom";
 import type { GuideKey } from "@/lib/guides/definitions";
+import { listenFirebasePush } from "@/lib/firebase-push";
 
 /** Apre l'app vera di un'azienda con il comando di cambio esistente; disponibile alle pagine dentro AppShell. */
 const OpenCompanyContext = createContext<((companyId: string) => void) | null>(null);
@@ -93,6 +94,23 @@ export function AppShell({ title, description, actions, compact = false, wide = 
   const canAll = canUseAllScope(identity?.memberships);
   const selectedScope = allScope ? selectedAdminScopeCompany(identity?.memberships ?? [], scopeFilters.azienda) : null;
   const [cameFromAll, setCameFromAll] = useState(false);
+
+  useEffect(() => {
+    if (!identity?.userId) return;
+    let generation = 0;
+    let stop = () => {};
+    const start = () => {
+      const current = ++generation;
+      stop();
+      void listenFirebasePush().then((unsubscribe) => {
+        if (current !== generation) unsubscribe();
+        else stop = unsubscribe;
+      }).catch(() => {});
+    };
+    start();
+    window.addEventListener("suitefficio-push-connected", start);
+    return () => { generation++; stop(); window.removeEventListener("suitefficio-push-connected", start); };
+  }, [identity?.userId]);
 
   useEffect(() => {
     if (!identity) return;

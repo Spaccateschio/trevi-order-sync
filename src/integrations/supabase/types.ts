@@ -7206,6 +7206,43 @@ export type Database = {
           },
         ]
       }
+      push_dispatch_secrets: {
+        Row: {
+          company_id: string
+          delivery_id: string
+          token_hash: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          delivery_id: string
+          token_hash: string
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          delivery_id?: string
+          token_hash?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_dispatch_secrets_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_dispatch_secrets_delivery_id_fkey"
+            columns: ["delivery_id"]
+            isOneToOne: true
+            referencedRelation: "push_deliveries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       push_order_events: {
         Row: {
           actor_user_id: string | null
@@ -9946,6 +9983,10 @@ export type Database = {
           title: string
         }[]
       }
+      claim_push_dispatch: {
+        Args: { _id: string; _token: string }
+        Returns: Json
+      }
       close_contab_document_request: {
         Args: { _id: string }
         Returns: undefined
@@ -10003,6 +10044,16 @@ export type Database = {
       complete_account_email_change: {
         Args: { _request_id: string }
         Returns: string
+      }
+      complete_push_dispatch: {
+        Args: {
+          _code: string
+          _id: string
+          _invalid: boolean
+          _ok: boolean
+          _retry: boolean
+        }
+        Returns: undefined
       }
       compute_purchase_need: {
         Args: {
@@ -12627,6 +12678,7 @@ export type Database = {
         Args: { _delivery?: Json; _lines?: Json; _order_id: string }
         Returns: Json
       }
+      wake_push_delivery: { Args: { _id: string }; Returns: undefined }
     }
     Enums: {
       address_function:

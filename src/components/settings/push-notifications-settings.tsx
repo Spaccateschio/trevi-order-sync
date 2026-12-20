@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { activeCompany, useIdentity } from "@/hooks/use-identity";
 import { supabase } from "@/integrations/supabase/client";
 import { parsePushSettings, pushDeviceCondition, pushDeviceId, pushDeviceLabel, pushPlatform, pushScreenStatus, readPushEnv, type PushEnv, type PushSettings } from "@/lib/push-device";
+import { registerFirebasePush } from "@/lib/firebase-push";
 
 const STATUS: Record<PushStatus, { label: string; text: string; tone: string }> = {
   attivo: { label: "Attivo", text: "Questo dispositivo è collegato e riceverà gli avvisi scelti qui sotto.", tone: "border-success/50 bg-success/10 text-success" },
@@ -41,8 +42,9 @@ export function PushNotificationsSettings() {
   const [env, setEnv] = useState<PushEnv | null>(null);
   const [deviceId, setDeviceId] = useState<string | null>(null);
   const [testMessage, setTestMessage] = useState<string | null>(null);
+  const [embedded, setEmbedded] = useState(false);
 
-  useEffect(() => { setEnv(readPushEnv()); setDeviceId(pushDeviceId()); }, []);
+  useEffect(() => { setEnv(readPushEnv()); setDeviceId(pushDeviceId()); setEmbedded(window.top !== window.self); }, []);
 
   const queryKey = ["push-settings", memberId] as const;
   const query = useQuery({
@@ -69,17 +71,21 @@ export function PushNotificationsSettings() {
       if (!on) return savePreferences(false, settings.switchedOffTypes);
       if (!deviceId) throw new Error("PUSH_STORAGE");
       const current = readPushEnv();
-      const permission = current.permission === "default" ? await Notification.requestPermission() : current.permission;
-      setEnv({ ...current, permission });
-      if (permission !== "granted") throw new Error("PUSH_PERMISSION");
-      const { error } = await supabase.rpc("register_push_device", { _member_id: memberId!, _device_id: deviceId, _platform: pushPlatform(current.userAgent), _label: pushDeviceLabel(current.userAgent, current.standalone) });
+      const registration = await registerFirebasePush();
+      setEnv(readPushEnv());
+      if (registration.status !== "registered") throw new Error(`PUSH_${registration.status}`);
+      const { error } = await supabase.rpc("register_push_device", { _member_id: memberId!, _device_id: deviceId, _platform: pushPlatform(current.userAgent), _label: pushDeviceLabel(current.userAgent, current.standalone), _token: registration.token });
       if (error) throw new Error(error.message);
       return savePreferences(true, settings.switchedOffTypes);
     },
-    onSuccess: store,
+    onSuccess: (next) => { store(next); window.dispatchEvent(new Event("suitefficio-push-connected")); },
     onError: (error) => {
       const message = error instanceof Error ? error.message : "";
-      if (message === "PUSH_PERMISSION") toast.error("Il telefono non ha dato il permesso alle notifiche.");
+      if (message === "PUSH_open-in-new-tab") toast.error("Apri l’app in una scheda separata oppure dall’icona sul telefono: qui nell’anteprima non è possibile chiedere il permesso.");
+      else if (message === "PUSH_not-configured") toast.error("Firebase non è configurato: aggiorna il collegamento selezionando «Include web push».");
+      else if (message === "PUSH_denied") toast.error("Consenti le notifiche nelle impostazioni del sito o del telefono, poi riprova.");
+      else if (message === "PUSH_install-first") toast.error("Su iPhone aggiungi l’app alla schermata Home da Safari, poi riaprila dall’icona.");
+      else if (message === "PUSH_unsupported") toast.error("Questo browser non supporta le notifiche: prova dall’app installata su un telefono aggiornato.");
       else if (message === "PUSH_STORAGE") toast.error("Questo browser non permette di ricordare il dispositivo.");
       else toast.error(failure(error));
     },
@@ -139,6 +145,8 @@ export function PushNotificationsSettings() {
         </span>
       </div>
 
+      {embedded ? <div className="mt-3 rounded-lg border border-primary/40 bg-secondary p-3 text-sm text-secondary-foreground"><p>Per consentire le notifiche apri l’app in una scheda separata oppure dall’icona sul telefono. L’anteprima dentro l’editor non può chiedere il permesso.</p><Button variant="outline" className="mt-2" onClick={() => window.open(window.location.href, "_blank", "noopener,noreferrer")}>Apri in nuova scheda</Button></div> : null}
+
       {query.isError ? (
         <div role="alert" className="mt-3 rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm">
           <p className="font-semibold text-destructive">Impostazioni non disponibili</p>
@@ -151,9 +159,10 @@ export function PushNotificationsSettings() {
         </div>
       )}
       {settings && !settings.sendingActive ? (
-        <p className="mt-2 rounded-lg border border-dashed border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">L’invio delle notifiche non è ancora attivo: puoi già collegare i dispositivi e scegliere cosa ricevere, ma per ora sul telefono non arriva nulla.</p>
+        <p className="mt-2 rounded-lg border border-dashed border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">Accendi l’interruttore per collegare questo telefono a Firebase. L’invio si attiva al primo collegamento, solo per gli avvisi nuovi.</p>
       ) : null}
       <p className="mt-2 text-xs text-muted-foreground">La scelta vale solo per questa azienda: se lavori per più aziende, ognuna ha il suo interruttore.</p>
+      <p className="mt-2 text-xs text-muted-foreground">Apri l’app dall’icona sul telefono e consenti le notifiche. Il suono dipende dalle impostazioni del telefono: controlla «Suoni» e le modalità Silenzioso o Non disturbare. Su Android un semplice collegamento può usare le notifiche di Chrome.</p>
 
       {settings ? (
         <>
