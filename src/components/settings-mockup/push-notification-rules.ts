@@ -1,13 +1,13 @@
 // Regole pure dell'anteprima «Notifiche sul telefono»: nessuna lettura, nessuna scrittura, nessun invio.
 
 export type PushRole = "amministratore" | "operatore" | "trasportatore";
-/** Cinque passi dell'ordine, più la richiesta di modifica. */
-export type PushType = "ordine_inserito" | "ordine_in_preparazione" | "ordine_preparato" | "ordine_in_consegna" | "ordine_consegnato" | "richiesta_modifica";
+/** Cinque passi dell'ordine, più la richiesta di modifica e l'annullamento del cliente. */
+export type PushType = "ordine_inserito" | "ordine_in_preparazione" | "ordine_preparato" | "ordine_in_consegna" | "ordine_consegnato" | "richiesta_modifica" | "ordine_annullato";
 /** Condizione del telefono, indipendente dalla scelta dell'utente. */
 export type PushDeviceCondition = "non_supportato" | "bloccato" | "non_installata" | "pronto";
 export type PushStatus = "non_supportato" | "bloccato" | "non_installata" | "spento" | "attivo";
 
-export const PUSH_TYPES: readonly PushType[] = ["ordine_inserito", "ordine_in_preparazione", "ordine_preparato", "ordine_in_consegna", "ordine_consegnato", "richiesta_modifica"];
+export const PUSH_TYPES: readonly PushType[] = ["ordine_inserito", "ordine_in_preparazione", "ordine_preparato", "ordine_in_consegna", "ordine_consegnato", "richiesta_modifica", "ordine_annullato"];
 
 /** Chi può ricevere ogni tipo di avviso: è anche il default (acceso) per quei ruoli. */
 const ROLES_BY_TYPE: Record<PushType, readonly PushRole[]> = {
@@ -17,6 +17,7 @@ const ROLES_BY_TYPE: Record<PushType, readonly PushRole[]> = {
   ordine_in_consegna: ["amministratore"],
   ordine_consegnato: ["amministratore"],
   richiesta_modifica: ["amministratore"],
+  ordine_annullato: ["amministratore", "operatore"],
 };
 
 export const PUSH_TYPE_LABEL: Record<PushType, string> = {
@@ -26,6 +27,7 @@ export const PUSH_TYPE_LABEL: Record<PushType, string> = {
   ordine_in_consegna: "In consegna",
   ordine_consegnato: "Consegnato",
   richiesta_modifica: "Richiesta di modifica",
+  ordine_annullato: "Annullato",
 };
 
 /** Testo dell'avviso: tipo di evento, a cui segue il numero d'ordine. */
@@ -36,6 +38,7 @@ const PUSH_EVENT_TEXT: Record<PushType, string> = {
   ordine_in_consegna: "Ordine in consegna",
   ordine_consegnato: "Ordine consegnato",
   richiesta_modifica: "Richiesta di modifica",
+  ordine_annullato: "Ordine annullato",
 };
 
 /** Con più ruoli basta che uno lo consenta. */
@@ -68,6 +71,7 @@ export const PUSH_TYPE_HELP: Record<PushType, string> = {
   ordine_in_consegna: "Quando Trevi Incassi registra la presa in carico del trasportatore per il DDT collegato.",
   ordine_consegnato: "Solo quando Trevi Incassi registra l’esito consegnato. La sola presa in carico non basta.",
   richiesta_modifica: "Quando un cliente chiede di cambiare un ordine. La nota del cliente non compare nell’avviso.",
+  ordine_annullato: "Quando il cliente annulla un ordine già inviato. Se lo annulla il fornitore non parte alcun avviso.",
 };
 
 export type PushDemoEvent = {

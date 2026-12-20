@@ -947,6 +947,7 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [ ] Attendere l'ok di Andrea per accettare.
 
 ## 20/12 — Invio reale notifiche autorizzato
+- [x] Avviso «Ordine annullato» (0201): al fornitore quando il cliente annulla un ordine inviato, ad amministratore e operatore; 25 prove delle regole. Ricezione sul telefono da verificare con un annullamento di Andrea su 3 EMME.
 - [x] Firebase collegato con web push e verifica senza consegna riuscita.
 - [x] Registrazione Firebase, messaggio specifico per anteprima, guida iPhone/Android; «Attivo» solo con token vero.
 - [x] Invio diretto su evento, nessuno storico; tre tentativi brevi per errori temporanei, altri tentativi pendenti ripresi all'arrivo del successivo avviso (nessun controllo periodico).

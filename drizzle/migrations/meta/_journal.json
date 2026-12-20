@@ -1408,6 +1408,13 @@
       "when": 1797763897804,
       "tag": "0200_push_device_ready_status",
       "breakpoints": true
+    },
+    {
+      "idx": 201,
+      "version": "7",
+      "when": 1797779300721,
+      "tag": "0201_push_order_cancelled",
+      "breakpoints": true
     }
   ]
 }

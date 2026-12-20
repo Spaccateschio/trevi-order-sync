@@ -3,20 +3,21 @@ import { describe, expect, it } from "vitest";
 import { PUSH_TYPES, allowedPushTypes, enabledPushTypes, pushMessage, pushStatus, demoPushEvent, demoPushRecipients } from "./push-notification-rules";
 
 describe("avvisi per ruolo", () => {
-  it("amministratore: tutti e sei i tipi", () => {
-    expect(allowedPushTypes(["amministratore"])).toEqual(["ordine_inserito", "ordine_in_preparazione", "ordine_preparato", "ordine_in_consegna", "ordine_consegnato", "richiesta_modifica"]);
+  it("amministratore: tutti e sette i tipi", () => {
+    expect(allowedPushTypes(["amministratore"])).toEqual(["ordine_inserito", "ordine_in_preparazione", "ordine_preparato", "ordine_in_consegna", "ordine_consegnato", "richiesta_modifica", "ordine_annullato"]);
   });
-  it("operatore: inserito e in preparazione", () => {
-    expect(allowedPushTypes(["operatore"])).toEqual(["ordine_inserito", "ordine_in_preparazione"]);
+  it("operatore: inserito, in preparazione e annullato", () => {
+    expect(allowedPushTypes(["operatore"])).toEqual(["ordine_inserito", "ordine_in_preparazione", "ordine_annullato"]);
   });
   it("trasportatore: solo preparato, mai inserito", () => {
     expect(allowedPushTypes(["trasportatore"])).toEqual(["ordine_preparato"]);
   });
   it("più ruoli: basta che uno lo consenta", () => {
-    expect(allowedPushTypes(["trasportatore", "operatore"])).toEqual(["ordine_inserito", "ordine_in_preparazione", "ordine_preparato"]);
+    expect(allowedPushTypes(["trasportatore", "operatore"])).toEqual(["ordine_inserito", "ordine_in_preparazione", "ordine_preparato", "ordine_annullato"]);
   });
   it("ognuno può spegnere un tipo, ma non accendere quelli non consentiti", () => {
-    expect(enabledPushTypes(["operatore"], ["ordine_inserito"])).toEqual(["ordine_in_preparazione"]);
+    expect(enabledPushTypes(["operatore"], ["ordine_inserito"])).toEqual(["ordine_in_preparazione", "ordine_annullato"]);
+    expect(enabledPushTypes(["trasportatore"], [])).not.toContain("ordine_annullato");
     expect(enabledPushTypes(["trasportatore"], [])).not.toContain("ordine_inserito");
     expect(enabledPushTypes(["operatore"], [])).not.toContain("ordine_consegnato");
   });
@@ -51,6 +52,9 @@ describe("testo dell'avviso", () => {
   });
   it("richiesta di modifica: solo numero d'ordine, senza nota del cliente", () => {
     expect(pushMessage("richiesta_modifica", order).body).toBe("Richiesta di modifica ORD-2026-00042");
+  });
+  it("ordine annullato: cliente e numero d'ordine", () => {
+    expect(pushMessage("ordine_annullato", order)).toEqual({ title: "Trattoria Esempio", body: "Ordine annullato ORD-2026-00042" });
   });
 });
 
