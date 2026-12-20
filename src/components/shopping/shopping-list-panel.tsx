@@ -1638,7 +1638,8 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
   };
   const openGeneration = () => {
     if (!list) return;
-    if (hasUnconfirmed) { toast.info("Prima conferma le quantità nel Carrello"); return; }
+    // Quantità scritte e non ancora salvate: «Invia ordini per fornitore» le conferma da solo e prosegue.
+    if (hasUnconfirmed) { void saveShoppingCart(true); return; }
     setSupplierOrdersOpen(true);
   };
   const requestNewList = () => {
@@ -2005,7 +2006,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
       window.setTimeout(() => target?.classList.remove("ring-4", "ring-primary", "rounded-md"), 2000);
     }, 150);
   };
-  const saveShoppingCart = async () => {
+  const saveShoppingCart = async (thenOpenOrders = false) => {
     if (cartSaving) return;
     if (!acceptsDrafts) {
       clearShoppingDraft();
@@ -2019,6 +2020,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
     const draftItemIds = new Set(lines.filter((line) => line.id.startsWith("list:")).map((line) => line.id.slice(5)));
     if (!lines.length) {
       await fixPendingDestinations(draftItemIds);
+      if (thenOpenOrders && !Object.keys(initialErrors).length) { setSupplierOrdersOpen(true); return; }
       toast.info(Object.keys(initialErrors).length ? "Correggi le quantità non valide nel Carrello" : "Nessuna nuova quantità da salvare");
       return;
     }

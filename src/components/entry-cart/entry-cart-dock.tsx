@@ -248,7 +248,7 @@ export function EntryCartDock({
         </div>
         <DialogFooter className="gap-2">
           <Button variant="outline" disabled={saving || confirmDisabled || !lines.length} onClick={() => { setCartOpen(false); requestConfirm(); }}><CheckCheck /> Conferma modifiche</Button>
-          {secondaryAction ? <Button disabled={saving || secondaryAction.disabled || lines.length > 0} onClick={() => { setCartOpen(false); secondaryAction.onClick(); }}>{secondaryAction.label}</Button> : null}
+          {secondaryAction ? <Button disabled={saving || secondaryAction.disabled} onClick={() => { setCartOpen(false); secondaryAction.onClick(); }}>{secondaryAction.label}</Button> : null}
         </DialogFooter>
       </DialogContent>
     </Dialog>
