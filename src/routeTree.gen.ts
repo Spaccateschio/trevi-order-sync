@@ -91,6 +91,7 @@ import { Route as AuthenticatedAcquistiRicezioneRouteImport } from './routes/_au
 import { Route as AuthenticatedAcquistiProdottiRouteImport } from './routes/_authenticated/acquisti_.prodotti'
 import { Route as AuthenticatedImpostazioniNavigazioneRouteImport } from './routes/_authenticated/impostazioni_.navigazione'
 import { Route as AuthenticatedImpostazioniNotificheAnteprimaRouteImport } from './routes/_authenticated/impostazioni_.notifiche-anteprima'
+import { Route as AuthenticatedImpostazioniSettoriAziendaAnteprimaRouteImport } from './routes/_authenticated/impostazioni_.settori-azienda-anteprima'
 import { Route as AuthenticatedVenditeClientiRouteImport } from './routes/_authenticated/vendite_.clienti'
 import { Route as AuthenticatedVenditeDocumentiSaldoRouteImport } from './routes/_authenticated/vendite_.documenti-saldo'
 import { Route as AuthenticatedVenditeOrdiniClientiRouteImport } from './routes/_authenticated/vendite_.ordini-clienti'
@@ -568,6 +569,12 @@ const AuthenticatedImpostazioniNotificheAnteprimaRoute =
     path: '/impostazioni/notifiche-anteprima',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute =
+  AuthenticatedImpostazioniSettoriAziendaAnteprimaRouteImport.update({
+    id: '/impostazioni_/settori-azienda-anteprima',
+    path: '/impostazioni/settori-azienda-anteprima',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedVenditeClientiRoute =
   AuthenticatedVenditeClientiRouteImport.update({
     id: '/vendite_/clienti',
@@ -760,6 +767,7 @@ export interface FileRoutesByFullPath {
   '/acquisti/prodotti': typeof AuthenticatedAcquistiProdottiRoute
   '/impostazioni/navigazione': typeof AuthenticatedImpostazioniNavigazioneRoute
   '/impostazioni/notifiche-anteprima': typeof AuthenticatedImpostazioniNotificheAnteprimaRoute
+  '/impostazioni/settori-azienda-anteprima': typeof AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute
   '/vendite/clienti': typeof AuthenticatedVenditeClientiRoute
   '/vendite/documenti-saldo': typeof AuthenticatedVenditeDocumentiSaldoRoute
   '/vendite/ordini-clienti': typeof AuthenticatedVenditeOrdiniClientiRoute
@@ -861,6 +869,7 @@ export interface FileRoutesByTo {
   '/acquisti/prodotti': typeof AuthenticatedAcquistiProdottiRoute
   '/impostazioni/navigazione': typeof AuthenticatedImpostazioniNavigazioneRoute
   '/impostazioni/notifiche-anteprima': typeof AuthenticatedImpostazioniNotificheAnteprimaRoute
+  '/impostazioni/settori-azienda-anteprima': typeof AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute
   '/vendite/clienti': typeof AuthenticatedVenditeClientiRoute
   '/vendite/documenti-saldo': typeof AuthenticatedVenditeDocumentiSaldoRoute
   '/vendite/ordini-clienti': typeof AuthenticatedVenditeOrdiniClientiRoute
@@ -965,6 +974,7 @@ export interface FileRoutesById {
   '/_authenticated/acquisti_/prodotti': typeof AuthenticatedAcquistiProdottiRoute
   '/_authenticated/impostazioni_/navigazione': typeof AuthenticatedImpostazioniNavigazioneRoute
   '/_authenticated/impostazioni_/notifiche-anteprima': typeof AuthenticatedImpostazioniNotificheAnteprimaRoute
+  '/_authenticated/impostazioni_/settori-azienda-anteprima': typeof AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute
   '/_authenticated/vendite_/clienti': typeof AuthenticatedVenditeClientiRoute
   '/_authenticated/vendite_/documenti-saldo': typeof AuthenticatedVenditeDocumentiSaldoRoute
   '/_authenticated/vendite_/ordini-clienti': typeof AuthenticatedVenditeOrdiniClientiRoute
@@ -1069,6 +1079,7 @@ export interface FileRouteTypes {
     | '/acquisti/prodotti'
     | '/impostazioni/navigazione'
     | '/impostazioni/notifiche-anteprima'
+    | '/impostazioni/settori-azienda-anteprima'
     | '/vendite/clienti'
     | '/vendite/documenti-saldo'
     | '/vendite/ordini-clienti'
@@ -1170,6 +1181,7 @@ export interface FileRouteTypes {
     | '/acquisti/prodotti'
     | '/impostazioni/navigazione'
     | '/impostazioni/notifiche-anteprima'
+    | '/impostazioni/settori-azienda-anteprima'
     | '/vendite/clienti'
     | '/vendite/documenti-saldo'
     | '/vendite/ordini-clienti'
@@ -1273,6 +1285,7 @@ export interface FileRouteTypes {
     | '/_authenticated/acquisti_/prodotti'
     | '/_authenticated/impostazioni_/navigazione'
     | '/_authenticated/impostazioni_/notifiche-anteprima'
+    | '/_authenticated/impostazioni_/settori-azienda-anteprima'
     | '/_authenticated/vendite_/clienti'
     | '/_authenticated/vendite_/documenti-saldo'
     | '/_authenticated/vendite_/ordini-clienti'
@@ -1903,6 +1916,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedImpostazioniNotificheAnteprimaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/impostazioni_/settori-azienda-anteprima': {
+      id: '/_authenticated/impostazioni_/settori-azienda-anteprima'
+      path: '/impostazioni/settori-azienda-anteprima'
+      fullPath: '/impostazioni/settori-azienda-anteprima'
+      preLoaderRoute: typeof AuthenticatedImpostazioniSettoriAziendaAnteprimaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vendite_/clienti': {
       id: '/_authenticated/vendite_/clienti'
       path: '/vendite/clienti'
@@ -2084,6 +2104,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAcquistiProdottiRoute: typeof AuthenticatedAcquistiProdottiRoute
   AuthenticatedImpostazioniNavigazioneRoute: typeof AuthenticatedImpostazioniNavigazioneRoute
   AuthenticatedImpostazioniNotificheAnteprimaRoute: typeof AuthenticatedImpostazioniNotificheAnteprimaRoute
+  AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute: typeof AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute
   AuthenticatedVenditeClientiRoute: typeof AuthenticatedVenditeClientiRoute
   AuthenticatedVenditeDocumentiSaldoRoute: typeof AuthenticatedVenditeDocumentiSaldoRoute
   AuthenticatedVenditeOrdiniClientiRoute: typeof AuthenticatedVenditeOrdiniClientiRoute
@@ -2161,6 +2182,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedImpostazioniNavigazioneRoute,
   AuthenticatedImpostazioniNotificheAnteprimaRoute:
     AuthenticatedImpostazioniNotificheAnteprimaRoute,
+  AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute:
+    AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute,
   AuthenticatedVenditeClientiRoute: AuthenticatedVenditeClientiRoute,
   AuthenticatedVenditeDocumentiSaldoRoute:
     AuthenticatedVenditeDocumentiSaldoRoute,
