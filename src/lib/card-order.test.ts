@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { moveCard, sortCards, type OrderableCard } from "./card-order";
+import { mergeCardMove, moveCard, sortCards, type OrderableCard } from "./card-order";
 
 const card = (id: string, name: string, category = "Frutta", sector = "Cucina", supplier = "trevi srl"): OrderableCard => ({ id, name, category, sector, supplier });
 const cards = [card("a", "Limoni"), card("b", "Aglio", "Verdura", "Cucina", "Ortofrutta Rossi"), card("c", "Kiwi", "Frutta", "Bar")];
@@ -23,4 +23,11 @@ describe("ordine delle card", () => {
     expect(moveCard(["a", "b", "c"], "a", -1)).toEqual(["a", "b", "c"]);
     expect(moveCard(["a", "b", "c"], "c", 1)).toEqual(["a", "b", "c"]);
   });
+});
+
+it("spostare con filtri conserva prodotti nascosti e non duplica le card dello stesso prodotto", () => {
+  expect(mergeCardMove(["a", "hidden", "b"], ["a", "b", "b"], "b", "top")).toEqual(["b", "hidden", "a"]);
+});
+it("ripristino alfabetico non dipende dalla sequenza personalizzata", () => {
+  expect(ids(sortCards(cards, "alfabetico", []))).toBe("bca");
 });

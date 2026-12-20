@@ -1,3 +1,4 @@
+import { CardOrderArrows, CardOrderButton, useCompanyCardOrder } from "@/components/shopping/company-card-order";
 import { resolveDraftTarget } from "@/lib/inventory-draft-transfer";
 import { inventorySnapshotQuantity, type InventoryQuantitySnapshot } from "@/lib/inventory-snapshot";
 import { afterInventoryDraftWrites, confirmAllSummary, inventoryBulkReview, inventoryDraftQuantity, type ConfirmAllResult, type InventoryBulkReview, type InventoryReviewCard } from "@/lib/inventory-confirm-all";
@@ -3352,10 +3353,12 @@ function PhysicalCount({
     }
     return supplierColors.tonesFor(row.product_id);
   };
+  const cardOrder = useCompanyCardOrder(companyId);
   const baseVisibleRows = onlyMissing ? rows.filter((row) => missingKeys.has(rowKey(row))) : rows;
   const legendTones = [...new Map(baseVisibleRows.flatMap(rowTones).map((t) => [t.recordId, t])).values()].sort((a, b) => a.name.localeCompare(b.name, "it"));
   // Filtro colore solo a schermo: non cambia sessione, conteggi né Carrello.
-  const visibleRows = supplierTint ? baseVisibleRows.filter((row) => rowTones(row).some((t) => t.recordId === supplierTint)) : baseVisibleRows;
+  const visibleRows = cardOrder.sort(supplierTint ? baseVisibleRows.filter((row) => rowTones(row).some((t) => t.recordId === supplierTint)) : baseVisibleRows, (row) => ({ id: row.product_id, name: row.description ?? row.code, category: row.category ?? "Senza categoria", sector: row.subcategory ?? "", supplier: rowTones(row).map((t) => t.name).join(" · ") || "Acquisto diretto" }));
+  const orderIds = [...new Set(visibleRows.map((row) => row.product_id))];
   const filteredSummary = summarizeCards(visibleRows);
 
   // Barra compatta (ricerca + filtri) mostrata solo quando la ricerca originale esce dallo schermo.
@@ -3684,7 +3687,7 @@ function PhysicalCount({
               <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => window.location.reload()}>Ricarica</Button>
             </div>
           )}
-          <div className="px-2 pt-1"><SupplierLegend tones={legendTones} active={supplierTint} onToggle={setSupplierTint} /></div>
+          <div className="flex flex-wrap items-center gap-2 px-2 pt-1"><CardOrderButton order={cardOrder} ids={orderIds} /><SupplierLegend tones={legendTones} active={supplierTint} onToggle={setSupplierTint} /></div>
           {visibleRows.length || catalogCandidates.length ? (
             <div
               data-tour="inv.card"
@@ -3700,6 +3703,7 @@ function PhysicalCount({
                     const cards = visibleRows.filter((other) => groupKey(other) === groupKey(row));
                     return {
                       key: `gruppo-${groupKey(row)}`,
+                      orderId: row.product_id,
                       description: row.description,
                       code: row.code,
                       header: true,
@@ -3708,11 +3712,13 @@ function PhysicalCount({
                   }),
                 ...visibleRows.map((row) => ({
                   key: rowKey(row),
+                  orderId: row.product_id,
                   header: false,
                   description: row.description,
                   code: row.code,
                   node: (
                     <SupplierTintFrame tones={rowTones(row)} className="flex h-full flex-col" showNames={layout !== "rows" || shownPreferences.isVisible("fornitore")}>
+                    <CardOrderArrows order={cardOrder} id={row.product_id} name={rowName(row)} ids={orderIds} />
                     <ProductCard
                       layout={layout}
                       deferred
@@ -3742,6 +3748,7 @@ function PhysicalCount({
                 })),
                 ...catalogCandidates.map((candidate) => ({
                   key: `catalogo-${candidate.sellerProductId}`,
+                  orderId: candidate.sellerProductId,
                   header: false,
                   description: candidate.description,
                   code: candidate.code,
@@ -3758,8 +3765,10 @@ function PhysicalCount({
                   ),
                 })),
               ]
-                .sort((left, right) => byName(left.description, left.code, right.description, right.code)
-                  || Number(right.header) - Number(left.header))
+                .sort((left, right) => {
+                  const a = orderIds.indexOf(left.orderId); const b = orderIds.indexOf(right.orderId);
+                  return (a < 0 ? Number.MAX_SAFE_INTEGER : a) - (b < 0 ? Number.MAX_SAFE_INTEGER : b) || byName(left.description, left.code, right.description, right.code) || Number(right.header) - Number(left.header);
+                })
                 .map((item) => (
                   <div key={item.key} className={cn("flex h-full min-w-0 flex-col", item.header && "col-span-full")}>
                     {item.node}

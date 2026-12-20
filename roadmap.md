@@ -1,5 +1,12 @@
 # Roadmap
 
+## Ordine card reale
+- [x] Approvato il mockup; stessa sequenza condivisa e modificabile da tutti.
+- [x] Salvataggio aziendale protetto e controllo modifiche simultanee.
+- [x] Collegamento alle card esistenti: spostamento, sequenza identica in Inventario/Lista, ripristino e categoria provati su computer e telefono con salvataggi simulati; lettura e rifiuti di input/membro errati provati con sessione reale. Nessuna quantità o ordine modificato.
+- [ ] Settore: Alimentari/Ferramenta/Gioielleria/Pescheria/Macelleria; il campo prodotto non esiste, attende conferma del nuovo campo e mockup.
+- [x] Filtro Sottocategoria nella Lista con categorie e filtri attuali conservati: AGRUMI provato in anteprima; 46 test superati.
+
 ## 20/12 — Unico fornitore nella Lista
 - [x] Con un solo fornitore la quantità resta assegnata a lui anche se la consegna non è in tempo; senza fornitori va sempre in acquisto diretto, senza riscrivere quote o scelte già presenti.
 - [x] 96 test superati; su 3 EMME «Sistema» su AGLIO SPAGNA prepara i 5 kg per trevi srl. Richiesta intercettata prima del salvataggio: quantità, ordini e comunicazioni reali invariati.

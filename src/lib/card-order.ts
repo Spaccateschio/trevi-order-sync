@@ -52,3 +52,13 @@ export function moveCard(order: readonly string[], id: string, step: -1 | 1 | "t
   next.splice(to, 0, id);
   return next;
 }
+
+/** Reorders only visible products, preserving hidden products and their slots. */
+export function mergeCardMove(saved: readonly string[], visible: readonly string[], id: string, step: -1 | 1 | "top"): string[] {
+  const ids = [...new Set(visible)];
+  const full = [...new Set([...saved, ...ids])];
+  const moved = moveCard(ids, id, step);
+  const shown = new Set(ids);
+  let index = 0;
+  return full.map((value) => shown.has(value) ? moved[index++]! : value);
+}

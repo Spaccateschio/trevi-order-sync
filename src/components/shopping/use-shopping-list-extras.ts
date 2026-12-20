@@ -31,6 +31,7 @@ export type OrderState = "ordinato" | "in_parte" | "da_ordinare";
 
 export type RowExtras = {
   category: string | null;
+  subcategory?: string | null;
   imageUrl: string | null;
   /** Immagine di galleria solo proposta a schermo: un tocco sulla card la salva sul prodotto. */
   proposedImageId?: string | null;
@@ -87,9 +88,9 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
     queryKey: ["shopping-extras-products", productIds],
     enabled: productIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from("products").select("id, category").in("id", productIds);
+      const { data, error } = await supabase.from("products").select("id, category, subcategory").in("id", productIds);
       if (error) throw new Error(error.message);
-      return new Map((data ?? []).map((row) => [row.id, row.category as string | null]));
+      return new Map((data ?? []).map((row) => [row.id, { category: row.category as string | null, subcategory: row.subcategory as string | null }]));
     },
   });
 
@@ -265,7 +266,8 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
       const orderState: OrderState = fact === "ordinato" || fact === "in_parte" || fact === "da_ordinare" ? fact
         : suppliers.length > 0 && hits === suppliers.length ? "ordinato" : hits > 0 ? "in_parte" : "da_ordinare";
       map.set(row.item_id, {
-        category: productsQuery.data?.get(row.product_id) ?? null,
+        category: productsQuery.data?.get(row.product_id)?.category ?? null,
+        subcategory: productsQuery.data?.get(row.product_id)?.subcategory ?? null,
         imageUrl: imagesQuery.data?.get(row.product_id)?.url ?? null,
         proposedImageId: imagesQuery.data?.get(row.product_id)?.proposedImageId ?? null,
         isFavorite: favoritesQuery.data?.has(row.product_id) ?? false,

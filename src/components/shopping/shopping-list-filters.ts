@@ -1,14 +1,14 @@
 export type FilterFlag = "preferiti" | "b2b" | "non_b2b" | "senza_fornitore" | "da_assegnare" | "parziale" | "assegnata" | "in_ordine" | "da_ordinare" | "da_confermare" | "confermati" | "da_controllare" | "con_quantita";
 export type SortKey = "description" | "code" | "category" | "supplier";
 export type ProductFilterFacts = {
-  id: string; code: string; description: string | null; category: string | null;
+  id: string; code: string; description: string | null; category: string | null; subcategory?: string | null;
   supplierIds: string[]; supplierNames: string[]; favorite: boolean;
   b2b: boolean; nonB2b: boolean; assignment: string | null;
   ordered: boolean; confirmed: boolean; needsCheck: boolean; nonPurchase: boolean;
   quantity?: number | null;
 };
-export type ProductFilters = { search: string; category: string; supplier: string; flags: ReadonlySet<FilterFlag> };
-export type ShoppingFilterKey = "search" | "category" | "supplier" | "flags";
+export type ProductFilters = { search: string; category: string; subcategory?: string; supplier: string; flags: ReadonlySet<FilterFlag> };
+export type ShoppingFilterKey = "search" | "category" | "subcategory" | "supplier" | "flags";
 
 /** OR within alternative states, AND across independent groups. Never infer saved assignments. */
 export function failedShoppingFilters(p: ProductFilterFacts, f: ProductFilters): ShoppingFilterKey[] {
@@ -16,6 +16,7 @@ export function failedShoppingFilters(p: ProductFilterFacts, f: ProductFilters):
   const term = f.search.trim().toLocaleLowerCase("it");
   if (term && !`${p.code} ${p.description ?? ""}`.toLocaleLowerCase("it").includes(term)) failed.push("search");
   if (f.category !== "all" && p.category !== f.category) failed.push("category");
+  if (f.subcategory && f.subcategory !== "all" && p.subcategory !== f.subcategory) failed.push("subcategory");
   if (f.supplier !== "all" && !p.supplierIds.includes(f.supplier)) failed.push("supplier");
   const group = (options: [FilterFlag, boolean][]) => {
     const selected = options.filter(([flag]) => f.flags.has(flag));
@@ -50,6 +51,7 @@ export function shoppingFiltersForMissingReveal(p: ProductFilterFacts, f: Produc
   return {
     search: failed.has("search") ? "" : f.search,
     category: failed.has("category") ? "all" : f.category,
+    ...(f.subcategory ? { subcategory: failed.has("subcategory") ? "all" : f.subcategory } : {}),
     supplier: failed.has("supplier") ? "all" : f.supplier,
     flags: failed.has("flags") ? new Set<FilterFlag>() : f.flags,
   };

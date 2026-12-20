@@ -112,3 +112,17 @@ describe("filtri prodotti Lista", () => {
     assert.equal(catalogLimitForAllProducts(6), 60);
   });
 });
+it("sottocategoria filtra senza sostituire categoria, ricerca o fornitore", () => {
+  const filters = { search: "Ananas", category: "Frutta", subcategory: "Tropicale", supplier: "trevi", flags: new Set<FilterFlag>() };
+  assert.equal(matchesShoppingFilters({ ...p, subcategory: "Tropicale" }, filters), true);
+  assert.equal(matchesShoppingFilters({ ...p, subcategory: "Agrumi" }, filters), false);
+  assert.equal(matchesShoppingFilters({ ...p, subcategory: "Tropicale", category: "Verdura" }, filters), false);
+  assert.equal(matchesShoppingFilters({ ...p, subcategory: "Tropicale", supplierIds: [] }, filters), false);
+});
+it("aprendo un mancante si rimuove solo la sottocategoria incompatibile", () => {
+  const filters = { search: "", category: "Frutta", subcategory: "Agrumi", supplier: "trevi", flags: new Set<FilterFlag>() };
+  const next = shoppingFiltersForMissingReveal({ ...p, subcategory: "Tropicale" }, filters);
+  assert.equal(next.subcategory, "all");
+  assert.equal(next.category, "Frutta");
+  assert.equal(next.supplier, "trevi");
+});

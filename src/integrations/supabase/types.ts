@@ -585,6 +585,39 @@ export type Database = {
         }
         Relationships: []
       }
+      company_card_order: {
+        Row: {
+          company_id: string
+          mode: string
+          product_ids: string[]
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          mode?: string
+          product_ids?: string[]
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          company_id?: string
+          mode?: string
+          product_ids?: string[]
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_card_order_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_collaboration_events: {
         Row: {
           action: string
@@ -10907,6 +10940,15 @@ export type Database = {
       manage_card_favorite: {
         Args: { _company_id: string; _favorite: boolean; _link_id: string }
         Returns: boolean
+      }
+      manage_company_card_order: {
+        Args: {
+          _member_id: string
+          _mode?: string
+          _product_ids?: string[]
+          _version?: number
+        }
+        Returns: Json
       }
       manage_company_collaborator: {
         Args: {

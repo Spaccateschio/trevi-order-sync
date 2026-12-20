@@ -1,3 +1,4 @@
+import { CardOrderArrows, CardOrderButton, useCompanyCardOrder } from "./company-card-order";
 import { catalogLimitForAllProducts, catalogLimitForMissingReveal, matchesShoppingFilters, shoppingFiltersForMissingReveal, shoppingSortKey, visibleWhenFilteringMissing, type FilterFlag, type ProductFilterFacts, type SortKey } from "./shopping-list-filters";
 import { hasEnteredQuantity, selectShoppingPrintRows, type ShoppingPrintRow } from "./shopping-list-print-data";
 import { ShoppingListPrintPreview } from "./shopping-list-print-preview";
@@ -13,7 +14,6 @@ import { Link } from "@tanstack/react-router";
 import { Grip,
   AlarmClock,
   AlertTriangle,
-  ArrowDownAZ,
   CheckCheck,
   MoreHorizontal,
   Plus,
@@ -249,6 +249,7 @@ export function ShoppingListPanel(props: ShoppingListPanelProps) {
 }
 
 function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuantity = false, hidePrices = false, onlyProductIds = null, density, setDensity }: ShoppingListPanelProps & { density: DisplayDensity; setDensity: (next: DisplayDensity) => void }) {
+  const cardOrder = useCompanyCardOrder(companyId);
   const queryClient = useQueryClient();
   const runList = useServerFn(manageShoppingList);
   const proposeListDate = useProposeListDate(companyId);
@@ -300,12 +301,13 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
   const [printOpen, setPrintOpen] = useState(false);
   const [catalogValues, setCatalogValues] = useState<Record<string, CatalogDraftValue>>({});
   const [category, setCategory] = useState("all");
+  const [subcategory, setSubcategory] = useState("all");
   const [supplierFilter, setSupplierFilter] = useState("all");
   const [flags, setFlags] = useState<Set<FilterFlag>>(() => new Set<FilterFlag>(onlyWithQuantity ? ["con_quantita"] : []));
   useEffect(() => {
     if (onlyWithQuantity) setFlags((prev) => (prev.has("con_quantita") ? prev : new Set(prev).add("con_quantita")));
   }, [onlyWithQuantity]);
-  const [sortBy, setSortBy] = useState<SortKey>("description");
+  const [sortBy] = useState<SortKey>("description");
   const [addOpen, setAddOpen] = useState(false);
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [unitEdits, setUnitEdits] = useState<Record<string, { unitId: string | null; unitCode: string | null }>>({});
@@ -973,7 +975,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
       return new Set((data ?? []).map((r) => r.id as string));
     },
   });
-  const filters = { search, category, supplier: supplierFilter, flags };
+  const filters = { search, category, subcategory, supplier: supplierFilter, flags };
   const entryFacts = ({ row, kind, extra }: Entry): ProductFilterFacts => {
     const linked = catalog.entries.find((p) => p.ownProductId === row.product_id);
     const suppliers = extra?.suppliers ?? [];
@@ -983,6 +985,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
     return {
       quantity: raw !== undefined ? parseQuantity(raw) : row.decided_quantity === null ? null : Number(row.decided_quantity),
       id: row.item_id, code: row.code, description: row.description, category: extra?.category ?? linked?.category ?? null,
+      subcategory: extra?.subcategory ?? linked?.subcategory ?? null,
       supplierIds: [...new Set([...suppliers.map((p) => p.supplierRecordId), ...(linked?.supplierRecordIds ?? []), ...(productLinksQuery.data?.get(row.product_id) ?? [])])],
       supplierNames: [...new Set([...suppliers.map((p) => p.name), ...(linked?.supplierNames ?? [])])],
       favorite: Boolean(extra?.isFavorite), b2b: Boolean(linked?.hasB2b || suppliers.some((p) => p.isB2B)),
@@ -994,7 +997,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
   };
   const catalogFacts = (p: CatalogEntry): ProductFilterFacts => ({
     quantity: parseQuantity(catalogValues[p.key]?.raw ?? ""),
-    id: p.key, code: p.code, description: p.description, category: p.category,
+    id: p.key, code: p.code, description: p.description, category: p.category, subcategory: p.subcategory,
     supplierIds: p.supplierRecordIds, supplierNames: p.supplierNames,
     favorite: Boolean(p.ownProductId && catalog.favorites.has(p.ownProductId)),
     b2b: p.hasB2b, nonB2b: p.hasNonB2b, assignment: null, ordered: false,
@@ -1111,6 +1114,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
     return matchesShoppingFilters(entryFacts(entry), filters)
       && visibleWhenFilteringMissing(onlyMissing, missingEntryIds.has(entry.row.item_id), hasLocalDraft);
   });
+  const subcategories = [...new Set([...allEntries.map((entry) => entryFacts(entry)), ...availableCatalog.map(catalogFacts)].filter((p) => category === "all" || p.category === category).flatMap((p) => p.subcategory ? [p.subcategory] : []))].sort((a, b) => a.localeCompare(b, "it"));
   const catalogFiltered = availableCatalog.filter((entry) => matchesShoppingFilters(catalogFacts(entry), filters)
     && visibleWhenFilteringMissing(onlyMissing, missingCatalogKeys.has(entry.key), catalogValues[entry.key] !== undefined));
   // Exclusions must be read before filtering (also used by print); no writes.
@@ -1123,10 +1127,13 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
       ...entries.map((value) => ({ kind: "entry" as const, value, sortKey: entryKey(value) })),
       ...catalogFiltered.map((value) => ({ kind: "catalog" as const, value, sortKey: catKey(value) })),
     ];
-    items.sort((l, r) => l.sortKey.localeCompare(r.sortKey, "it", { numeric: true }) || (l.kind === "entry" ? l.value.row.code : l.value.code).localeCompare(r.kind === "entry" ? r.value.row.code : r.value.code, "it"));
+    const ordered = cardOrder.sort(items, (item) => {
+      const facts = item.kind === "entry" ? entryFacts(item.value) : catalogFacts(item.value);
+      return { id: item.kind === "entry" ? item.value.row.product_id : item.value.ownProductId ?? item.value.key, name: facts.description ?? facts.code, category: facts.category ?? "Senza categoria", sector: "", supplier: facts.supplierNames.join(" · ") || "Acquisto diretto" };
+    });
     // Limite solo sui prodotti non in lista: le card della Lista si vedono sempre tutte.
     let count = 0;
-    return items.filter((item) => item.kind === "entry" || ++count <= catalogLimit);
+    return ordered.filter((item) => item.kind === "entry" || ++count <= catalogLimit);
   })();
   const catalogHidden = Math.max(0, catalogFiltered.length - catalogLimit);
   // Colore fornitore: solo presentazione, letture condivise per pagina.
@@ -1181,6 +1188,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
   const quantityPrintRows = selectShoppingPrintRows(allPrintRows.filter(hasEnteredQuantity), { search: "", category: "all", supplier: "all", flags: new Set() }, sortBy);
   const printFilterLabels = [
     ...FILTER_GROUPS.flatMap(([, group]) => group).filter(([flag]) => flags.has(flag)).map(([, label]) => label),
+    ...(subcategory !== "all" ? [`Sottocategoria: ${subcategory}`] : []),
     ...(search.trim() ? [`Ricerca: ${search.trim()}`] : []), ...(category !== "all" ? [`Categoria: ${category}`] : []),
     ...(supplierFilter !== "all" ? [`Fornitore: ${supplierOptions.find(([id]) => id === supplierFilter)?.[1] ?? "—"}`] : []),
   ];
@@ -1219,12 +1227,13 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
   const confirmBlockedTitle = confirmBlocked
     ? `${summary.open} prodott${summary.open === 1 ? "o" : "i"} senza fornitore, quantità e U.M. d'acquisto`
     : undefined;
-  const activeFilters = flags.size + (category !== "all" ? 1 : 0) + (supplierFilter !== "all" ? 1 : 0);
+  const activeFilters = flags.size + (subcategory !== "all" ? 1 : 0) + (category !== "all" ? 1 : 0) + (supplierFilter !== "all" ? 1 : 0);
   const hiddenFields = display.changed;
   const resetFilters = () => {
     setOnlyMissing(false);
     setFlags(new Set());
     setCategory("all");
+    setSubcategory("all");
     setSupplierFilter("all");
     setSearch("");
   };
@@ -1991,6 +2000,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
     setOnlyMissing(true);
     setSearch(nextFilters.search);
     setCategory(nextFilters.category);
+    setSubcategory(nextFilters.subcategory ?? "all");
     setSupplierFilter(nextFilters.supplier);
     setFlags(new Set(nextFilters.flags));
     setViewMode("card");
@@ -2487,21 +2497,17 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
                     <Plus aria-hidden="true" />Aggiungi prodotti
                   </Button>
                 ) : null}
-                <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortKey)}>
-                  <SelectTrigger className="h-8 w-full text-xs" aria-label="Ordina"><ArrowDownAZ className="size-3.5" aria-hidden="true" /><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="description">Descrizione</SelectItem>
-                    <SelectItem value="code">Codice</SelectItem>
-                    <SelectItem value="category">Categoria</SelectItem>
-                    <SelectItem value="supplier">Fornitore</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Select value={category} onValueChange={setCategory}>
+                <CardOrderButton order={cardOrder} ids={shownItems.flatMap((item) => item.kind === "entry" ? [item.value.row.product_id] : item.value.ownProductId ? [item.value.ownProductId] : [])} />
+                <Select value={category} onValueChange={(value) => { setCategory(value); setSubcategory("all"); }}>
                   <SelectTrigger className="h-8 w-full text-xs" aria-label="Categoria"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Tutte le categorie</SelectItem>
                     {categories.map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}
                   </SelectContent>
+                </Select>
+                <Select value={subcategory} onValueChange={setSubcategory}>
+                  <SelectTrigger className="h-8 w-full text-xs" aria-label="Sottocategoria"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectItem value="all">Tutte le sottocategorie</SelectItem>{subcategories.map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent>
                 </Select>
                 <Select value={supplierFilter} onValueChange={setSupplierFilter}>
                   <SelectTrigger className="h-8 w-full text-xs" aria-label="Fornitore"><SelectValue /></SelectTrigger>
@@ -2538,7 +2544,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
                 </div>
               </DialogContent>
             </Dialog>
-            <Select value={category} onValueChange={setCategory}>
+            <Select value={category} onValueChange={(value) => { setCategory(value); setSubcategory("all"); }}>
               <SelectTrigger className={`hidden h-8 w-36 text-xs md:flex${category !== "all" ? " border-primary bg-primary font-medium text-primary-foreground" : ""}`} aria-label="Categoria">
                 <SelectValue />
               </SelectTrigger>
@@ -2549,7 +2555,11 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
                 ))}
               </SelectContent>
             </Select>
-            <Select value={supplierFilter} onValueChange={setSupplierFilter}>
+            <Select value={subcategory} onValueChange={setSubcategory}>
+                  <SelectTrigger className="hidden h-8 w-40 text-xs md:flex" aria-label="Sottocategoria"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectItem value="all">Tutte le sottocategorie</SelectItem>{subcategories.map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent>
+                </Select>
+                <Select value={supplierFilter} onValueChange={setSupplierFilter}>
               <SelectTrigger className={`hidden h-8 w-36 text-xs md:flex${supplierFilter !== "all" ? " border-primary bg-primary font-medium text-primary-foreground" : ""}`} aria-label="Fornitore">
                 <SelectValue />
               </SelectTrigger>
@@ -2634,18 +2644,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
                 ) : null}
               </PopoverContent>
             </Popover>
-            <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortKey)}>
-              <SelectTrigger className="h-8 w-36 text-xs" aria-label="Ordina">
-                <ArrowDownAZ className="size-3.5" aria-hidden="true" />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="description">Descrizione</SelectItem>
-                <SelectItem value="code">Codice</SelectItem>
-                <SelectItem value="category">Categoria</SelectItem>
-                <SelectItem value="supplier">Fornitore</SelectItem>
-              </SelectContent>
-            </Select>
+            <CardOrderButton order={cardOrder} ids={shownItems.flatMap((item) => item.kind === "entry" ? [item.value.row.product_id] : item.value.ownProductId ? [item.value.ownProductId] : [])} />
             <Button type="button" size="sm" variant="outline" className="h-8 px-2 text-xs" disabled title="Disponibile a breve">
               <Printer aria-hidden="true" />
               Stampa · Disponibile a breve
@@ -2691,6 +2690,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
                 return (
                   <div key={`${list?.id ?? "next-purchase"}:${entry.key}`} id={`review-catalog-${entry.key}`} className="min-w-0">
                   <SupplierTintFrame tones={itemTones(item)} directPurchase={itemDirectPurchase(item)} showNames={display.prefs.suppliers}>
+                  <CardOrderArrows order={cardOrder} id={entry.ownProductId ?? ""} name={entry.description ?? entry.code} ids={shownItems.flatMap((i) => i.kind === "entry" ? [i.value.row.product_id] : i.value.ownProductId ? [i.value.ownProductId] : [])} />
                   <MemoCatalogProductCard
                     key={`${list?.id ?? "next-purchase"}:${entry.key}`}
                     mobileOpen={mobileOpenId === entry.key}
@@ -2752,7 +2752,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
                 );
               }
               const { kind, row, extra, stock } = item.value;
-              return <SupplierTintFrame key={row.item_id} tones={itemTones(item)} directPurchase={itemDirectPurchase(item)} showNames={display.prefs.suppliers}>{kind === "pending" ? (
+              return <SupplierTintFrame key={row.item_id} tones={itemTones(item)} directPurchase={itemDirectPurchase(item)} showNames={display.prefs.suppliers}><CardOrderArrows order={cardOrder} id={row.product_id} name={row.description ?? row.code} ids={shownItems.flatMap((i) => i.kind === "entry" ? [i.value.row.product_id] : i.value.ownProductId ? [i.value.ownProductId] : [])} />{kind === "pending" ? (
                 <MemoShoppingListCard
                   key={row.item_id}
                   mobileOpen={mobileOpenId === row.item_id}
