@@ -1408,17 +1408,20 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
     .join(",");
   const pendingAutoFixRef = useRef(pendingAutoFixIds);
   pendingAutoFixRef.current = pendingAutoFixIds;
+  const fixPendingDestinations = async (skip: ReadonlySet<string> = new Set()) => {
+    const ids = pendingAutoFixRef.current.split(",").filter((id) => id && !skip.has(id));
+    if (!ids.length) return;
+    for (const id of ids) await autoFixRef.current(id);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["supplier-orders-preview"] }),
+      queryClient.invalidateQueries({ queryKey: ["generation-preview"] }),
+    ]);
+  };
+  const fixPendingRef = useRef(fixPendingDestinations);
+  fixPendingRef.current = fixPendingDestinations;
   useEffect(() => {
-    if (!supplierOrdersOpen || !pendingAutoFixRef.current) return;
-    const ids = pendingAutoFixRef.current.split(",");
-    void (async () => {
-      for (const id of ids) await autoFixRef.current(id);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["supplier-orders-preview"] }),
-        queryClient.invalidateQueries({ queryKey: ["generation-preview"] }),
-      ]);
-    })();
-  }, [supplierOrdersOpen, queryClient]);
+    if (supplierOrdersOpen) void fixPendingRef.current();
+  }, [supplierOrdersOpen]);
 
   // Una sola scrittura alla volta per riga, vince sempre l'ultimo valore inserito.
   // Riusa le funzioni esistenti: sblocco (se serve) → quantità → conferma → proposta fornitore.
@@ -1846,7 +1849,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
 
   // Fornitore proposto per le righe senza quote: stesse letture raggruppate e stessa scelta della card (nessuna scrittura).
   const proposalItemIds = useMemo(() => allRows.filter((row) =>
-    (Object.prototype.hasOwnProperty.call(edits, row.item_id) || unitEdits[row.item_id]) && !(extras.get(row.item_id)?.suppliers.length),
+    (Object.prototype.hasOwnProperty.call(edits, row.item_id) || unitEdits[row.item_id] || (row.status === "da_assegnare" && Number(row.decided_quantity ?? 0) > 0)) && !(extras.get(row.item_id)?.suppliers.length),
   ).map((row) => row.item_id).sort(), [allRows, edits, unitEdits, extras]);
   const cartProposalQuery = useQuery({
     queryKey: ["shopping-cart-supplier-proposal", companyId, proposalItemIds, memoryQuery.dataUpdatedAt],
@@ -1931,12 +1934,15 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
     return {
       id: `list:${row.item_id}`, productId: row.product_id, label: row.description ?? row.code, detail: row.code,
       quantity: qty(Number(row.decided_quantity)), unitCode: extras.get(row.item_id)?.decidedUnitCode ?? row.unit_code,
-      supplierNames: suppliers.map((supplier) => supplier.name),
+      ...(suppliers.length ? { supplierNames: suppliers.map((supplier) => supplier.name) } : (() => {
+        const proposal = cartProposalQuery.data?.get(row.item_id);
+        return { supplierNames: proposal?.names ?? [], noSupplierReason: proposal ? proposal.reason : "in verifica" };
+      })()),
       supplierDetails: suppliers.map((supplier) => `${supplier.name} · ${supplier.purchaseQuantity === null ? "—" : qty(supplier.purchaseQuantity)} ${supplier.purchaseUnitCode ?? ""}`),
       ordered: (extras.get(row.item_id)?.orderState ?? "da_ordinare") !== "da_ordinare",
       addedAt: savedAddedAt(row.item_id),
     };
-  })), [allRows, extras, excludedQuery.data]);
+  })), [allRows, extras, excludedQuery.data, cartProposalQuery.data]);
   const cartMissing = useMemo<EntryCartMissing[]>(() => [
     ...missingEntries.map((entry) => ({
       id: entry.row.item_id, label: entry.row.description ?? entry.row.code, detail: entry.row.code,
@@ -2009,7 +2015,10 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
     const initialErrors = Object.fromEntries([...invalidCartIds].map((id) => [id, quotaErrors.get(id) ?? "Quantità non valida"]));
     const lines = cartLines.filter((line) => !invalidCartIds.has(line.id));
     setCartErrors(initialErrors);
+    // Le righe già salvate senza destinazione (unico fornitore o nessuno) si sistemano con lo stesso Conferma.
+    const draftItemIds = new Set(lines.filter((line) => line.id.startsWith("list:")).map((line) => line.id.slice(5)));
     if (!lines.length) {
+      await fixPendingDestinations(draftItemIds);
       toast.info(Object.keys(initialErrors).length ? "Correggi le quantità non valide nel Carrello" : "Nessuna nuova quantità da salvare");
       return;
     }
@@ -2067,6 +2076,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
         for (const key of successfulCatalog) delete next[key];
         return next;
       });
+      await fixPendingDestinations(draftItemIds);
       await refresh();
       const failed = Object.keys(nextErrors).length;
       if (failed) toast.warning(`${failed} ${failed === 1 ? "riga resta" : "righe restano"} nel Carrello con il suo errore`);
