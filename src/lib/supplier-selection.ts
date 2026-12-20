@@ -246,6 +246,17 @@ export function quotaFor(
   return { unitId: usable[0]!.unitId, manual: null, quantity: Math.round(packs) };
 }
 
+/**
+ * Il calendario restringe le destinazioni solo se almeno un fornitore arriva in tempo.
+ * Se nessuno arriva in tempo restano tutti: l'unico fornitore riceve comunque la quantità,
+ * mentre il ritardo resta un avviso e non crea mai un acquisto diretto automatico.
+ */
+export function suppliersForDeliveryDate<T extends PickSupplier>(suppliers: T[], inTime: Set<string> | null): T[] {
+  if (!inTime) return suppliers;
+  const timely = suppliers.filter((s) => inTime.has(s.linkId));
+  return timely.length ? timely : suppliers;
+}
+
 export type QuotaAssignment = {
   id: string;
   linkId: string;

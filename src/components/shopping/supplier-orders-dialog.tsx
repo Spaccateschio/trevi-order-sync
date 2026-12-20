@@ -422,7 +422,7 @@ export function SupplierOrdersDialog({ open, onOpenChange, companyId, listId, su
           </section> : null}
           {preview.data?.issues.length ? <section aria-label="Prodotti da sistemare" className="rounded-md border border-warning/50 bg-warning/10 p-3">
             <h3 className="flex items-center gap-2 text-sm font-semibold"><AlertTriangle className="size-4" /> Non inclusi negli ordini ({preview.data.issues.length})</h3>
-            <p className="mt-1 text-xs text-muted-foreground">Non sono spariti: restano nella Lista. Sistema il prodotto per far comparire il relativo fornitore.</p>
+            <p className="mt-1 text-xs text-muted-foreground">Non sono spariti: restano nella Lista. Con un solo fornitore, «Sistema» gli assegna subito la quantità; negli altri casi apre la card per scegliere.</p>
             <ul className="mt-2 space-y-2">{preview.data.issues.map((issue) => <li key={issue.item_id} className="flex items-start gap-2 rounded-md bg-background/60 p-2">
               <div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">{issue.code ? `${issue.code} · ` : ""}{issue.name}</p><p className="text-xs text-muted-foreground">{supplierOrderIssueReason(issue)}</p></div>
               <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={() => onGoToItem(issue.item_id)}>Sistema</Button>

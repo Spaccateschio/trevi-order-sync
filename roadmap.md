@@ -1,5 +1,9 @@
 # Roadmap
 
+## 20/12 — Unico fornitore nella Lista
+- [x] Con un solo fornitore la quantità resta assegnata a lui anche se la consegna non è in tempo; nessun acquisto diretto automatico.
+- [x] 96 test superati; su 3 EMME «Sistema» su AGLIO SPAGNA prepara i 5 kg per trevi srl. Richiesta intercettata prima del salvataggio: quantità, ordini e comunicazioni reali invariati.
+
 ## Foto prodotto — finestra unica
 - [x] Migrazione minima permessi foto per operatore applicata solo alla bozza; rimozione solo amministratore.
 - [x] Finestra unica Galleria/Carica/Scatta su Lista, Inventario e Prodotti, segnaposto cliccabile e conferma sostituzione.

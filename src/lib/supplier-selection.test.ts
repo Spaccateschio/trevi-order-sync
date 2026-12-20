@@ -10,6 +10,7 @@ import {
   rebalanceShares,
   rowLabel,
   splitEvenly,
+  suppliersForDeliveryDate,
   summarizeRows,
   type PickSupplier,
 } from "./supplier-selection";
@@ -72,6 +73,22 @@ describe("proposta automatica del fornitore", () => {
   });
   it("nessun fornitore collegato", () => {
     assert.equal(autoPickSupplier([], null, "kg", []).kind, "senza_fornitore");
+  });
+  it("un solo fornitore riceve la quantità anche se non consegna in tempo", () => {
+    const pool = suppliersForDeliveryDate([sup("trevi")], new Set());
+    assert.deepEqual(autoPickSupplier(pool, null, "kg", []), { kind: "pick", linkId: "trevi", reason: "unico" });
+  });
+  it("nessuno in tempo con più fornitori: nessuna scelta arbitraria o acquisto diretto automatico", () => {
+    const pool = suppliersForDeliveryDate([sup("a"), sup("b")], new Set());
+    assert.deepEqual(pool.map((s) => s.linkId), ["a", "b"]);
+    assert.equal(autoPickSupplier(pool, null, "kg", []).kind, "da_scegliere");
+  });
+  it("almeno uno in tempo: il filtro esistente continua a preferire chi consegna", () => {
+    const pool = suppliersForDeliveryDate([sup("a"), sup("b")], new Set(["b"]));
+    assert.deepEqual(pool.map((s) => s.linkId), ["b"]);
+  });
+  it("senza fornitori il calendario non crea destinazioni", () => {
+    assert.deepEqual(suppliersForDeliveryDate([], new Set()), []);
   });
 });
 

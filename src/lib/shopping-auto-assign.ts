@@ -6,6 +6,7 @@ import {
   quotaFor,
   type PickSupplier,
   type QuotaAssignment,
+  suppliersForDeliveryDate,
   type ValidConversion,
 } from "@/lib/supplier-selection";
 import { planDirectChange } from "@/lib/direct-quota-plan";
@@ -294,27 +295,13 @@ async function run(assign: AssignFn, companyId: string, itemId: string, options:
   }
 
   // Giorni di consegna: solo per righe ancora senza destinazioni e senza scelta esplicita.
-  // Mai su quote già presenti (manuali o confermate); mai blocchi.
+  // Mai su quote già presenti (manuali o confermate); mai blocchi né acquisti diretti automatici.
+  // Se nessuno consegna in tempo i fornitori restano invariati: l'unico fornitore riceve la quantità.
   // Più stelle: le destinazioni con stella restano tutte proposte (anche se in ritardo, con avviso nella card).
   const multiStar = suppliers.filter((s) => s.isPreferred).length + (directStarred ? 1 : 0) >= 2;
   if (!multiStar && !rows.length && directQuota === null && !options.onlyLinkId && !options.preferLinkId && !options.explicitQuotas?.length && suppliers.length) {
     const inTime = await readLinksInTime(item.list_id as string, item.product_id as string);
-    if (inTime) {
-      const timely = suppliers.filter((s) => inTime.has(s.linkId));
-      if (!timely.length) {
-        const w = { kind: "diretto" as const, quantity, unitId: decidedUnitId, unitCode: decidedCode || null };
-        if (options.collect) options.collect.push(w);
-        else if (options.direct) {
-          try {
-            await options.direct({ data: { companyId, itemId, quantity: w.quantity, unitId: w.unitId, unitCode: w.unitCode } });
-          } catch (e) {
-            return { kind: "saltato", reason: quotaSaveError("l'acquisto diretto", (e as Error).message) };
-          }
-        } else return { kind: "da_scegliere", reason: "Nessun fornitore consegna in tempo: acquisto diretto consigliato" };
-        return { kind: "assegnato", supplierName: "acquisto diretto (nessun fornitore consegna in tempo)" };
-      }
-      suppliers = timely;
-    }
+    suppliers = suppliersForDeliveryDate(suppliers, inTime);
   }
   const stockUnitId = (product.data?.stock_unit_id as string | null | undefined) ?? null;
   // Le conversioni servono solo se «Da acquistare» è nell'U.M. di magazzino (fornitori non B2B).

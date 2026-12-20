@@ -1357,8 +1357,8 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
   // Prodotti «Non in lista» confermati e in salvataggio in sottofondo (solo presentazione).
   const catalogChain = useMemo(() => createKeyedChain(), []);
   const [catalogSaving, setCatalogSaving] = useState<Record<string, { quantity: number; unitCode: string | null }>>({});
-  const proposeSupplier = async (itemId: string, previousQuantity?: number | null) => {
-    const res = await autoAssignItem(runAssignAuto, companyId, itemId, { previousQuantity: previousQuantity ?? null, direct: runDirect });
+  const proposeSupplier = async (itemId: string, previousQuantity?: number | null, onlyLinkId?: string) => {
+    const res = await autoAssignItem(runAssignAuto, companyId, itemId, { previousQuantity: previousQuantity ?? null, direct: runDirect, ...(onlyLinkId ? { onlyLinkId } : {}) });
     if (res.kind === "assegnato" || res.kind === "aggiornato") {
       toast.success(res.kind === "assegnato" ? `Assegnato a ${res.supplierName}` : `Quota di ${res.supplierName} aggiornata`);
       await Promise.all([
@@ -1372,6 +1372,20 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
     } else if (res.kind === "verifica" || res.kind === "da_scegliere") toast.info(res.reason);
     if (res.kind === "assegnato" || res.kind === "aggiornato")
       await queryClient.invalidateQueries({ queryKey: ["shopping-extras-direct"] });
+  };
+
+  // «Sistema» su una riga già salvata: solo con un solo fornitore attivo e nessuna quota,
+  // assegna subito tutta la quantità a lui. Mai su ripartizioni, acquisti diretti o scelte multiple.
+  const assignSingleSupplierOnFix = async (itemId: string) => {
+    const row = allRows.find((r) => r.item_id === itemId);
+    if (!row || row.status !== "da_assegnare" || row.suppliers_available !== 1 || Number(row.decided_quantity ?? 0) <= 0 || (extras.get(itemId)?.suppliers.length ?? 0) > 0) return;
+    const { data, error } = await supabase.rpc("product_supplier_overview", { _product_id: row.product_id });
+    if (error) {
+      toast.error("Fornitore non disponibile: apri la card e riprova");
+      return;
+    }
+    const active = ((data ?? []) as unknown as { link_id: string; is_active: boolean }[]).filter((s) => s.is_active);
+    if (active.length === 1) await proposeSupplier(itemId, null, active[0]!.link_id);
   };
 
   // Una sola scrittura alla volta per riga, vince sempre l'ultimo valore inserito.
@@ -2854,6 +2868,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
           setUnlockedIds((current) => unlockSelectedProduct(current, itemId));
           setMobileOpenId(itemId);
           revealItem(itemId);
+          void assignSingleSupplierOnFix(itemId);
         }}
         onListClosed={() => {
         clearShoppingDraft();
