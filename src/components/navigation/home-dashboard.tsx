@@ -119,7 +119,8 @@ export function HomeDashboard({ areas, authorized }: { areas: NavItem[]; authori
   const blocks = secondary?.blocks ?? summary?.blocks ?? [];
   const has = (block: (typeof blocks)[number]) => blocks.includes(block);
   const layout = draft ?? secondary?.layout ?? null;
-  const activityOptions = defaultActivities({ sells: true, buys: true }).flatMap((key) => authorized.find((item) => item.key === key && item.to) ?? []);
+  const activityOptions = defaultActivities({ sells: true, buys: true }).flatMap((key) => authorized.find((item) => item.key === key && item.to) ?? [])
+    .map((item) => item.key === "acquisti.catalogo" ? { ...item, label: "Catalogo / Listino" } : item);
   const resolved = resolveHome(layout, blocks, capabilities, activityOptions.map((item) => item.key));
   const activityData = { toPrepare: summary?.toPrepare ?? null, shoppingItems: secondary?.shoppingItems ?? null, shopping: secondary?.shopping ?? null, cartCount: capabilities.buys && secondary?.shopping ? cartCount : null, pending: summary?.deliveriesPending ?? null,
     unreported: summary?.deliveriesUnreported ?? null, hoppers: secondary?.hoppers ?? null };
