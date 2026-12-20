@@ -4,7 +4,8 @@
 - [x] Approvato il mockup; stessa sequenza condivisa e modificabile da tutti.
 - [x] Salvataggio aziendale protetto e controllo modifiche simultanee.
 - [x] Collegamento alle card esistenti: spostamento, sequenza identica in Inventario/Lista, ripristino e categoria provati su computer e telefono con salvataggi simulati; lettura e rifiuti di input/membro errati provati con sessione reale. Nessuna quantità o ordine modificato.
-- [ ] Settore: Alimentari/Ferramenta/Gioielleria/Pescheria/Macelleria; il campo prodotto non esiste, attende conferma del nuovo campo e mockup.
+- [ ] Settore: deciso il 20/12 come impostazione dell'azienda (uno o più settori di vendita e di acquisto), non del prodotto; attende scelte di Andrea e mockup.
+- [ ] Divisioni interne (bar, ristorante, sala colazione) con responsabile e collaboratori per Lista e Inventario: attende scelte di Andrea e mockup.
 - [x] Filtro Sottocategoria nella Lista con categorie e filtri attuali conservati: AGRUMI provato in anteprima; 46 test superati.
 
 ## 20/12 — Unico fornitore nella Lista
