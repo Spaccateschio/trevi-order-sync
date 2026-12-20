@@ -1398,6 +1398,27 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
     const active = ((data ?? []) as unknown as { link_id: string; is_active: boolean }[]).filter((s) => s.is_active);
     if (active.length === 1) await proposeSupplier(itemId, null, active[0]!.link_id);
   };
+  // Aprendo «Ordini per fornitore» le righe già salvate senza destinazione vengono sistemate da sole
+  // con la stessa regola di «Sistema» (unico fornitore oppure acquisto diretto), una volta per apertura.
+  const autoFixRef = useRef(assignAutomaticDestinationOnFix);
+  autoFixRef.current = assignAutomaticDestinationOnFix;
+  const pendingAutoFixIds = allRows
+    .filter((r) => r.status === "da_assegnare" && Number(r.decided_quantity ?? 0) > 0 && r.suppliers_available <= 1)
+    .map((r) => r.item_id)
+    .join(",");
+  const pendingAutoFixRef = useRef(pendingAutoFixIds);
+  pendingAutoFixRef.current = pendingAutoFixIds;
+  useEffect(() => {
+    if (!supplierOrdersOpen || !pendingAutoFixRef.current) return;
+    const ids = pendingAutoFixRef.current.split(",");
+    void (async () => {
+      for (const id of ids) await autoFixRef.current(id);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["supplier-orders-preview"] }),
+        queryClient.invalidateQueries({ queryKey: ["generation-preview"] }),
+      ]);
+    })();
+  }, [supplierOrdersOpen, queryClient]);
 
   // Una sola scrittura alla volta per riga, vince sempre l'ultimo valore inserito.
   // Riusa le funzioni esistenti: sblocco (se serve) → quantità → conferma → proposta fornitore.
