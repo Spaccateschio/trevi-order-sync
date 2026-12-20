@@ -1132,13 +1132,19 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
   // Colore fornitore: solo presentazione, letture condivise per pagina.
   const supplierColors = useSupplierColors(companyId);
   const [supplierTintFilter, setSupplierTintFilter] = useState<string | null>(null);
+  const itemDirectPurchase = (item: (typeof merged)[number]): boolean => item.kind === "catalog"
+    ? Boolean(catalogValues[item.value.key]?.dest?.direct) || (supplierColors.ready && itemTones(item).length === 0)
+    : Number(item.value.extra?.directPurchaseQuantity ?? 0) > 0 || (supplierColors.ready && item.value.row.suppliers_available === 0);
   const itemTones = (item: (typeof merged)[number]): ProductSupplierTone[] => {
     if (item.kind === "catalog") {
+      const destination = catalogValues[item.value.key]?.dest;
+      if (destination?.direct && !destination.labels.some((name) => name !== "Acquisto diretto")) return [];
       const own = supplierColors.tonesFor(item.value.ownProductId);
       if (own.length) return own;
       const byName = supplierColors.toneByName(item.value.supplierNames[0]);
       return byName ? [byName] : [];
     }
+    if (Number(item.value.extra?.directPurchaseQuantity ?? 0) > 0 && !item.value.extra?.suppliers.length) return [];
     return supplierColors.tonesFor(item.value.row.product_id, (item.value.extra?.suppliers ?? []).map((s) => ({ recordId: s.supplierRecordId, quantity: s.purchaseQuantity ?? s.quantity })));
   };
   const legendTones = (() => {
@@ -2651,7 +2657,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
                 const entry = item.value;
                 return (
                   <div key={`${list?.id ?? "next-purchase"}:${entry.key}`} id={`review-catalog-${entry.key}`} className="min-w-0">
-                  <SupplierTintFrame tones={itemTones(item)} showNames={display.prefs.suppliers}>
+                  <SupplierTintFrame tones={itemTones(item)} directPurchase={itemDirectPurchase(item)} showNames={display.prefs.suppliers}>
                   <MemoCatalogProductCard
                     key={`${list?.id ?? "next-purchase"}:${entry.key}`}
                     mobileOpen={mobileOpenId === entry.key}
@@ -2713,7 +2719,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
                 );
               }
               const { kind, row, extra, stock } = item.value;
-              return <SupplierTintFrame key={row.item_id} tones={itemTones(item)} showNames={display.prefs.suppliers}>{kind === "pending" ? (
+              return <SupplierTintFrame key={row.item_id} tones={itemTones(item)} directPurchase={itemDirectPurchase(item)} showNames={display.prefs.suppliers}>{kind === "pending" ? (
                 <MemoShoppingListCard
                   key={row.item_id}
                   mobileOpen={mobileOpenId === row.item_id}

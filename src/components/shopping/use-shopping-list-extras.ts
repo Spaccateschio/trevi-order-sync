@@ -45,6 +45,8 @@ export type RowExtras = {
   orderNumbers: string[];
   /** Quantità confermata (bloccata): data/ora, null = sbloccata. */
   lockedAt: string | null;
+  /** Quota diretta salvata, usata soltanto per l'etichetta della card. */
+  directPurchaseQuantity?: number | null;
   /** Momento della prima quantità (ordine di aggiunta nel carrello); null = riga salvata prima di questo dato. */
   quantitySetAt?: string | null;
   /** Inventario modificato dopo la conferma: la riga va ricontrollata (null = tutto a posto). */
@@ -161,7 +163,7 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
     queryFn: async () => {
       const { data, error } = await supabase
         .from("shopping_list_items")
-        .select("id, notes, quantity_locked_at, quantity_set_at, decided_unit_id, decided_unit_code, inventory_changed_at, inventory_previous_quantity")
+        .select("id, notes, manual_purchase_quantity, quantity_locked_at, quantity_set_at, decided_unit_id, decided_unit_code, inventory_changed_at, inventory_previous_quantity")
         .in("id", itemIds);
       if (error) throw new Error(error.message);
       return new Map(
@@ -170,6 +172,7 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
           {
             itemNotes: (row.notes as string | null) ?? null,
             lockedAt: row.quantity_locked_at as string | null,
+            directPurchaseQuantity: row.manual_purchase_quantity === null ? null : Number(row.manual_purchase_quantity),
             quantitySetAt: (row.quantity_set_at as string | null) ?? null,
             unitId: (row.decided_unit_id as string | null) ?? null,
             unitCode: (row.decided_unit_code as string | null) ?? null,
@@ -272,6 +275,7 @@ export function useShoppingListExtras(companyId: string, listId: string | null, 
         orderSent: orderState === "ordinato" && suppliers.length > 0 && suppliers.every((supplier) => sentOrders.has(`${row.product_id}|${supplier.linkId}`)),
         orderNumbers: [...new Set(suppliers.flatMap((supplier) => sentOrders.get(`${row.product_id}|${supplier.linkId}`) ?? []))],
         lockedAt: locksQuery.data?.get(row.item_id)?.lockedAt ?? null,
+        directPurchaseQuantity: locksQuery.data?.get(row.item_id)?.directPurchaseQuantity ?? null,
         quantitySetAt: locksQuery.data?.get(row.item_id)?.quantitySetAt ?? null,
         inventoryChangedAt: locksQuery.data?.get(row.item_id)?.inventoryChangedAt ?? null,
         inventoryPreviousQuantity: locksQuery.data?.get(row.item_id)?.inventoryPreviousQuantity ?? null,

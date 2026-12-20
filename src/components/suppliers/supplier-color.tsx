@@ -65,8 +65,11 @@ export function SupplierDot({ color, className }: { color: SupplierColorCode; cl
 }
 
 /** Cornice della card: tinta del principale, fasce a sinistra (una per fornitore) e nome scritto. Stati e badge restano nella card. */
-export function SupplierTintFrame({ tones, children, className, showNames = true }: { tones: ProductSupplierTone[]; children: ReactNode; className?: string; showNames?: boolean }) {
-  if (!tones.length) return <div className={cn("min-w-0", className)}>{children}</div>;
+export function SupplierTintFrame({ tones, children, className, showNames = true, directPurchase = false }: { tones: ProductSupplierTone[]; children: ReactNode; className?: string; showNames?: boolean; directPurchase?: boolean }) {
+  if (!tones.length) return <div className={cn("min-w-0", className)}>
+    {showNames && directPurchase ? <p className="mb-0.5 truncate px-0.5 text-[10px] font-semibold text-foreground/80">Acquisto diretto</p> : null}
+    {children}
+  </div>;
   const main = tones[0]!;
   return (
     <div className={cn("supplier-tint relative min-w-0 pb-0.5 pl-2.5 pr-0.5 pt-0.5", className)} style={supplierToneStyle(main)} data-supplier={main.recordId}>
@@ -75,7 +78,7 @@ export function SupplierTintFrame({ tones, children, className, showNames = true
       </div>
       {showNames ? <p className="mb-0.5 truncate px-0.5 text-[10px] font-semibold text-foreground/80">
         <span className="sr-only">Fornitore: </span>
-        {tones.map((t) => t.name).join(" · ")}
+        {[...tones.map((t) => t.name), ...(directPurchase ? ["Acquisto diretto"] : [])].join(" · ")}
       </p> : null}
       {children}
     </div>
