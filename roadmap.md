@@ -6,7 +6,8 @@
 - [x] Collegamento alle card esistenti: spostamento, sequenza identica in Inventario/Lista, ripristino e categoria provati su computer e telefono con salvataggi simulati; lettura e rifiuti di input/membro errati provati con sessione reale. Nessuna quantità o ordine modificato.
 - [x] Settore: mockup in /impostazioni/settori-azienda-anteprima con elenco unico della piattaforma, scelte separate acquisto/vendita e gerarchia Settore → Categoria → Sottocategoria; filtro Settore proposto solo con più settori. Solo stato locale, 3 test e prova su computer/telefono senza scritture.
 - [ ] Collegamento reale dei settori dell'azienda: attende l'approvazione del mockup da parte di Andrea.
-- [ ] Divisioni interne (bar, ristorante, sala colazione) con responsabile e collaboratori per Lista e Inventario: attende scelte di Andrea e mockup.
+- [x] Zone interne (bar, ristorante, sala colazione): mockup in /impostazioni/zone-interne-anteprima con uno o più collaboratori per zona (ruoli esistenti invariati) e scelta del titolare Insieme/Divisa separata per Lista e Inventario. Solo stato locale.
+- [ ] Collegamento reale delle zone interne: attende l'approvazione del mockup da parte di Andrea.
 - [x] Filtro Sottocategoria nella Lista con categorie e filtri attuali conservati: AGRUMI provato in anteprima; 46 test superati.
 
 ## 20/12 — Unico fornitore nella Lista
