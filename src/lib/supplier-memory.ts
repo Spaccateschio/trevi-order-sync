@@ -22,6 +22,13 @@ export type SupplierMemory = { listId: string; closedAt: string; destinations: M
 
 export type HistoryEntry = SupplierMemory;
 
+export type ListDestinationChoice = {
+  linkIds: string[];
+  direct: boolean;
+  memory: SupplierMemory | null;
+  reason: "memoria" | "da_ripartire" | "preferito" | "senza_fornitore" | "unico" | null;
+};
+
 /**
  * Shared destination choice before and after quantity input; unit/conversion checks remain separate.
  * Più stelle (fornitori e/o acquisto diretto): la memoria vale solo se ogni destinazione ricordata ha ancora
@@ -36,7 +43,7 @@ export function chooseListDestinations(args: {
   preferLinkId?: string | null;
   /** Stella su «Acquisto diretto — compro io» del prodotto. */
   directStarred?: boolean;
-}) {
+}): ListDestinationChoice {
   const off = new Set(args.deselected);
   const pool = args.suppliers.filter((s) => !off.has(s.linkId));
   const eligible = (s: PickSupplier) => s.purchasable && (!s.isB2B || s.sourceLinked);
@@ -56,6 +63,8 @@ export function chooseListDestinations(args: {
   if (multi) return { linkIds: starred.map((s) => s.linkId), direct: directStar, memory: null, reason: "da_ripartire" as const };
   // Unica stella sull'acquisto diretto (nessun fornitore con stella): come una stella sola, tutto a «compro io».
   if (directStar && !starred.length && !args.preferLinkId) return { linkIds: [], direct: true, memory: null, reason: "preferito" as const };
+  // Senza fornitori disponibili la quantità resta un acquisto diretto, stampabile e modificabile in seguito.
+  if (!pool.length && !args.preferLinkId) return { linkIds: [], direct: true, memory: null, reason: "senza_fornitore" as const };
   const pick = autoPickSupplier(pool, null, "", args.inventoryStarLinks, { preferLinkId: args.preferLinkId ?? null, isEligible: eligible });
   return { linkIds: pick.kind === "pick" ? [pick.linkId] : [], direct: false, memory: null,
     reason: pick.kind === "pick" ? pick.reason : null };

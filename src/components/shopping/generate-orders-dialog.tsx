@@ -51,7 +51,7 @@ import { generateDirectPurchaseDraft, updateDirectPurchaseDraft } from "@/lib/di
 import { afterCreateAction, replaceOutcome, summarize, type GenerationOutcome } from "@/components/shopping/generation-results";
 import { GenerationSummary, ShareOrderDialog } from "@/components/shopping/generation-summary";
 import { DirectPurchaseDraftDialog, STATUS_LABEL } from "@/components/purchase/direct-purchase-draft-dialog";
-import { assignShoppingListSupplier, setShoppingListItemQuantityLock } from "@/lib/shopping-list.functions";
+import { assignShoppingListSupplier, setShoppingListDirectQuota, setShoppingListItemQuantityLock } from "@/lib/shopping-list.functions";
 import { autoAssignItem } from "@/lib/shopping-auto-assign";
 import { readCardBundle } from "@/lib/shopping-card-reads";
 import { supplierUnitProposal, unitsSoldText, type ProposalLink } from "@/lib/supplier-unit-proposal";
@@ -261,6 +261,7 @@ export function GenerateOrdersDialog({
   // (una riga che fallisce non ferma le altre; ogni scrittura è atomica nel database). Mai ordini, mai diretti completati.
   const runLock = useServerFn(setShoppingListItemQuantityLock);
   const runAssignAuto = useServerFn(assignShoppingListSupplier);
+  const runDirectAuto = useServerFn(setShoppingListDirectQuota);
   const [bulkReport, setBulkReport] = useState<null | { confirmed: number; assigned: string[]; toChoose: string[]; skipped: string[] }>(null);
   const bulk = useMutation({
     mutationFn: async () => {
@@ -275,7 +276,7 @@ export function GenerateOrdersDialog({
           report.skipped.push(`${name}: ${(e as Error).message}`);
           continue;
         }
-        const res = await autoAssignItem(runAssignAuto, companyId, f.id, { updateExisting: false });
+        const res = await autoAssignItem(runAssignAuto, companyId, f.id, { updateExisting: false, direct: runDirectAuto });
         if (res.kind === "assegnato") report.assigned.push(`${name} → ${res.supplierName}`);
         else if (res.kind === "da_scegliere") report.toChoose.push(`${name} (${res.reason})`);
         else if (res.kind === "senza_fornitore") report.toChoose.push(`${name} (senza fornitore)`);
@@ -290,6 +291,8 @@ export function GenerateOrdersDialog({
         queryClient.invalidateQueries({ queryKey: ["generation-facts", listId] }),
         queryClient.invalidateQueries({ queryKey: ["shopping-extras-locks"] }),
         queryClient.invalidateQueries({ queryKey: ["shopping-extras-assignments"] }),
+        queryClient.invalidateQueries({ queryKey: ["shopping-extras-direct"] }),
+        queryClient.invalidateQueries({ queryKey: ["shopping-direct-quota"] }),
         queryClient.invalidateQueries({ queryKey: ["shopping-list-assignments"] }),
       ]);
     },

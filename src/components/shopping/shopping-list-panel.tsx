@@ -1374,11 +1374,16 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
       await queryClient.invalidateQueries({ queryKey: ["shopping-extras-direct"] });
   };
 
-  // «Sistema» su una riga già salvata: solo con un solo fornitore attivo e nessuna quota,
-  // assegna subito tutta la quantità a lui. Mai su ripartizioni, acquisti diretti o scelte multiple.
-  const assignSingleSupplierOnFix = async (itemId: string) => {
+  // «Sistema» su una riga già salvata e senza quote: un solo fornitore riceve tutta la quantità;
+  // senza fornitori viene salvato l'acquisto diretto. Mai su ripartizioni o scelte multiple.
+  const assignAutomaticDestinationOnFix = async (itemId: string) => {
     const row = allRows.find((r) => r.item_id === itemId);
-    if (!row || row.status !== "da_assegnare" || row.suppliers_available !== 1 || Number(row.decided_quantity ?? 0) <= 0 || (extras.get(itemId)?.suppliers.length ?? 0) > 0) return;
+    if (!row || row.status !== "da_assegnare" || Number(row.decided_quantity ?? 0) <= 0 || (extras.get(itemId)?.suppliers.length ?? 0) > 0) return;
+    if (row.suppliers_available === 0) {
+      await proposeSupplier(itemId);
+      return;
+    }
+    if (row.suppliers_available !== 1) return;
     const { data, error } = await supabase.rpc("product_supplier_overview", { _product_id: row.product_id });
     if (error) {
       toast.error("Fornitore non disponibile: apri la card e riprova");
@@ -2868,7 +2873,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
           setUnlockedIds((current) => unlockSelectedProduct(current, itemId));
           setMobileOpenId(itemId);
           revealItem(itemId);
-          void assignSingleSupplierOnFix(itemId);
+          void assignAutomaticDestinationOnFix(itemId);
         }}
         onListClosed={() => {
         clearShoppingDraft();

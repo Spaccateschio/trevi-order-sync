@@ -1,8 +1,9 @@
 # Roadmap
 
 ## 20/12 — Unico fornitore nella Lista
-- [x] Con un solo fornitore la quantità resta assegnata a lui anche se la consegna non è in tempo; nessun acquisto diretto automatico.
+- [x] Con un solo fornitore la quantità resta assegnata a lui anche se la consegna non è in tempo; senza fornitori va sempre in acquisto diretto, senza riscrivere quote o scelte già presenti.
 - [x] 96 test superati; su 3 EMME «Sistema» su AGLIO SPAGNA prepara i 5 kg per trevi srl. Richiesta intercettata prima del salvataggio: quantità, ordini e comunicazioni reali invariati.
+- [x] Altri 91 test superati; simulazione senza fornitori con quota diretta di 6 kg verificata nella richiesta. La scrittura sfuggita al blocco è stata subito annullata: AGLIO SPAGNA è di nuovo a 5 kg, senza quote né documenti creati.
 
 ## Foto prodotto — finestra unica
 - [x] Migrazione minima permessi foto per operatore applicata solo alla bozza; rimozione solo amministratore.

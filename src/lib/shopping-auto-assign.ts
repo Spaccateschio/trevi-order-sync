@@ -445,7 +445,7 @@ async function run(assign: AssignFn, companyId: string, itemId: string, options:
       }
       return { kind: "assegnato", supplierName: `${[...starredSuppliers.map((s) => s.name), ...(choice.direct ? ["acquisto diretto"] : [])].join(" + ")} (parti uguali)` };
     }
-    if (!options.onlyLinkId && choice.reason === "preferito" && choice.direct && !choice.linkIds.length) {
+    if (!options.onlyLinkId && (choice.reason === "preferito" || choice.reason === "senza_fornitore") && choice.direct && !choice.linkIds.length) {
       const w = { kind: "diretto" as const, quantity, unitId: decidedUnitId, unitCode: decidedCode || null };
       if (options.collect) options.collect.push(w);
       else if (options.direct) {
@@ -454,8 +454,8 @@ async function run(assign: AssignFn, companyId: string, itemId: string, options:
         } catch (e) {
           return { kind: "saltato", reason: quotaSaveError("l'acquisto diretto", (e as Error).message) };
         }
-      } else return { kind: "da_scegliere", reason: "Acquisto diretto con la stella: inserisci la quota" };
-      return { kind: "assegnato", supplierName: "acquisto diretto (stella)" };
+      } else return { kind: "da_scegliere", reason: choice.reason === "senza_fornitore" ? "Acquisto diretto non disponibile" : "Acquisto diretto con la stella: inserisci la quota" };
+      return { kind: "assegnato", supplierName: choice.reason === "senza_fornitore" ? "acquisto diretto" : "acquisto diretto (stella)" };
     }
     const targetFor = (s: PickSupplier) => quotaFor(s, decidedUnitId, decidedCode, quantity, stockUnitId, conversions[s.linkId] ?? []);
     const pool = options.onlyLinkId ? suppliers.filter((s) => s.linkId === options.onlyLinkId) : suppliers.filter((s) => !deselected.has(s.linkId));

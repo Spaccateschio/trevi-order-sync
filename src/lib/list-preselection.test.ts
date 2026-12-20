@@ -49,6 +49,19 @@ describe("spunta e quota condividono le destinazioni", () => {
   it("non acquistabile non ritorna dalla memoria", () => assert.deepEqual(choose({ suppliers: suppliers.map((x) => x.linkId === "b" ? { ...x, purchasable: false } : x) }).linkIds, ["a"]));
   it("conflitto stelle senza memoria: nessuna proposta", () => assert.deepEqual(choose({ memory: null, inventoryStarLinks: ["b"] }).linkIds, []));
   it("nessuna memoria o stella: unico fornitore", () => assert.deepEqual(choose({ memory: null, suppliers: suppliers.filter((x) => x.linkId === "b") }).linkIds, ["b"]));
+  it("senza fornitori: tutta la quantità è proposta come acquisto diretto", () => {
+    const result = choose({ memory: null, suppliers: [] });
+    assert.deepEqual(result.linkIds, []);
+    assert.equal(result.direct, true);
+    assert.equal(result.reason, "senza_fornitore");
+    assert.deepEqual(proposedSupplierNames([], result, []), { names: ["Acquisto diretto"], reason: null });
+  });
+  it("fornitori tolti da questa Lista: resta l'acquisto diretto", () => {
+    const result = choose({ memory: null, deselected: ["a", "b"] });
+    assert.deepEqual(result.linkIds, []);
+    assert.equal(result.direct, true);
+    assert.equal(result.reason, "senza_fornitore");
+  });
   it("acquisto diretto storico non forza fornitori", () => {
     const result = choose({ memory: { ...memory, destinations: [{ kind: "diretto", unitId: "kg", unitCode: "kg", quantity: 5 }] } });
     assert.equal(result.direct, true); assert.deepEqual(result.linkIds, []); assert.equal(result.reason, "memoria");
