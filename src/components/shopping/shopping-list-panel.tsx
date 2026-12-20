@@ -2895,7 +2895,7 @@ function ShoppingListPanelInner({ companyId, initialListId = null, onlyWithQuant
         progress={cartProgress}
         saving={cartSaving}
         confirmDisabled={!ready.canPrepare && !previewMode}
-        secondaryAction={list && editable && allRows.length ? { label: (listOrdersQuery.data ?? []).some((order) => order.sent_at) ? "Ordini inviati" : "Invia ordini per fornitore", highlight: (listOrdersQuery.data ?? []).some((order) => order.sent_at), disabled: listMutation.isPending, onClick: openGeneration } : undefined}
+        secondaryAction={list && editable && allRows.length ? { label: (listOrdersQuery.data ?? []).some((order) => order.sent_at) ? "Ordini inviati" : "Invia ordini per fornitore", highlight: (listOrdersQuery.data ?? []).some((order) => order.sent_at), disabled: listMutation.isPending, allowWithDrafts: true, onClick: openGeneration } : undefined}
         onQuantityChange={changeCartQuantity}
         onRemove={removeCartLine}
         onRevealMissing={revealMissing}

@@ -44,7 +44,8 @@ export function EntryCartDock({
   progress: EntryCartProgress;
   saving: boolean;
   confirmDisabled?: boolean;
-  secondaryAction?: { label: string; disabled?: boolean; highlight?: boolean; onClick: () => void } | undefined;
+  /** allowWithDrafts: il comando resta attivo anche con righe non salvate (le salva chi lo riceve). */
+  secondaryAction?: { label: string; disabled?: boolean; highlight?: boolean; allowWithDrafts?: boolean; onClick: () => void } | undefined;
   onQuantityChange: (id: string, quantity: string) => void;
   onRemove: (id: string) => void;
   onRevealMissing: (id: string) => void;
@@ -248,7 +249,7 @@ export function EntryCartDock({
         </div>
         <DialogFooter className="gap-2">
           <Button variant="outline" disabled={saving || confirmDisabled || !lines.length} onClick={() => { setCartOpen(false); requestConfirm(); }}><CheckCheck /> Conferma modifiche</Button>
-          {secondaryAction ? <Button disabled={saving || secondaryAction.disabled} onClick={() => { setCartOpen(false); secondaryAction.onClick(); }}>{secondaryAction.label}</Button> : null}
+          {secondaryAction ? <Button disabled={saving || secondaryAction.disabled || (lines.length > 0 && !secondaryAction.allowWithDrafts)} onClick={() => { setCartOpen(false); secondaryAction.onClick(); }}>{secondaryAction.label}</Button> : null}
         </DialogFooter>
       </DialogContent>
     </Dialog>
