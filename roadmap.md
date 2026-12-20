@@ -953,3 +953,8 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [x] Invio diretto su evento, nessuno storico; tre tentativi brevi per errori temporanei, altri tentativi pendenti ripresi all'arrivo del successivo avviso (nessun controllo periodico).
 - [x] 29 test superati, schermata su 3 EMME e anteprima incorporata verificate senza scritture; chiamate errate/non autorizzate rifiutate, token non leggibili dagli utenti.
 - [ ] Pubblicazione e prima registrazione reale: Andrea apre l'app dall'icona, accende l'interruttore per 3 EMME e usa «Invia notifica di prova» su iPhone e Android. Ricezione, suono e consegna da ordine reale non verificati: oggi nessun telefono ha un token Firebase.
+
+## 20/12 — Ordine delle card (Inventario e Lista della Spesa)
+- [x] Mockup a /acquisti/ordine-card-anteprima (dati di esempio, nessun salvataggio).
+- [ ] In attesa di Andrea: approvazione del mockup e scelta di chi può modificare la sequenza aziendale.
+- [ ] Dopo l'approvazione: collegare ai dati reali (stessa sequenza nelle due pagine, uguale per tutta l'azienda).
