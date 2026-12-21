@@ -2,10 +2,9 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { CalendarDays, ChevronLeft, ChevronRight, Clock, Search } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Package, Search, ShoppingBasket, Truck, X } from "lucide-react";
 import { it } from "date-fns/locale";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
@@ -30,12 +29,20 @@ import {
 } from "@/lib/deliveries-list";
 import { getDeliveriesOfDay } from "@/lib/deliveries-list.functions";
 
-const STATE_CLASS: Record<DeliveryState, string> = {
-  preparato: "border-transparent bg-primary text-primary-foreground",
-  in_carico: "border-transparent bg-warning text-warning-foreground",
-  consegnato: "border-transparent bg-success text-success-foreground",
-  non_consegnato: "border-transparent bg-destructive text-destructive-foreground",
-  ricevuto: "border-transparent bg-muted text-muted-foreground",
+const STATE_ICON_CLASS: Record<DeliveryState, string> = {
+  preparato: "bg-primary/10 text-primary",
+  in_carico: "bg-warning/15 text-warning",
+  consegnato: "bg-success/10 text-success",
+  non_consegnato: "bg-destructive/10 text-destructive",
+  ricevuto: "bg-muted text-muted-foreground",
+};
+
+const STATE_TEXT_CLASS: Record<DeliveryState, string> = {
+  preparato: "text-primary",
+  in_carico: "text-warning",
+  consegnato: "text-success",
+  non_consegnato: "text-destructive",
+  ricevuto: "text-muted-foreground",
 };
 
 type PanelDeliveryFilter = DeliveryFilter | "da_controllare";
@@ -177,28 +184,47 @@ export function DeliveriesListPanel({ companyId }: { companyId: string }) {
 function DeliveryCard({ doc }: { doc: DeliveryDoc }) {
   const state = deliveryState(doc);
   const time = deliveryTime(doc.consegnaAt);
+  const customer = deliveryCustomer(doc);
   return (
-    <li className="min-w-0 space-y-1.5 rounded-lg border border-border bg-card p-2.5 shadow-xs" data-testid="delivery-card">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <p className="truncate text-sm font-semibold" title={deliveryCustomer(doc)}>{deliveryCustomer(doc)}</p>
-        <div className="flex shrink-0 items-center gap-1">
-          <Badge className={STATE_CLASS[state]}>{DELIVERY_STATE_LABEL[state]}</Badge>
-          {needsReview(doc) ? <Badge className="border-transparent bg-muted text-muted-foreground">Da controllare</Badge> : null}
-        </div>
+    <li className="flex min-h-[84px] min-w-0 flex-col justify-center gap-2 rounded-lg border border-border bg-card p-3 shadow-xs" data-testid="delivery-card">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+        <DeliveryStateIcon state={state} />
+        <p className="line-clamp-2 min-w-0 break-words text-[13px] font-semibold leading-[1.15rem]" title={customer}>{customer}</p>
+        {time ? (
+          <span className="flex shrink-0 items-center gap-1 text-xs tabular-nums text-muted-foreground">
+            <Clock className="h-3 w-3" aria-hidden="true" />{time}
+          </span>
+        ) : null}
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-xs text-muted-foreground">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate">{deliveryDocLabel(doc)}</span>
-          {time ? (
-            <span className="flex shrink-0 items-center gap-1 tabular-nums"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{time}</span>
-          ) : null}
-        </div>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+        <span className="break-words text-muted-foreground">{deliveryDocLabel(doc)}</span>
+        <span className={cn("whitespace-nowrap font-medium", STATE_TEXT_CLASS[state])}>{DELIVERY_STATE_LABEL[state]}</span>
+        {needsReview(doc) ? <span className="whitespace-nowrap rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Da controllare</span> : null}
         {doc.purchaseOrderId ? (
-          <Link to="/vendite/ordini-clienti" search={{ ordine: doc.purchaseOrderId }} className="shrink-0 rounded-sm text-xs font-semibold text-primary underline underline-offset-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+          <Link to="/vendite/ordini-clienti" search={{ ordine: doc.purchaseOrderId }} className="ml-auto shrink-0 rounded-sm text-xs font-medium text-primary underline underline-offset-4 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
             Ordine
           </Link>
         ) : null}
       </div>
     </li>
+  );
+}
+
+function DeliveryStateIcon({ state }: { state: DeliveryState }) {
+  const Icon = state === "preparato" ? ShoppingBasket : state === "ricevuto" ? Package : Truck;
+  return (
+    <span className={cn("relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full", STATE_ICON_CLASS[state])}>
+      <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+      {state === "consegnato" ? (
+        <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-success text-success-foreground ring-2 ring-card">
+          <Check className="h-2.5 w-2.5" strokeWidth={3} aria-hidden="true" />
+        </span>
+      ) : null}
+      {state === "non_consegnato" ? (
+        <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-destructive-foreground ring-2 ring-card">
+          <X className="h-2.5 w-2.5" strokeWidth={3} aria-hidden="true" />
+        </span>
+      ) : null}
+    </span>
   );
 }
