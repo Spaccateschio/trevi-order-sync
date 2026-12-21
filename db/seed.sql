@@ -1120,3 +1120,61 @@ INSERT INTO public.supplier_delivery_documents (source, external_id, seller_comp
 ('trevi_incassi', 'esempio-consegne-3', '01000000-0000-4000-8000-000000000001', 'ddt', 'ES-103', (now() AT TIME ZONE 'Europe/Rome')::date, 'ES-CODICE-77', NULL, 'da_controllare', now() - interval '3 hours', NULL, NULL, NULL, '[]'::jsonb),
 ('trevi_incassi', 'esempio-consegne-4', '01000000-0000-4000-8000-000000000001', 'preventivo', 'ES-104', (now() AT TIME ZONE 'Europe/Rome')::date, 'ES-CODICE-78', NULL, 'da_controllare', now() - interval '5 hours', now() - interval '2 hours', NULL, NULL, '[]'::jsonb)
 ON CONFLICT (source, external_id) DO NOTHING;
+
+-- ===== «Le mie richieste» (Acquisti › Ordini): tutto inventato. Azienda d'esempio (demo@example.com) con due fornitori finti e ordini in ogni stato. =====
+SET LOCAL session_replication_role = replica;
+-- Chi consegna è un'azienda d'esempio già presente: il nome mostrato al cliente è quello della sua scheda fornitore.
+INSERT INTO supplier_records (id, buyer_company_id, archive_id, legal_name, city, province) VALUES
+('09000000-0000-4000-8000-000000000301', '01000000-0000-4000-8000-000000000001', '05000000-0000-4000-8000-000000000001', 'Frutta Esempio S.r.l.', 'Roma', 'RM'),
+('09000000-0000-4000-8000-000000000302', '01000000-0000-4000-8000-000000000001', '05000000-0000-4000-8000-000000000001', 'Verdure Demo S.n.c.', 'Roma', 'RM')
+ON CONFLICT (id) DO NOTHING;
+-- o = ordine; s = fornitore (1 Frutta Esempio, 2 Verdure Demo); d = giorni rispetto a oggi.
+INSERT INTO purchase_orders (id, company_id, archive_id, supplier_record_id, destination_location_id, number, status, send_status, sent_at, delivery_date)
+SELECT ('14000000-0000-4000-8000-0000000003' || lpad(o::text, 2, '0'))::uuid, '01000000-0000-4000-8000-000000000001', '05000000-0000-4000-8000-000000000001',
+       ('09000000-0000-4000-8000-00000000030' || s)::uuid, '07000000-0000-4000-8000-000000000001', 'RIC-' || lpad(o::text, 2, '0'), st::purchase_order_status, 'inviato',
+       now() - interval '1 day', (now() AT TIME ZONE 'Europe/Rome')::date + d
+FROM (VALUES (1, 1, 0, 'inviato'), (2, 2, 0, 'inviato'), (3, 1, 0, 'inviato'), (4, 2, 0, 'inviato'), (5, 1, 0, 'inviato'), (6, 2, 0, 'inviato'),
+             (7, 1, -1, 'inviato'), (8, 2, 1, 'inviato'), (9, 1, 2, 'inviato'), (10, 2, 0, 'annullato')) AS t(o, s, d, st)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO purchase_order_items (id, order_id, company_id, product_id, ordered_quantity, unit_code, purchase_quantity, purchase_unit_code, supplier_product_code, product_name, product_code, created_at)
+SELECT ('17000000-0000-4000-8000-00000003' || lpad(o::text, 2, '0') || lpad(r::text, 2, '0'))::uuid, ('14000000-0000-4000-8000-0000000003' || lpad(o::text, 2, '0'))::uuid,
+       '01000000-0000-4000-8000-000000000001', ('10000000-0000-4000-8000-0000000000' || p)::uuid, q, u, q, u, code, name, 'RIC-' || o || '-' || r, now() - interval '1 day' + (r || ' seconds')::interval
+FROM (VALUES
+  (1, 1, '22', 6, 'kg', 'FE-LIM', 'Limoni'), (1, 2, '28', 10, 'kg', 'FE-MEL', 'Mele Golden'),
+  (2, 1, '21', 8, 'kg', 'VD-ZUC', 'Zucchine'), (2, 2, '25', 4, 'kg', 'VD-POM', 'Pomodori ciliegino'), (2, 3, '27', 15, 'kg', 'VD-PAT', 'Patate'),
+  (3, 1, '22', 5, 'kg', 'FE-LIM', 'Limoni'), (3, 2, '29', 12, 'vasch', 'FE-FRA', 'Fragole 250 g'),
+  (4, 1, '26', 3, 'cs', 'VD-INS', 'Insalata gentile'), (4, 2, '30', 6, 'kg', 'VD-CIP', 'Cipolle dorate'),
+  (5, 1, '28', 10, 'kg', 'FE-MEL', 'Mele Golden'), (5, 2, '22', 8, 'kg', 'FE-LIM', 'Limoni'), (5, 3, '23', 2, 'cs', 'FE-ARS', 'Arance da spremuta'),
+  (6, 1, '21', 5, 'kg', 'VD-ZUC', 'Zucchine'), (6, 2, '24', 4, 'mz', 'VD-MEN', 'Menta a mazzi'),
+  (7, 1, '28', 7, 'kg', 'FE-MEL', 'Mele Golden'),
+  (8, 1, '25', 6, 'kg', 'VD-POM', 'Pomodori ciliegino'), (8, 2, '27', 20, 'kg', 'VD-PAT', 'Patate'),
+  (9, 1, '22', 4, 'kg', 'FE-LIM', 'Limoni'),
+  (10, 1, '21', 3, 'kg', 'VD-ZUC', 'Zucchine')
+) AS t(o, r, p, q, u, code, name)
+ON CONFLICT (id) DO NOTHING;
+-- Preparazione: ordine 2 con una riga mancante e una quantità diversa; ordini 3 e 4 pronti.
+INSERT INTO order_preparations (order_id, company_id, ready_at)
+SELECT ('14000000-0000-4000-8000-0000000003' || lpad(o::text, 2, '0'))::uuid, '01000000-0000-4000-8000-000000000002'::uuid, CASE WHEN ready THEN now() - interval '90 minutes' END
+FROM (VALUES (2, 2, false), (3, 1, true), (4, 2, true)) AS t(o, s, ready)
+ON CONFLICT (order_id) DO NOTHING;
+INSERT INTO order_preparation_lines (item_id, order_id, company_id, requested_quantity, prepared_quantity, unit_code, state, source_signature)
+SELECT ('17000000-0000-4000-8000-00000003' || lpad(o::text, 2, '0') || lpad(r::text, 2, '0'))::uuid, ('14000000-0000-4000-8000-0000000003' || lpad(o::text, 2, '0'))::uuid,
+       '01000000-0000-4000-8000-000000000002'::uuid, rq, pq, u, st, 'esempio'
+FROM (VALUES
+  (2, 1, 2, 8, 5, 'kg', 'confirmed'), (2, 2, 2, 4, NULL, 'kg', 'missing'), (2, 3, 2, 15, NULL, 'kg', 'pending'),
+  (3, 1, 1, 5, 5, 'kg', 'confirmed'), (3, 2, 1, 12, 12, 'vasch', 'confirmed'),
+  (4, 1, 2, 3, 3, 'cs', 'confirmed'), (4, 2, 2, 6, 6, 'kg', 'confirmed')
+) AS t(o, r, s, rq, pq, u, st)
+ON CONFLICT (item_id) DO NOTHING;
+-- Consegna: ordine 4 preso in carico, ordine 5 consegnato (una riga con quantità diversa), ordine 6 non consegnato.
+INSERT INTO supplier_delivery_documents (source, external_id, seller_company_id, doc_type, doc_number, doc_date, customer_code, purchase_order_id, buyer_company_id, link_status, prepared_at, in_carico_at, consegna_stato, consegna_at, lines)
+SELECT 'trevi_incassi', 'esempio-richieste-' || o, '01000000-0000-4000-8000-000000000002'::uuid, 'ddt', 'RIC-DDT-' || o, (now() AT TIME ZONE 'Europe/Rome')::date, 'ESRIC',
+       ('14000000-0000-4000-8000-0000000003' || lpad(o::text, 2, '0'))::uuid, '01000000-0000-4000-8000-000000000001', 'collegato',
+       now() - interval '3 hours', now() - interval '80 minutes', stato, CASE WHEN stato IS NOT NULL THEN now() - interval '30 minutes' END, lines::jsonb
+FROM (VALUES
+  (4, 2, NULL, '[{"code":"VD-INS","description":"Insalata gentile","qty":3,"um":"cs","price":9.5},{"code":"VD-CIP","description":"Cipolle dorate","qty":6,"um":"kg","price":1.2}]'),
+  (5, 1, 'consegnato', '[{"code":"FE-MEL","description":"Mele Golden","qty":10,"um":"kg","price":1.8},{"code":"FE-LIM","description":"Limoni","qty":6.5,"um":"kg","price":2.1},{"code":"FE-ARS","description":"Arance da spremuta","qty":2,"um":"cs","price":14}]'),
+  (6, 2, 'non_consegnato', '[{"code":"VD-ZUC","description":"Zucchine","qty":5,"um":"kg","price":1.9},{"code":"VD-MEN","description":"Menta a mazzi","qty":4,"um":"mz","price":1}]')
+) AS t(o, s, stato, lines)
+ON CONFLICT (source, external_id) DO NOTHING;
+SET LOCAL session_replication_role = origin;

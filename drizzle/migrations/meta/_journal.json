@@ -1422,6 +1422,13 @@
       "when": 1797787557237,
       "tag": "0202_company_shared_card_order",
       "breakpoints": true
+    },
+    {
+      "idx": 203,
+      "version": "7",
+      "when": 1797875861397,
+      "tag": "0203_customer_order_progress",
+      "breakpoints": true
     }
   ]
 }
