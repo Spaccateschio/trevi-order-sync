@@ -25,7 +25,7 @@ function Consegne() {
   const companyId = activeCompany(identity)?.companyId ?? null;
 
   return (
-    <AppShell title="Consegne" description="Le consegne assegnate e il loro stato.">
+    <AppShell title="Consegne" compact>
       {allowed && companyId ? (
         <DeliveriesListPanel key={companyId} companyId={companyId} />
       ) : (
