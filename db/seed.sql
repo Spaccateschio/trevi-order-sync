@@ -1112,3 +1112,11 @@ INSERT INTO public.company_product_favorites(company_id,product_id) VALUES
 INSERT INTO public.shared_product_images(id,name,category,keywords,image_path,checksum_sha256,byte_size,uploaded_by) VALUES ('c6000000-0000-4000-8000-000000000001','Mele esempio','Frutta',ARRAY['mele'],'example-photo-picker/mele.webp','5301d63f03d989c9cd646ab607f46e7ebe7c5bf47c60f2030ee84588cc4d3c09',1532,'00000000-0000-4000-8000-000000000001') ON CONFLICT DO NOTHING;
 INSERT INTO public.shared_product_images(id,name,category,keywords,image_path,checksum_sha256,byte_size,uploaded_by) VALUES ('c6000000-0000-4000-8000-000000000002','Kiwi esempio','Frutta',ARRAY['kiwi'],'example-photo-picker/kiwi.webp','cd4de5f2b3dda827857a6aec2fa62e4b06b3324d98b8c7f713e32edf27b82295',1334,'00000000-0000-4000-8000-000000000001') ON CONFLICT DO NOTHING;
 
+
+-- Consegne (elenco di sola lettura): esempi inventati di oggi per gli stati mancanti (preparato, non consegnato, solo codice cliente, da controllare).
+INSERT INTO public.supplier_delivery_documents (source, external_id, seller_company_id, doc_type, doc_number, doc_date, customer_code, buyer_company_id, link_status, prepared_at, in_carico_at, consegna_stato, consegna_at, lines) VALUES
+('trevi_incassi', 'esempio-consegne-1', '01000000-0000-4000-8000-000000000001', 'ddt', 'ES-101', (now() AT TIME ZONE 'Europe/Rome')::date, 'ES001', '01000000-0000-4000-8000-000000000201', 'collegato', now() - interval '3 hours', NULL, NULL, NULL, '[]'::jsonb),
+('trevi_incassi', 'esempio-consegne-2', '01000000-0000-4000-8000-000000000001', 'ddt', 'ES-102', (now() AT TIME ZONE 'Europe/Rome')::date, 'ES001', '01000000-0000-4000-8000-000000000201', 'collegato', now() - interval '4 hours', now() - interval '2 hours', 'non_consegnato', now() - interval '1 hour', '[]'::jsonb),
+('trevi_incassi', 'esempio-consegne-3', '01000000-0000-4000-8000-000000000001', 'ddt', 'ES-103', (now() AT TIME ZONE 'Europe/Rome')::date, 'ES-CODICE-77', NULL, 'da_controllare', now() - interval '3 hours', NULL, NULL, NULL, '[]'::jsonb),
+('trevi_incassi', 'esempio-consegne-4', '01000000-0000-4000-8000-000000000001', 'preventivo', 'ES-104', (now() AT TIME ZONE 'Europe/Rome')::date, 'ES-CODICE-78', NULL, 'da_controllare', now() - interval '5 hours', now() - interval '2 hours', NULL, NULL, '[]'::jsonb)
+ON CONFLICT (source, external_id) DO NOTHING;

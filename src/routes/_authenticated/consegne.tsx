@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { AppShell, PlaceholderCard } from "@/components/app-shell";
-import { hasRole, useIdentity } from "@/hooks/use-identity";
+import { AppShell } from "@/components/app-shell";
+import { DeliveriesListPanel } from "@/components/deliveries/deliveries-list-panel";
+import { activeCompany, hasRole, useIdentity } from "@/hooks/use-identity";
 
 export const Route = createFileRoute("/_authenticated/consegne")({
   head: () => ({
@@ -21,18 +22,12 @@ export const Route = createFileRoute("/_authenticated/consegne")({
 function Consegne() {
   const { data: identity } = useIdentity();
   const allowed = hasRole(identity, "trasportatore") || hasRole(identity, "amministratore");
+  const companyId = activeCompany(identity)?.companyId ?? null;
 
   return (
     <AppShell title="Consegne" description="Le consegne assegnate e il loro stato.">
-      {allowed ? (
-        <PlaceholderCard
-          title="In arrivo nelle prossime fasi"
-          items={[
-            "Consegne assegnate al trasportatore",
-            "Conferma di consegna",
-            "Note e problemi in consegna",
-          ]}
-        />
+      {allowed && companyId ? (
+        <DeliveriesListPanel key={companyId} companyId={companyId} />
       ) : (
         <p className="text-sm text-muted-foreground">
           Questa area è riservata a chi effettua le consegne.
