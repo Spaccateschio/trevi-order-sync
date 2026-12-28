@@ -710,6 +710,8 @@ export function PreparationLineDetail({
                 <div className="flex min-w-0 flex-wrap gap-1" role="group" aria-label="Tara" data-testid="prep-tare-col">
                   <Button
                     variant={tareChoice === "none" ? "default" : "outline"}
+                    aria-label="Peso netto"
+                    title="Peso netto"
                     aria-pressed={tareChoice === "none"}
                     className="h-auto min-h-11 min-w-0 whitespace-normal px-2 text-xs leading-tight"
                     onClick={() => {
@@ -718,7 +720,7 @@ export function PreparationLineDetail({
                       setScaleTared(false);
                     }}
                   >
-                    Peso netto
+                    <span aria-hidden="true">PN</span>
                   </Button>
                   {visibleTares.map((t) => (
                     <Button
@@ -726,28 +728,21 @@ export function PreparationLineDetail({
                       variant={tareChoice === t.id ? "default" : "outline"}
                       aria-pressed={tareChoice === t.id}
                       className="h-auto min-h-11 min-w-0 flex-col gap-0 px-2 text-xs leading-tight"
+                      aria-label={`${t.name} ${kg(t.weightKg)} kg`}
+                      title={t.name}
                       onClick={() => tapTare(t.id)}
                     >
-                      <span className="max-w-full truncate font-semibold">{t.name}</span>
+                      <span className="max-w-full truncate font-semibold" aria-hidden="true">{t.name.trim().split(/\s+/).map((word) => word.charAt(0)).join("").toLocaleUpperCase("it")}</span>
                       <span className="max-w-full truncate text-[11px] font-normal">
                         {kg(t.weightKg)} kg{tareChoice === t.id && containers > 1 ? ` ×${containers}` : ""}
                       </span>
                     </Button>
                   ))}
-                  <Button
-                    variant={tareChoice === "other" ? "default" : "outline"}
-                    aria-pressed={tareChoice === "other"}
-                    aria-haspopup="dialog"
-                    className="h-auto min-h-11 min-w-0 flex-col gap-0 px-2 text-xs leading-tight"
-                    onClick={() => setSheet("tare")}
-                  >
-                    <span className="max-w-full truncate font-semibold">Altre…</span>
-                    {tareChoice === "other" && (
-                      <span className="max-w-full truncate text-[11px] font-normal">
-                        {kg(tareEach)} kg{containers > 1 ? ` ×${containers}` : ""}
-                      </span>
-                    )}
-                  </Button>
+                  {tareChoice === "other" && (
+                    <span className="flex min-h-11 items-center rounded-md border border-primary px-2 text-xs" aria-label="Tara manuale">
+                      TM · {kg(tareEach)} kg{containers > 1 ? ` ×${containers}` : ""}
+                    </span>
+                  )}
                   {isAdmin && (
                     <Button asChild variant="outline" className="h-11 w-11 shrink-0" aria-label="Aggiungi tara">
                       <Link to="/impostazioni/tare"><Plus className="size-5" /></Link>
@@ -755,14 +750,62 @@ export function PreparationLineDetail({
                   )}
                 </div>
               )}
+              {weighable && (buttons.length > 0 || isAdmin) && (
+                <div
+                  role="group"
+                  aria-label="Bilance"
+                  className="grid min-w-0 grid-cols-3 gap-1"
+                >
+                  {buttons.map((b) => {
+                    const live = b.live ? scaleLive(liveReading(b.id)) : null;
+                    const used = source?.kind === b.kind && source.id === b.id;
+                    const state = !live
+                      ? "simulata"
+                      : waiting?.button.id === b.id
+                        ? "Attendo che si fermi…"
+                        : refused?.id === b.id && refused.label === live.label
+                          ? refused.reason
+                          : scalesQuery.isPending
+                            ? "Lettura…"
+                            : scaleButtonState(live);
+                    const weightText = live ? (live.weightKg === null ? "—" : `${kgLive(live.weightKg)} kg`) : null;
+                    return (
+                      <Button
+                        key={`${b.kind}-${b.id}`}
+                        variant={used ? "default" : b.preferred ? "secondary" : "outline"}
+                        aria-pressed={used}
+                        aria-label={`${b.name}: ${weightText ? `${weightText}, ` : ""}${state}`}
+                        data-testid={`prep-scale-${b.name}`}
+                        className={cn("h-auto min-h-11 min-w-0 gap-1.5 px-1.5 py-1", b.preferred && "border-2 border-primary")}
+                        onClick={() => readFrom(b)}
+                      >
+                        {b.kind === "scale" ? <Scale className="size-4 shrink-0" /> : <Lightbulb className="size-4 shrink-0" />}
+                        <span className="flex min-w-0 flex-col text-left leading-tight">
+                          <span data-testid={used ? "prep-source" : undefined} className="truncate text-xs font-semibold">
+                            {b.name}
+                            {used && source && weightValue !== source.value ? " · corretto a mano" : ""}
+                          </span>
+                          {weightText && <span data-testid="prep-scale-weight" className="truncate text-sm font-bold tabular-nums">{weightText}</span>}
+                          <span data-testid="prep-scale-state" className="truncate text-[11px] font-normal">{live ? state : "sim."}</span>
+                        </span>
+                      </Button>
+                    );
+                  })}
+                  {isAdmin && (
+                    <Button asChild variant="outline" className="h-11" aria-label="Aggiungi bilancia">
+                      <Link to="/impostazioni/bilance"><Plus className="size-5" /></Link>
+                    </Button>
+                  )}
+                </div>
+              )}
               {originButton}
-              <div className={cn("grid gap-1", weighable && "grid-cols-[minmax(0,3fr)_minmax(0,1.2fr)]")}>
+              <div className="grid gap-1">
                 <div className="grid grid-cols-3 content-start gap-1" role="group" aria-label="Tastierino">
                   {KEYS.map((key) => (
                     <Button
                       key={key}
                       variant="outline"
-                      className="h-11 text-xl font-semibold"
+                      className="h-14 text-3xl font-semibold"
                       aria-label={key === "back" ? "Cancella" : key === "," ? "Virgola" : key}
                       onClick={() => press(key)}
                     >
@@ -770,58 +813,6 @@ export function PreparationLineDetail({
                     </Button>
                   ))}
                 </div>
-                {weighable && (
-                  <div className="min-w-0 space-y-2">
-                    {(buttons.length > 0 || isAdmin) && (
-                      <div
-                        role="group"
-                        aria-label="Bilance"
-                        className="flex min-w-0 flex-col gap-1"
-                      >
-                        {buttons.map((b) => {
-                          const live = b.live ? scaleLive(liveReading(b.id)) : null;
-                          const used = source?.kind === b.kind && source.id === b.id;
-                          const state = !live
-                            ? "simulata"
-                            : waiting?.button.id === b.id
-                              ? "Attendo che si fermi…"
-                              : refused?.id === b.id && refused.label === live.label
-                                ? refused.reason
-                                : scalesQuery.isPending
-                                  ? "Lettura…"
-                                  : scaleButtonState(live);
-                          const weightText = live ? (live.weightKg === null ? "—" : `${kgLive(live.weightKg)} kg`) : null;
-                          return (
-                            <Button
-                              key={`${b.kind}-${b.id}`}
-                              variant={used ? "default" : b.preferred ? "secondary" : "outline"}
-                              aria-pressed={used}
-                              aria-label={`${b.name}: ${weightText ? `${weightText}, ` : ""}${state}`}
-                              data-testid={`prep-scale-${b.name}`}
-                              className={cn("h-auto min-h-[52px] min-w-0 gap-1.5 px-1.5 py-1", b.preferred && "border-2 border-primary")}
-                              onClick={() => readFrom(b)}
-                            >
-                              {b.kind === "scale" ? <Scale className="size-4 shrink-0" /> : <Lightbulb className="size-4 shrink-0" />}
-                              <span className="flex min-w-0 flex-col text-left leading-tight">
-                                <span data-testid={used ? "prep-source" : undefined} className="truncate text-xs font-semibold">
-                                  {b.name}
-                                  {used && source && weightValue !== source.value ? " · corretto a mano" : ""}
-                                </span>
-                                {weightText && <span data-testid="prep-scale-weight" className="truncate text-sm font-bold tabular-nums">{weightText}</span>}
-                                <span data-testid="prep-scale-state" className="truncate text-[11px] font-normal">{state}</span>
-                              </span>
-                            </Button>
-                          );
-                        })}
-                        {isAdmin && (
-                          <Button asChild variant="outline" className="h-11 w-full" aria-label="Aggiungi bilancia">
-                            <Link to="/impostazioni/bilance"><Plus className="size-5" /></Link>
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
               </div>
             </div>
           )}
@@ -906,6 +897,11 @@ export function PreparationLineDetail({
                 >
                   Non ne ho altro
                 </DropdownMenuItem>
+                {weighable && (
+                  <DropdownMenuItem className="min-h-11 text-base" onSelect={() => setSheet("tare")}>
+                    Tara manuale
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem className="min-h-11 text-base" onSelect={() => setSheet("note")}>
                   Nota del preparatore{note.trim() ? " · scritta" : ""}
                 </DropdownMenuItem>
