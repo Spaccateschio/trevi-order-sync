@@ -28,7 +28,7 @@ const command = {
 describe("Preparazione: chiamate autenticate senza dati operativi", () => {
   beforeEach(() => {
     rpc.mockReset();
-    rpc.mockResolvedValue({ data: { companyId: id, members: [], orders: [] }, error: null });
+    rpc.mockImplementation(async (name: string) => ({ data: name === "preparation_bundle" ? { companyId: id, members: [], orders: [] } : name === "preparation_order_actions_bundle" ? [] : null, error: null }));
   });
   it("lettura usa membership e non company_id arbitrario", async () => {
     await getPreparation({ data: { memberId: id } });
@@ -60,9 +60,9 @@ describe("Preparazione: chiamate autenticate senza dati operativi", () => {
     rpc.mockResolvedValue({ error: { message: "PREP_CONFLICT" } });
     await expect(savePreparation({ data: command })).rejects.toThrow("altro preparatore");
   });
-  it("scarico già avvenuto respinge la conferma", async () => {
+  it("ordine non più attivo respinge la conferma", async () => {
     rpc.mockResolvedValue({ error: { message: "PREP_LOCKED" } });
-    await expect(savePreparation({ data: command })).rejects.toThrow("già scaricato");
+    await expect(savePreparation({ data: command })).rejects.toThrow("non è più attivo");
   });
   it("quantità zero respinta prima di chiamare DB", async () => {
     await expect(savePreparation({ data: { ...command, quantity: 0 } })).rejects.toThrow();
@@ -89,4 +89,10 @@ describe("Preparazione: chiamate autenticate senza dati operativi", () => {
     );
     expect(rpc.mock.calls[0]?.[1]).not.toHaveProperty("_company_id");
   });
+  it.each(["confirm", "correct", "add"] as const)("%s trasmette solo kg senza inventare pezzi o casse", async (action) => {
+    await savePreparation({ data: { ...command, action, quantity: null, weightKg: 9.15 } });
+    expect(rpc).toHaveBeenCalledWith("save_preparation_line_weighed", expect.objectContaining({ _action: action, _quantity: null, _weight_kg: 9.15, _version: 3, _line_version: 2 }));
+    expect(rpc.mock.calls[0]?.[1]).not.toHaveProperty("_company_id");
+  });
+
 });

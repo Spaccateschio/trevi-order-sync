@@ -10,6 +10,8 @@ import {
   type PreparationBundle,
   normalizePreparationUnit,
   preparationFieldMode,
+  preparationWeightSuffices,
+  validPreparationAmounts,
   preparationShortfall,
   preparationCardStatus,
   preparationCardTone,
@@ -858,5 +860,46 @@ describe("Blocco 3 · Da dove viene", () => {
     });
     expect(merged.orders[0]?.lines[0]?.origins?.[0]?.proposed).toBe(true);
     expect(merged.orders[0]?.lines[1]?.origins).toBeUndefined();
+  });
+});
+
+
+describe("Ordini a pezzi e casse evasi in kg: basta il peso", () => {
+  it.each(["pz", "n", "cassa", "cs"])("conferma %s/kg senza quantità preparata", (unit) => {
+    const row: PreparationLine = { ...line, unit, orderUnit: unit, priceUnit: "kg", requested: 6, prepared: null, weight: 9.15, state: "confirmed" };
+    expect(preparationWeightSuffices(unit, "kg")).toBe(true);
+    expect(validPreparationAmounts(unit, "kg", null, 9.15)).toBe(true);
+    expect(preparationCardTone(row)).toBe("done");
+    expect(preparationMissingAmount(row)).toBeNull();
+    expect(preparationIncompleteLines({ lines: [row] })).toEqual([]);
+    expect(canConfirmPreparation({ ...row, state: "pending" }, "", "9,15")).toBe(true);
+    for (const action of ["confirm", "correct", "add"] as const) {
+      const saved = preparationInput.parse({ ...base, action, quantity: null, weightKg: 9.15 });
+      expect(saved.quantity).toBeNull();
+      expect(saved.weightKg).toBe(9.15);
+    }
+  });
+  it("il peso basta anche con quantità inferiore all'ordinato, senza confrontare kg e casse", () => {
+    const row: PreparationLine = { ...line, unit: "cs", priceUnit: "kg", requested: 6, prepared: 2, weight: 9.15, state: "confirmed" };
+    expect(preparationCardTone(row)).toBe("done");
+    expect(preparationMissingAmount(row)).toBeNull();
+  });
+  it.each([null, 0, -1, NaN, Infinity])("senza peso valido (%s) non conferma senza quantità", (weight) => {
+    expect(validPreparationAmounts("cs", "kg", null, weight)).toBe(false);
+  });
+  it("il netto non positivo blocca la conferma anche con lordo positivo", () => {
+    const net = preparationNet(1, 2, 1);
+    expect(validPreparationAmounts("pz", "kg", null, net.netKg, net.valid)).toBe(false);
+  });
+  it("non estende la regola a kg/kg, pezzi/pezzi o vendita in g", () => {
+    for (const [unit, sale] of [["kg", "kg"], ["pz", "pz"], ["cs", "g"]]) {
+      expect(preparationWeightSuffices(unit, sale)).toBe(false);
+      expect(validPreparationAmounts(unit, sale, null, 9.15)).toBe(false);
+    }
+    expect(validPreparationAmounts("kg", "kg", 3, 3)).toBe(true);
+  });
+  it("riprendi o sostituisci non vengono completati dal peso", () => {
+    for (const outcome of ["resume", "replace"] as const)
+      expect(preparationCardTone({ ...line, unit: "cs", priceUnit: "kg", prepared: null, weight: 9.15, state: "confirmed", outcome })).toBe("partial");
   });
 });

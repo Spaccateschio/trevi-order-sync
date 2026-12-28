@@ -213,8 +213,8 @@ export const preparationInput = z
       (!value.itemId || value.lineVersion === null)
     )
       ctx.addIssue({ code: "custom", message: "Riga e versione obbligatorie" });
-    if (QUANTITY_ACTIONS.includes(value.action) && value.quantity === null)
-      ctx.addIssue({ code: "custom", message: "Quantità obbligatoria" });
+    if (QUANTITY_ACTIONS.includes(value.action) && value.quantity === null && value.weightKg === null)
+      ctx.addIssue({ code: "custom", message: "Quantità o peso obbligatorio" });
     if (
       ![...QUANTITY_ACTIONS, "finish", "resume", "replace", "note"].includes(value.action) &&
       (value.quantity !== null || value.weightKg !== null || value.unitCode !== null)
@@ -234,10 +234,7 @@ export function canConfirmPreparation(line: PreparationLine, quantity: string, w
     line.state === "pending" &&
     line.requested !== null &&
     Boolean(line.unitId && line.unit) &&
-    q !== null &&
-    Number.isFinite(q) &&
-    q > 0 &&
-    (w === null || (Number.isFinite(w) && w > 0))
+    validPreparationAmounts(line.orderUnit ?? line.unit, line.priceUnit, q, w)
   );
 }
 export function canCompletePreparation(
@@ -270,7 +267,9 @@ export function preparationCardTone(line: CardLine): PreparationCardTone {
   if (line.outcome === "resume" || line.outcome === "replace") return "partial";
   if (line.state === "missing") return "unavailable";
   if (line.outcome === "finished") return "finished";
-  if (line.state !== "confirmed" || line.prepared === null) return "todo";
+  if (line.state !== "confirmed") return "todo";
+  if (preparationWeightSuffices(line.orderUnit ?? line.unit, line.priceUnit) && positivePreparationAmount(line.weight)) return "done";
+  if (line.prepared === null) return "todo";
   if (line.requested === null || line.unit === null || line.unit === "") return "partial";
   if (
     line.unit !== undefined &&
@@ -288,6 +287,7 @@ export function preparationCardTone(line: CardLine): PreparationCardTone {
 const round4 = (value: number) => Math.round(value * 10000) / 10000;
 /** Quanto manca rispetto all'ordinato, mai negativo; null se l'ordinato non è indicato. */
 export function preparationMissingAmount(line: CardLine) {
+  if (line.state === "confirmed" && preparationWeightSuffices(line.orderUnit ?? line.unit, line.priceUnit) && positivePreparationAmount(line.weight)) return null;
   if (
     line.unit !== undefined &&
     preparationFieldMode(line.orderUnit ?? line.unit, line.priceUnit) === "sale-unit"
@@ -327,6 +327,8 @@ export function preparationCardStatus(line: CardLine & Pick<PreparationLine, "un
     return `Parziale · Preparati ${cardNumber(line.prepared)} · Unità non indicata`;
   if (tone === "partial" && line.requested === null)
     return `Parziale · Preparati ${cardNumber(line.prepared)} ${unit} · Quantità ordinata non indicata`;
+  if (tone === "done" && preparationWeightSuffices(line.orderUnit ?? line.unit, line.priceUnit) && positivePreparationAmount(line.weight))
+    return `Completato: ${cardNumber(line.weight ?? null)} kg`;
   if (tone === "todo") return `Da completare: ${cardNumber(line.requested)} ${unit}`.trim();
   if (tone === "partial")
     return `Preparati ${cardNumber(line.prepared)} · mancano ${cardNumber(preparationMissingAmount(line))} ${unit}`.trim();
@@ -385,6 +387,15 @@ export function preparationFieldMode(
   if (sale === "kg" || sale === "g")
     return order === "kg" || order === "g" ? "weight" : "count-weight";
   return order === sale ? "same" : "sale-unit";
+}
+/** Il peso netto basta per ordini a numero/confezioni evasi in kg; non converte né inventa pezzi. */
+export function preparationWeightSuffices(orderUnit: string | null | undefined, saleUnit: string | null | undefined) {
+  return Boolean(orderUnit?.trim()) && preparationFieldMode(orderUnit, saleUnit) === "count-weight" && normalizePreparationUnit(saleUnit) === "kg";
+}
+const positivePreparationAmount = (value: number | null | undefined) => value != null && Number.isFinite(value) && value > 0;
+/** Quantità facoltativa solo con un peso positivo per gli articoli evasi in kg. Il netto deve restare valido. */
+export function validPreparationAmounts(orderUnit: string | null | undefined, saleUnit: string | null | undefined, quantity: number | null, weight: number | null, netValid = true) {
+  return netValid && (quantity === null || positivePreparationAmount(quantity)) && (weight === null || positivePreparationAmount(weight)) && (positivePreparationAmount(quantity) || (preparationWeightSuffices(orderUnit, saleUnit) && positivePreparationAmount(weight)));
 }
 export function preparationNeedsWeight(line: Pick<PreparationLine, "unit" | "priceUnit">) {
   return preparationFieldMode(line.unit, line.priceUnit) === "count-weight";
@@ -837,8 +848,8 @@ export const preparationAddedLineInput = z
         ctx.addIssue({ code: "custom", message: "Prodotto e quantità obbligatori" });
     } else if (!value.lineId || value.lineVersion === null)
       ctx.addIssue({ code: "custom", message: "Riga e versione obbligatorie" });
-    if (QUANTITY_ACTIONS.includes(value.action) && value.quantity === null)
-      ctx.addIssue({ code: "custom", message: "Quantità obbligatoria" });
+    if (QUANTITY_ACTIONS.includes(value.action) && value.quantity === null && value.weightKg === null)
+      ctx.addIssue({ code: "custom", message: "Quantità o peso obbligatorio" });
   });
 export type PreparationAddedLineCommand = z.input<typeof preparationAddedLineInput>;
 export type PreparationCatalogItem = {

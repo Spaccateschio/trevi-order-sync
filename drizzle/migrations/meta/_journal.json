@@ -1541,6 +1541,13 @@
       "when": 1798443548729,
       "tag": "0219_preparation_scale_readings_all",
       "breakpoints": true
+    },
+    {
+      "idx": 220,
+      "version": "7",
+      "when": 1798448009685,
+      "tag": "0220_preparation_weight_only_kg",
+      "breakpoints": true
     }
   ]
 }

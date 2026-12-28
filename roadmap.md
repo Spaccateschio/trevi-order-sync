@@ -1,5 +1,11 @@
 # Roadmap
 
+## Conferma solo peso per pezzi/casse evasi in kg
+- [x] Salvataggio protetto e completamento con peso netto positivo, senza inventare quantità preparate; regola applicata senza riscrivere dati operativi.
+- [x] Dettaglio, card e stampa allineati; ordinato e peso separati.
+- [x] 124 test superati; computer e telefono: 9,15 kg con pezzi/casse vuoti conferma e completa, salvataggi simulati. Helper reale verificato con sessione autenticata per pz/n/cs/cassa. Nessuna scrittura operativa reale; il salvataggio DB completo e lo scarico Danea non sono stati eseguiti.
+
+
 ## Ordine card reale
 - [x] Approvato il mockup; stessa sequenza condivisa e modificabile da tutti.
 - [x] Salvataggio aziendale protetto e controllo modifiche simultanee.

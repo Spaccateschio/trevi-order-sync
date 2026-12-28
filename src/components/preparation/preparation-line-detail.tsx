@@ -30,6 +30,8 @@ import {
   preparationKeypad,
   preparationFieldMode,
   preparationShortfall,
+  preparationWeightSuffices,
+  validPreparationAmounts,
   normalizePreparationUnit,
   preparationNet,
   preparationSimulatedReading,
@@ -166,6 +168,7 @@ export function PreparationLineDetail({
   const [chosenUnit, setChosenUnit] = useState(line.unit ?? "");
   const unit = orderUnit?.trim() || chosenUnit;
   const kind = preparationFieldMode(unit, line.priceUnit);
+  const weightSuffices = preparationWeightSuffices(unit, line.priceUnit);
   const saleUnit = line.priceUnit?.trim() || unit;
   const entryUnit = kind === "sale-unit" ? saleUnit : unit;
   const unitFactor = normalizePreparationUnit(unit) === "g" ? 1000 : 1;
@@ -257,8 +260,8 @@ export function PreparationLineDetail({
         ? line.weight
         : null
       : round((mode === "add" ? (line.weight ?? 0) : 0) + deltaW);
-  const missing = preparationShortfall(line.requested, totalQ, kind);
-  const valid = positive(deltaQ) && (enteredW === null || positive(enteredW)) && netOk;
+  const missing = weightSuffices && positive(totalW) ? null : preparationShortfall(line.requested, totalQ, kind);
+  const valid = validPreparationAmounts(unit, line.priceUnit, deltaQ, deltaW, netOk);
   /** Solo la schermata di inserimento: qui «Conferma» scende sotto la nota. */
   const inEntry =
     !locked &&
@@ -273,7 +276,7 @@ export function PreparationLineDetail({
   const submit = (action: Action) => {
     const ordinary = action === "confirm" || action === "correct" || action === "add";
     // Esito senza un nuovo dato: la quantità già salvata resta com'è, con la sua pesata.
-    const untouched = !ordinary && deltaQ === null;
+    const untouched = !ordinary && deltaQ === null && deltaW === null;
     const sumPrevious = !ordinary && mode === "add";
     const grossKg =
       deltaG === null
@@ -450,7 +453,7 @@ export function PreparationLineDetail({
                 {" "}
                 · Preparato:{" "}
                 <strong>
-                  {fmt(line.prepared)} {line.unit}
+                  {line.prepared === null && weightSuffices ? `${fmt(line.weight)} kg` : `${fmt(line.prepared)} ${line.unit ?? ""}`}
                 </strong>
               </>
             )}
@@ -645,7 +648,7 @@ export function PreparationLineDetail({
                           ? "Peso lordo"
                           : "Peso"
                         : kind === "count-weight"
-                          ? "Pezzi preparati"
+                          ? weightSuffices ? "Quantità facoltativa" : "Pezzi preparati"
                           : "Quanti dati"}{" "}
                       ({entryUnit || "—"})
                     </span>
@@ -692,6 +695,9 @@ export function PreparationLineDetail({
                       controlla lordo e tara.
                     </p>
                   ))}
+                {weightSuffices && (
+                  <p className="truncate px-2 text-[11px] leading-4">Il peso netto basta per confermare; pezzi o casse sono facoltativi.</p>
+                )}
                 {kind === "count-weight" && totalW === null && (
                   <p className="truncate px-2 text-[11px] leading-4">
                     Senza peso puoi salvare: la card resta «Parziale».

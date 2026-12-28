@@ -12655,6 +12655,10 @@ export type Database = {
         Args: { _member_id: string }
         Returns: Json
       }
+      preparation_weight_only_kg: {
+        Args: { _order: string; _sale: string }
+        Returns: boolean
+      }
       preview_collaborator_invitation: {
         Args: { _token: string }
         Returns: Json
