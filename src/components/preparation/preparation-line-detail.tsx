@@ -558,7 +558,7 @@ export function PreparationLineDetail({
           event.preventDefault();
         }}
       >
-        <div className={cn("flex min-h-0 shrink-0 items-start gap-2", otherLines.length > 0 && "[&>div]:max-h-[calc(100dvh_-_120px)]")}>
+        <div className={cn("flex min-h-0 shrink-0 items-start gap-2", otherLines.length > 0 && "[&>div]:max-h-[calc(100dvh_-_200px)]")}>
         {tareRail}
         <div data-testid="preparation-weight-window" className="flex max-h-[calc(100dvh_-_12px)] min-w-0 flex-1 flex-col gap-2 overflow-hidden rounded-lg border-2 border-primary bg-background p-3 max-sm:p-2">
         <DialogHeader className="shrink-0 space-y-1 pr-8 text-left">
@@ -1133,9 +1133,9 @@ export function PreparationLineDetail({
         {otherLines.length > 0 && (
           <section aria-label="Altri articoli da preparare" data-testid="preparation-remaining-lines" className="shrink-0 rounded-lg border bg-background p-2">
             <h3 className="mb-1 text-xs font-semibold">Altri articoli da preparare ({otherLines.length})</h3>
-            <ul className="flex gap-2 overflow-x-auto pb-1">
+            <ul aria-label="Elenco articoli da preparare" tabIndex={0} className="grid max-h-36 grid-cols-2 gap-2 overflow-y-auto overscroll-contain pb-1 sm:grid-cols-3">
               {otherLines.map((item) => (
-                <li key={item.id} className="w-48 shrink-0 rounded-md border bg-muted/40 px-3 py-2">
+                <li key={item.id} className="min-w-0 rounded-md border bg-muted/40 px-3 py-2">
                   <p className="whitespace-normal break-words text-sm font-semibold leading-tight">{item.name ?? "Prodotto"}</p>
                   <p className="mt-1 text-xs">Ordinato: <strong>{fmt(item.requested)} {item.orderUnit === undefined ? item.unit : item.orderUnit}</strong></p>
                   {item.notes && <p className="mt-1 whitespace-normal break-words text-xs text-muted-foreground">{item.notes}</p>}
