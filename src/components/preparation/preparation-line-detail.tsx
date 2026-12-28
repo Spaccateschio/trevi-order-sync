@@ -76,6 +76,7 @@ export type PreparationWeighingInput = {
 
 export function PreparationLineDetail({
   line,
+  photoUrl = null,
   fromX,
   locked,
   busy,
@@ -102,6 +103,7 @@ export function PreparationLineDetail({
   allSuppliers?: PreparationSupplier[];
   onSaveOrigin?: (lots: PreparationOriginSave) => Promise<boolean>;
   line: PreparationLine;
+  photoUrl?: string | null;
   fromX: boolean;
   locked: boolean;
   busy: boolean;
@@ -137,7 +139,7 @@ export function PreparationLineDetail({
   const [outcome, setOutcome] = useState<"finish" | "resume" | "replace" | null>(null);
   const [quantity, setQuantity] = useState("");
   const [weight, setWeight] = useState("");
-  const [field, setField] = useState<"quantity" | "weight">("quantity");
+  const [field, setField] = useState<"quantity" | "weight">(preparationWeightSuffices(line.orderUnit === undefined ? line.unit : line.orderUnit, line.priceUnit) ? "weight" : "quantity");
   // Foglio dal basso aperto: una scelta e si richiude, mai tutto impilato sopra il tastierino.
   const [sheet, setSheet] = useState<"tare" | "note" | null>(null);
   const [accum, setAccum] = useState({ q: 0, w: 0, g: 0, t: 0, any: false });
@@ -555,7 +557,8 @@ export function PreparationLineDetail({
         {tareRail}
         <div data-testid="preparation-weight-window" className="flex max-h-[calc(100dvh_-_12px)] min-w-0 flex-1 flex-col gap-2 overflow-hidden rounded-lg border-2 border-primary bg-background p-3 max-sm:p-2">
         <DialogHeader className="shrink-0 space-y-1 pr-8 text-left">
-          <DialogTitle className="break-words">{line.name ?? "Prodotto"}</DialogTitle>
+          {photoUrl && <img src={photoUrl} alt={line.name ?? "Prodotto"} width={72} height={72} fetchPriority="high" className="size-16 rounded-md object-cover" />}
+          <DialogTitle className="break-words text-2xl font-bold leading-tight">{line.name ?? "Prodotto"}</DialogTitle>
           <DialogDescription className="text-xs text-foreground">
             {line.added ? "Aggiunto dal fornitore" : "Ordinato"}:{" "}
             <strong>
@@ -749,6 +752,12 @@ export function PreparationLineDetail({
               ) : null}
               <div className="space-y-1 rounded-md border-2 border-primary p-1">
                 <div className={cn("grid gap-1", kind === "count-weight" && "grid-cols-2")}>
+                  {weightSuffices ? (
+                    <div data-testid="prep-ordered" className="min-w-0 rounded-sm bg-primary/15 px-2 py-1 text-primary">
+                      <span className="block text-xs font-semibold">Ordinato ({orderUnit || "—"})</span>
+                      <span className="block break-words text-3xl font-bold leading-9">{fmt(line.requested)} <span className="text-base">{orderUnit || ""}</span></span>
+                    </div>
+                  ) : (
                   <button
                     type="button"
                     aria-label={`Quantità in ${entryUnit}`}
@@ -773,6 +782,7 @@ export function PreparationLineDetail({
                       {quantity || "0"}
                     </span>
                   </button>
+                  )}
                   {kind === "count-weight" && (
                     <button
                       type="button"

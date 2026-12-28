@@ -954,6 +954,7 @@ export function PreparationPanel({
         <PreparationLineDetail
           key={detailLine.id}
           line={detailLine}
+          photoUrl={images.data?.find((p) => p.productId === detailLine.sellerProductId)?.url ?? null}
           fromX={detailFromX}
           locked={locked}
           busy={busy}
