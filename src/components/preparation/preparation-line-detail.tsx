@@ -421,6 +421,51 @@ export function PreparationLineDetail({
       "min-w-0 rounded-sm px-2 py-1 text-left",
       active ? "bg-primary/10 ring-2 ring-primary" : "bg-transparent",
     );
+  const showTareRail = inEntry && weighable;
+  const tareRail = showTareRail && (
+    <div className="flex max-h-[calc(100dvh_-_12px)] w-[88px] shrink-0 flex-col-reverse gap-1 self-end overflow-y-auto sm:w-[104px]" role="group" aria-label="Tara" data-testid="prep-tare-col">
+      <Button
+        variant={tareChoice === "none" ? "default" : "outline"}
+        aria-label="Peso netto"
+        title="Peso netto"
+        aria-pressed={tareChoice === "none"}
+        className={cn("h-auto min-h-11 min-w-0 shrink-0 whitespace-normal px-2 text-xs leading-tight", tareChoice !== "none" && "bg-card")}
+        onClick={() => {
+          setTareChoice("none");
+          setContainers(1);
+          setScaleTared(false);
+        }}
+      >
+        Peso netto
+      </Button>
+      {visibleTares.map((t) => (
+        <Button
+          key={t.id}
+          variant={tareChoice === t.id ? "default" : "outline"}
+          aria-pressed={tareChoice === t.id}
+          className={cn("h-auto min-h-11 min-w-0 shrink-0 flex-col gap-0 whitespace-normal px-2 text-xs leading-tight", tareChoice !== t.id && "bg-card")}
+          aria-label={`${t.name} ${kg(t.weightKg)} kg`}
+          title={t.name}
+          onClick={() => tapTare(t.id)}
+        >
+          <span className="max-w-full break-words whitespace-normal font-semibold">{t.name}</span>
+          <span className="max-w-full truncate text-[11px] font-normal">
+            {kg(t.weightKg)} kg{tareChoice === t.id && containers > 1 ? ` ×${containers}` : ""}
+          </span>
+        </Button>
+      ))}
+      {tareChoice === "other" && (
+        <span className="flex min-h-11 shrink-0 flex-col justify-center rounded-md border border-primary bg-card px-2 text-xs" aria-label="Tara manuale">
+          Tara manuale · {kg(tareEach)} kg{containers > 1 ? ` ×${containers}` : ""}
+        </span>
+      )}
+      {isAdmin && (
+        <Button asChild variant="outline" className="h-11 shrink-0 bg-card" aria-label="Aggiungi tara">
+          <Link to="/impostazioni/tare"><Plus className="size-5" /></Link>
+        </Button>
+      )}
+    </div>
+  );
   const showScaleRail = inEntry && weighable && (buttons.length > 0 || isAdmin);
   const scaleRail = showScaleRail && (
     <div
@@ -475,7 +520,8 @@ export function PreparationLineDetail({
       <DialogContent
         className={cn(
           "flex w-[calc(100%_-_12px)] items-start gap-2 border-0 bg-transparent p-0 shadow-none max-sm:top-auto max-sm:bottom-1.5 max-sm:max-w-none max-sm:translate-y-0",
-          showScaleRail ? "sm:max-w-[532px] [&>button]:right-32 max-sm:[&>button]:right-[104px]" : "sm:max-w-[420px]",
+          showScaleRail ? "[&>button]:right-32 max-sm:[&>button]:right-[104px]" : "",
+          showTareRail && showScaleRail ? "sm:max-w-[644px]" : showTareRail || showScaleRail ? "sm:max-w-[532px]" : "sm:max-w-[420px]",
         )}
         onKeyDown={(event) => {
           if (
@@ -494,7 +540,8 @@ export function PreparationLineDetail({
           event.preventDefault();
         }}
       >
-        <div data-testid="preparation-weight-window" className="flex max-h-[calc(100dvh_-_12px)] min-w-0 flex-1 flex-col gap-2 overflow-hidden rounded-lg border-2 border-primary bg-background p-3">
+        {tareRail}
+        <div data-testid="preparation-weight-window" className="flex max-h-[calc(100dvh_-_12px)] min-w-0 flex-1 flex-col gap-2 overflow-hidden rounded-lg border-2 border-primary bg-background p-3 max-sm:p-2">
         <DialogHeader className="shrink-0 space-y-1 pr-8 text-left">
           <DialogTitle className="break-words">{line.name ?? "Prodotto"}</DialogTitle>
           <DialogDescription className="text-xs text-foreground">
@@ -759,50 +806,6 @@ export function PreparationLineDetail({
                   </p>
                 )}
               </div>
-              {weighable && (
-                <div className="flex min-w-0 flex-wrap gap-1" role="group" aria-label="Tara" data-testid="prep-tare-col">
-                  <Button
-                    variant={tareChoice === "none" ? "default" : "outline"}
-                    aria-label="Peso netto"
-                    title="Peso netto"
-                    aria-pressed={tareChoice === "none"}
-                    className="h-auto min-h-11 min-w-0 whitespace-normal px-2 text-xs leading-tight"
-                    onClick={() => {
-                      setTareChoice("none");
-                      setContainers(1);
-                      setScaleTared(false);
-                    }}
-                  >
-                    <span aria-hidden="true">PN</span>
-                  </Button>
-                  {visibleTares.map((t) => (
-                    <Button
-                      key={t.id}
-                      variant={tareChoice === t.id ? "default" : "outline"}
-                      aria-pressed={tareChoice === t.id}
-                      className="h-auto min-h-11 min-w-0 flex-col gap-0 px-2 text-xs leading-tight"
-                      aria-label={`${t.name} ${kg(t.weightKg)} kg`}
-                      title={t.name}
-                      onClick={() => tapTare(t.id)}
-                    >
-                      <span className="max-w-full truncate font-semibold" aria-hidden="true">{t.name.trim().split(/\s+/).map((word) => word.charAt(0)).join("").toLocaleUpperCase("it")}</span>
-                      <span className="max-w-full truncate text-[11px] font-normal">
-                        {kg(t.weightKg)} kg{tareChoice === t.id && containers > 1 ? ` ×${containers}` : ""}
-                      </span>
-                    </Button>
-                  ))}
-                  {tareChoice === "other" && (
-                    <span className="flex min-h-11 items-center rounded-md border border-primary px-2 text-xs" aria-label="Tara manuale">
-                      TM · {kg(tareEach)} kg{containers > 1 ? ` ×${containers}` : ""}
-                    </span>
-                  )}
-                  {isAdmin && (
-                    <Button asChild variant="outline" className="h-11 w-11 shrink-0" aria-label="Aggiungi tara">
-                      <Link to="/impostazioni/tare"><Plus className="size-5" /></Link>
-                    </Button>
-                  )}
-                </div>
-              )}
               {originButton}
               <div className="grid gap-1">
                 <div className="grid grid-cols-3 content-start gap-1" role="group" aria-label="Tastierino">
