@@ -1,5 +1,9 @@
 # Roadmap
 
+## Tare miste in Preparazione
+- [x] Somma per tipo, conteggi visibili, riduzione individuale, reset e tara manuale; storico esistente e RPC invariati.
+- [x] 126 test superati; somma, diminuzione e reset provati a 1280, 867 e 390 px. Conferma simulata: lordo 9,15 kg, tara mista 0,70 kg, netto 8,45 kg, due contenitori e nessun singolo tareId. Nessun ordine reale modificato.
+
 ## Conferma solo peso per pezzi/casse evasi in kg
 - [x] Salvataggio protetto e completamento con peso netto positivo, senza inventare quantità preparate; regola applicata senza riscrivere dati operativi.
 - [x] Dettaglio, card e stampa allineati; ordinato e peso separati.

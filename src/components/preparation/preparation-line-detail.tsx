@@ -47,6 +47,7 @@ import {
   type PreparationSupplier,
 } from "@/lib/preparation";
 import { scaleButtonState, scaleLive, scaleTapOutcome, type ScaleReading } from "@/lib/scales";
+import { changeTareCount, summedTares, type TareCounts } from "@/lib/preparation-tares";
 import { cn } from "@/lib/utils";
 import { PreparationOrigin, type PreparationOriginSave } from "./preparation-origin";
 
@@ -152,7 +153,16 @@ export function PreparationLineDetail({
   const [otherTare, setOtherTare] = useState("");
   const [tareName, setTareName] = useState("");
   const [savingTare, setSavingTare] = useState(false);
-  const [containers, setContainers] = useState(1);
+  const [tareCounts, setTareCounts] = useState<TareCounts>(() => defaultTareId && !filled && weighing.tares.some((t) => t.id === defaultTareId) ? { [defaultTareId]: 1 } : {});
+  const [manualWeight, setManualWeight] = useState(0);
+  const containers = tareCounts[tareChoice] ?? 0;
+  const setContainers = (update: number | ((n: number) => number)) => setTareCounts((counts) => changeTareCount(counts, tareChoice, (typeof update === "function" ? update(counts[tareChoice] ?? 0) : update) - (counts[tareChoice] ?? 0)));
+  const resetTares = () => {
+    setTareCounts({});
+    setManualWeight(0);
+    setOtherTare("");
+    setTareChoice("none");
+  };
   const [source, setSource] = useState<(PreparationWeighButton & { value: string }) | null>(null);
   // Bilancia toccata mentre era in movimento: si aspetta che si fermi, al massimo 5 secondi.
   const [waiting, setWaiting] = useState<{ button: PreparationWeighButton; since: number } | null>(null);
@@ -177,12 +187,7 @@ export function PreparationLineDetail({
   const weighable = kind === "weight" || kind === "count-weight";
   const rawQ = parsePreparationQuantity(quantity);
   const rawW = parsePreparationQuantity(weight);
-  const tareEach =
-    !weighable || tareChoice === "none"
-      ? 0
-      : tareChoice === "other"
-        ? (parsePreparationQuantity(otherTare) ?? 0)
-        : (weighing.tares.find((t) => t.id === tareChoice)?.weightKg ?? 0);
+  const tareSummary = summedTares(weighable ? tareCounts : {}, { ...Object.fromEntries(weighing.tares.map((t) => [t.id, t.weightKg])), other: manualWeight });
   const grossEntered = !weighable
     ? null
     : kind === "weight"
@@ -190,7 +195,7 @@ export function PreparationLineDetail({
         ? null
         : rawQ / unitFactor
       : rawW;
-  const net = preparationNet(grossEntered, tareEach, containers);
+  const net = preparationNet(grossEntered, tareSummary.totalKg, 1);
   const netOk = grossEntered === null || net.valid;
   const enteredQ = kind === "weight" && rawQ !== null ? round((net.netKg ?? 0) * unitFactor) : rawQ;
   const enteredW = kind === "count-weight" && rawW !== null ? net.netKg : rawW;
@@ -295,8 +300,8 @@ export function PreparationLineDetail({
         : {
             grossKg,
             tareKg: round(deltaT + (sumPrevious ? (line.weighing?.tareKg ?? 0) : 0)),
-            containers,
-            tareId: tareChoice !== "none" && tareChoice !== "other" ? tareChoice : null,
+            containers: Math.max(1, tareSummary.containers),
+            tareId: tareSummary.tareId,
             sourceKind: source?.kind ?? null,
             sourceId: source?.id ?? null,
             sourceEdited: source ? weightValue !== source.value : null,
@@ -318,8 +323,7 @@ export function PreparationLineDetail({
   const takeLiveReading = (button: PreparationWeighButton, reading: ScaleReading) => {
     if (reading.weightKg === null) return;
     if (reading.kind === "netto") {
-      setTareChoice("none");
-      setContainers(1);
+      resetTares();
     }
     setScaleTared(reading.kind === "netto");
     applyReading(button, reading.weightKg);
@@ -346,19 +350,14 @@ export function PreparationLineDetail({
   };
   const tareSlots = preparationTareSlots(weighing.tares, defaultTareId, pinnedTare);
   const visibleTares = [...tareSlots, ...weighing.tares.filter((tare) => !tareSlots.some((slot) => slot.id === tare.id))];
-  // Un tocco sceglie la tara; lo stesso tocco di nuovo aggiunge un contenitore.
+  // Ogni tocco aggiunge solo il tipo scelto, senza sostituire le altre tare.
   const tapTare = (id: string) => {
     setScaleTared(false);
-    if (tareChoice === id) setContainers((n) => Math.min(999, n + 1));
-    else {
-      setTareChoice(id);
-      setContainers(1);
-    }
-  };
-  // Tara scelta dal foglio «Altre…»: resta a portata di tocco nella colonna.
-  const pickTare = (id: string) => {
-    setScaleTared(false);
     setTareChoice(id);
+    setTareCounts((counts) => changeTareCount(counts, id, 1));
+  };
+  const pickTare = (id: string) => {
+    tapTare(id);
     setPinnedTare(id);
   };
   const sheetClass =
@@ -370,6 +369,7 @@ export function PreparationLineDetail({
     try {
       const id = await onSaveTare(tareName.trim(), weightKg);
       if (id) {
+        setTareCounts((counts) => { const next = { ...counts }; delete next["other"]; return next; });
         pickTare(id);
         setTareName("");
         setSheet(null);
@@ -425,40 +425,41 @@ export function PreparationLineDetail({
   const tareRail = showTareRail && (
     <div className="flex max-h-[calc(100dvh_-_12px)] w-[88px] shrink-0 flex-col-reverse gap-1 self-end overflow-y-auto sm:w-[104px]" role="group" aria-label="Tara" data-testid="prep-tare-col">
       <Button
-        variant={tareChoice === "none" ? "default" : "outline"}
+        variant={tareSummary.containers === 0 ? "default" : "outline"}
         aria-label="Peso netto"
         title="Peso netto"
-        aria-pressed={tareChoice === "none"}
-        className={cn("h-auto min-h-11 min-w-0 shrink-0 whitespace-normal px-2 text-xs leading-tight", tareChoice !== "none" && "bg-card")}
+        aria-pressed={tareSummary.containers === 0}
+        className={cn("h-auto min-h-11 min-w-0 shrink-0 whitespace-normal px-2 text-xs leading-tight", tareSummary.containers > 0 && "bg-card")}
         onClick={() => {
-          setTareChoice("none");
-          setContainers(1);
+          resetTares();
           setScaleTared(false);
         }}
       >
         Peso netto
       </Button>
       {visibleTares.map((t) => (
+        <div key={t.id} className="flex shrink-0 flex-col gap-0.5">
         <Button
-          key={t.id}
-          variant={tareChoice === t.id ? "default" : "outline"}
-          aria-pressed={tareChoice === t.id}
-          className={cn("h-auto min-h-11 min-w-0 shrink-0 flex-col gap-0 whitespace-normal px-2 text-xs leading-tight", tareChoice !== t.id && "bg-card")}
+          variant={(tareCounts[t.id] ?? 0) > 0 ? "default" : "outline"}
+          aria-pressed={(tareCounts[t.id] ?? 0) > 0}
+          className={cn("h-auto min-h-11 min-w-0 shrink-0 flex-col gap-0 whitespace-normal px-2 text-xs leading-tight", !(tareCounts[t.id] ?? 0) && "bg-card")}
           aria-label={`${t.name} ${kg(t.weightKg)} kg`}
           title={t.name}
           onClick={() => tapTare(t.id)}
         >
           <span className="max-w-full break-words whitespace-normal font-semibold">{t.name}</span>
           <span className="max-w-full truncate text-[11px] font-normal">
-            {kg(t.weightKg)} kg{tareChoice === t.id && containers > 1 ? ` ×${containers}` : ""}
+            {kg(t.weightKg)} kg{(tareCounts[t.id] ?? 0) > 0 ? ` ×${tareCounts[t.id]}` : ""}
           </span>
         </Button>
+        {(tareCounts[t.id] ?? 0) > 0 && <Button variant="outline" className="h-8 bg-card" aria-label={`Togli una tara ${t.name}`} onClick={() => setTareCounts((counts) => changeTareCount(counts, t.id, -1))}><Minus className="size-4" /></Button>}
+        </div>
       ))}
       <Button
-        variant={tareChoice === "other" ? "default" : "outline"}
+        variant={(tareCounts["other"] ?? 0) > 0 ? "default" : "outline"}
         aria-label="Tara manuale"
-        aria-pressed={tareChoice === "other"}
-        className={cn("h-auto min-h-11 min-w-0 shrink-0 flex-col gap-0 whitespace-normal px-2 text-xs leading-tight", tareChoice !== "other" && "bg-card")}
+        aria-pressed={(tareCounts["other"] ?? 0) > 0}
+        className={cn("h-auto min-h-11 min-w-0 shrink-0 flex-col gap-0 whitespace-normal px-2 text-xs leading-tight", !(tareCounts["other"] ?? 0) && "bg-card")}
         onClick={() => {
           setScaleTared(false);
           setTareChoice("other");
@@ -466,8 +467,10 @@ export function PreparationLineDetail({
         }}
       >
         <span>Tara manuale</span>
-        {tareChoice === "other" && <span>{kg(tareEach)} kg{containers > 1 ? ` ×${containers}` : ""}</span>}
+        {(tareCounts["other"] ?? 0) > 0 && <span>{kg(manualWeight)} kg ×{tareCounts["other"]}</span>}
       </Button>
+      {(tareCounts["other"] ?? 0) > 0 && <Button variant="outline" className="h-8 shrink-0 bg-card" aria-label="Togli una tara manuale" onClick={() => setTareCounts((counts) => changeTareCount(counts, "other", -1))}><Minus className="size-4" /></Button>}
+      <Button variant="outline" className="h-auto min-h-11 shrink-0 whitespace-normal bg-card px-2 text-xs" onClick={resetTares}>Azzera tare</Button>
       {isAdmin && (
         <Button asChild variant="outline" className="h-11 shrink-0 bg-card" aria-label="Aggiungi tara">
           <Link to="/impostazioni/tare"><Plus className="size-5" /></Link>
@@ -792,7 +795,7 @@ export function PreparationLineDetail({
                 </div>
                 {weighable &&
                   (netOk ? (
-                    <p data-testid="prep-net" className="truncate px-2 text-[11px] leading-4">
+                    <p data-testid="prep-net" className="break-words px-2 text-[11px] leading-4">
                       Lordo {kg(grossEntered)} · Tara {kg(net.tareKg)} · Netto{" "}
                       {kg(grossEntered === null ? null : net.netKg)} kg
                     </p>
@@ -807,14 +810,17 @@ export function PreparationLineDetail({
                     </p>
                   ))}
                 {weightSuffices && (
-                  <p className="truncate px-2 text-[11px] leading-4">Il peso netto basta per confermare; pezzi o casse sono facoltativi.</p>
+                  <p className="break-words px-2 text-[11px] leading-4">Il peso netto basta per confermare; pezzi o casse sono facoltativi.</p>
                 )}
                 {kind === "count-weight" && totalW === null && (
-                  <p className="truncate px-2 text-[11px] leading-4">
+                  <p className="break-words px-2 text-[11px] leading-4">
                     Senza peso puoi salvare: la card resta «Parziale».
                   </p>
                 )}
               </div>
+              {weighable && tareSummary.containers > 0 && <p data-testid="prep-tare-summary" className="text-xs break-words">
+                {weighing.tares.filter((t) => (tareCounts[t.id] ?? 0) > 0).map((t) => `${t.name} ×${tareCounts[t.id]}`).concat((tareCounts["other"] ?? 0) > 0 ? [`Tara manuale ×${tareCounts["other"]}`] : []).join(" · ")} · Totale {kg(tareSummary.totalKg)} kg
+              </p>}
               {originButton}
               <div className="grid gap-1">
                 <div className="grid grid-cols-3 content-start gap-1" role="group" aria-label="Tastierino">
@@ -951,10 +957,10 @@ export function PreparationLineDetail({
             </SheetHeader>
             <Button
               className="h-12 w-full"
-              variant={tareChoice === "none" ? "default" : "outline"}
-              aria-pressed={tareChoice === "none"}
+              variant={tareSummary.containers === 0 ? "default" : "outline"}
+              aria-pressed={tareSummary.containers === 0}
               onClick={() => {
-                setTareChoice("none");
+                resetTares();
                 setSheet(null);
               }}
             >
@@ -966,8 +972,8 @@ export function PreparationLineDetail({
                   <Button
                     key={t.id}
                     className="h-auto min-h-12 min-w-0 flex-col gap-0 whitespace-normal px-2 py-1"
-                    variant={tareChoice === t.id ? "default" : "outline"}
-                    aria-pressed={tareChoice === t.id}
+                    variant={(tareCounts[t.id] ?? 0) > 0 ? "default" : "outline"}
+                    aria-pressed={(tareCounts[t.id] ?? 0) > 0}
                     onClick={() => {
                       pickTare(t.id);
                       setSheet(null);
@@ -983,8 +989,8 @@ export function PreparationLineDetail({
             )}
             <Button
               className="h-11 w-full"
-              variant={tareChoice === "other" ? "default" : "outline"}
-              aria-pressed={tareChoice === "other"}
+              variant={(tareCounts["other"] ?? 0) > 0 ? "default" : "outline"}
+              aria-pressed={(tareCounts["other"] ?? 0) > 0}
               onClick={() => {
                 setScaleTared(false);
                 setTareChoice("other");
@@ -1009,7 +1015,11 @@ export function PreparationLineDetail({
                   <Button
                     className="h-11"
                     disabled={!positive(parsePreparationQuantity(otherTare))}
-                    onClick={() => setSheet(null)}
+                    onClick={() => {
+                      setManualWeight(parsePreparationQuantity(otherTare) ?? 0);
+                      setTareCounts((counts) => ({ ...counts, other: counts["other"] || 1 }));
+                      setSheet(null);
+                    }}
                   >
                     Usa
                   </Button>
@@ -1047,8 +1057,8 @@ export function PreparationLineDetail({
                 variant="outline"
                 className="size-11"
                 aria-label="Un contenitore in meno"
-                disabled={containers <= 1}
-                onClick={() => setContainers((n) => Math.max(1, n - 1))}
+                disabled={containers <= 0}
+                onClick={() => setContainers((n) => Math.max(0, n - 1))}
               >
                 <Minus className="size-5" />
               </Button>
