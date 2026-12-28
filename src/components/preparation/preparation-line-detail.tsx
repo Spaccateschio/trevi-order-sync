@@ -454,11 +454,20 @@ export function PreparationLineDetail({
           </span>
         </Button>
       ))}
-      {tareChoice === "other" && (
-        <span className="flex min-h-11 shrink-0 flex-col justify-center rounded-md border border-primary bg-card px-2 text-xs" aria-label="Tara manuale">
-          Tara manuale · {kg(tareEach)} kg{containers > 1 ? ` ×${containers}` : ""}
-        </span>
-      )}
+      <Button
+        variant={tareChoice === "other" ? "default" : "outline"}
+        aria-label="Tara manuale"
+        aria-pressed={tareChoice === "other"}
+        className={cn("h-auto min-h-11 min-w-0 shrink-0 flex-col gap-0 whitespace-normal px-2 text-xs leading-tight", tareChoice !== "other" && "bg-card")}
+        onClick={() => {
+          setScaleTared(false);
+          setTareChoice("other");
+          setSheet("tare");
+        }}
+      >
+        <span>Tara manuale</span>
+        {tareChoice === "other" && <span>{kg(tareEach)} kg{containers > 1 ? ` ×${containers}` : ""}</span>}
+      </Button>
       {isAdmin && (
         <Button asChild variant="outline" className="h-11 shrink-0 bg-card" aria-label="Aggiungi tara">
           <Link to="/impostazioni/tare"><Plus className="size-5" /></Link>
