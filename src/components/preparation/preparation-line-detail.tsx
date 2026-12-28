@@ -76,6 +76,7 @@ export type PreparationWeighingInput = {
 
 export function PreparationLineDetail({
   line,
+  remainingLines = [],
   photoUrl = null,
   fromX,
   locked,
@@ -103,6 +104,8 @@ export function PreparationLineDetail({
   allSuppliers?: PreparationSupplier[];
   onSaveOrigin?: (lots: PreparationOriginSave) => Promise<boolean>;
   line: PreparationLine;
+  /** Altri articoli ancora da preparare dello stesso ordine, solo da leggere. */
+  remainingLines?: PreparationLine[];
   photoUrl?: string | null;
   fromX: boolean;
   locked: boolean;
@@ -424,6 +427,7 @@ export function PreparationLineDetail({
       active ? "bg-primary/10 ring-2 ring-primary" : "bg-transparent",
     );
   const showTareRail = inEntry && weighable;
+  const otherLines = remainingLines.filter((item) => item.id !== line.id);
   const tareRail = showTareRail && (
     <div className="flex max-h-[calc(100dvh_-_12px)] w-[88px] shrink-0 flex-col-reverse gap-1 self-end overflow-y-auto sm:w-[104px]" role="group" aria-label="Tara" data-testid="prep-tare-col">
       <Button
@@ -533,7 +537,7 @@ export function PreparationLineDetail({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         className={cn(
-          "flex w-[calc(100%_-_12px)] items-start gap-2 border-0 bg-transparent p-0 shadow-none max-sm:top-auto max-sm:bottom-1.5 max-sm:max-w-none max-sm:translate-y-0",
+          "flex max-h-[calc(100dvh_-_12px)] w-[calc(100%_-_12px)] flex-col items-stretch gap-2 overflow-y-auto border-0 bg-transparent p-0 shadow-none max-sm:top-auto max-sm:bottom-1.5 max-sm:max-w-none max-sm:translate-y-0",
           showScaleRail ? "[&>button]:right-32 max-sm:[&>button]:right-[104px]" : "",
           showTareRail && showScaleRail ? "sm:max-w-[644px]" : showTareRail || showScaleRail ? "sm:max-w-[532px]" : "sm:max-w-[420px]",
         )}
@@ -554,6 +558,7 @@ export function PreparationLineDetail({
           event.preventDefault();
         }}
       >
+        <div className={cn("flex min-h-0 shrink-0 items-start gap-2", otherLines.length > 0 && "[&>div]:max-h-[calc(100dvh_-_120px)]")}>
         {tareRail}
         <div data-testid="preparation-weight-window" className="flex max-h-[calc(100dvh_-_12px)] min-w-0 flex-1 flex-col gap-2 overflow-hidden rounded-lg border-2 border-primary bg-background p-3 max-sm:p-2">
         <DialogHeader className="shrink-0 space-y-1 pr-8 text-left">
@@ -1124,6 +1129,21 @@ export function PreparationLineDetail({
         </Sheet>
         </div>
         {scaleRail}
+        </div>
+        {otherLines.length > 0 && (
+          <section aria-label="Altri articoli da preparare" data-testid="preparation-remaining-lines" className="shrink-0 rounded-lg border bg-background p-2">
+            <h3 className="mb-1 text-xs font-semibold">Altri articoli da preparare ({otherLines.length})</h3>
+            <ul className="flex gap-2 overflow-x-auto pb-1">
+              {otherLines.map((item) => (
+                <li key={item.id} className="w-48 shrink-0 rounded-md border bg-muted/40 px-3 py-2">
+                  <p className="whitespace-normal break-words text-sm font-semibold leading-tight">{item.name ?? "Prodotto"}</p>
+                  <p className="mt-1 text-xs">Ordinato: <strong>{fmt(item.requested)} {item.orderUnit === undefined ? item.unit : item.orderUnit}</strong></p>
+                  {item.notes && <p className="mt-1 whitespace-normal break-words text-xs text-muted-foreground">{item.notes}</p>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </DialogContent>
     </Dialog>
   );
