@@ -421,10 +421,62 @@ export function PreparationLineDetail({
       "min-w-0 rounded-sm px-2 py-1 text-left",
       active ? "bg-primary/10 ring-2 ring-primary" : "bg-transparent",
     );
+  const showScaleRail = inEntry && weighable && (buttons.length > 0 || isAdmin);
+  const scaleRail = showScaleRail && (
+    <div
+      role="group"
+      aria-label="Bilance"
+      className="flex max-h-[calc(100dvh_-_12px)] w-20 shrink-0 flex-col gap-1 overflow-y-auto sm:w-[104px]"
+    >
+      {buttons.map((b) => {
+        const live = b.live ? scaleLive(liveReading(b.id)) : null;
+        const used = source?.kind === b.kind && source.id === b.id;
+        const state = !live
+          ? "simulata"
+          : waiting?.button.id === b.id
+            ? "Attendo che si fermi…"
+            : refused?.id === b.id && refused.label === live.label
+              ? refused.reason
+              : scalesQuery.isPending
+                ? "Lettura…"
+                : scaleButtonState(live);
+        const weightText = live ? (live.weightKg === null ? "—" : `${kgLive(live.weightKg)} kg`) : null;
+        return (
+          <Button
+            key={`${b.kind}-${b.id}`}
+            variant={used ? "default" : b.preferred ? "secondary" : "outline"}
+            aria-pressed={used}
+            aria-label={`${b.name}: ${weightText ? `${weightText}, ` : ""}${state}`}
+            data-testid={`prep-scale-${b.name}`}
+            className={cn("h-auto min-h-11 min-w-0 gap-1.5 px-1.5 py-1", !used && "bg-card", b.preferred && "border-2 border-primary")}
+            onClick={() => readFrom(b)}
+          >
+            {b.kind === "scale" ? <Scale className="size-4 shrink-0 max-sm:hidden" /> : <Lightbulb className="size-4 shrink-0 max-sm:hidden" />}
+            <span className="flex min-w-0 flex-1 flex-col text-left leading-tight">
+              <span data-testid={used ? "prep-source" : undefined} className="truncate text-xs font-semibold">
+                {b.name}
+                {used && source && weightValue !== source.value ? " · corretto a mano" : ""}
+              </span>
+              {weightText && <span data-testid="prep-scale-weight" className="truncate text-sm font-bold tabular-nums">{weightText}</span>}
+              <span data-testid="prep-scale-state" className="truncate text-[11px] font-normal">{live ? state : "sim."}</span>
+            </span>
+          </Button>
+        );
+      })}
+      {isAdmin && (
+        <Button asChild variant="outline" className="h-11 bg-card" aria-label="Aggiungi bilancia">
+          <Link to="/impostazioni/bilance"><Plus className="size-5" /></Link>
+        </Button>
+      )}
+    </div>
+  );
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        className="flex max-h-[100dvh] flex-col gap-2 overflow-hidden border-2 border-primary p-3 sm:max-w-[420px] max-sm:top-auto max-sm:bottom-0 max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-b-none"
+        className={cn(
+          "flex w-[calc(100%_-_12px)] items-start gap-2 border-0 bg-transparent p-0 shadow-none max-sm:top-auto max-sm:bottom-1.5 max-sm:max-w-none max-sm:translate-y-0",
+          showScaleRail ? "sm:max-w-[532px] [&>button]:right-32 max-sm:[&>button]:right-[104px]" : "sm:max-w-[420px]",
+        )}
         onKeyDown={(event) => {
           if (
             locked ||
@@ -442,6 +494,7 @@ export function PreparationLineDetail({
           event.preventDefault();
         }}
       >
+        <div data-testid="preparation-weight-window" className="flex max-h-[calc(100dvh_-_12px)] min-w-0 flex-1 flex-col gap-2 overflow-hidden rounded-lg border-2 border-primary bg-background p-3">
         <DialogHeader className="shrink-0 space-y-1 pr-8 text-left">
           <DialogTitle className="break-words">{line.name ?? "Prodotto"}</DialogTitle>
           <DialogDescription className="text-xs text-foreground">
@@ -750,54 +803,6 @@ export function PreparationLineDetail({
                   )}
                 </div>
               )}
-              {weighable && (buttons.length > 0 || isAdmin) && (
-                <div
-                  role="group"
-                  aria-label="Bilance"
-                  className="grid min-w-0 grid-cols-3 gap-1"
-                >
-                  {buttons.map((b) => {
-                    const live = b.live ? scaleLive(liveReading(b.id)) : null;
-                    const used = source?.kind === b.kind && source.id === b.id;
-                    const state = !live
-                      ? "simulata"
-                      : waiting?.button.id === b.id
-                        ? "Attendo che si fermi…"
-                        : refused?.id === b.id && refused.label === live.label
-                          ? refused.reason
-                          : scalesQuery.isPending
-                            ? "Lettura…"
-                            : scaleButtonState(live);
-                    const weightText = live ? (live.weightKg === null ? "—" : `${kgLive(live.weightKg)} kg`) : null;
-                    return (
-                      <Button
-                        key={`${b.kind}-${b.id}`}
-                        variant={used ? "default" : b.preferred ? "secondary" : "outline"}
-                        aria-pressed={used}
-                        aria-label={`${b.name}: ${weightText ? `${weightText}, ` : ""}${state}`}
-                        data-testid={`prep-scale-${b.name}`}
-                        className={cn("h-auto min-h-11 min-w-0 gap-1.5 px-1.5 py-1", b.preferred && "border-2 border-primary")}
-                        onClick={() => readFrom(b)}
-                      >
-                        {b.kind === "scale" ? <Scale className="size-4 shrink-0" /> : <Lightbulb className="size-4 shrink-0" />}
-                        <span className="flex min-w-0 flex-col text-left leading-tight">
-                          <span data-testid={used ? "prep-source" : undefined} className="truncate text-xs font-semibold">
-                            {b.name}
-                            {used && source && weightValue !== source.value ? " · corretto a mano" : ""}
-                          </span>
-                          {weightText && <span data-testid="prep-scale-weight" className="truncate text-sm font-bold tabular-nums">{weightText}</span>}
-                          <span data-testid="prep-scale-state" className="truncate text-[11px] font-normal">{live ? state : "sim."}</span>
-                        </span>
-                      </Button>
-                    );
-                  })}
-                  {isAdmin && (
-                    <Button asChild variant="outline" className="h-11" aria-label="Aggiungi bilancia">
-                      <Link to="/impostazioni/bilance"><Plus className="size-5" /></Link>
-                    </Button>
-                  )}
-                </div>
-              )}
               {originButton}
               <div className="grid gap-1">
                 <div className="grid grid-cols-3 content-start gap-1" role="group" aria-label="Tastierino">
@@ -1085,6 +1090,8 @@ export function PreparationLineDetail({
             </Button>
           </SheetContent>
         </Sheet>
+        </div>
+        {scaleRail}
       </DialogContent>
     </Dialog>
   );
