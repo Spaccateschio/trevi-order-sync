@@ -159,7 +159,7 @@ export function PreparationLineDetail({
   // Motivo per cui l'ultimo tocco non ha preso il peso (il numero non cambia).
   const [refused, setRefused] = useState<{ id: string; reason: string; label: string } | null>(null);
   // La bilancia ha mandato già il netto: la tara non si toglie due volte.
-  const [scaleTared, setScaleTared] = useState(false);
+  const [, setScaleTared] = useState(false);
   // Tara scelta dal foglio «Altre…»: prende il secondo posto nella colonna.
   const [pinnedTare, setPinnedTare] = useState<string | null>(null);
   const [, setTick] = useState(0);
@@ -345,6 +345,7 @@ export function PreparationLineDetail({
     }
   };
   const tareSlots = preparationTareSlots(weighing.tares, defaultTareId, pinnedTare);
+  const visibleTares = [...tareSlots, ...weighing.tares.filter((tare) => !tareSlots.some((slot) => slot.id === tare.id))];
   // Un tocco sceglie la tara; lo stesso tocco di nuovo aggiunge un contenitore.
   const tapTare = (id: string) => {
     setScaleTared(false);
@@ -705,6 +706,55 @@ export function PreparationLineDetail({
                   </p>
                 )}
               </div>
+              {weighable && (
+                <div className="flex min-w-0 flex-wrap gap-1" role="group" aria-label="Tara" data-testid="prep-tare-col">
+                  <Button
+                    variant={tareChoice === "none" ? "default" : "outline"}
+                    aria-pressed={tareChoice === "none"}
+                    className="h-auto min-h-11 min-w-0 whitespace-normal px-2 text-xs leading-tight"
+                    onClick={() => {
+                      setTareChoice("none");
+                      setContainers(1);
+                      setScaleTared(false);
+                    }}
+                  >
+                    Peso netto
+                  </Button>
+                  {visibleTares.map((t) => (
+                    <Button
+                      key={t.id}
+                      variant={tareChoice === t.id ? "default" : "outline"}
+                      aria-pressed={tareChoice === t.id}
+                      className="h-auto min-h-11 min-w-0 flex-col gap-0 px-2 text-xs leading-tight"
+                      onClick={() => tapTare(t.id)}
+                    >
+                      <span className="max-w-full truncate font-semibold">{t.name}</span>
+                      <span className="max-w-full truncate text-[11px] font-normal">
+                        {kg(t.weightKg)} kg{tareChoice === t.id && containers > 1 ? ` ×${containers}` : ""}
+                      </span>
+                    </Button>
+                  ))}
+                  <Button
+                    variant={tareChoice === "other" ? "default" : "outline"}
+                    aria-pressed={tareChoice === "other"}
+                    aria-haspopup="dialog"
+                    className="h-auto min-h-11 min-w-0 flex-col gap-0 px-2 text-xs leading-tight"
+                    onClick={() => setSheet("tare")}
+                  >
+                    <span className="max-w-full truncate font-semibold">Altre…</span>
+                    {tareChoice === "other" && (
+                      <span className="max-w-full truncate text-[11px] font-normal">
+                        {kg(tareEach)} kg{containers > 1 ? ` ×${containers}` : ""}
+                      </span>
+                    )}
+                  </Button>
+                  {isAdmin && (
+                    <Button asChild variant="outline" className="h-11 w-11 shrink-0" aria-label="Aggiungi tara">
+                      <Link to="/impostazioni/tare"><Plus className="size-5" /></Link>
+                    </Button>
+                  )}
+                </div>
+              )}
               {originButton}
               <div className={cn("grid gap-1", weighable && "grid-cols-[minmax(0,3fr)_minmax(0,1.2fr)]")}>
                 <div className="grid grid-cols-3 content-start gap-1" role="group" aria-label="Tastierino">
@@ -770,48 +820,6 @@ export function PreparationLineDetail({
                         )}
                       </div>
                     )}
-                    <div className="flex min-w-0 flex-col gap-1" role="group" aria-label="Tara" data-testid="prep-tare-col">
-                      <Button
-                        variant={tareChoice === "none" ? "default" : "outline"}
-                        aria-pressed={tareChoice === "none"}
-                        className="h-auto min-h-11 min-w-0 flex-1 whitespace-normal px-1 text-xs leading-tight"
-                        onClick={() => {
-                          setTareChoice("none");
-                          setContainers(1);
-                          setScaleTared(false);
-                        }}
-                      >
-                        {scaleTared && tareChoice === "none" ? "Già tarata" : "Senza tara"}
-                      </Button>
-                      {tareSlots.map((t) => (
-                        <Button
-                          key={t.id}
-                          variant={tareChoice === t.id ? "default" : "outline"}
-                          aria-pressed={tareChoice === t.id}
-                          className="h-auto min-h-11 min-w-0 flex-1 flex-col gap-0 px-1 text-xs leading-tight"
-                          onClick={() => tapTare(t.id)}
-                        >
-                          <span className="max-w-full truncate font-semibold">{t.name}</span>
-                          <span className="max-w-full truncate text-[11px] font-normal">
-                            {kg(t.weightKg)} kg{tareChoice === t.id && containers > 1 ? ` ×${containers}` : ""}
-                          </span>
-                        </Button>
-                      ))}
-                      <Button
-                        variant={tareChoice === "other" ? "default" : "outline"}
-                        aria-pressed={tareChoice === "other"}
-                        aria-haspopup="dialog"
-                        className="h-auto min-h-11 min-w-0 flex-1 flex-col gap-0 px-1 text-xs leading-tight"
-                        onClick={() => setSheet("tare")}
-                      >
-                        <span className="max-w-full truncate font-semibold">Altre…</span>
-                        {tareChoice === "other" && (
-                          <span className="max-w-full truncate text-[11px] font-normal">
-                            {kg(tareEach)} kg{containers > 1 ? ` ×${containers}` : ""}
-                          </span>
-                        )}
-                      </Button>
-                    </div>
                   </div>
                 )}
               </div>
