@@ -21,7 +21,7 @@
 - Missing-quantity bulk completion selects visibly empty fields through the shared pure predicate and reuses existing exclusion/evaluation commands; generation waits for refreshed rows so pending numeric drafts are never silently excluded or confirmed.
 
 - Operational pages show only current work; when the purchase cycle is not red, past counts and closed lists are reachable only via history views (no data deleted).
-- Sent order edits use customer_update_order_full, request/decide_order_change or supplier_cancel_order: DB order/supplier locks decide concurrency; every change logs purchase_order_changes.
+- Sent edits: customer_update_order_full, request/decide_order_change, supplier_cancel_order, supplier_update_order_delivery; DB order/supplier locks serialize; purchase_order_changes logs every change.
 - Supplier purchase-to-stock conversion uses effective_supplier_conversion with verified stock unit/package version: fixed factors produce exact equivalents, variable factors only indications. Legacy conversion columns remain for compatibility and historical snapshots, never as silent fallbacks.
 - U.M. di magazzino, confezioni e conversioni si scrivono solo con set_product_stock_unit / manage_product_stock_package / set_supplier_unit_conversion (flag app.unit_config_rpc nei trigger): il browser non le scrive direttamente.
 
@@ -45,7 +45,7 @@
 - Ordini: mai totali in euro; prezzo indicativo fino allo scarico Danea (listino del cliente in quel momento).
 - Area piattaforma (/piattaforma): team interno in platform_team_members con permessi per sezione; super admin gestisce il team via manage_platform_team_member; letture cross-azienda solo in sola lettura via supabaseAdmin dopo is_platform_admin; ogni azione va in platform_audit_log; mai modificare dati delle aziende clienti.
 - Tests require real roles/paths (app authenticated; Danea public endpoint/station), never privileged SQL. Real Danea calls require explicit authorization.
-- Ordini già scaricati da Danea intoccabili: niente ricalcolo prezzi, storico retroattivo o cambio stato; il riscarico senza storico usa la logica precedente (test con danea-orders-xml.legacy.ts).
+- Ordini scaricati in Danea: modificabili in Preparazione, poi «Da riscaricare» con lo stesso danea_number (mai rigenerato); riscarico storico invariato (danea-orders-xml.legacy.ts).
 - Clarify closed-list undo errors via RLS reads after RPC rejection; SQL guards remain unchanged.
 - Mockups: isolated React state only. Platform bell uses caller-owned items/actions; read state never changes request status.
 - Product purchase units: saveProductPurchaseUnits/context.supabase → authenticated-only save_product_purchase_units; auth.uid() + DB admin check, no actor/company argument or privileged client. Direct purchases, manual-supplier shopping and supplier views reuse product units dynamically without duplicate settings. Defaults propose only untouched quantities; saves invalidate reads. Never rewrite links/snapshots; B2B stays seller-controlled; destination stars stay in product_direct_purchase_preferences.

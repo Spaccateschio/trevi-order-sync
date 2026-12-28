@@ -7,11 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.17"
-  }
   public: {
     Tables: {
       account_email_change_requests: {
@@ -33,9 +28,7 @@ export type Database = {
           rejected_at: string | null
           status: string
           user_id: string
-          _account_email_change_follow_links: undefined | null
         }
-        ComputedFields: "_account_email_change_follow_links"
         Insert: {
           applying_at?: string | null
           cancelled_at?: string | null
@@ -87,7 +80,6 @@ export type Database = {
           is_default: boolean
           supplier_record_id: string | null
         }
-        ComputedFields: never
         Insert: {
           address_id: string
           company_id?: string | null
@@ -161,7 +153,6 @@ export type Database = {
           updated_at: string
           visible_to_partners: boolean
         }
-        ComputedFields: never
         Insert: {
           address_line?: string | null
           city?: string | null
@@ -239,7 +230,6 @@ export type Database = {
           entity_type: string
           id: string
         }
-        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -279,7 +269,6 @@ export type Database = {
           product_id: string
           seller_company_id: string
         }
-        ComputedFields: never
         Insert: {
           buyer_company_id: string
           created_at?: string
@@ -326,7 +315,6 @@ export type Database = {
           invitation_id: string
           token_hash: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           invitation_id: string
@@ -360,7 +348,6 @@ export type Database = {
           requested_by: string
           send_token_hash: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           completed_at?: string | null
@@ -425,7 +412,6 @@ export type Database = {
           status: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -524,7 +510,6 @@ export type Database = {
           vat_normalized: string | null
           vat_number: string | null
         }
-        ComputedFields: never
         Insert: {
           address_line?: string | null
           brand_primary_color?: string | null
@@ -630,7 +615,6 @@ export type Database = {
           id: string
           subject_member_id: string | null
         }
-        ComputedFields: never
         Insert: {
           action: string
           actor_kind: string
@@ -679,7 +663,6 @@ export type Database = {
           supplier_record_id: string | null
           text: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -722,7 +705,6 @@ export type Database = {
           feature_key: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           enabled?: boolean
@@ -770,7 +752,6 @@ export type Database = {
           token_hash: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           customer_record_id?: string | null
@@ -843,7 +824,6 @@ export type Database = {
           member_id: string
           role: Database["public"]["Enums"]["app_role"]
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -885,7 +865,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -934,7 +913,6 @@ export type Database = {
           updated_at: string
           wednesday: boolean
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -990,7 +968,6 @@ export type Database = {
           company_id: string
           owner_member_id: string
         }
-        ComputedFields: never
         Insert: {
           assigned_at?: string
           assigned_by?: string | null
@@ -1028,7 +1005,6 @@ export type Database = {
           id: string
           product_id: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -1068,7 +1044,6 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           note: string
@@ -1109,7 +1084,6 @@ export type Database = {
           product_id: string
           product_supplier_link_id: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -1150,6 +1124,155 @@ export type Database = {
           },
         ]
       }
+      company_scale_keys: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          key_hash: string
+          key_prefix: string
+          key_salt: string
+          last_used_at: string | null
+          revoked_at: string | null
+          revoked_by: string | null
+          scale_id: string
+          status: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key_hash: string
+          key_prefix: string
+          key_salt: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          scale_id: string
+          status?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          key_salt?: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          scale_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_scale_keys_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_scale_keys_scale_id_fkey"
+            columns: ["scale_id"]
+            isOneToOne: false
+            referencedRelation: "company_scales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_scale_readings: {
+        Row: {
+          company_id: string
+          is_stable: boolean
+          received_at: string
+          scale_id: string
+          status: string
+          weight_kg: number | null
+          weight_kind: string
+        }
+        Insert: {
+          company_id: string
+          is_stable: boolean
+          received_at?: string
+          scale_id: string
+          status: string
+          weight_kg?: number | null
+          weight_kind: string
+        }
+        Update: {
+          company_id?: string
+          is_stable?: boolean
+          received_at?: string
+          scale_id?: string
+          status?: string
+          weight_kg?: number | null
+          weight_kind?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_scale_readings_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_scale_readings_scale_id_fkey"
+            columns: ["scale_id"]
+            isOneToOne: true
+            referencedRelation: "company_scales"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_scales: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          is_test: boolean
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          is_test?: boolean
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          is_test?: boolean
+          name?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_scales_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_sell_requests: {
         Row: {
           admin_notified_at: string | null
@@ -1165,7 +1288,6 @@ export type Database = {
           status: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           admin_notified_at?: string | null
           company_id: string
@@ -1219,7 +1341,6 @@ export type Database = {
           timezone: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -1265,6 +1386,50 @@ export type Database = {
           },
         ]
       }
+      company_tares: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          name: string
+          sort_order: number
+          updated_at: string
+          weight_kg: number
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          sort_order?: number
+          updated_at?: string
+          weight_kg: number
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          sort_order?: number
+          updated_at?: string
+          weight_kg?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_tares_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_destinations: {
         Row: {
           address_id: string | null
@@ -1289,7 +1454,6 @@ export type Database = {
           supplier_record_id: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           address_id?: string | null
           buyer_address_id?: string | null
@@ -1386,7 +1550,6 @@ export type Database = {
           invitation_token: string
           item_id: string
         }
-        ComputedFields: never
         Insert: {
           invitation_token: string
           item_id: string
@@ -1413,7 +1576,6 @@ export type Database = {
           group_id: string
           seller_company_id: string
         }
-        ComputedFields: never
         Insert: {
           added_by?: string | null
           created_at?: string
@@ -1462,7 +1624,6 @@ export type Database = {
           seller_company_id: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           color: string
           created_at?: string
@@ -1497,7 +1658,6 @@ export type Database = {
           request_id: string
           token_hash: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           request_id: string
@@ -1532,7 +1692,6 @@ export type Database = {
           updated_at: string
           vat_number: string | null
         }
-        ComputedFields: never
         Insert: {
           buyer_company_id?: string | null
           customer_record_id: string
@@ -1600,7 +1759,6 @@ export type Database = {
           owner_email: string
           seller_company_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -1640,7 +1798,6 @@ export type Database = {
           seller_company_id: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           buyer_company_id: string
           created_at?: string
@@ -1708,7 +1865,6 @@ export type Database = {
           status: Database["public"]["Enums"]["proposed_update_status"]
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           current_value?: string | null
@@ -1798,7 +1954,6 @@ export type Database = {
           vat_normalized: string | null
           vat_number: string | null
         }
-        ComputedFields: never
         Insert: {
           address_line?: string | null
           agent?: string | null
@@ -1911,7 +2066,6 @@ export type Database = {
           status: Database["public"]["Enums"]["entity_status"]
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -1954,7 +2108,6 @@ export type Database = {
           reason: string
           remote_hint: string | null
         }
-        ComputedFields: never
         Insert: {
           attempted_username?: string | null
           created_at?: string
@@ -1970,6 +2123,113 @@ export type Database = {
           remote_hint?: string | null
         }
         Relationships: []
+      }
+      danea_manual_order_exports: {
+        Row: {
+          actor_user_id: string
+          company_id: string
+          created_at: string
+          excluded: Json
+          id: string
+          incomplete_order_ids: string[]
+          order_count: number
+          order_ids: string[]
+          payload_bytes: number | null
+          payload_hash: string | null
+          price_list_updated_at: string | null
+          redownload_order_ids: string[]
+          warnings: Json
+        }
+        Insert: {
+          actor_user_id: string
+          company_id: string
+          created_at?: string
+          excluded?: Json
+          id?: string
+          incomplete_order_ids?: string[]
+          order_count?: number
+          order_ids?: string[]
+          payload_bytes?: number | null
+          payload_hash?: string | null
+          price_list_updated_at?: string | null
+          redownload_order_ids?: string[]
+          warnings?: Json
+        }
+        Update: {
+          actor_user_id?: string
+          company_id?: string
+          created_at?: string
+          excluded?: Json
+          id?: string
+          incomplete_order_ids?: string[]
+          order_count?: number
+          order_ids?: string[]
+          payload_bytes?: number | null
+          payload_hash?: string | null
+          price_list_updated_at?: string | null
+          redownload_order_ids?: string[]
+          warnings?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "danea_manual_order_exports_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      danea_order_download_state: {
+        Row: {
+          actor_user_id: string | null
+          company_id: string
+          content_signature: string | null
+          incomplete: boolean
+          kind: string
+          last_at: string
+          legacy: boolean
+          order_id: string
+          updated_at: string
+        }
+        Insert: {
+          actor_user_id?: string | null
+          company_id: string
+          content_signature?: string | null
+          incomplete?: boolean
+          kind: string
+          last_at: string
+          legacy?: boolean
+          order_id: string
+          updated_at?: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          company_id?: string
+          content_signature?: string | null
+          incomplete?: boolean
+          kind?: string
+          last_at?: string
+          legacy?: boolean
+          order_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "danea_order_download_state_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "danea_order_download_state_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       danea_order_export_lines: {
         Row: {
@@ -1991,7 +2251,6 @@ export type Database = {
           reason: string | null
           seller_product_id: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -2061,14 +2320,129 @@ export type Database = {
           },
         ]
       }
+      danea_order_export_prepared_lines: {
+        Row: {
+          added_line_id: string | null
+          company_id: string
+          created_at: string
+          customer_price: number | null
+          customer_price_unit_code: string | null
+          export_id: string | null
+          id: string
+          item_id: string | null
+          line_unit_code: string | null
+          list_number: number | null
+          list_price: number | null
+          manual_export_id: string | null
+          order_id: string
+          price: number | null
+          price_list_updated_at: string | null
+          price_unit_code: string | null
+          price_unit_id: string | null
+          quantity: number | null
+          reason: string | null
+          reused: boolean
+          seller_product_id: string | null
+        }
+        Insert: {
+          added_line_id?: string | null
+          company_id: string
+          created_at?: string
+          customer_price?: number | null
+          customer_price_unit_code?: string | null
+          export_id?: string | null
+          id?: string
+          item_id?: string | null
+          line_unit_code?: string | null
+          list_number?: number | null
+          list_price?: number | null
+          manual_export_id?: string | null
+          order_id: string
+          price?: number | null
+          price_list_updated_at?: string | null
+          price_unit_code?: string | null
+          price_unit_id?: string | null
+          quantity?: number | null
+          reason?: string | null
+          reused?: boolean
+          seller_product_id?: string | null
+        }
+        Update: {
+          added_line_id?: string | null
+          company_id?: string
+          created_at?: string
+          customer_price?: number | null
+          customer_price_unit_code?: string | null
+          export_id?: string | null
+          id?: string
+          item_id?: string | null
+          line_unit_code?: string | null
+          list_number?: number | null
+          list_price?: number | null
+          manual_export_id?: string | null
+          order_id?: string
+          price?: number | null
+          price_list_updated_at?: string | null
+          price_unit_code?: string | null
+          price_unit_id?: string | null
+          quantity?: number | null
+          reason?: string | null
+          reused?: boolean
+          seller_product_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "danea_order_export_prepared_lines_added_line_id_fkey"
+            columns: ["added_line_id"]
+            isOneToOne: false
+            referencedRelation: "order_preparation_added_lines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "danea_order_export_prepared_lines_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "danea_order_export_prepared_lines_export_id_fkey"
+            columns: ["export_id"]
+            isOneToOne: false
+            referencedRelation: "danea_order_exports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "danea_order_export_prepared_lines_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_order_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "danea_order_export_prepared_lines_manual_export_id_fkey"
+            columns: ["manual_export_id"]
+            isOneToOne: false
+            referencedRelation: "danea_manual_order_exports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "danea_order_export_prepared_lines_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       danea_order_exports: {
         Row: {
           archive_id: string
           company_id: string
           created_at: string
-          deliveries: NonNullable<Json>
+          deliveries: Json
           error_message: string | null
-          excluded: NonNullable<Json>
+          excluded: Json
           id: string
           order_count: number
           order_ids: string[]
@@ -2077,16 +2451,15 @@ export type Database = {
           payload_hash: string | null
           price_list_updated_at: string | null
           station_id: string
-          warnings: NonNullable<Json>
+          warnings: Json
         }
-        ComputedFields: never
         Insert: {
           archive_id: string
           company_id: string
           created_at?: string
-          deliveries?: NonNullable<Json>
+          deliveries?: Json
           error_message?: string | null
-          excluded?: NonNullable<Json>
+          excluded?: Json
           id?: string
           order_count?: number
           order_ids?: string[]
@@ -2095,15 +2468,15 @@ export type Database = {
           payload_hash?: string | null
           price_list_updated_at?: string | null
           station_id: string
-          warnings?: NonNullable<Json>
+          warnings?: Json
         }
         Update: {
           archive_id?: string
           company_id?: string
           created_at?: string
-          deliveries?: NonNullable<Json>
+          deliveries?: Json
           error_message?: string | null
-          excluded?: NonNullable<Json>
+          excluded?: Json
           id?: string
           order_count?: number
           order_ids?: string[]
@@ -2112,7 +2485,7 @@ export type Database = {
           payload_hash?: string | null
           price_list_updated_at?: string | null
           station_id?: string
-          warnings?: NonNullable<Json>
+          warnings?: Json
         }
         Relationships: [
           {
@@ -2143,7 +2516,6 @@ export type Database = {
           list_number: number
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           archive_id: string
           company_id: string
@@ -2206,7 +2578,6 @@ export type Database = {
           updated_at: string
           username: string
         }
-        ComputedFields: never
         Insert: {
           allowed_uses?: string[]
           archive_id: string
@@ -2278,7 +2649,6 @@ export type Database = {
           reason: string
           sync_run_id: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -2343,7 +2713,6 @@ export type Database = {
           updated_count: number
           warehouse: string | null
         }
-        ComputedFields: never
         Insert: {
           app_version?: string | null
           archive_id: string
@@ -2430,7 +2799,6 @@ export type Database = {
           seller_company_id: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           activated_at?: string | null
           seller_company_id: string
@@ -2473,7 +2841,6 @@ export type Database = {
           unit_price: number | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           active_source_item_id?: string | null
           company_id: string
@@ -2596,7 +2963,6 @@ export type Database = {
           total_paid: number | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           buyer_label?: string | null
           cancelled_at?: string | null
@@ -2670,7 +3036,6 @@ export type Database = {
           receipt_item_id: string
           unit_code: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           corrected_by: string
@@ -2753,7 +3118,6 @@ export type Database = {
           updated_at: string
           verified_quantity: number
         }
-        ComputedFields: never
         Insert: {
           auto_confirmed_at?: string | null
           company_id: string
@@ -2893,7 +3257,6 @@ export type Database = {
           supplier_record_id: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           archive_id: string
           company_id: string
@@ -2991,7 +3354,6 @@ export type Database = {
           station_id: string | null
           status: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -3045,7 +3407,6 @@ export type Database = {
           hits: number
           minute: string
         }
-        ComputedFields: never
         Insert: {
           bucket: string
           hits?: number
@@ -3069,7 +3430,6 @@ export type Database = {
           order_id: string | null
           station_id: string
         }
-        ComputedFields: never
         Insert: {
           assignment?: string | null
           chosen_at?: string
@@ -3124,7 +3484,6 @@ export type Database = {
           name: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -3167,7 +3526,6 @@ export type Database = {
           quantita: number
           unita: string
         }
-        ComputedFields: never
         Insert: {
           codice_scheda: string
           company_id: string
@@ -3221,10 +3579,11 @@ export type Database = {
           is_active: boolean
           name: string
           product_id: string
+          short_name: string | null
+          sort_order: number
           station_id: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           board_code: string
           company_id: string
@@ -3234,6 +3593,8 @@ export type Database = {
           is_active?: boolean
           name: string
           product_id: string
+          short_name?: string | null
+          sort_order?: number
           station_id?: string | null
           updated_at?: string
         }
@@ -3246,6 +3607,8 @@ export type Database = {
           is_active?: boolean
           name?: string
           product_id?: string
+          short_name?: string | null
+          sort_order?: number
           station_id?: string | null
           updated_at?: string
         }
@@ -3280,7 +3643,6 @@ export type Database = {
           notified_at: string
           seller_company_id: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           documento_id: string
@@ -3308,7 +3670,6 @@ export type Database = {
           seller_company_id: string
           stato: string
         }
-        ComputedFields: never
         Insert: {
           closed_at?: string | null
           closed_by?: string | null
@@ -3368,7 +3729,6 @@ export type Database = {
           totale: number | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           abbuono?: number | null
           anno?: number | null
@@ -3431,7 +3791,6 @@ export type Database = {
           seller_company_id: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           customer_code: string
           data?: string | null
@@ -3469,7 +3828,6 @@ export type Database = {
           totale: boolean
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           aggiornato_at?: string | null
           credito?: number | null
@@ -3503,7 +3861,6 @@ export type Database = {
           seller_company_id: string
           versione: string
         }
-        ComputedFields: never
         Insert: {
           applied_at?: string
           customer_code: string
@@ -3527,7 +3884,6 @@ export type Database = {
           last_success_at: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           last_attempt_at?: string
@@ -3568,7 +3924,6 @@ export type Database = {
           reason: string
           reference_count_id: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -3647,7 +4002,6 @@ export type Database = {
           updated_at: string
           updated_by: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -3737,7 +4091,6 @@ export type Database = {
           unit_code: string | null
           unit_id: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           conversion_factor?: number | null
@@ -3876,7 +4229,6 @@ export type Database = {
           unit_id: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           conversion_factor?: number | null
@@ -3887,7 +4239,7 @@ export type Database = {
           counted_package_version?: number | null
           counted_quantity: number
           created_at?: string
-          difference?: never
+          difference?: number | null
           id?: string
           location_id: string
           non_compliant?: boolean
@@ -3917,7 +4269,7 @@ export type Database = {
           counted_package_version?: number | null
           counted_quantity?: number
           created_at?: string
-          difference?: never
+          difference?: number | null
           id?: string
           location_id?: string
           non_compliant?: boolean
@@ -4010,7 +4362,6 @@ export type Database = {
           status: Database["public"]["Enums"]["entity_status"]
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           code?: string | null
           company_id: string
@@ -4080,7 +4431,6 @@ export type Database = {
           unit_code: string | null
           unit_id: string | null
         }
-        ComputedFields: never
         Insert: {
           archive_id?: string | null
           company_id: string
@@ -4216,7 +4566,6 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -4273,7 +4622,6 @@ export type Database = {
           product_supplier_link_id: string | null
           session_id: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -4350,7 +4698,6 @@ export type Database = {
           status: Database["public"]["Enums"]["inventory_session_status"]
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           archive_id: string
           company_id: string
@@ -4427,7 +4774,6 @@ export type Database = {
           read_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           dismissed_at?: string | null
           notification_id: string
@@ -4461,7 +4807,6 @@ export type Database = {
           title: string
           type: string
         }
-        ComputedFields: never
         Insert: {
           body?: string | null
           company_id: string
@@ -4492,11 +4837,155 @@ export type Database = {
           },
         ]
       }
+      order_preparation_added_lines: {
+        Row: {
+          added_by: string
+          close_reason: string | null
+          close_reason_text: string | null
+          company_id: string
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          customer_notified_at: string | null
+          effective_weight_kg: number | null
+          gross_weight_kg: number | null
+          id: string
+          order_id: string
+          outcome: string | null
+          prepared_quantity: number | null
+          prepared_unit_code: string | null
+          preparer_note: string | null
+          price_unit_code: string | null
+          product_code: string | null
+          product_id: string
+          product_name: string
+          removed_at: string | null
+          removed_by: string | null
+          requested_quantity: number
+          state: string
+          tare_containers: number | null
+          tare_id: string | null
+          tare_weight_kg: number | null
+          unit_code: string
+          unit_id: string | null
+          updated_at: string
+          version: number
+          weight_source_edited: boolean | null
+          weight_source_id: string | null
+          weight_source_kind: string | null
+          weight_source_name: string | null
+        }
+        Insert: {
+          added_by: string
+          close_reason?: string | null
+          close_reason_text?: string | null
+          company_id: string
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          customer_notified_at?: string | null
+          effective_weight_kg?: number | null
+          gross_weight_kg?: number | null
+          id?: string
+          order_id: string
+          outcome?: string | null
+          prepared_quantity?: number | null
+          prepared_unit_code?: string | null
+          preparer_note?: string | null
+          price_unit_code?: string | null
+          product_code?: string | null
+          product_id: string
+          product_name: string
+          removed_at?: string | null
+          removed_by?: string | null
+          requested_quantity: number
+          state?: string
+          tare_containers?: number | null
+          tare_id?: string | null
+          tare_weight_kg?: number | null
+          unit_code: string
+          unit_id?: string | null
+          updated_at?: string
+          version?: number
+          weight_source_edited?: boolean | null
+          weight_source_id?: string | null
+          weight_source_kind?: string | null
+          weight_source_name?: string | null
+        }
+        Update: {
+          added_by?: string
+          close_reason?: string | null
+          close_reason_text?: string | null
+          company_id?: string
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          customer_notified_at?: string | null
+          effective_weight_kg?: number | null
+          gross_weight_kg?: number | null
+          id?: string
+          order_id?: string
+          outcome?: string | null
+          prepared_quantity?: number | null
+          prepared_unit_code?: string | null
+          preparer_note?: string | null
+          price_unit_code?: string | null
+          product_code?: string | null
+          product_id?: string
+          product_name?: string
+          removed_at?: string | null
+          removed_by?: string | null
+          requested_quantity?: number
+          state?: string
+          tare_containers?: number | null
+          tare_id?: string | null
+          tare_weight_kg?: number | null
+          unit_code?: string
+          unit_id?: string | null
+          updated_at?: string
+          version?: number
+          weight_source_edited?: boolean | null
+          weight_source_id?: string | null
+          weight_source_kind?: string | null
+          weight_source_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_preparation_added_lines_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_preparation_added_lines_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_preparation_added_lines_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_preparation_added_lines_tare_id_fkey"
+            columns: ["tare_id"]
+            isOneToOne: false
+            referencedRelation: "company_tares"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_preparation_events: {
         Row: {
           action: string
           actor_user_id: string
-          after_data: NonNullable<Json>
+          added_line_id: string | null
+          after_data: Json
           assigned_member_id: string | null
           before_data: Json | null
           company_id: string
@@ -4505,11 +4994,11 @@ export type Database = {
           item_id: string | null
           order_id: string
         }
-        ComputedFields: never
         Insert: {
           action: string
           actor_user_id: string
-          after_data: NonNullable<Json>
+          added_line_id?: string | null
+          after_data: Json
           assigned_member_id?: string | null
           before_data?: Json | null
           company_id: string
@@ -4521,7 +5010,8 @@ export type Database = {
         Update: {
           action?: string
           actor_user_id?: string
-          after_data?: NonNullable<Json>
+          added_line_id?: string | null
+          after_data?: Json
           assigned_member_id?: string | null
           before_data?: Json | null
           company_id?: string
@@ -4531,6 +5021,13 @@ export type Database = {
           order_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "order_preparation_events_added_line_id_fkey"
+            columns: ["added_line_id"]
+            isOneToOne: false
+            referencedRelation: "order_preparation_added_lines"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "order_preparation_events_assigned_member_id_fkey"
             columns: ["assigned_member_id"]
@@ -4561,55 +5058,196 @@ export type Database = {
           },
         ]
       }
+      order_preparation_line_lots: {
+        Row: {
+          added_line_id: string | null
+          code_generated: boolean
+          company_id: string
+          created_at: string
+          created_by: string
+          id: string
+          is_proposed: boolean
+          item_id: string | null
+          lot_code: string | null
+          order_id: string
+          producer_lot_code: string | null
+          producer_name: string | null
+          quantity: number | null
+          stock_lot_id: string | null
+          supplier_name: string | null
+          supplier_record_id: string | null
+          unit_code: string | null
+        }
+        Insert: {
+          added_line_id?: string | null
+          code_generated?: boolean
+          company_id: string
+          created_at?: string
+          created_by: string
+          id?: string
+          is_proposed?: boolean
+          item_id?: string | null
+          lot_code?: string | null
+          order_id: string
+          producer_lot_code?: string | null
+          producer_name?: string | null
+          quantity?: number | null
+          stock_lot_id?: string | null
+          supplier_name?: string | null
+          supplier_record_id?: string | null
+          unit_code?: string | null
+        }
+        Update: {
+          added_line_id?: string | null
+          code_generated?: boolean
+          company_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          is_proposed?: boolean
+          item_id?: string | null
+          lot_code?: string | null
+          order_id?: string
+          producer_lot_code?: string | null
+          producer_name?: string | null
+          quantity?: number | null
+          stock_lot_id?: string | null
+          supplier_name?: string | null
+          supplier_record_id?: string | null
+          unit_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_preparation_line_lots_added_line_id_fkey"
+            columns: ["added_line_id"]
+            isOneToOne: false
+            referencedRelation: "order_preparation_added_lines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_preparation_line_lots_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_preparation_line_lots_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_order_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_preparation_line_lots_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_preparation_line_lots_stock_lot_id_fkey"
+            columns: ["stock_lot_id"]
+            isOneToOne: false
+            referencedRelation: "stock_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_preparation_line_lots_supplier_record_id_fkey"
+            columns: ["supplier_record_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_preparation_lines: {
         Row: {
+          close_reason: string | null
+          close_reason_text: string | null
           company_id: string
           confirmed_at: string | null
           confirmed_by: string | null
+          customer_notified_at: string | null
           effective_weight_kg: number | null
+          gross_weight_kg: number | null
           item_id: string
           order_id: string
+          outcome: string | null
           prepared_quantity: number | null
+          preparer_note: string | null
           requested_quantity: number | null
           source_signature: string
           state: string
+          tare_containers: number | null
+          tare_id: string | null
+          tare_weight_kg: number | null
           unit_code: string | null
           unit_id: string | null
           updated_at: string
           version: number
+          weight_source_edited: boolean | null
+          weight_source_id: string | null
+          weight_source_kind: string | null
+          weight_source_name: string | null
         }
-        ComputedFields: never
         Insert: {
+          close_reason?: string | null
+          close_reason_text?: string | null
           company_id: string
           confirmed_at?: string | null
           confirmed_by?: string | null
+          customer_notified_at?: string | null
           effective_weight_kg?: number | null
+          gross_weight_kg?: number | null
           item_id: string
           order_id: string
+          outcome?: string | null
           prepared_quantity?: number | null
+          preparer_note?: string | null
           requested_quantity?: number | null
           source_signature: string
           state?: string
+          tare_containers?: number | null
+          tare_id?: string | null
+          tare_weight_kg?: number | null
           unit_code?: string | null
           unit_id?: string | null
           updated_at?: string
           version?: number
+          weight_source_edited?: boolean | null
+          weight_source_id?: string | null
+          weight_source_kind?: string | null
+          weight_source_name?: string | null
         }
         Update: {
+          close_reason?: string | null
+          close_reason_text?: string | null
           company_id?: string
           confirmed_at?: string | null
           confirmed_by?: string | null
+          customer_notified_at?: string | null
           effective_weight_kg?: number | null
+          gross_weight_kg?: number | null
           item_id?: string
           order_id?: string
+          outcome?: string | null
           prepared_quantity?: number | null
+          preparer_note?: string | null
           requested_quantity?: number | null
           source_signature?: string
           state?: string
+          tare_containers?: number | null
+          tare_id?: string | null
+          tare_weight_kg?: number | null
           unit_code?: string | null
           unit_id?: string | null
           updated_at?: string
           version?: number
+          weight_source_edited?: boolean | null
+          weight_source_id?: string | null
+          weight_source_kind?: string | null
+          weight_source_name?: string | null
         }
         Relationships: [
           {
@@ -4633,22 +5271,32 @@ export type Database = {
             referencedRelation: "order_preparations"
             referencedColumns: ["order_id"]
           },
+          {
+            foreignKeyName: "order_preparation_lines_tare_id_fkey"
+            columns: ["tare_id"]
+            isOneToOne: false
+            referencedRelation: "company_tares"
+            referencedColumns: ["id"]
+          },
         ]
       }
       order_preparations: {
         Row: {
           assigned_member_id: string | null
           company_id: string
+          customer_message: string | null
+          customer_notified_at: string | null
           order_id: string
           ready_at: string | null
           ready_by: string | null
           updated_at: string
           version: number
         }
-        ComputedFields: never
         Insert: {
           assigned_member_id?: string | null
           company_id: string
+          customer_message?: string | null
+          customer_notified_at?: string | null
           order_id: string
           ready_at?: string | null
           ready_by?: string | null
@@ -4658,6 +5306,8 @@ export type Database = {
         Update: {
           assigned_member_id?: string | null
           company_id?: string
+          customer_message?: string | null
+          customer_notified_at?: string | null
           order_id?: string
           ready_at?: string | null
           ready_by?: string | null
@@ -4697,7 +5347,6 @@ export type Database = {
           id: string
           section: string
         }
-        ComputedFields: never
         Insert: {
           action: string
           actor_user_id: string
@@ -4724,7 +5373,6 @@ export type Database = {
           text_version: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           accepted_at?: string
           id?: string
@@ -4756,7 +5404,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -4793,7 +5440,6 @@ export type Database = {
           created_at: string
           note: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -4828,7 +5474,6 @@ export type Database = {
           role: string | null
           visit_id: string
         }
-        ComputedFields: never
         Insert: {
           area: string
           company_kind?: string | null
@@ -4857,6 +5502,29 @@ export type Database = {
         }
         Relationships: []
       }
+      preparation_reference_counters: {
+        Row: {
+          company_id: string
+          last_number: number
+        }
+        Insert: {
+          company_id: string
+          last_number?: number
+        }
+        Update: {
+          company_id?: string
+          last_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "preparation_reference_counters_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_danea_supplier_matches: {
         Row: {
           company_id: string
@@ -4871,7 +5539,6 @@ export type Database = {
           supplier_record_id: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -4933,7 +5600,6 @@ export type Database = {
           product_id: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -4981,7 +5647,6 @@ export type Database = {
           location_id: string
           product_id: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -5044,7 +5709,6 @@ export type Database = {
           uploaded_by: string
           width: number
         }
-        ComputedFields: never
         Insert: {
           archive_id: string
           byte_size: number
@@ -5116,7 +5780,6 @@ export type Database = {
           product_id: string
           unit_id: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -5157,6 +5820,52 @@ export type Database = {
           },
         ]
       }
+      product_preparation_defaults: {
+        Row: {
+          company_id: string
+          product_id: string
+          tare_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          company_id: string
+          product_id: string
+          tare_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          company_id?: string
+          product_id?: string
+          tare_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_preparation_defaults_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_preparation_defaults_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_preparation_defaults_tare_id_fkey"
+            columns: ["tare_id"]
+            isOneToOne: false
+            referencedRelation: "company_tares"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_prices: {
         Row: {
           company_id: string
@@ -5168,7 +5877,6 @@ export type Database = {
           product_id: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -5218,7 +5926,6 @@ export type Database = {
           proposal_id: string
           reference_id: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -5286,7 +5993,6 @@ export type Database = {
           status: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -5360,7 +6066,6 @@ export type Database = {
           updated_at: string
           updated_by: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           is_default?: boolean
@@ -5419,7 +6124,6 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           conversion_factor?: number | null
@@ -5493,7 +6197,6 @@ export type Database = {
           updated_at: string
           verified_stock_unit_id: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -5569,7 +6272,6 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           coverage_days?: number | null
@@ -5638,7 +6340,6 @@ export type Database = {
           supplier_product_code: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -5702,7 +6403,6 @@ export type Database = {
           verified_package_version: number | null
           verified_stock_unit_id: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           conversion_factor?: number | null
@@ -5810,7 +6510,6 @@ export type Database = {
           supplier_reference_label: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           b2b_item_id?: string | null
           company_id: string
@@ -5981,7 +6680,6 @@ export type Database = {
           vat_perc: number | null
           weight_um: string | null
         }
-        ComputedFields: never
         Insert: {
           archive_id: string
           b2b_visible?: boolean
@@ -6153,7 +6851,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -6195,7 +6892,6 @@ export type Database = {
           status: Database["public"]["Enums"]["purchase_delivery_status"]
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -6261,7 +6957,6 @@ export type Database = {
           status: Database["public"]["Enums"]["purchase_dispute_status"]
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -6343,7 +7038,6 @@ export type Database = {
           unit_id: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           accepted_purchase_quantity?: number | null
           accepted_quantity?: number | null
@@ -6476,7 +7170,6 @@ export type Database = {
           previous_quantity: number | null
           reason: string | null
         }
-        ComputedFields: never
         Insert: {
           actor_label?: string | null
           actor_user_id?: string | null
@@ -6533,7 +7226,6 @@ export type Database = {
           resolved_at: string | null
           seller_company_id: string
         }
-        ComputedFields: never
         Insert: {
           buyer_company_id: string
           dismissed_at?: string | null
@@ -6596,7 +7288,6 @@ export type Database = {
           seller_company_id: string
           status: string
         }
-        ComputedFields: never
         Insert: {
           buyer_company_id: string
           decided_at?: string | null
@@ -6647,7 +7338,6 @@ export type Database = {
           order_id: string
           seller_company_id: string | null
         }
-        ComputedFields: never
         Insert: {
           buyer_company_id: string
           changed_at?: string
@@ -6713,7 +7403,6 @@ export type Database = {
           unit_id: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           conversion_factor?: number | null
@@ -6858,7 +7547,6 @@ export type Database = {
           token_hash: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           access_count?: number
           company_id: string
@@ -6931,6 +7619,7 @@ export type Database = {
           notes: string | null
           number: string
           origin: string
+          preparation_delivery_override: Json | null
           relation_id: string | null
           seen_by_supplier_at: string | null
           seen_by_supplier_by: string | null
@@ -6944,7 +7633,6 @@ export type Database = {
           supplier_record_id: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           archive_id: string
           cancel_reason?: string | null
@@ -6971,6 +7659,7 @@ export type Database = {
           notes?: string | null
           number: string
           origin?: string
+          preparation_delivery_override?: Json | null
           relation_id?: string | null
           seen_by_supplier_at?: string | null
           seen_by_supplier_by?: string | null
@@ -7010,6 +7699,7 @@ export type Database = {
           notes?: string | null
           number?: string
           origin?: string
+          preparation_delivery_override?: Json | null
           relation_id?: string | null
           seen_by_supplier_at?: string | null
           seen_by_supplier_by?: string | null
@@ -7096,7 +7786,6 @@ export type Database = {
           sending_enabled_at: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           events_from?: string
           id?: boolean
@@ -7128,7 +7817,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           attempts?: number
           company_id: string
@@ -7200,7 +7888,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -7290,7 +7977,6 @@ export type Database = {
           source: string
           title: string
         }
-        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           body: string
@@ -7344,7 +8030,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -7385,7 +8070,6 @@ export type Database = {
           updated_by: string | null
           usual_update_time: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -7426,7 +8110,6 @@ export type Database = {
           name: string
           parent_id: string | null
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -7468,7 +8151,6 @@ export type Database = {
           tags: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           byte_size: number
           category?: string
@@ -7513,7 +8195,6 @@ export type Database = {
           replaced_at: string
           replaced_by: string
         }
-        ComputedFields: never
         Insert: {
           byte_size: number
           checksum_sha256: string
@@ -7559,7 +8240,6 @@ export type Database = {
           updated_at: string
           uploaded_by: string
         }
-        ComputedFields: never
         Insert: {
           archived_at?: string | null
           archived_by?: string | null
@@ -7614,7 +8294,6 @@ export type Database = {
           unit_code: string | null
           unit_id: string | null
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -7738,7 +8417,6 @@ export type Database = {
           supplier_record_id: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           assigned_quantity?: number | null
           company_id: string
@@ -7896,7 +8574,6 @@ export type Database = {
           unit_id: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           change_reason?: string | null
           company_id: string
@@ -8044,7 +8721,6 @@ export type Database = {
           status: Database["public"]["Enums"]["shopping_list_status"]
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           archive_id: string
           closed_at?: string | null
@@ -8129,7 +8805,6 @@ export type Database = {
           status: Database["public"]["Enums"]["lot_reconciliation_status"]
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           archive_id?: string | null
           attributed_quantity?: number
@@ -8233,7 +8908,6 @@ export type Database = {
           unit_id: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           archive_id: string
           company_id: string
@@ -8362,7 +9036,6 @@ export type Database = {
           supplier_record_match_required: boolean
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           buyer_company_id: string
@@ -8445,7 +9118,6 @@ export type Database = {
           ignored_by: string
           seller_company_id: string
         }
-        ComputedFields: never
         Insert: {
           document_id: string
           ignored_at?: string
@@ -8489,7 +9161,7 @@ export type Database = {
           has_lines_to_review: boolean
           id: string
           in_carico_at: string | null
-          lines: NonNullable<Json>
+          lines: Json
           link_reason: string | null
           link_status: string
           notes_raw: string | null
@@ -8501,7 +9173,6 @@ export type Database = {
           source: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           buyer_company_id?: string | null
           consegna_at?: string | null
@@ -8515,7 +9186,7 @@ export type Database = {
           has_lines_to_review?: boolean
           id?: string
           in_carico_at?: string | null
-          lines?: NonNullable<Json>
+          lines?: Json
           link_reason?: string | null
           link_status?: string
           notes_raw?: string | null
@@ -8540,7 +9211,7 @@ export type Database = {
           has_lines_to_review?: boolean
           id?: string
           in_carico_at?: string | null
-          lines?: NonNullable<Json>
+          lines?: Json
           link_reason?: string | null
           link_status?: string
           notes_raw?: string | null
@@ -8606,7 +9277,6 @@ export type Database = {
           supplier_reference: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           conversion_factor?: number | null
@@ -8741,7 +9411,6 @@ export type Database = {
           supplier_reference: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           comparable?: boolean
@@ -8933,7 +9602,6 @@ export type Database = {
           vat_normalized: string | null
           vat_number: string | null
         }
-        ComputedFields: never
         Insert: {
           address_line?: string | null
           agent?: string | null
@@ -9042,7 +9710,6 @@ export type Database = {
           transcript: string | null
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           card_key?: string | null
           command?: Json | null
@@ -9094,7 +9761,6 @@ export type Database = {
           started_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           id?: string
@@ -9143,7 +9809,6 @@ export type Database = {
           updated_at: string
           usage: Database["public"]["Enums"]["unit_usage"]
         }
-        ComputedFields: never
         Insert: {
           allows_decimals?: boolean
           code: string
@@ -9180,33 +9845,32 @@ export type Database = {
       }
       user_grid_preferences: {
         Row: {
-          columns: NonNullable<Json>
+          columns: Json
           created_at: string
           device_class: string
           grid_key: string
           id: string
-          sort: NonNullable<Json>
+          sort: Json
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
-          columns?: NonNullable<Json>
+          columns?: Json
           created_at?: string
           device_class: string
           grid_key: string
           id?: string
-          sort?: NonNullable<Json>
+          sort?: Json
           updated_at?: string
           user_id: string
         }
         Update: {
-          columns?: NonNullable<Json>
+          columns?: Json
           created_at?: string
           device_class?: string
           grid_key?: string
           id?: string
-          sort?: NonNullable<Json>
+          sort?: Json
           updated_at?: string
           user_id?: string
         }
@@ -9216,22 +9880,21 @@ export type Database = {
         Row: {
           company_id: string
           created_at: string
-          layout: NonNullable<Json>
+          layout: Json
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
-          layout?: NonNullable<Json>
+          layout?: Json
           updated_at?: string
           user_id: string
         }
         Update: {
           company_id?: string
           created_at?: string
-          layout?: NonNullable<Json>
+          layout?: Json
           updated_at?: string
           user_id?: string
         }
@@ -9249,28 +9912,27 @@ export type Database = {
         Row: {
           company_id: string
           created_at: string
-          dashboard_items: NonNullable<Json>
+          dashboard_items: Json
           id: string
-          sidebar_items: NonNullable<Json>
+          sidebar_items: Json
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
-          dashboard_items?: NonNullable<Json>
+          dashboard_items?: Json
           id?: string
-          sidebar_items?: NonNullable<Json>
+          sidebar_items?: Json
           updated_at?: string
           user_id: string
         }
         Update: {
           company_id?: string
           created_at?: string
-          dashboard_items?: NonNullable<Json>
+          dashboard_items?: Json
           id?: string
-          sidebar_items?: NonNullable<Json>
+          sidebar_items?: Json
           updated_at?: string
           user_id?: string
         }
@@ -9291,29 +9953,20 @@ export type Database = {
     Functions: {
       _account_email_change_follow_links: {
         Args: {
-          _req: Omit<
-            Database["public"]["Tables"]["account_email_change_requests"]["Row"],
-            Database["public"]["Tables"]["account_email_change_requests"]["ComputedFields"]
-          >
+          _req: Database["public"]["Tables"]["account_email_change_requests"]["Row"]
         }
         Returns: undefined
       }
       _account_email_change_log: {
         Args: {
           _action: string
-          _req: Omit<
-            Database["public"]["Tables"]["account_email_change_requests"]["Row"],
-            Database["public"]["Tables"]["account_email_change_requests"]["ComputedFields"]
-          >
+          _req: Database["public"]["Tables"]["account_email_change_requests"]["Row"]
         }
         Returns: undefined
       }
       _account_email_hash: { Args: { _token: string }; Returns: string }
       _account_email_mask: { Args: { _email: string }; Returns: string }
-      _account_email_token: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      _account_email_token: { Args: never; Returns: string }
       _assign_owner_if_sole_admin: {
         Args: { _company_id: string }
         Returns: boolean
@@ -9384,12 +10037,42 @@ export type Database = {
         Args: { _export_ids: string[]; _order_ids: string[] }
         Returns: Json
       }
+      _danea_manual_orders_company: {
+        Args: { _order_ids: string[] }
+        Returns: string
+      }
+      _danea_needs_redownload: {
+        Args: { _order_id: string; _seller: string }
+        Returns: boolean
+      }
+      _danea_order_candidate: {
+        Args: {
+          _archive_id: string
+          _fresh: boolean
+          _order_id: string
+          _seller: string
+          _station_id: string
+        }
+        Returns: Json
+      }
+      _danea_order_content_signature: {
+        Args: { _order_id: string; _seller: string }
+        Returns: string
+      }
       _danea_order_delivery: {
         Args: {
           _buyer_address_id: string
           _customer_record_id: string
           _seller_company_id: string
         }
+        Returns: Json
+      }
+      _danea_order_incomplete: {
+        Args: { _order_id: string; _seller: string }
+        Returns: boolean
+      }
+      _danea_order_lines: {
+        Args: { _legacy: boolean; _order_id: string; _seller: string }
         Returns: Json
       }
       _danea_order_station: {
@@ -9422,6 +10105,16 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      _danea_snapshot_order_prices: {
+        Args: {
+          _export_id: string
+          _manual_export_id: string
+          _order_ids: string[]
+          _price_list_updated_at: string
+          _seller: string
+        }
+        Returns: Json
       }
       _delivery_open_core: {
         Args: {
@@ -9577,10 +10270,7 @@ export type Database = {
           quantity: number
         }[]
       }
-      _is_active_platform_super: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
+      _is_active_platform_super: { Args: never; Returns: boolean }
       _link_active_list_usage: {
         Args: { _company_id: string; _link_id: string }
         Returns: Json
@@ -9615,15 +10305,9 @@ export type Database = {
         }
         Returns: string
       }
-      _platform_consent_version: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      _platform_consent_version: { Args: never; Returns: string }
       _platform_days: { Args: { _days: number }; Returns: number }
-      _platform_min_companies: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
+      _platform_min_companies: { Args: never; Returns: number }
       _platform_norm_name: { Args: { _name: string }; Returns: string }
       _platform_num: { Args: { _value: string }; Returns: number }
       _platform_orders: {
@@ -9637,12 +10321,30 @@ export type Database = {
           supplier_record_id: string
         }[]
       }
-      _platform_require_super: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
+      _platform_require_super: { Args: never; Returns: undefined }
+      _preparation_can_manage_delivery: {
+        Args: { _order_id: string }
+        Returns: boolean
+      }
+      _preparation_delivery_text: {
+        Args: { _original: string; _override: Json }
+        Returns: string
+      }
+      _preparation_line_lots_json: {
+        Args: { _added: boolean; _line_id: string }
+        Returns: Json
+      }
+      _preparation_line_origin_context: {
+        Args: { _added: boolean; _line_id: string; _order_id: string }
+        Returns: {
+          found: boolean
+          product_id: string
+          state: string
+          unit_code: string
+        }[]
       }
       _push_event_text: { Args: { _type: string }; Returns: string }
-      _push_known_types: { Args: Record<PropertyKey, never>; Returns: string[] }
+      _push_known_types: { Args: never; Returns: string[] }
       _push_member_types: { Args: { _member_id: string }; Returns: string[] }
       _push_my_company: { Args: { _member_id: string }; Returns: string }
       _push_roles_for_type: {
@@ -9663,6 +10365,7 @@ export type Database = {
         }
         Returns: string
       }
+      _scale_reading_json: { Args: { _scale_id: string }; Returns: Json }
       _shopping_current_list: { Args: { c: string }; Returns: Json }
       _shopping_list_close_plan: {
         Args: { _list_id: string }
@@ -9694,10 +10397,7 @@ export type Database = {
         Args: { _company_id: string }
         Returns: boolean
       }
-      _system_receipt_order: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      _system_receipt_order: { Args: never; Returns: string }
       _tom_member_ok: {
         Args: { _company_id: string; _user_id: string }
         Returns: boolean
@@ -9902,7 +10602,7 @@ export type Database = {
         Returns: Json
       }
       available_buyers: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           city: string
           id: string
@@ -9911,7 +10611,7 @@ export type Database = {
         }[]
       }
       available_suppliers: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           city: string
           id: string
@@ -10032,6 +10732,16 @@ export type Database = {
         }
         Returns: Json
       }
+      close_order_preparation_notify: {
+        Args: {
+          _message: string
+          _notices: Json
+          _order_id: string
+          _source_signature: string
+          _version: number
+        }
+        Returns: Json
+      }
       close_shopping_list: {
         Args: {
           _company_id: string
@@ -10073,6 +10783,7 @@ export type Database = {
           updated_by_name: string
         }[]
       }
+      company_scale_status: { Args: { _company_id: string }; Returns: Json }
       company_sells: { Args: { _company_id: string }; Returns: boolean }
       complete_account_email_change: {
         Args: { _request_id: string }
@@ -10326,6 +11037,22 @@ export type Database = {
         }
         Returns: string
       }
+      danea_manual_export_orders: {
+        Args: { _excluded: Json; _order_ids: string[]; _warnings: Json }
+        Returns: Json
+      }
+      danea_manual_export_preview: {
+        Args: { _order_ids: string[] }
+        Returns: Json
+      }
+      danea_manual_export_set_payload: {
+        Args: {
+          _export_id: string
+          _payload_bytes: number
+          _payload_hash: string
+        }
+        Returns: undefined
+      }
       danea_mark_orders_exported: {
         Args: {
           _excluded: Json
@@ -10566,10 +11293,7 @@ export type Database = {
         }
         Returns: Json
       }
-      generate_invite_code: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      generate_invite_code: { Args: never; Returns: string }
       generate_supplier_order: {
         Args: {
           _assignment_ids?: string[]
@@ -10698,10 +11422,7 @@ export type Database = {
           order_id: string
         }[]
       }
-      incassi_pending_documents: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
+      incassi_pending_documents: { Args: never; Returns: Json }
       initial_stock_unit_options: {
         Args: { _link_id: string; _product_id: string }
         Returns: Json
@@ -10901,7 +11622,7 @@ export type Database = {
       is_company_member: { Args: { _company_id: string }; Returns: boolean }
       is_company_owner: { Args: { _company_id: string }; Returns: boolean }
       is_order_supplier: { Args: { _order_id: string }; Returns: boolean }
-      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_platform_admin: { Args: never; Returns: boolean }
       leave_hopper_station: { Args: { _station_id: string }; Returns: boolean }
       link_customer_record_to_relation: {
         Args: { _customer_record_id: string; _relation_id: string }
@@ -10926,7 +11647,7 @@ export type Database = {
         Returns: string
       }
       list_seller_document_requests: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           created_at: string
           customer_name: string
@@ -11017,6 +11738,39 @@ export type Database = {
           _product_id: string
         }
         Returns: boolean
+      }
+      manage_company_scale: {
+        Args: {
+          _action: string
+          _company_id: string
+          _is_active?: boolean
+          _name?: string
+          _scale_id?: string
+          _sort_order?: number
+        }
+        Returns: string
+      }
+      manage_company_scale_key: {
+        Args: {
+          _action: string
+          _hash?: string
+          _prefix?: string
+          _salt?: string
+          _scale_id: string
+        }
+        Returns: string
+      }
+      manage_company_tare: {
+        Args: {
+          _action: string
+          _company_id: string
+          _is_active?: boolean
+          _name?: string
+          _sort_order?: number
+          _tare_id?: string
+          _weight_kg?: number
+        }
+        Returns: string
       }
       manage_customer_destination: {
         Args: {
@@ -11176,20 +11930,39 @@ export type Database = {
         }
         Returns: string
       }
-      manage_order_preparation: {
-        Args: {
-          _action: string
-          _assigned_member_id?: string
-          _item_id?: string
-          _line_version?: number
-          _order_id: string
-          _quantity?: number
-          _source_signature: string
-          _version: number
-          _weight_kg?: number
-        }
-        Returns: Json
-      }
+      manage_order_preparation:
+        | {
+            Args: {
+              _action: string
+              _assigned_member_id?: string
+              _item_id?: string
+              _line_version?: number
+              _order_id: string
+              _quantity?: number
+              _source_signature: string
+              _unit_code?: string
+              _version: number
+              _weight_kg?: number
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              _action: string
+              _assigned_member_id: string
+              _item_id: string
+              _line_version: number
+              _notify_customer: boolean
+              _order_id: string
+              _preparer_note: string
+              _quantity: number
+              _source_signature: string
+              _unit_code: string
+              _version: number
+              _weight_kg: number
+            }
+            Returns: Json
+          }
       manage_platform_team_member: {
         Args: {
           _action: string
@@ -11202,6 +11975,22 @@ export type Database = {
           _user_id?: string
         }
         Returns: string
+      }
+      manage_preparation_added_line: {
+        Args: {
+          _action: string
+          _line_id: string
+          _line_version: number
+          _notify_customer: boolean
+          _order_id: string
+          _preparer_note: string
+          _product_id: string
+          _quantity: number
+          _source_signature: string
+          _unit_code: string
+          _weight_kg: number
+        }
+        Returns: Json
       }
       manage_product_inventory_unit: {
         Args: { _add: boolean; _product_id: string; _unit_id: string }
@@ -11448,7 +12237,7 @@ export type Database = {
       }
       my_account_email_change: { Args: { _user_id: string }; Returns: Json }
       my_contab_customer_codes: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           code: string
           seller_company_id: string
@@ -11502,6 +12291,20 @@ export type Database = {
           opened_by: string
           opened_note: string
           product_id: string
+        }[]
+      }
+      order_added_lines: {
+        Args: { _order_ids: string[] }
+        Returns: {
+          id: string
+          order_id: string
+          outcome: string
+          prepared_quantity: number
+          prepared_unit_code: string
+          product_name: string
+          quantity: number
+          state: string
+          unit_code: string
         }[]
       }
       order_delivery_progress: {
@@ -11565,7 +12368,7 @@ export type Database = {
         Returns: Json
       }
       platform_home_today: { Args: { _include_test?: boolean }; Returns: Json }
-      platform_home_todo: { Args: Record<PropertyKey, never>; Returns: Json }
+      platform_home_todo: { Args: never; Returns: Json }
       platform_market_prices: {
         Args: { _days: number; _include_test?: boolean }
         Returns: Json
@@ -11589,7 +12392,7 @@ export type Database = {
         Returns: Json
       }
       platform_sell_requests: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           company_id: string
           company_name: string
@@ -11616,10 +12419,51 @@ export type Database = {
         Args: { _company_id: string }
         Returns: boolean
       }
+      preparation_added_line_complete: {
+        Args: {
+          _l: Database["public"]["Tables"]["order_preparation_added_lines"]["Row"]
+        }
+        Returns: boolean
+      }
       preparation_bundle: { Args: { _member_id: string }; Returns: Json }
+      preparation_catalog_search: {
+        Args: { _order_id: string; _query: string }
+        Returns: Json
+      }
+      preparation_danea_state: { Args: { _member_id: string }; Returns: Json }
+      preparation_field_mode: {
+        Args: { _order: string; _sale: string }
+        Returns: string
+      }
+      preparation_line_complete: {
+        Args: {
+          _item: Database["public"]["Tables"]["purchase_order_items"]["Row"]
+          _line: Database["public"]["Tables"]["order_preparation_lines"]["Row"]
+        }
+        Returns: boolean
+      }
+      preparation_lot_bundle: { Args: { _member_id: string }; Returns: Json }
+      preparation_normalize_unit: { Args: { _unit: string }; Returns: string }
+      preparation_order_actions_bundle: {
+        Args: { _member_id: string }
+        Returns: Json
+      }
+      preparation_order_destinations: {
+        Args: { _order_id: string }
+        Returns: Json
+      }
       preparation_order_signature: {
         Args: { _order_id: string }
         Returns: string
+      }
+      preparation_scale_reading: { Args: { _scale_id: string }; Returns: Json }
+      preparation_scale_readings: {
+        Args: { _member_id: string }
+        Returns: Json
+      }
+      preparation_weighing_bundle: {
+        Args: { _member_id: string }
+        Returns: Json
       }
       preview_collaborator_invitation: {
         Args: { _token: string }
@@ -11750,6 +12594,10 @@ export type Database = {
         }
         Returns: number
       }
+      propose_preparation_line_lot: {
+        Args: { _added: boolean; _line_id: string; _order_id: string }
+        Returns: Json
+      }
       purchase_order_overview: {
         Args: { _company_id: string }
         Returns: {
@@ -11794,10 +12642,7 @@ export type Database = {
           reference_id: string
         }[]
       }
-      purge_platform_usage_events: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
+      purge_platform_usage_events: { Args: never; Returns: number }
       push_allowed_types: { Args: { _member_id: string }; Returns: string[] }
       push_settings: { Args: { _member_id: string }; Returns: Json }
       receive_purchase_order: {
@@ -12113,6 +12958,43 @@ export type Database = {
         Args: { _layout: Json; _member_id: string }
         Returns: Json
       }
+      save_preparation_line_lots: {
+        Args: {
+          _added: boolean
+          _line_id: string
+          _lots: Json
+          _order_id: string
+        }
+        Returns: Json
+      }
+      save_preparation_line_weighed: {
+        Args: {
+          _action: string
+          _added: boolean
+          _containers?: number
+          _gross_kg?: number
+          _item_id: string
+          _line_version: number
+          _notify_customer: boolean
+          _order_id: string
+          _preparer_note: string
+          _quantity: number
+          _source_edited?: boolean
+          _source_id?: string
+          _source_kind?: string
+          _source_signature: string
+          _tare_id?: string
+          _tare_kg?: number
+          _unit_code: string
+          _version: number
+          _weight_kg: number
+        }
+        Returns: Json
+      }
+      save_preparation_tare: {
+        Args: { _name: string; _order_id: string; _weight_kg: number }
+        Returns: string
+      }
       save_product_purchase_units:
         | {
             Args: {
@@ -12179,6 +13061,17 @@ export type Database = {
               isSetofReturn: false
             }
           }
+      scale_key_touch: { Args: { _key_id: string }; Returns: number }
+      scale_reading_put: {
+        Args: {
+          _key_id: string
+          _kind: string
+          _stable: boolean
+          _status: string
+          _weight_kg: number
+        }
+        Returns: string
+      }
       search_companies: {
         Args: { _query: string; _role: string }
         Returns: {
@@ -12201,7 +13094,7 @@ export type Database = {
         Returns: undefined
       }
       seller_auto_close_issues: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           customer: string
           danea_number: number
@@ -12261,6 +13154,10 @@ export type Database = {
           _unit_cost?: number
           _verified_quantity?: number
         }
+        Returns: string
+      }
+      set_hopper_button: {
+        Args: { _hopper_id: string; _short_name: string; _sort_order: number }
         Returns: string
       }
       set_initial_stock_unit: {
@@ -12350,6 +13247,10 @@ export type Database = {
           old_image_path: string
           old_thumbnail_path: string
         }[]
+      }
+      set_product_preparation_tare: {
+        Args: { _company_id: string; _product_id: string; _tare_id: string }
+        Returns: boolean
       }
       set_product_price_unit: {
         Args: {
@@ -12647,6 +13548,16 @@ export type Database = {
           legal_name: string
           vat_number: string
         }[]
+      }
+      supplier_update_order_delivery: {
+        Args: {
+          _address?: Json
+          _date: string
+          _order_id: string
+          _time_from: string
+          _time_to: string
+        }
+        Returns: Json
       }
       sync_danea_product_supplier_links: {
         Args: { _company_id: string }
@@ -13088,3 +13999,4 @@ export const Constants = {
     },
   },
 } as const
+

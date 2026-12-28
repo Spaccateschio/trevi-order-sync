@@ -37,7 +37,7 @@ describe("Preparazione: chiamate autenticate senza dati operativi", () => {
   it("salva 2 casse e 11,8 kg con entrambe le versioni", async () => {
     await savePreparation({ data: command });
     expect(rpc).toHaveBeenCalledWith(
-      "manage_order_preparation",
+      "save_preparation_line_weighed",
       expect.objectContaining({
         _quantity: 2,
         _weight_kg: 11.8,
@@ -67,5 +67,26 @@ describe("Preparazione: chiamate autenticate senza dati operativi", () => {
   it("quantità zero respinta prima di chiamare DB", async () => {
     await expect(savePreparation({ data: { ...command, quantity: 0 } })).rejects.toThrow();
     expect(rpc).not.toHaveBeenCalled();
+  });
+  it("esito e nota interna viaggiano senza company_id dal browser", async () => {
+    await savePreparation({
+      data: {
+        ...command,
+        action: "finish",
+        quantity: 2,
+        preparerNote: "Finito sul banco",
+        notifyCustomer: true,
+      },
+    });
+    expect(rpc).toHaveBeenCalledWith(
+      "save_preparation_line_weighed",
+      expect.objectContaining({
+        _action: "finish",
+        _preparer_note: "Finito sul banco",
+        _notify_customer: true,
+        _quantity: 2,
+      }),
+    );
+    expect(rpc.mock.calls[0]?.[1]).not.toHaveProperty("_company_id");
   });
 });

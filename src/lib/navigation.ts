@@ -21,6 +21,8 @@ import {
   Wallet,
   FileText,
   Filter,
+  Scale,
+  Tags,
   type LucideIcon,
 } from "lucide-react";
 
@@ -55,6 +57,9 @@ export type ModuleKey =
   | "impostazioni.account"
   | "impostazioni.gestionale"
   | "impostazioni.tramogge"
+  | "impostazioni.tare"
+  | "impostazioni.bilance"
+  | "impostazioni.etichette-box"
   | "impostazioni.personalizzazione";
 
 export type NavItem = {
@@ -100,6 +105,9 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "impostazioni.account", group: "impostazioni", to: "/account", label: "Account", short: "Account", description: "Dati personali e accesso.", icon: UserRound, menu: true, dashboard: "impostazioni" },
   { key: "impostazioni.gestionale", group: "impostazioni", to: "/danea", label: "Gestionale / Danea", short: "Danea", description: "Postazioni, archivi e collegamento al gestionale.", icon: PlugZap, capability: "sells", roles: ["amministratore"], menu: true, dashboard: "impostazioni" },
   { key: "impostazioni.tramogge", group: "impostazioni", to: "/tramogge", label: "Tramogge", short: "Tramogge", description: "Porta di lettura e tramogge della linea di preparazione.", icon: Filter, capability: "sells", roles: ["amministratore"], menu: true, dashboard: "impostazioni" },
+  { key: "impostazioni.tare", group: "impostazioni", to: "/impostazioni/tare", label: "Tare", short: "Tare", description: "Cassette e contenitori da togliere dal peso in Preparazione.", icon: Package, capability: "sells", roles: ["amministratore"], menu: true, dashboard: "impostazioni" },
+  { key: "impostazioni.bilance", group: "impostazioni", to: "/impostazioni/bilance", label: "Bilance", short: "Bilance", description: "Bilance mostrate nel popup della Preparazione.", icon: Scale, capability: "sells", roles: ["amministratore"], menu: true, dashboard: "impostazioni" },
+  { key: "impostazioni.etichette-box", group: "impostazioni", to: "/impostazioni/etichette-box", label: "Etichette box", short: "Etichette", description: "Misura e contenuti delle etichette per i colli.", icon: Tags, capability: "sells", roles: ["amministratore", "operatore"], menu: true, dashboard: "impostazioni" },
   { key: "impostazioni.personalizzazione", group: "impostazioni", to: "/impostazioni/navigazione", label: "Personalizzazione", short: "Personalizza", description: "Scegli ordine e visibilità di menu e dashboard.", icon: SlidersHorizontal, menu: true, dashboard: "impostazioni", alwaysVisible: true },
 ];
 
@@ -141,7 +149,7 @@ export function authorizedNavItems(identity: Identity | null | undefined) {
 }
 
 /** Pagine riservate per profilo aziendale (solo visibilità frontend). */
-const SELL_ONLY_PREFIXES = ["/vendite", "/operativo", "/consegne", "/danea", "/tramogge"];
+const SELL_ONLY_PREFIXES = ["/vendite", "/operativo", "/consegne", "/danea", "/tramogge", "/impostazioni/tare", "/impostazioni/bilance", "/impostazioni/etichette-box"];
 const BUY_ONLY_PREFIXES = ["/acquisti"];
 
 function matchesPrefix(pathname: string, prefixes: string[]) {

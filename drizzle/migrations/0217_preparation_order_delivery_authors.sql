@@ -1,0 +1,8 @@
+CREATE OR REPLACE FUNCTION public.preparation_order_actions_bundle(_member_id uuid) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=public AS $$
+DECLARE c uuid;
+BEGIN
+ SELECT company_id INTO c FROM public.company_members WHERE id=_member_id AND user_id=auth.uid() AND status='attivo';
+ IF c IS NULL OR NOT public.preparation_actor_allowed(c) THEN RAISE EXCEPTION 'Non autorizzato'; END IF;
+ RETURN coalesce((SELECT jsonb_agg(jsonb_build_object('id',o.id,'address',public._preparation_delivery_text(o.delivery_address_text,o.preparation_delivery_override),'addressKind',o.preparation_delivery_override->>'kind','deliveryOverride',o.preparation_delivery_override,'canManage',public._preparation_can_manage_delivery(o.id),'changes',coalesce((SELECT jsonb_agg(jsonb_build_object('id',ch.id,'order_id',ch.order_id,'company_id',ch.seller_company_id,'action','order_change','actor_user_id',ch.changed_by,'actor',coalesce((SELECT nullif(btrim(concat_ws(' ',p.first_name,p.last_name)),'') FROM public.profiles p WHERE p.user_id=ch.changed_by LIMIT 1),'Collaboratore'),'created_at',ch.changed_at,'before_data',jsonb_build_object('label',ch.label,'value',ch.old_value),'after_data',jsonb_build_object('label',ch.label,'value',ch.new_value)) ORDER BY ch.changed_at DESC,ch.id) FROM public.purchase_order_changes ch WHERE ch.order_id=o.id AND ch.seller_company_id=c AND (ch.field LIKE 'delivery_%' OR ch.field='cancelled_by_supplier')), '[]'::jsonb))) FROM public.purchase_orders o JOIN public.supplier_customer_relations r ON r.id=o.relation_id AND r.seller_company_id=c WHERE o.status IN ('inviato','parzialmente_consegnato','consegnato','chiuso')), '[]'::jsonb);
+END;
+$$;

@@ -1429,6 +1429,118 @@
       "when": 1797875861397,
       "tag": "0203_customer_order_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 204,
+      "version": "7",
+      "when": 1797875861398,
+      "tag": "0204_preparation_cards_step1",
+      "breakpoints": true
+    },
+    {
+      "idx": 205,
+      "version": "7",
+      "when": 1798289242600,
+      "tag": "0205_preparation_detail_never_blocks",
+      "breakpoints": true
+    },
+    {
+      "idx": 206,
+      "version": "7",
+      "when": 1798304581925,
+      "tag": "0206_preparation_block1_outcomes",
+      "breakpoints": true
+    },
+    {
+      "idx": 207,
+      "version": "7",
+      "when": 1798304720318,
+      "tag": "0207_preparation_block1_completion_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 208,
+      "version": "7",
+      "when": 1798305126537,
+      "tag": "0208_preparation_block1_optional_unit",
+      "breakpoints": true
+    },
+    {
+      "idx": 209,
+      "version": "7",
+      "when": 1798305145938,
+      "tag": "0209_preparation_block1_complete_sale_quantity",
+      "breakpoints": true
+    },
+    {
+      "idx": 210,
+      "version": "7",
+      "when": 1798306547324,
+      "tag": "0210_preparation_close_notice_added_lines",
+      "breakpoints": true
+    },
+    {
+      "idx": 211,
+      "version": "7",
+      "when": 1798311532969,
+      "tag": "0211_preparation_block2_tare_scales_hoppers",
+      "breakpoints": true
+    },
+    {
+      "idx": 212,
+      "version": "7",
+      "when": 1798320558394,
+      "tag": "0212_preparation_block3_line_lots",
+      "breakpoints": true
+    },
+    {
+      "idx": 213,
+      "version": "7",
+      "when": 1798322219243,
+      "tag": "0213_preparation_reference_code",
+      "breakpoints": true
+    },
+    {
+      "idx": 214,
+      "version": "7",
+      "when": 1798433644937,
+      "tag": "0214_danea_manual_file_and_redownload",
+      "breakpoints": true
+    },
+    {
+      "idx": 215,
+      "version": "7",
+      "when": 1798434054160,
+      "tag": "0215_danea_incomplete_follows_stage",
+      "breakpoints": true
+    },
+    {
+      "idx": 216,
+      "version": "7",
+      "when": 1798440825553,
+      "tag": "0216_preparation_order_delivery_actions",
+      "breakpoints": true
+    },
+    {
+      "idx": 217,
+      "version": "7",
+      "when": 1798441103603,
+      "tag": "0217_preparation_order_delivery_authors",
+      "breakpoints": true
+    },
+    {
+      "idx": 218,
+      "version": "7",
+      "when": 1798442236579,
+      "tag": "0218_scales_real_keys_and_readings",
+      "breakpoints": true
+    },
+    {
+      "idx": 219,
+      "version": "7",
+      "when": 1798443548729,
+      "tag": "0219_preparation_scale_readings_all",
+      "breakpoints": true
     }
   ]
 }

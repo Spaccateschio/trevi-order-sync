@@ -116,6 +116,16 @@ export function PurchaseOrderDetail({
     },
   });
 
+  // Articoli aggiunti dal fornitore in Preparazione: sola lettura, mai parte delle righe ordinate.
+  const addedQuery = useQuery({
+    queryKey: ["order-added-lines", order.order_id],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("order_added_lines", { _order_ids: [order.order_id] });
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    },
+  });
+
   const progressQuery = useQuery({
     queryKey: ["order-progress", order.order_id],
     queryFn: async () => {
@@ -432,6 +442,19 @@ export function PurchaseOrderDetail({
                   </tr>
                 );
               })}
+              {(addedQuery.data ?? []).map((row) => (
+                <tr key={row.id} className="border-b border-border last:border-0 odd:bg-muted/20">
+                  <td className="px-3 py-2 align-top text-muted-foreground">—</td>
+                  <td className="px-3 py-2 align-top font-semibold">
+                    {row.product_name}
+                    <Badge variant="outline" className="ml-2 border-primary align-middle">Aggiunto dal fornitore</Badge>
+                  </td>
+                  <td className="px-3 py-2 align-top text-right whitespace-nowrap font-semibold">
+                    {qty(row.quantity)} {row.unit_code}
+                  </td>
+                  {details ? <td className="px-3 py-2 align-top text-right text-muted-foreground">—</td> : null}
+                </tr>
+              ))}
               {visibleItems.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-3 py-4 text-center text-sm text-muted-foreground">

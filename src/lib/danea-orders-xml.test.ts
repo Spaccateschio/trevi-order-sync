@@ -36,7 +36,7 @@ test("ordine valido: XML EasyfattDocuments con ordine cliente C", () => {
   const doc = parse(r.xml).Documents.Document[0];
   assert.equal(doc.DocumentType, "C");
   assert.equal(String(doc.CustomerCode).padStart(4, "0"), "0072");
-  assert.equal(doc.Date, "2026-10-15");
+  assert.equal(doc.Date, "2026-10-16");
   assert.equal(String(doc.Rows.Row[0].Code).padStart(4, "0"), "0446");
   assert.equal(doc.Rows.Row[0].Price, 2.2);
   assert.deepEqual(r.exportedIds, ["o1"]);
@@ -278,4 +278,32 @@ test("fotografia allo scarico: solo gli ordini scaricati che hanno un blocco di 
     ["o1", "o2"],
   );
   assert.deepEqual(snap, { o1: dest });
+});
+
+test("Date = giorno di consegna; senza consegna resta la data di invio; note con consegna e ordine ricevuto", () => {
+  const withDay = parse(buildDaneaOrdersXml(null, [order({ delivery_date: "2026-10-20" })]).xml).Documents.Document[0];
+  assert.equal(withDay.Date, "2026-10-20");
+  assert.equal(withDay.FootNotes, "Consegna richiesta: 20/10/2026 06:00–08:00 — Ordine ricevuto il 15/10/2026");
+  const noDay = parse(buildDaneaOrdersXml(null, [order({ delivery_date: null, delivery_time_from: null, delivery_time_to: null })]).xml).Documents.Document[0];
+  assert.equal(noDay.Date, "2026-10-15");
+  assert.equal(noDay.FootNotes, "Ordine ricevuto il 15/10/2026");
+});
+
+test("riscarico nel formato storico: Date resta la data di invio e le note non cambiano", () => {
+  const doc = parse(buildDaneaOrdersXml(null, [order({ already_exported: true, delivery_date: "2026-10-20" })]).xml).Documents.Document[0];
+  assert.equal(doc.Date, "2026-10-15");
+  assert.equal(doc.FootNotes, "Consegna richiesta: 20/10/2026 06:00–08:00");
+});
+
+test("ordine modificato dopo lo scarico (regola unica): esce con il giorno nuovo e lo stesso numero", () => {
+  const doc = parse(buildDaneaOrdersXml(null, [order({ already_exported: true, legacy_format: false, danea_number: 9001, delivery_date: "2026-10-22" })]).xml).Documents.Document[0];
+  assert.equal(doc.Date, "2026-10-22");
+  assert.equal(doc.Number, 9001);
+});
+
+test("il filtro per date di Danea usa la data di invio: una consegna futura non resta fuori", () => {
+  const future = order({ delivery_date: "2026-11-30" });
+  const f = { firstDate: "2026-10-01", lastDate: "2026-10-31", firstNum: null, lastNum: null };
+  assert.equal(matchesDaneaFilter(future, f), true);
+  assert.equal(matchesDaneaFilter(order({ order_date: "2026-11-02", delivery_date: "2026-10-20" }), f), false);
 });

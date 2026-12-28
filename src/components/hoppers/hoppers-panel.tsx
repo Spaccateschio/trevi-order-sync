@@ -49,7 +49,7 @@ const SAMPLE = `{
 }`;
 
 type Article = { id: string; code: string | null; description: string | null; danea_um: string | null; publish_status: string };
-type Draft = { id: string | null; stationId: string; name: string; productId: string; boardCode: string };
+type Draft = { id: string | null; stationId: string; name: string; productId: string; boardCode: string; shortName: string; sortOrder: string };
 type KeyAction = { kind: "rigenera" | "revoca"; station: StationOverview };
 
 function when(value: string | null | undefined) {
@@ -133,7 +133,7 @@ export function HoppersPanel({ companyId }: { companyId: string }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("hoppers")
-        .select("id, name, product_id, board_code, is_active, station_id, products(code, description, danea_um, publish_status)")
+        .select("id, name, product_id, board_code, is_active, station_id, short_name, sort_order, products(code, description, danea_um, publish_status)")
         .eq("company_id", companyId)
         .order("board_code", { ascending: true });
       if (error) throw new Error(error.message);
@@ -217,7 +217,7 @@ export function HoppersPanel({ companyId }: { companyId: string }) {
   });
   const save = useMutation({
     mutationFn: async (d: Draft) => {
-      const { error } = await supabase.rpc("manage_hopper", {
+      const { data: hopperId, error } = await supabase.rpc("manage_hopper", {
         _company_id: companyId,
         _action: d.id ? "update" : "create",
         ...(d.id ? { _hopper_id: d.id } : {}),
@@ -227,6 +227,14 @@ export function HoppersPanel({ companyId }: { companyId: string }) {
         _station_id: d.stationId,
       });
       if (error) throw new Error(error.message);
+      // Nome corto e ordine del pulsante nel popup della Preparazione: comando separato, la tramoggia resta com'è.
+      const order = Number.parseInt(d.sortOrder, 10);
+      const { error: buttonError } = await supabase.rpc("set_hopper_button", {
+        _hopper_id: hopperId,
+        _short_name: d.shortName,
+        _sort_order: Number.isFinite(order) ? order : 0,
+      });
+      if (buttonError) throw new Error(buttonError.message);
     },
     onSuccess: async () => {
       setDraft(null);
@@ -357,7 +365,7 @@ export function HoppersPanel({ companyId }: { companyId: string }) {
             <div className="mt-4 border-t border-border pt-3">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                 <h4 className="text-sm font-medium">Tramogge</h4>
-                <Button size="sm" variant="outline" onClick={() => setDraft({ id: null, stationId: s.id, name: "", productId: "", boardCode: "" })}>
+                <Button size="sm" variant="outline" onClick={() => setDraft({ id: null, stationId: s.id, name: "", productId: "", boardCode: "", shortName: "", sortOrder: "0" })}>
                   <Plus className="size-4" /> Aggiungi tramoggia
                 </Button>
               </div>
@@ -368,6 +376,7 @@ export function HoppersPanel({ companyId }: { companyId: string }) {
                       <p className="truncate text-sm font-medium">{h.name}</p>
                       <p className="truncate text-xs text-muted-foreground">
                         Articolo {h.products?.code ?? "—"} · {h.products?.description ?? "—"} · Scheda {h.board_code}
+                        {h.short_name ? ` · Pulsante «${h.short_name}»` : ""}
                         {h.products && h.products.publish_status !== "pubblicato" ? " · non pubblicato" : ""}
                       </p>
                     </div>
@@ -383,7 +392,7 @@ export function HoppersPanel({ companyId }: { companyId: string }) {
                         size="icon"
                         variant="ghost"
                         aria-label={`Modifica ${h.name}`}
-                        onClick={() => setDraft({ id: h.id, stationId: s.id, name: h.name, productId: h.product_id, boardCode: h.board_code })}
+                        onClick={() => setDraft({ id: h.id, stationId: s.id, name: h.name, productId: h.product_id, boardCode: h.board_code, shortName: h.short_name ?? "", sortOrder: String(h.sort_order ?? 0) })}
                       >
                         <Pencil className="size-4" />
                       </Button>
@@ -499,6 +508,17 @@ export function HoppersPanel({ companyId }: { companyId: string }) {
                 <Label htmlFor="tramoggia-scheda">Codice scheda</Label>
                 <Input id="tramoggia-scheda" value={draft.boardCode} maxLength={20} placeholder="es. T2" onChange={(e) => setDraft({ ...draft, boardCode: e.target.value })} />
               </div>
+              <div className="grid grid-cols-[minmax(0,1fr)_5rem] gap-3">
+                <div className="space-y-1">
+                  <Label htmlFor="tramoggia-corto">Nome corto del pulsante</Label>
+                  <Input id="tramoggia-corto" value={draft.shortName} maxLength={12} placeholder="es. Tramoggia 1" onChange={(e) => setDraft({ ...draft, shortName: e.target.value })} />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="tramoggia-ordine">Ordine</Label>
+                  <Input id="tramoggia-ordine" inputMode="numeric" value={draft.sortOrder} onChange={(e) => setDraft({ ...draft, sortOrder: e.target.value.replace(/[^0-9]/g, "").slice(0, 3) })} />
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">Facoltativi: massimo 12 caratteri, compare nel popup della Preparazione. Se vuoto si usa il codice scheda.</p>
             </div>
           ) : null}
           <DialogFooter>

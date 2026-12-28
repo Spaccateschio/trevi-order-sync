@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/app-shell";
 import {
@@ -8,6 +8,9 @@ import {
 import { activeCompany, hasRole, useIdentity } from "@/hooks/use-identity";
 
 export const Route = createFileRoute("/_authenticated/operativo")({
+  validateSearch: (search: Record<string, unknown>): { etichette?: string | undefined } => ({
+    etichette: typeof search["etichette"] === "string" ? search["etichette"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Preparazione — Trevi Fruit" },
@@ -30,6 +33,8 @@ export const Route = createFileRoute("/_authenticated/operativo")({
 });
 
 function Operativo() {
+  const search = Route.useSearch();
+  const navigate = useNavigate();
   const { data: identity } = useIdentity();
   const company = activeCompany(identity);
   const allowed = hasRole(identity, "operatore") || hasRole(identity, "amministratore");
@@ -41,6 +46,10 @@ function Operativo() {
           key={`${identity.userId}:${company.memberId}`}
           memberId={company.memberId}
           userId={identity.userId}
+          initialLabelsOrderId={search.etichette}
+          onLabelsClosed={() => {
+            if (search.etichette) void navigate({ to: "/operativo", search: {}, replace: true });
+          }}
         />
       ) : (
         <p className="text-sm text-muted-foreground">

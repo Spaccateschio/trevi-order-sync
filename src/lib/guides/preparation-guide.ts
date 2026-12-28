@@ -29,7 +29,7 @@ export const preparationGuide: Guide = {
       id: "prep.righe",
       target: '[data-tour="prep.righe"]',
       title: "Quantità e peso",
-      text: "La quantità mantiene la sua U.M. Il peso effettivo è separato, in kg. Conferma ogni riga; la matita permette di correggerla. Mancante non sostituisce il prodotto.",
+      text: "La quantità mantiene la sua U.M. Il peso effettivo è separato, in kg. Tocca la card per scrivere la quantità con il tastierino. Su un dato già inserito scegli se correggere o aggiungere. La X segna «Non disponibile».",
       introducedIn: 1,
     },
     {
@@ -103,7 +103,7 @@ export const realPreparationGuide: Guide = {
       id: "prep.righe",
       target: '[data-tour="prep.righe"]',
       title: "Conferma le righe",
-      text: "Richiesto, preparato e peso in kg restano separati. Conferma ogni riga, usa la matita per correggere o segnala Mancante. I dati non confermati non sono salvati.",
+      text: "Richiesto, preparato e peso in kg restano separati. Tocca la card per scrivere la quantità, correggere o aggiungere; la X segna «Non disponibile». Ogni dato è salvato subito e il precedente resta nello storico.",
       introducedIn: 1,
     },
     {

@@ -15,6 +15,29 @@
 - [x] 96 test superati; su 3 EMME «Sistema» su AGLIO SPAGNA prepara i 5 kg per trevi srl. Richiesta intercettata prima del salvataggio: quantità, ordini e comunicazioni reali invariati.
 - [x] Altri 91 test superati; simulazione senza fornitori con quota diretta di 6 kg verificata nella richiesta. La scrittura sfuggita al blocco è stata subito annullata: AGLIO SPAGNA è di nuovo a 5 kg, senza quote né documenti creati.
 
+## 26/12 — Preparazione Blocco 3: «Da dove viene» (lotto e fornitore)
+- [x] Pulsante a tutta larghezza sotto «Bilancia» e «Tara», foglio dal basso con lotti disponibili (il più vecchio già scelto), più lotti con quantità e avviso sulla somma, «Altro fornitore» con ricerca in anagrafica o nome a mano. Mai obbligatorio.
+- [x] Senza aprire il foglio, alla conferma del peso il lotto più vecchio viene salvato come «proposto»; senza lotti nulla. Stampa e Storico distinguono proposto e scelto.
+- [x] Provato a 375 × 667 con PREP-LOTTI-17/18/19 inventati: popup senza scorrimento, stampa aperta (anche con lordo/tara/netto), giacenza identica prima e dopo. 110 test Preparazione superati.
+- [ ] Parte visibile al cliente (codice e produttore, mai il fornitore): non in questo blocco, aspetta l'approvazione di Andrea.
+
+## 26/12 — Preparazione in due colonne
+- [x] Elenco iniziale con Da preparare / In preparazione; scheda separata Pronti, mantenendo ricerca, arretrati, apertura e stampa.
+- [x] Provato a 375 × 667 e 1280 × 1800: colonne affiancate, scheda Pronti, ricerca, selezione stampa, consultazione e ritorno, arretrati e nessuno scorrimento laterale. 101 test Preparazione superati; nessun dato scritto, nessuna pubblicazione.
+
+## 26/12 — Stampa dopo Ordine pronto
+- [x] Dopo una chiusura riuscita, anche con avviso al cliente, tornare all’elenco e proporre Stampa / Non ora. Regole di chiusura e stampa esistente invariate.
+- [x] Provato a 375 × 667 e 1280 × 1800: ritorno all’elenco, Non ora, stampa dell’ordine corretto, chiusura con avviso e errore senza uscita. 101 test Preparazione superati. Collaudo su ordini d’esempio della bozza, con ulteriori chiusure simulate; nessuna pubblicazione.
+
+## 26/12 — Conferma Preparazione unica
+- [x] Esito, avviso facoltativo e nota nella stessa schermata; conferma sotto la nota, nessuna domanda successiva. Nessuna modifica alle regole o ai dati.
+- [x] Provato a 375 × 667: parziale 6,5/13 kg, avviso disattivabile, esiti selezionabili senza salvataggio, nota conservata e conferma sotto, non disponibile dal menu. 101 test Preparazione superati. Nessun dato salvato, nessuna pubblicazione.
+
+## 26/12 — Popup Preparazione: disposizione a chiosco (solo layout)
+- [x] Schermata principale a 375 × 667 senza scorrere: campo con riga lordo/tara/netto, «Bilancia» e «Tara» che aprono un foglio dal basso, tastierino 40 px, barra «··· / Annulla / Conferma». Nessuna regola o dato cambiato.
+- [x] «Mancano X» su due righe, «Cosa dico al cliente?» con comandi fissi in fondo, filtri dell'elenco ordini su una riga. Provato con PREP-CARD-14/15/16 inventati; 1082 controlli come prima, 33 già falliti prima della modifica.
+- [ ] «Da dove viene» (Blocco 3): spazio previsto, non mostrato; aspetta l'approvazione di Andrea.
+
 ## Foto prodotto — finestra unica
 - [x] Migrazione minima permessi foto per operatore applicata solo alla bozza; rimozione solo amministratore.
 - [x] Finestra unica Galleria/Carica/Scatta su Lista, Inventario e Prodotti, segnaposto cliccabile e conferma sostituzione.
@@ -968,3 +991,49 @@ Piano approvato da Andrea il 16/12. Fase 1 una parte alla volta, ognuna da guard
 - [x] Mockup a /acquisti/ordine-card-anteprima (dati di esempio, nessun salvataggio).
 - [ ] In attesa di Andrea: approvazione del mockup e scelta di chi può modificare la sequenza aziendale.
 - [ ] Dopo l'approvazione: collegare ai dati reali (stessa sequenza nelle due pagine, uguale per tutta l'azienda).
+
+## Preparazione popup — richiesta attuale
+- [x] Blocco 1: unità, esiti, nota, avviso Hub; prove a 375 px con dati inventati.
+- [x] Correzioni al Blocco 1 (26/12): popup «Cosa dico al cliente?» con avviso riepilogativo e «Aggiungi articolo»; prove a 375 px con PREP-CARD-11/12.
+- [ ] Articoli aggiunti nello scarico Danea: non costruito, serve un sì esplicito (passo 6).
+- [x] Blocco 2 (26/12): tara, bilance, tramogge con lettura simulata solo in anteprima; pagine Impostazioni › Tare e Bilance; prove a 375 px con PREP-CARD-13.
+- [ ] Collegamento reale di bilance e tramogge (peso): non esiste; finché manca i pulsanti non compaiono sul sito pubblicato.
+- [ ] Blocco 3 (lotto e fornitore): in attesa di approvazione; non costruire.
+
+## Codice di riferimento della provenienza (26/12)
+- [x] Codice nostro quando manca il lotto: all'arrivo c'è già il codice del carico; in preparazione nasce R-GGMMAA-NNN
+- [x] Codice nella stampa ordine (colonna «Da dove viene»)
+- [ ] Scheda del codice (da chi/quando comprato, a chi/quando venduto), stampabile
+- [ ] Etichetta per la merce (prodotto, codice, data)
+
+## Etichette box (27/12)
+- [x] Foglio «Etichette box» nell'ordine e dopo «Ordine pronto»: colli, misura in mm, cosa stampare; una pagina per etichetta; scelte ricordate sul dispositivo.
+- [x] Pagina «Impostazioni → Etichette box» con le stesse scelte rapide del foglio; collegamento dal foglio e ritorno allo stesso ordine. Provato a 375 px con un ordine inventato.
+- [ ] Da provare con l'etichettatrice vera di Andrea (misura e margini della carta).
+
+## Esporta file Danea e riscarico (28/12)
+- [x] Regola unica delle righe (preparate / ordinate / «Aggiunto», escluse «Non disponibile») per file e scarico automatico
+- [x] Ordini scaricati modificabili in Preparazione; «Scaricato in Danea» e «Da riscaricare»; stesso numero Danea
+- [x] Tab «Da inviare a Danea», selezione, pulsante unico «Esporta file Danea», riepilogo dal basso, file .DefXml
+- [x] Timbro «DA COMPLETARE» su card, dettaglio e riepilogo
+- [x] Dati d'esempio, prove a 375 px, file mostrato, scarico automatico provato con la postazione d'esempio, test
+- [ ] Da provare da Andrea in Danea: importazione del file .DefXml e comportamento con un documento già presente
+
+## Matita e X sulle card Preparazione
+- [x] Consegna modificabile dal fornitore, indirizzo solo ordine, notifiche e Storico, stesso numero Danea.
+- [x] Pulsanti da 44 px, foglio matita e conferma annullamento esistente; indirizzo su card/dettaglio/stampa/etichette.
+- [x] Esempi inventati; 13 prove browser (375 px e desktop), stampa e file/automatico Danea, notifiche lette dal cliente; 14 test mirati verdi. Suite 1118 passati/33 falliti, confronto precedente 1111/33 (stessi errori).
+
+## Bilance vere (28/12)
+- [x] Porta POST /api/public/bilance/peso con chiave per bilancia, limiti e ultima lettura soltanto
+- [x] Impostazioni › Bilance: Crea chiave, Rigenera, Revoca, stato, ultimo peso e ora
+- [x] Popup: peso in diretta, «Usa peso», lordo/netto, mai bloccare; lettura simulata solo per le bilance di prova
+- [x] Prove: porta (12 controlli), popup a 375 px (9 controlli) e computer; test delle regole
+- [ ] Da fare da Andrea: creare la chiave vera dopo la pubblicazione e collaudare con la Bizerba iS20 e il suo programma
+
+## Giorno di consegna e popup a un tocco (28/12)
+- [x] Danea: <Date> = giorno di consegna (data di invio se manca), nota «Ordine ricevuto il …», filtro date sulla data di invio, riscarichi storici identici
+- [x] Elenco Preparazione diviso per giorno in tutte le schede, riga «Oggi · Domani · Dopo», etichetta «Per domani», ordini futuri aperti senza prenderli e «Prepara adesso»
+- [x] Popup: una riga di bilance a un tocco con peso in diretta, colonna tare accanto al tastierino, «Già tarata» con peso netto
+- [x] Ordini, bilance e tare d'esempio; prove a 375 px (8 controlli giorni, 10 controlli popup); test delle regole
+- [ ] Da provare da Andrea: importazione in Danea del documento con la data di consegna

@@ -16,8 +16,10 @@ function identity(roles: AppRole[], buys: boolean, sells: boolean): Identity {
 /** Voce aggiunta dopo la fotografia: si controlla a parte, così le voci di prima restano confrontate una per una. */
 const TRAMOGGE = "impostazioni.tramogge";
 const allKeys = (roles: AppRole[], buys: boolean, sells: boolean) => authorizedNavItems(identity(roles, buys, sells)).map((i) => i.key);
-const keys = (roles: AppRole[], buys: boolean, sells: boolean) => allKeys(roles, buys, sells).filter((k) => k !== TRAMOGGE);
-const BEFORE = NAV_ITEMS.filter((i) => i.key !== TRAMOGGE);
+/** Voci del Blocco 2 della Preparazione (approvate il 26/12): stesse regole di «Tramogge». */
+const ADDED: string[] = [TRAMOGGE, "impostazioni.tare", "impostazioni.bilance", "impostazioni.etichette-box"];
+const keys = (roles: AppRole[], buys: boolean, sells: boolean) => allKeys(roles, buys, sells).filter((k) => !ADDED.includes(k));
+const BEFORE = NAV_ITEMS.filter((i) => !ADDED.includes(i.key));
 
 const BUY = ["acquisti", "acquisti.lista-spesa", "acquisti.ordini", "acquisti.ricezione", "acquisti.inventario", "acquisti.fabbisogno", "acquisti.fornitori", "acquisti.prodotti", "acquisti.catalogo", "acquisti.documenti-saldo", "acquisti.documenti-fatture"];
 const SELL = ["vendite", "vendite.ordini-clienti", "vendite.clienti", "vendite.prodotti"];
@@ -62,6 +64,24 @@ describe("accessi dei ruoli esistenti: invariati", () => {
       ["impostazioni.magazzino", ["amministratore"]],
       ["impostazioni.gestionale", ["amministratore"]],
     ]);
+  });
+
+  it("«Tare» e «Bilance»: solo profilo Vendo e amministratore, come Tramogge", () => {
+    for (const key of ["impostazioni.tare", "impostazioni.bilance"]) {
+      expect(NAV_ITEMS.find((i) => i.key === key)).toMatchObject({ capability: "sells", roles: ["amministratore"] });
+      expect(allKeys(["amministratore"], true, true)).toContain(key);
+      expect(allKeys(["amministratore"], true, false)).not.toContain(key);
+      expect(allKeys(["operatore", "trasportatore"], false, true)).not.toContain(key);
+    }
+  });
+
+  it("«Etichette box»: profilo Vendo, amministratore e operatore", () => {
+    const key = "impostazioni.etichette-box";
+    expect(NAV_ITEMS.find((i) => i.key === key)).toMatchObject({ capability: "sells", roles: ["amministratore", "operatore"] });
+    expect(allKeys(["amministratore"], false, true)).toContain(key);
+    expect(allKeys(["operatore"], false, true)).toContain(key);
+    expect(allKeys(["trasportatore"], false, true)).not.toContain(key);
+    expect(allKeys(["amministratore"], true, false)).not.toContain(key);
   });
 
   it("«Tramogge»: subito dopo Danea, solo profilo Vendo e amministratore", () => {

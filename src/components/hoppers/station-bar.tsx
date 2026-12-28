@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Info } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import { STATION_SIGNAL_SECONDS } from "@/lib/hoppers";
 
@@ -111,9 +113,21 @@ export function StationBar({ station }: { station: ReturnType<typeof useHopperSt
   if (stations.length === 0) return null;
   const pending = choose.isPending || leave.isPending;
   return (
-    <section aria-label="Postazione delle tramogge" className="rounded-md border border-border bg-card p-3 text-sm">
+    <section aria-label="Postazione delle tramogge" className="rounded-md border border-border bg-card p-2 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">Postazione tramogge</span>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="icon" className="size-5" aria-label="Informazioni sulla postazione tramogge">
+              <Info className="size-3.5" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-64 p-3 text-xs">
+            {mine
+              ? `Entrando in un ordine preso da te, ${mine.name} lo riceve da sola; tornando alla lista si spegne.`
+              : "Nessuna postazione scelta: prepari senza tramogge."}
+          </PopoverContent>
+        </Popover>
         {stations.map((s) => {
           const busy = !s.mine && Boolean(s.holderName);
           return (
@@ -126,11 +140,6 @@ export function StationBar({ station }: { station: ReturnType<typeof useHopperSt
           <Button size="sm" variant="ghost" disabled={pending} onClick={() => leave.mutate(mine.id)}>Lascia postazione</Button>
         ) : null}
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">
-        {mine
-          ? `Entrando in un ordine preso da te, ${mine.name} lo riceve da sola; tornando alla lista si spegne.`
-          : "Nessuna postazione scelta: prepari senza tramogge."}
-      </p>
       {notice ? <p role="status" className="mt-2 border-l-2 border-destructive pl-3">{notice}</p> : null}
     </section>
   );

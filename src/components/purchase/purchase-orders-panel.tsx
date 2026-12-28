@@ -273,6 +273,17 @@ export function PurchaseOrdersPanel({ companyId, initialFilter, onDetailChange }
     },
   });
 
+  // Articoli aggiunti dal fornitore in Preparazione: sola lettura, separati dalle righe ordinate.
+  const addedLinesQuery = useQuery({
+    queryKey: ["order-added-lines-list", companyId, visibleIds.join(",")],
+    enabled: visibleIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("order_added_lines", { _order_ids: visibleIds });
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    },
+  });
+
   const directMatch = directParam ? (directQuery.data ?? []).find((row) => row.id === directParam) : undefined;
   const openDirect: OpenDirectPurchase | null = directMatch ? { id: directMatch.id, listId: directMatch.shopping_list_id, status: directMatch.status } : null;
   const detailOpen = Boolean(current || openDirect);
@@ -419,6 +430,7 @@ export function PurchaseOrdersPanel({ companyId, initialFilter, onDetailChange }
             <p className="text-sm text-muted-foreground">{timeRangeLabel(order.delivery_time_from, order.delivery_time_to)}</p>
             <ul className="my-3 space-y-1 text-sm">
               {lines.map(line => <li key={line.id} className="flex items-start justify-between gap-3"><span className="min-w-0 break-words">{line.product_name ?? line.products?.description ?? line.product_code ?? line.products?.code ?? "Prodotto"}</span><span className="shrink-0 font-medium">{line.purchase_quantity != null ? `${qty(line.purchase_quantity)} ${line.purchase_unit_code ?? ""}` : line.ordered_quantity != null ? `${qty(line.ordered_quantity)} ${line.unit_code ?? ""}` : "—"}</span></li>)}
+              {(addedLinesQuery.data ?? []).filter(l => l.order_id === order.order_id).map(line => <li key={line.id} className="flex items-start justify-between gap-3"><span className="min-w-0 break-words">{line.product_name} <span className="whitespace-nowrap rounded-sm border border-primary px-1 text-xs font-medium">Aggiunto dal fornitore</span></span><span className="shrink-0 font-medium">{qty(line.quantity)} {line.unit_code}</span></li>)}
               {linesQuery.isLoading ? <li className="text-muted-foreground">Caricamento prodotti…</li> : null}
             </ul>
             {order.open_disputes > 0 ? <Badge variant="destructive" className="mb-2">{order.open_disputes} da risolvere</Badge> : null}

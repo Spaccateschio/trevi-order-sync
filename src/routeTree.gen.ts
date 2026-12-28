@@ -89,9 +89,12 @@ import { Route as AuthenticatedAcquistiPannelloProdottoAnteprimaRouteImport } fr
 import { Route as AuthenticatedAcquistiPrezzoInfoAnteprimaRouteImport } from './routes/_authenticated/acquisti.prezzo-info-anteprima'
 import { Route as AuthenticatedAcquistiRicezioneRouteImport } from './routes/_authenticated/acquisti.ricezione'
 import { Route as AuthenticatedAcquistiProdottiRouteImport } from './routes/_authenticated/acquisti_.prodotti'
+import { Route as AuthenticatedImpostazioniBilanceRouteImport } from './routes/_authenticated/impostazioni_.bilance'
+import { Route as AuthenticatedImpostazioniEtichetteBoxRouteImport } from './routes/_authenticated/impostazioni_.etichette-box'
 import { Route as AuthenticatedImpostazioniNavigazioneRouteImport } from './routes/_authenticated/impostazioni_.navigazione'
 import { Route as AuthenticatedImpostazioniNotificheAnteprimaRouteImport } from './routes/_authenticated/impostazioni_.notifiche-anteprima'
 import { Route as AuthenticatedImpostazioniSettoriAziendaAnteprimaRouteImport } from './routes/_authenticated/impostazioni_.settori-azienda-anteprima'
+import { Route as AuthenticatedImpostazioniTareRouteImport } from './routes/_authenticated/impostazioni_.tare'
 import { Route as AuthenticatedImpostazioniZoneInterneAnteprimaRouteImport } from './routes/_authenticated/impostazioni_.zone-interne-anteprima'
 import { Route as AuthenticatedVenditeClientiRouteImport } from './routes/_authenticated/vendite_.clienti'
 import { Route as AuthenticatedVenditeDocumentiSaldoRouteImport } from './routes/_authenticated/vendite_.documenti-saldo'
@@ -101,6 +104,7 @@ import { Route as ApiPublicVersioneRouteImport } from './routes/api/public/versi
 import { Route as PiattaformaAziendeAziendaIdRouteImport } from './routes/piattaforma.aziende.$aziendaId'
 import { Route as AuthenticatedAcquistiCatalogoIndexRouteImport } from './routes/_authenticated/acquisti.catalogo.index'
 import { Route as AuthenticatedAcquistiListaSpesaStoricoRouteImport } from './routes/_authenticated/acquisti.lista-spesa_.storico'
+import { Route as ApiPublicBilancePesoRouteImport } from './routes/api/public/bilance/peso'
 import { Route as ApiPublicDaneaOrdersRouteImport } from './routes/api/public/danea/orders'
 import { Route as ApiPublicDaneaProductsRouteImport } from './routes/api/public/danea/products'
 import { Route as ApiPublicJobsAutoCloseOrdersRouteImport } from './routes/api/public/jobs/auto-close-orders'
@@ -558,6 +562,18 @@ const AuthenticatedAcquistiProdottiRoute =
     path: '/acquisti/prodotti',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedImpostazioniBilanceRoute =
+  AuthenticatedImpostazioniBilanceRouteImport.update({
+    id: '/impostazioni_/bilance',
+    path: '/impostazioni/bilance',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedImpostazioniEtichetteBoxRoute =
+  AuthenticatedImpostazioniEtichetteBoxRouteImport.update({
+    id: '/impostazioni_/etichette-box',
+    path: '/impostazioni/etichette-box',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedImpostazioniNavigazioneRoute =
   AuthenticatedImpostazioniNavigazioneRouteImport.update({
     id: '/impostazioni_/navigazione',
@@ -574,6 +590,12 @@ const AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute =
   AuthenticatedImpostazioniSettoriAziendaAnteprimaRouteImport.update({
     id: '/impostazioni_/settori-azienda-anteprima',
     path: '/impostazioni/settori-azienda-anteprima',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedImpostazioniTareRoute =
+  AuthenticatedImpostazioniTareRouteImport.update({
+    id: '/impostazioni_/tare',
+    path: '/impostazioni/tare',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedImpostazioniZoneInterneAnteprimaRoute =
@@ -629,6 +651,11 @@ const AuthenticatedAcquistiListaSpesaStoricoRoute =
     path: '/acquisti/lista-spesa/storico',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicBilancePesoRoute = ApiPublicBilancePesoRouteImport.update({
+  id: '/api/public/bilance/peso',
+  path: '/api/public/bilance/peso',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicDaneaOrdersRoute = ApiPublicDaneaOrdersRouteImport.update({
   id: '/api/public/danea/orders',
   path: '/api/public/danea/orders',
@@ -772,9 +799,12 @@ export interface FileRoutesByFullPath {
   '/acquisti/prezzo-info-anteprima': typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
   '/acquisti/ricezione': typeof AuthenticatedAcquistiRicezioneRoute
   '/acquisti/prodotti': typeof AuthenticatedAcquistiProdottiRoute
+  '/impostazioni/bilance': typeof AuthenticatedImpostazioniBilanceRoute
+  '/impostazioni/etichette-box': typeof AuthenticatedImpostazioniEtichetteBoxRoute
   '/impostazioni/navigazione': typeof AuthenticatedImpostazioniNavigazioneRoute
   '/impostazioni/notifiche-anteprima': typeof AuthenticatedImpostazioniNotificheAnteprimaRoute
   '/impostazioni/settori-azienda-anteprima': typeof AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute
+  '/impostazioni/tare': typeof AuthenticatedImpostazioniTareRoute
   '/impostazioni/zone-interne-anteprima': typeof AuthenticatedImpostazioniZoneInterneAnteprimaRoute
   '/vendite/clienti': typeof AuthenticatedVenditeClientiRoute
   '/vendite/documenti-saldo': typeof AuthenticatedVenditeDocumentiSaldoRoute
@@ -784,6 +814,7 @@ export interface FileRoutesByFullPath {
   '/piattaforma/aziende/$aziendaId': typeof PiattaformaAziendeAziendaIdRoute
   '/acquisti/': typeof AuthenticatedAcquistiIndexRoute
   '/acquisti/lista-spesa/storico': typeof AuthenticatedAcquistiListaSpesaStoricoRoute
+  '/api/public/bilance/peso': typeof ApiPublicBilancePesoRoute
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
   '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
@@ -875,9 +906,12 @@ export interface FileRoutesByTo {
   '/acquisti/prezzo-info-anteprima': typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
   '/acquisti/ricezione': typeof AuthenticatedAcquistiRicezioneRoute
   '/acquisti/prodotti': typeof AuthenticatedAcquistiProdottiRoute
+  '/impostazioni/bilance': typeof AuthenticatedImpostazioniBilanceRoute
+  '/impostazioni/etichette-box': typeof AuthenticatedImpostazioniEtichetteBoxRoute
   '/impostazioni/navigazione': typeof AuthenticatedImpostazioniNavigazioneRoute
   '/impostazioni/notifiche-anteprima': typeof AuthenticatedImpostazioniNotificheAnteprimaRoute
   '/impostazioni/settori-azienda-anteprima': typeof AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute
+  '/impostazioni/tare': typeof AuthenticatedImpostazioniTareRoute
   '/impostazioni/zone-interne-anteprima': typeof AuthenticatedImpostazioniZoneInterneAnteprimaRoute
   '/vendite/clienti': typeof AuthenticatedVenditeClientiRoute
   '/vendite/documenti-saldo': typeof AuthenticatedVenditeDocumentiSaldoRoute
@@ -887,6 +921,7 @@ export interface FileRoutesByTo {
   '/piattaforma/aziende/$aziendaId': typeof PiattaformaAziendeAziendaIdRoute
   '/acquisti': typeof AuthenticatedAcquistiIndexRoute
   '/acquisti/lista-spesa/storico': typeof AuthenticatedAcquistiListaSpesaStoricoRoute
+  '/api/public/bilance/peso': typeof ApiPublicBilancePesoRoute
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
   '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
@@ -981,9 +1016,12 @@ export interface FileRoutesById {
   '/_authenticated/acquisti/prezzo-info-anteprima': typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
   '/_authenticated/acquisti/ricezione': typeof AuthenticatedAcquistiRicezioneRoute
   '/_authenticated/acquisti_/prodotti': typeof AuthenticatedAcquistiProdottiRoute
+  '/_authenticated/impostazioni_/bilance': typeof AuthenticatedImpostazioniBilanceRoute
+  '/_authenticated/impostazioni_/etichette-box': typeof AuthenticatedImpostazioniEtichetteBoxRoute
   '/_authenticated/impostazioni_/navigazione': typeof AuthenticatedImpostazioniNavigazioneRoute
   '/_authenticated/impostazioni_/notifiche-anteprima': typeof AuthenticatedImpostazioniNotificheAnteprimaRoute
   '/_authenticated/impostazioni_/settori-azienda-anteprima': typeof AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute
+  '/_authenticated/impostazioni_/tare': typeof AuthenticatedImpostazioniTareRoute
   '/_authenticated/impostazioni_/zone-interne-anteprima': typeof AuthenticatedImpostazioniZoneInterneAnteprimaRoute
   '/_authenticated/vendite_/clienti': typeof AuthenticatedVenditeClientiRoute
   '/_authenticated/vendite_/documenti-saldo': typeof AuthenticatedVenditeDocumentiSaldoRoute
@@ -993,6 +1031,7 @@ export interface FileRoutesById {
   '/piattaforma/aziende/$aziendaId': typeof PiattaformaAziendeAziendaIdRoute
   '/_authenticated/acquisti/': typeof AuthenticatedAcquistiIndexRoute
   '/_authenticated/acquisti/lista-spesa_/storico': typeof AuthenticatedAcquistiListaSpesaStoricoRoute
+  '/api/public/bilance/peso': typeof ApiPublicBilancePesoRoute
   '/api/public/danea/orders': typeof ApiPublicDaneaOrdersRoute
   '/api/public/danea/products': typeof ApiPublicDaneaProductsRoute
   '/api/public/jobs/auto-close-orders': typeof ApiPublicJobsAutoCloseOrdersRoute
@@ -1087,9 +1126,12 @@ export interface FileRouteTypes {
     | '/acquisti/prezzo-info-anteprima'
     | '/acquisti/ricezione'
     | '/acquisti/prodotti'
+    | '/impostazioni/bilance'
+    | '/impostazioni/etichette-box'
     | '/impostazioni/navigazione'
     | '/impostazioni/notifiche-anteprima'
     | '/impostazioni/settori-azienda-anteprima'
+    | '/impostazioni/tare'
     | '/impostazioni/zone-interne-anteprima'
     | '/vendite/clienti'
     | '/vendite/documenti-saldo'
@@ -1099,6 +1141,7 @@ export interface FileRouteTypes {
     | '/piattaforma/aziende/$aziendaId'
     | '/acquisti/'
     | '/acquisti/lista-spesa/storico'
+    | '/api/public/bilance/peso'
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
     | '/api/public/jobs/auto-close-orders'
@@ -1190,9 +1233,12 @@ export interface FileRouteTypes {
     | '/acquisti/prezzo-info-anteprima'
     | '/acquisti/ricezione'
     | '/acquisti/prodotti'
+    | '/impostazioni/bilance'
+    | '/impostazioni/etichette-box'
     | '/impostazioni/navigazione'
     | '/impostazioni/notifiche-anteprima'
     | '/impostazioni/settori-azienda-anteprima'
+    | '/impostazioni/tare'
     | '/impostazioni/zone-interne-anteprima'
     | '/vendite/clienti'
     | '/vendite/documenti-saldo'
@@ -1202,6 +1248,7 @@ export interface FileRouteTypes {
     | '/piattaforma/aziende/$aziendaId'
     | '/acquisti'
     | '/acquisti/lista-spesa/storico'
+    | '/api/public/bilance/peso'
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
     | '/api/public/jobs/auto-close-orders'
@@ -1295,9 +1342,12 @@ export interface FileRouteTypes {
     | '/_authenticated/acquisti/prezzo-info-anteprima'
     | '/_authenticated/acquisti/ricezione'
     | '/_authenticated/acquisti_/prodotti'
+    | '/_authenticated/impostazioni_/bilance'
+    | '/_authenticated/impostazioni_/etichette-box'
     | '/_authenticated/impostazioni_/navigazione'
     | '/_authenticated/impostazioni_/notifiche-anteprima'
     | '/_authenticated/impostazioni_/settori-azienda-anteprima'
+    | '/_authenticated/impostazioni_/tare'
     | '/_authenticated/impostazioni_/zone-interne-anteprima'
     | '/_authenticated/vendite_/clienti'
     | '/_authenticated/vendite_/documenti-saldo'
@@ -1307,6 +1357,7 @@ export interface FileRouteTypes {
     | '/piattaforma/aziende/$aziendaId'
     | '/_authenticated/acquisti/'
     | '/_authenticated/acquisti/lista-spesa_/storico'
+    | '/api/public/bilance/peso'
     | '/api/public/danea/orders'
     | '/api/public/danea/products'
     | '/api/public/jobs/auto-close-orders'
@@ -1343,6 +1394,7 @@ export interface RootRouteChildren {
   InvitoTokenRoute: typeof InvitoTokenRoute
   PiattaformaAnteprimaSezioneRoute: typeof PiattaformaAnteprimaSezioneRoute
   ApiPublicVersioneRoute: typeof ApiPublicVersioneRoute
+  ApiPublicBilancePesoRoute: typeof ApiPublicBilancePesoRoute
   ApiPublicDaneaOrdersRoute: typeof ApiPublicDaneaOrdersRoute
   ApiPublicDaneaProductsRoute: typeof ApiPublicDaneaProductsRoute
   ApiPublicJobsAutoCloseOrdersRoute: typeof ApiPublicJobsAutoCloseOrdersRoute
@@ -1915,6 +1967,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAcquistiProdottiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/impostazioni_/bilance': {
+      id: '/_authenticated/impostazioni_/bilance'
+      path: '/impostazioni/bilance'
+      fullPath: '/impostazioni/bilance'
+      preLoaderRoute: typeof AuthenticatedImpostazioniBilanceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/impostazioni_/etichette-box': {
+      id: '/_authenticated/impostazioni_/etichette-box'
+      path: '/impostazioni/etichette-box'
+      fullPath: '/impostazioni/etichette-box'
+      preLoaderRoute: typeof AuthenticatedImpostazioniEtichetteBoxRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/impostazioni_/navigazione': {
       id: '/_authenticated/impostazioni_/navigazione'
       path: '/impostazioni/navigazione'
@@ -1934,6 +2000,13 @@ declare module '@tanstack/react-router' {
       path: '/impostazioni/settori-azienda-anteprima'
       fullPath: '/impostazioni/settori-azienda-anteprima'
       preLoaderRoute: typeof AuthenticatedImpostazioniSettoriAziendaAnteprimaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/impostazioni_/tare': {
+      id: '/_authenticated/impostazioni_/tare'
+      path: '/impostazioni/tare'
+      fullPath: '/impostazioni/tare'
+      preLoaderRoute: typeof AuthenticatedImpostazioniTareRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/impostazioni_/zone-interne-anteprima': {
@@ -1998,6 +2071,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/acquisti/lista-spesa/storico'
       preLoaderRoute: typeof AuthenticatedAcquistiListaSpesaStoricoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/bilance/peso': {
+      id: '/api/public/bilance/peso'
+      path: '/api/public/bilance/peso'
+      fullPath: '/api/public/bilance/peso'
+      preLoaderRoute: typeof ApiPublicBilancePesoRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/danea/orders': {
       id: '/api/public/danea/orders'
@@ -2122,9 +2202,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAcquistiPrezzoInfoAnteprimaRoute: typeof AuthenticatedAcquistiPrezzoInfoAnteprimaRoute
   AuthenticatedAcquistiRicezioneRoute: typeof AuthenticatedAcquistiRicezioneRoute
   AuthenticatedAcquistiProdottiRoute: typeof AuthenticatedAcquistiProdottiRoute
+  AuthenticatedImpostazioniBilanceRoute: typeof AuthenticatedImpostazioniBilanceRoute
+  AuthenticatedImpostazioniEtichetteBoxRoute: typeof AuthenticatedImpostazioniEtichetteBoxRoute
   AuthenticatedImpostazioniNavigazioneRoute: typeof AuthenticatedImpostazioniNavigazioneRoute
   AuthenticatedImpostazioniNotificheAnteprimaRoute: typeof AuthenticatedImpostazioniNotificheAnteprimaRoute
   AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute: typeof AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute
+  AuthenticatedImpostazioniTareRoute: typeof AuthenticatedImpostazioniTareRoute
   AuthenticatedImpostazioniZoneInterneAnteprimaRoute: typeof AuthenticatedImpostazioniZoneInterneAnteprimaRoute
   AuthenticatedVenditeClientiRoute: typeof AuthenticatedVenditeClientiRoute
   AuthenticatedVenditeDocumentiSaldoRoute: typeof AuthenticatedVenditeDocumentiSaldoRoute
@@ -2199,12 +2282,16 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedAcquistiPrezzoInfoAnteprimaRoute,
   AuthenticatedAcquistiRicezioneRoute: AuthenticatedAcquistiRicezioneRoute,
   AuthenticatedAcquistiProdottiRoute: AuthenticatedAcquistiProdottiRoute,
+  AuthenticatedImpostazioniBilanceRoute: AuthenticatedImpostazioniBilanceRoute,
+  AuthenticatedImpostazioniEtichetteBoxRoute:
+    AuthenticatedImpostazioniEtichetteBoxRoute,
   AuthenticatedImpostazioniNavigazioneRoute:
     AuthenticatedImpostazioniNavigazioneRoute,
   AuthenticatedImpostazioniNotificheAnteprimaRoute:
     AuthenticatedImpostazioniNotificheAnteprimaRoute,
   AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute:
     AuthenticatedImpostazioniSettoriAziendaAnteprimaRoute,
+  AuthenticatedImpostazioniTareRoute: AuthenticatedImpostazioniTareRoute,
   AuthenticatedImpostazioniZoneInterneAnteprimaRoute:
     AuthenticatedImpostazioniZoneInterneAnteprimaRoute,
   AuthenticatedVenditeClientiRoute: AuthenticatedVenditeClientiRoute,
@@ -2306,6 +2393,7 @@ const rootRouteChildren: RootRouteChildren = {
   InvitoTokenRoute: InvitoTokenRoute,
   PiattaformaAnteprimaSezioneRoute: PiattaformaAnteprimaSezioneRoute,
   ApiPublicVersioneRoute: ApiPublicVersioneRoute,
+  ApiPublicBilancePesoRoute: ApiPublicBilancePesoRoute,
   ApiPublicDaneaOrdersRoute: ApiPublicDaneaOrdersRoute,
   ApiPublicDaneaProductsRoute: ApiPublicDaneaProductsRoute,
   ApiPublicJobsAutoCloseOrdersRoute: ApiPublicJobsAutoCloseOrdersRoute,

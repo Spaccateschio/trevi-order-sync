@@ -61,9 +61,9 @@ INSERT INTO purchase_orders (id, company_id, archive_id, supplier_record_id, sho
 INSERT INTO purchase_order_items (id, order_id, company_id, product_id, ordered_quantity, unit_code, product_name, product_code) VALUES
 ('17000000-0000-4000-8000-000000000001', '14000000-0000-4000-8000-000000000001', '01000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 24, 'cs', 'Arance Tarocco calibro 6/7 in cassetta', 'AGR-ARA-001'),
 ('17000000-0000-4000-8000-000000000002', '14000000-0000-4000-8000-000000000002', '01000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 10, 'kg', 'Kiwi Hayward prima categoria', 'FRU-KIW-002');
-INSERT INTO hoppers (id, company_id, name, product_id, board_code) VALUES
-('18000000-0000-4000-8000-000000000001', '01000000-0000-4000-8000-000000000001', 'Tramoggia agrumi', '10000000-0000-4000-8000-000000000001', 'TR-01'),
-('18000000-0000-4000-8000-000000000002', '01000000-0000-4000-8000-000000000001', 'Tramoggia kiwi', '10000000-0000-4000-8000-000000000002', 'TR-02');
+INSERT INTO hoppers (id, company_id, name, product_id, board_code, short_name, sort_order) VALUES
+('18000000-0000-4000-8000-000000000001', '01000000-0000-4000-8000-000000000001', 'Tramoggia agrumi', '10000000-0000-4000-8000-000000000001', 'TR-01', 'Tram.1 prova', 1),
+('18000000-0000-4000-8000-000000000002', '01000000-0000-4000-8000-000000000001', 'Tramoggia kiwi', '10000000-0000-4000-8000-000000000002', 'TR-02', 'Tram.2 prova', 2);
 
 -- ===== Home per ruolo: dati di esempio inventati (ruoli, DDT, pagamenti, consegne, postazioni) =====
 -- Accessi demo aggiunti: operatore@example.com e autista@example.com (stessa password demo). L'accesso automatico resta demo@example.com.
@@ -1067,14 +1067,6 @@ INSERT INTO purchase_orders (id, company_id, archive_id, supplier_record_id, rel
 ('14000000-0000-4000-8000-000200000003', '01000000-0000-4000-8000-000000000201', '05000000-0000-4000-8000-000000000201', '09000000-0000-4000-8000-000000000211', '15000000-0000-4000-8000-000000000201', '07000000-0000-4000-8000-000000000201', '04000000-0000-4000-8000-000000000202', 'Ingresso merci sul retro', 'ORD-2026-90003', 'inviato', date_trunc('day', now()) - interval '62 days' + interval '9 hours 10 minutes', (now() - interval '61 days')::date),
 ('14000000-0000-4000-8000-000200000004', '01000000-0000-4000-8000-000000000201', '05000000-0000-4000-8000-000000000201', '09000000-0000-4000-8000-000000000211', '15000000-0000-4000-8000-000000000201', '07000000-0000-4000-8000-000000000201', '04000000-0000-4000-8000-000000000203', NULL, 'ORD-2026-90004', 'inviato', date_trunc('day', now()) - interval '62 days' + interval '9 hours 20 minutes', (now() - interval '61 days')::date)
 ON CONFLICT (id) DO NOTHING;
-INSERT INTO purchase_order_items (id, order_id, company_id, product_id, product_supplier_link_id, ordered_quantity, unit_code, purchase_quantity, purchase_unit_code, product_name, product_code) VALUES
-('17000000-0000-4000-8000-200000000001', '14000000-0000-4000-8000-000200000001', '01000000-0000-4000-8000-000000000201', '10000000-0000-4000-8000-000000000202', '18000000-0000-4000-8000-000000000301', 4, 'kg', 4, 'kg', 'Limoni', 'AE-LIM'),
-('17000000-0000-4000-8000-200000000002', '14000000-0000-4000-8000-000200000001', '01000000-0000-4000-8000-000000000201', '10000000-0000-4000-8000-000000000203', '18000000-0000-4000-8000-000000000302', 3, 'mz', 3, 'mz', 'Menta a mazzi', 'AE-MEN'),
-('17000000-0000-4000-8000-200000000003', '14000000-0000-4000-8000-000200000002', '01000000-0000-4000-8000-000000000201', '10000000-0000-4000-8000-000000000207', '18000000-0000-4000-8000-000000000304', 5, 'kg', 5, 'kg', 'Pomodori ciliegino', 'AE-POM'),
-('17000000-0000-4000-8000-200000000004', '14000000-0000-4000-8000-000200000003', '01000000-0000-4000-8000-000000000201', '10000000-0000-4000-8000-000000000201', '18000000-0000-4000-8000-000000000303', 2, 'cs', 2, 'cs', 'Arance da spremuta', 'AE-ARA'),
-('17000000-0000-4000-8000-200000000005', '14000000-0000-4000-8000-000200000003', '01000000-0000-4000-8000-000000000201', '10000000-0000-4000-8000-000000000208', '18000000-0000-4000-8000-000000000305', 1, 'cs', 1, 'cs', 'Insalata gentile', 'AE-INS'),
-('17000000-0000-4000-8000-200000000006', '14000000-0000-4000-8000-000200000004', '01000000-0000-4000-8000-000000000201', '10000000-0000-4000-8000-000000000202', '18000000-0000-4000-8000-000000000301', 6, 'kg', 6, 'kg', 'Limoni', 'AE-LIM')
-ON CONFLICT (id) DO NOTHING;
 SET LOCAL session_replication_role = origin;
 
 -- U.M. base per le aziende d'esempio inserite con i trigger spenti: stesse 8 sigle del trigger companies_seed_units_of_measure, solo dove non ce n'è nessuna.
@@ -1084,6 +1076,21 @@ FROM companies c
 CROSS JOIN (VALUES ('kg', 'Chilogrammo'), ('pz', 'Pezzo'), ('cs', 'Cassa'), ('ct', 'Cartone'), ('vasch', 'Vaschetta'), ('mz', 'Mazzo'), ('lt', 'Litro'), ('ml', 'Millilitro')) AS s(code, description)
 WHERE NOT EXISTS (SELECT 1 FROM units_of_measure u WHERE u.company_id = c.id)
 ON CONFLICT DO NOTHING;
+
+-- Righe degli ordini di Albergo Esempio (ORD-2026-90001…90004): inserite dopo le U.M. per avere sigla e riferimento alla U.M. dell'azienda.
+SET LOCAL app.customer_order_edit='on';
+INSERT INTO purchase_order_items (id, order_id, company_id, product_id, product_supplier_link_id, ordered_quantity, unit_id, unit_code, purchase_quantity, purchase_unit_id, purchase_unit_code, product_name, product_code)
+SELECT v.id::uuid, v.order_id::uuid, v.company_id::uuid, v.product_id::uuid, v.link_id::uuid, v.qty, u.id, v.unit, v.pqty, u.id, v.punit, v.name, v.code
+FROM (VALUES
+('17000000-0000-4000-8000-200000000001', '14000000-0000-4000-8000-000200000001', '01000000-0000-4000-8000-000000000201', '10000000-0000-4000-8000-000000000202', '18000000-0000-4000-8000-000000000301', 4, 'kg', 4, 'kg', 'Limoni', 'AE-LIM'),
+('17000000-0000-4000-8000-200000000002', '14000000-0000-4000-8000-000200000001', '01000000-0000-4000-8000-000000000201', '10000000-0000-4000-8000-000000000203', '18000000-0000-4000-8000-000000000302', 3, 'mz', 3, 'mz', 'Menta a mazzi', 'AE-MEN'),
+('17000000-0000-4000-8000-200000000003', '14000000-0000-4000-8000-000200000002', '01000000-0000-4000-8000-000000000201', '10000000-0000-4000-8000-000000000207', '18000000-0000-4000-8000-000000000304', 5, 'kg', 5, 'kg', 'Pomodori ciliegino', 'AE-POM'),
+('17000000-0000-4000-8000-200000000004', '14000000-0000-4000-8000-000200000003', '01000000-0000-4000-8000-000000000201', '10000000-0000-4000-8000-000000000201', '18000000-0000-4000-8000-000000000303', 2, 'cs', 2, 'cs', 'Arance da spremuta', 'AE-ARA'),
+('17000000-0000-4000-8000-200000000005', '14000000-0000-4000-8000-000200000003', '01000000-0000-4000-8000-000000000201', '10000000-0000-4000-8000-000000000208', '18000000-0000-4000-8000-000000000305', 1, 'cs', 1, 'cs', 'Insalata gentile', 'AE-INS'),
+('17000000-0000-4000-8000-200000000006', '14000000-0000-4000-8000-000200000004', '01000000-0000-4000-8000-000000000201', '10000000-0000-4000-8000-000000000202', '18000000-0000-4000-8000-000000000301', 6, 'kg', 6, 'kg', 'Limoni', 'AE-LIM')
+) AS v(id, order_id, company_id, product_id, link_id, qty, unit, pqty, punit, name, code)
+LEFT JOIN units_of_measure u ON u.company_id = v.company_id::uuid AND u.code = v.punit
+ON CONFLICT (id) DO NOTHING;
 
 -- ===== Galleria immagini: settori, categorie e sottocategorie di esempio per provare «Carica più immagini» =====
 INSERT INTO public.shared_image_categories (id, name, parent_id) VALUES
@@ -1178,3 +1185,362 @@ FROM (VALUES
 ) AS t(o, s, stato, lines)
 ON CONFLICT (source, external_id) DO NOTHING;
 SET LOCAL session_replication_role = origin;
+
+-- Preparazione a card (passo 1): due ordini di esempio completi di U.M., con nota del cliente, nota di prodotto e una riga a pezzi con prezzo al kg.
+insert into purchase_orders (id, company_id, archive_id, supplier_record_id, relation_id, destination_location_id, number, status, sent_at, delivery_date, notes)
+select v.id::uuid, o.company_id, o.archive_id, o.supplier_record_id, o.relation_id, o.destination_location_id, v.number, 'inviato', now(), now()::date + 1, v.notes
+  from purchase_orders o, (values ('a7000000-0000-4000-8000-000000000001','PREP-CARD-1','Consegnare entro le 8, citofono Cucina'), ('a7000000-0000-4000-8000-000000000002','PREP-CARD-2',null)) as v(id, number, notes)
+ where o.id = '14000000-0000-4000-8000-000106000000' on conflict (id) do nothing;
+set local app.customer_order_edit='on';
+insert into purchase_order_items (id, company_id, order_id, product_id, product_supplier_link_id, ordered_quantity, unit_id, unit_code, purchase_quantity, purchase_unit_id, purchase_unit_code, price_unit_id, price_unit_code, unit_cost, product_name, product_code, supplier_product_code, notes, created_at)
+select md5(v.order_id || i.product_name)::uuid, i.company_id, v.order_id::uuid, i.product_id, i.product_supplier_link_id, v.qty,
+       (select id from units_of_measure u where u.company_id = i.company_id and u.code = v.unit limit 1), v.unit, v.qty,
+       (select id from units_of_measure u where u.company_id = i.company_id and u.code = v.unit limit 1), v.unit,
+       (select id from units_of_measure u where u.company_id = i.company_id and u.code = 'kg' limit 1), 'kg', i.unit_cost, i.product_name, i.product_code, i.supplier_product_code, v.notes, now() + v.pos * interval '1 second'
+  from purchase_order_items i
+  join (values ('a7000000-0000-4000-8000-000000000001','Limoni',10,'kg',null,1), ('a7000000-0000-4000-8000-000000000001','Zucchine',6,'kg','Piccole, per favore',2), ('a7000000-0000-4000-8000-000000000001','Patate',15,'kg',null,3),
+               ('a7000000-0000-4000-8000-000000000002','Limoni',24,'pz',null,1), ('a7000000-0000-4000-8000-000000000002','Zucchine',7,'kg',null,2), ('a7000000-0000-4000-8000-000000000002','Patate',16,'kg',null,3)) as v(order_id, name, qty, unit, notes, pos) on v.name = i.product_name
+ where i.order_id = '14000000-0000-4000-8000-000106000000' on conflict (id) do nothing;
+
+-- Preparazione a card (passo 1): altri due ordini di esempio per le prove manuali, due ordini di esempio completi di U.M., con nota del cliente, nota di prodotto e una riga a pezzi con prezzo al kg.
+insert into purchase_orders (id, company_id, archive_id, supplier_record_id, relation_id, destination_location_id, number, status, sent_at, delivery_date, notes)
+select v.id::uuid, o.company_id, o.archive_id, o.supplier_record_id, o.relation_id, o.destination_location_id, v.number, 'inviato', now(), now()::date + 1, v.notes
+  from purchase_orders o, (values ('a7000000-0000-4000-8000-000000000003','PREP-CARD-3','Consegnare entro le 8, citofono Cucina'), ('a7000000-0000-4000-8000-000000000004','PREP-CARD-4',null)) as v(id, number, notes)
+ where o.id = '14000000-0000-4000-8000-000106000000' on conflict (id) do nothing;
+set local app.customer_order_edit='on';
+insert into purchase_order_items (id, company_id, order_id, product_id, product_supplier_link_id, ordered_quantity, unit_id, unit_code, purchase_quantity, purchase_unit_id, purchase_unit_code, price_unit_id, price_unit_code, unit_cost, product_name, product_code, supplier_product_code, notes, created_at)
+select md5(v.order_id || i.product_name)::uuid, i.company_id, v.order_id::uuid, i.product_id, i.product_supplier_link_id, v.qty,
+       (select id from units_of_measure u where u.company_id = i.company_id and u.code = v.unit limit 1), v.unit, v.qty,
+       (select id from units_of_measure u where u.company_id = i.company_id and u.code = v.unit limit 1), v.unit,
+       (select id from units_of_measure u where u.company_id = i.company_id and u.code = 'kg' limit 1), 'kg', i.unit_cost, i.product_name, i.product_code, i.supplier_product_code, v.notes, now() + v.pos * interval '1 second'
+  from purchase_order_items i
+  join (values ('a7000000-0000-4000-8000-000000000003','Limoni',10,'kg',null,1), ('a7000000-0000-4000-8000-000000000003','Zucchine',6,'kg','Piccole, per favore',2), ('a7000000-0000-4000-8000-000000000003','Patate',15,'kg',null,3),
+               ('a7000000-0000-4000-8000-000000000004','Limoni',24,'pz',null,1), ('a7000000-0000-4000-8000-000000000004','Zucchine',7,'kg',null,2), ('a7000000-0000-4000-8000-000000000004','Patate',16,'kg',null,3)) as v(order_id, name, qty, unit, notes, pos) on v.name = i.product_name
+ where i.order_id = '14000000-0000-4000-8000-000106000000' on conflict (id) do nothing;
+
+-- Griglia compatta: ordine inventato con dieci articoli e stati misti, senza alcun dato reale.
+insert into purchase_orders (id, company_id, archive_id, supplier_record_id, relation_id, destination_location_id, number, status, sent_at, delivery_date, notes)
+select 'a7000000-0000-4000-8000-000000000005', o.company_id, o.archive_id, o.supplier_record_id, o.relation_id, o.destination_location_id, 'PREP-CARD-5', 'inviato', now(), now()::date + 1, 'Ordine inventato per provare la griglia con dieci prodotti'
+  from purchase_orders o where o.id = '14000000-0000-4000-8000-000106000000' on conflict (id) do nothing;
+set local app.customer_order_edit='on';
+with v(order_id, name, qty, unit, notes, pos) as (values
+  ('a7000000-0000-4000-8000-000000000005','Limoni',10,'kg',null,1),
+  ('a7000000-0000-4000-8000-000000000005','Zucchine',6,'kg','Piccole, per favore',2),
+  ('a7000000-0000-4000-8000-000000000005','Patate',15,'kg',null,3),
+  ('a7000000-0000-4000-8000-000000000005','Arance',12,'kg',null,4),
+  ('a7000000-0000-4000-8000-000000000005','Carote',8,'kg',null,5),
+  ('a7000000-0000-4000-8000-000000000005','Finocchi',5,'kg',null,6),
+  ('a7000000-0000-4000-8000-000000000005','Insalata',6,'kg','Chiudere in cassa separata',7),
+  ('a7000000-0000-4000-8000-000000000005','Pomodori',9,'kg',null,8),
+  ('a7000000-0000-4000-8000-000000000005','Melanzane',7,'kg',null,9),
+  ('a7000000-0000-4000-8000-000000000005','Peperoni',4,'kg',null,10))
+insert into purchase_order_items (id, company_id, order_id, product_id, product_supplier_link_id, ordered_quantity, unit_id, unit_code, purchase_quantity, purchase_unit_id, purchase_unit_code, price_unit_id, price_unit_code, unit_cost, product_name, product_code, supplier_product_code, notes, created_at)
+select md5(v.order_id || v.pos::text || v.name)::uuid, i.company_id, v.order_id::uuid, i.product_id, null, v.qty,
+       (select id from units_of_measure u where u.company_id = i.company_id and u.code = v.unit limit 1), v.unit, v.qty,
+       (select id from units_of_measure u where u.company_id = i.company_id and u.code = v.unit limit 1), v.unit,
+       (select id from units_of_measure u where u.company_id = i.company_id and u.code = 'kg' limit 1), 'kg', i.unit_cost, v.name, 'ESE-5-' || v.pos, i.supplier_product_code, v.notes, now() + v.pos * interval '1 second'
+  from purchase_order_items i join v on true
+ where i.order_id = '14000000-0000-4000-8000-000106000000' and i.product_name = 'Limoni' on conflict (id) do nothing;
+insert into order_preparations (order_id, company_id)
+select id, company_id from purchase_orders where id = 'a7000000-0000-4000-8000-000000000005' on conflict (order_id) do nothing;
+insert into order_preparation_lines (item_id, order_id, company_id, requested_quantity, unit_id, unit_code, prepared_quantity, effective_weight_kg, state, source_signature, version, confirmed_by, confirmed_at)
+select i.id, i.order_id, i.company_id, i.purchase_quantity, i.purchase_unit_id, i.purchase_unit_code,
+       case when i.product_name = 'Limoni' then i.purchase_quantity when i.product_name = 'Zucchine' then 4 else null end,
+       null,
+       case when i.product_name in ('Limoni','Zucchine') then 'confirmed' when i.product_name = 'Patate' then 'missing' else 'pending' end,
+       md5(to_jsonb(i)::text), case when i.product_name in ('Limoni','Zucchine','Patate') then 1 else 0 end,
+       null, case when i.product_name in ('Limoni','Zucchine','Patate') then now() else null end
+  from purchase_order_items i where i.order_id = 'a7000000-0000-4000-8000-000000000005' on conflict (item_id) do nothing;
+
+set local app.customer_order_edit='on';
+-- Popup che non blocca: ordine inventato con una riga senza U.M., una senza quantità ordinata e una completa.
+insert into purchase_orders (id, company_id, archive_id, supplier_record_id, relation_id, destination_location_id, number, status, sent_at, delivery_date, notes)
+select 'a7000000-0000-4000-8000-000000000006', o.company_id, o.archive_id, o.supplier_record_id, o.relation_id, o.destination_location_id, 'PREP-CARD-6', 'inviato', now(), now()::date + 1, 'Ordine inventato: una riga senza unità di misura e una senza quantità'
+  from purchase_orders o where o.id = '14000000-0000-4000-8000-000106000000' on conflict (id) do nothing;
+with v(order_id, name, qty, unit, pos) as (values
+  ('a7000000-0000-4000-8000-000000000006','Arance',12,null,1),
+  ('a7000000-0000-4000-8000-000000000006','Carote',null,'kg',2),
+  ('a7000000-0000-4000-8000-000000000006','Finocchi',5,'kg',3))
+insert into purchase_order_items (id, company_id, order_id, product_id, product_supplier_link_id, ordered_quantity, unit_id, unit_code, purchase_quantity, purchase_unit_id, purchase_unit_code, price_unit_id, price_unit_code, unit_cost, product_name, product_code, supplier_product_code, notes, created_at)
+select md5(v.order_id || v.pos::text || v.name)::uuid, i.company_id, v.order_id::uuid, i.product_id, null, v.qty,
+       (select id from units_of_measure u where u.company_id = i.company_id and u.code = v.unit limit 1), v.unit, v.qty,
+       (select id from units_of_measure u where u.company_id = i.company_id and u.code = v.unit limit 1), v.unit,
+       (select id from units_of_measure u where u.company_id = i.company_id and u.code = v.unit limit 1), v.unit, i.unit_cost, v.name, 'ESE-6-' || v.pos, i.supplier_product_code, null, now() + v.pos * interval '1 second'
+  from purchase_order_items i join v on true
+ where i.order_id = '14000000-0000-4000-8000-000106000000' and i.product_name = 'Limoni' on conflict (id) do nothing;
+
+-- Blocco 1: unità di vendita ed esiti, esclusivamente righe inventate.
+insert into purchase_orders (id, company_id, archive_id, supplier_record_id, relation_id, destination_location_id, number, status, sent_at, delivery_date, notes)
+select v.id::uuid, o.company_id, o.archive_id, o.supplier_record_id, o.relation_id, o.destination_location_id, v.number, 'inviato', now(), now()::date + 1, 'Ordine inventato: unità di vendita, peso ed esiti del preparatore'
+from purchase_orders o cross join (values ('a7000000-0000-4000-8000-000000000007','PREP-CARD-7'), ('a7000000-0000-4000-8000-000000000008','PREP-CARD-8')) v(id,number)
+where o.id='14000000-0000-4000-8000-000106000000' on conflict(id) do nothing;
+insert into purchase_order_items (id, company_id, order_id, product_id, product_supplier_link_id, ordered_quantity, unit_code, purchase_quantity, purchase_unit_code, price_unit_code, unit_cost, product_name, product_code, notes, created_at)
+select md5(o.id::text||v.name)::uuid, i.company_id, o.id, i.product_id, null, v.qty, v.unit, v.qty, v.unit, v.sale, i.unit_cost, v.name, 'PROVA-7-'||v.pos, v.notes, now()+v.pos*interval '1 second'
+from purchase_orders o cross join (values
+('Mele',3,'n','kg',1,null),
+('Pomodori',5,'kg','kg',2,null),
+('Zucchine',2,'cassa','cs',3,null),
+('Basilico',3,'pz','mazzo',4,'Nota inventata del cliente'),
+('Carote',5,'kg','kg',5,null),
+('Finocchi',5,'kg','kg',6,null),
+('Patate',5,'kg','kg',7,null),
+('Lattuga',null,'kg','kg',8,null)) v(name,qty,unit,sale,pos,notes)
+cross join purchase_order_items i
+where o.id in ('a7000000-0000-4000-8000-000000000007','a7000000-0000-4000-8000-000000000008') and i.order_id='14000000-0000-4000-8000-000106000000' and i.product_name='Limoni'
+on conflict(id) do nothing;
+
+-- Avviso Hub: ordine inventato per Bar Aurora (account cliente di esempio già presente).
+insert into purchase_orders (id,company_id,archive_id,supplier_record_id,relation_id,destination_location_id,number,status,sent_at,delivery_date)
+select 'a7000000-0000-4000-8000-000000000009',company_id,archive_id,supplier_record_id,'15000000-0000-4000-8000-000000000001',destination_location_id,'PREP-CARD-9','inviato',now(),now()::date+1 from purchase_orders where id='14000000-0000-4000-8000-000000000011' on conflict(id) do nothing;
+insert into purchase_order_items (id,company_id,order_id,product_id,ordered_quantity,unit_code,purchase_quantity,purchase_unit_code,price_unit_code,product_name,product_code)
+select 'a7900000-0000-4000-8000-000000000009',company_id,'a7000000-0000-4000-8000-000000000009',product_id,5,'kg',5,'kg','kg','Pomodori di prova','PROVA-9' from purchase_order_items where order_id='14000000-0000-4000-8000-000000000011' and product_name='Zucchine' on conflict(id) do nothing;
+
+-- Avviso Hub: ordine inventato per Bar Aurora (account cliente di esempio già presente).
+insert into purchase_orders (id,company_id,archive_id,supplier_record_id,relation_id,destination_location_id,number,status,sent_at,delivery_date)
+select 'a7000000-0000-4000-8000-000000000010',company_id,archive_id,supplier_record_id,'15000000-0000-4000-8000-000000000001',destination_location_id,'PREP-CARD-10','inviato',now(),now()::date+1 from purchase_orders where id='14000000-0000-4000-8000-000000000011' on conflict(id) do nothing;
+insert into purchase_order_items (id,company_id,order_id,product_id,ordered_quantity,unit_code,purchase_quantity,purchase_unit_code,price_unit_code,product_name,product_code)
+select 'a7900000-0000-4000-8000-000000000010',company_id,'a7000000-0000-4000-8000-000000000010',product_id,5,'kg',5,'kg','kg','Pomodori di prova','PROVA-10' from purchase_order_items where order_id='14000000-0000-4000-8000-000000000011' and product_name='Zucchine' on conflict(id) do nothing;
+
+-- Riga inventata senza unità: il Blocco 1 conserva il lavoro come parziale.
+insert into purchase_order_items (id,company_id,order_id,product_id,ordered_quantity,purchase_quantity,product_name,product_code)
+select 'a7900000-0000-4000-8000-000000000008',company_id,'a7000000-0000-4000-8000-000000000008',product_id,2,2,'Sedano senza unità','PROVA-SENZA-UM' from purchase_order_items where order_id='14000000-0000-4000-8000-000106000000' and product_name='Limoni' on conflict(id) do nothing;
+
+-- Chiusura con avviso riepilogativo (PREP-CARD-11) e «Aggiungi articolo» (PREP-CARD-12): ordini inventati per Bar Aurora.
+insert into purchase_orders (id,company_id,archive_id,supplier_record_id,relation_id,destination_location_id,number,status,sent_at,delivery_date,notes)
+select v.id::uuid,o.company_id,o.archive_id,o.supplier_record_id,'15000000-0000-4000-8000-000000000001',o.destination_location_id,v.number,'inviato',now(),now()::date+1,v.notes
+from purchase_orders o cross join (values
+('a7000000-0000-4000-8000-000000000011','PREP-CARD-11','Ordine inventato: chiusura con avviso al cliente'),
+('a7000000-0000-4000-8000-000000000012','PREP-CARD-12','Ordine inventato: articolo aggiunto dal fornitore')) v(id,number,notes)
+where o.id='14000000-0000-4000-8000-000000000011' on conflict(id) do nothing;
+insert into purchase_order_items (id,company_id,order_id,product_id,ordered_quantity,unit_code,purchase_quantity,purchase_unit_code,price_unit_code,product_name,product_code,created_at)
+select md5(v.order_id||v.name)::uuid,i.company_id,v.order_id::uuid,i.product_id,v.qty,v.unit,v.qty,v.unit,v.unit,v.name,'PROVA-'||v.pos,now()+v.pos*interval '1 second'
+from (values
+('a7000000-0000-4000-8000-000000000011','Pomodori di prova',5,'kg',111),
+('a7000000-0000-4000-8000-000000000011','Carote di prova',5,'kg',112),
+('a7000000-0000-4000-8000-000000000011','Mele di prova',3,'kg',113),
+('a7000000-0000-4000-8000-000000000011','Finocchi di prova',2,'kg',114),
+('a7000000-0000-4000-8000-000000000011','Patate di prova',4,'kg',115),
+('a7000000-0000-4000-8000-000000000012','Arance di prova',4,'kg',121),
+('a7000000-0000-4000-8000-000000000012','Limoni di prova',2,'kg',122)) v(order_id,name,qty,unit,pos)
+cross join purchase_order_items i
+where i.order_id='14000000-0000-4000-8000-000000000011' and i.product_name='Zucchine'
+on conflict(id) do nothing;
+
+-- Blocco 2 Preparazione: tare, bilance «prova», tara abituale e ordine inventato PREP-CARD-13 per provare lordo/tara/netto.
+insert into company_tares (id,company_id,name,weight_kg,sort_order) values
+('a8000000-0000-4000-8000-000000000001','01000000-0000-4000-8000-000000000001','Cassetta',0.5,1),
+('a8000000-0000-4000-8000-000000000002','01000000-0000-4000-8000-000000000001','Cassa legno',1.2,2)
+on conflict(id) do nothing;
+insert into company_scales (id,company_id,name,sort_order,is_test) values
+('a8100000-0000-4000-8000-000000000001','01000000-0000-4000-8000-000000000001','Bil.1 prova',1,true),
+('a8100000-0000-4000-8000-000000000002','01000000-0000-4000-8000-000000000001','Banco prova',2,true)
+on conflict(id) do nothing;
+insert into product_preparation_defaults (company_id,product_id,tare_id) values
+('01000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002','a8000000-0000-4000-8000-000000000001')
+on conflict(company_id,product_id) do nothing;
+insert into purchase_orders (id,company_id,archive_id,supplier_record_id,relation_id,destination_location_id,number,status,sent_at,delivery_date,notes)
+select 'a7000000-0000-4000-8000-000000000013',o.company_id,o.archive_id,o.supplier_record_id,'15000000-0000-4000-8000-000000000001',o.destination_location_id,'PREP-CARD-13','inviato',now(),now()::date+1,'Ordine inventato: tara, bilance e tramogge'
+from purchase_orders o where o.id='14000000-0000-4000-8000-000000000011' on conflict(id) do nothing;
+insert into purchase_order_items (id,company_id,order_id,product_id,ordered_quantity,unit_code,purchase_quantity,purchase_unit_code,price_unit_code,product_name,product_code,created_at)
+select md5(v.order_id||v.name)::uuid,i.company_id,v.order_id::uuid,i.product_id,v.qty,v.unit,v.qty,v.unit,v.price,v.name,'PROVA-'||v.pos,now()+v.pos*interval '1 second'
+from (values
+('a7000000-0000-4000-8000-000000000013','Arance tara prova',10,'kg','kg',131),
+('a7000000-0000-4000-8000-000000000013','Kiwi tara prova',6,'kg','kg',132),
+('a7000000-0000-4000-8000-000000000013','Meloni tara prova',4,'pz','kg',133),
+('a7000000-0000-4000-8000-000000000013','Limoni tara prova',3,'kg','kg',134)) v(order_id,name,qty,unit,price,pos)
+cross join purchase_order_items i
+where i.order_id='14000000-0000-4000-8000-000000000011' and i.product_name='Zucchine'
+on conflict(id) do nothing;
+
+-- Disposizione del popup Preparazione: ordine inventato PREP-CARD-14 con un prodotto a peso, uno a numero venduto a kg e uno a cassa.
+insert into purchase_orders (id,company_id,archive_id,supplier_record_id,relation_id,destination_location_id,number,status,sent_at,delivery_date,notes)
+select 'a7000000-0000-4000-8000-000000000014',o.company_id,o.archive_id,o.supplier_record_id,'15000000-0000-4000-8000-000000000001',o.destination_location_id,'PREP-CARD-14','inviato',now(),now()::date+1,'Ordine inventato: disposizione del popup'
+from purchase_orders o where o.id='14000000-0000-4000-8000-000000000011' on conflict(id) do nothing;
+select set_config('app.customer_order_edit','on',true);
+insert into purchase_order_items (id,company_id,order_id,product_id,ordered_quantity,unit_code,purchase_quantity,purchase_unit_code,price_unit_code,product_name,product_code,created_at)
+select md5(v.order_id||v.name)::uuid,i.company_id,v.order_id::uuid,i.product_id,v.qty,v.unit,v.qty,v.unit,v.price,v.name,'PROVA-'||v.pos,now()+v.pos*interval '1 second'
+from (values
+('a7000000-0000-4000-8000-000000000014','Limoni',13,'kg','kg',141),
+('a7000000-0000-4000-8000-000000000014','Mele n/kg',20,'pz','kg',142),
+('a7000000-0000-4000-8000-000000000014','Fragole a cassa',3,'cassa','cassa',143),
+('a7000000-0000-4000-8000-000000000014','Pere di prova',8,'kg','kg',144)) v(order_id,name,qty,unit,price,pos)
+cross join purchase_order_items i
+where i.order_id='14000000-0000-4000-8000-000000000011' and i.product_name='Zucchine'
+on conflict(id) do nothing;
+
+-- Seconda copia (PREP-CARD-15) dello stesso ordine inventato, per ripetere la prova da zero.
+insert into purchase_orders (id,company_id,archive_id,supplier_record_id,relation_id,destination_location_id,number,status,sent_at,delivery_date,notes)
+select 'a7000000-0000-4000-8000-000000000015',o.company_id,o.archive_id,o.supplier_record_id,'15000000-0000-4000-8000-000000000001',o.destination_location_id,'PREP-CARD-15','inviato',now(),now()::date+1,'Ordine inventato: disposizione del popup'
+from purchase_orders o where o.id='14000000-0000-4000-8000-000000000011' on conflict(id) do nothing;
+select set_config('app.customer_order_edit','on',true);
+insert into purchase_order_items (id,company_id,order_id,product_id,ordered_quantity,unit_code,purchase_quantity,purchase_unit_code,price_unit_code,product_name,product_code,created_at)
+select md5(v.order_id||v.name)::uuid,i.company_id,v.order_id::uuid,i.product_id,v.qty,v.unit,v.qty,v.unit,v.price,v.name,'PROVA-'||v.pos+10,now()+v.pos*interval '1 second'
+from (values
+('a7000000-0000-4000-8000-000000000015','Limoni',13,'kg','kg',141),
+('a7000000-0000-4000-8000-000000000015','Mele n/kg',20,'pz','kg',142),
+('a7000000-0000-4000-8000-000000000015','Fragole a cassa',3,'cassa','cassa',143),
+('a7000000-0000-4000-8000-000000000015','Pere di prova',8,'kg','kg',144)) v(order_id,name,qty,unit,price,pos)
+cross join purchase_order_items i
+where i.order_id='14000000-0000-4000-8000-000000000011' and i.product_name='Zucchine'
+on conflict(id) do nothing;
+
+-- Seconda copia (PREP-CARD-16) dello stesso ordine inventato, per ripetere la prova da zero.
+insert into purchase_orders (id,company_id,archive_id,supplier_record_id,relation_id,destination_location_id,number,status,sent_at,delivery_date,notes)
+select 'a7000000-0000-4000-8000-000000000016',o.company_id,o.archive_id,o.supplier_record_id,'15000000-0000-4000-8000-000000000001',o.destination_location_id,'PREP-CARD-16','inviato',now(),now()::date+1,'Ordine inventato: disposizione del popup'
+from purchase_orders o where o.id='14000000-0000-4000-8000-000000000011' on conflict(id) do nothing;
+select set_config('app.customer_order_edit','on',true);
+insert into purchase_order_items (id,company_id,order_id,product_id,ordered_quantity,unit_code,purchase_quantity,purchase_unit_code,price_unit_code,product_name,product_code,created_at)
+select md5(v.order_id||v.name)::uuid,i.company_id,v.order_id::uuid,i.product_id,v.qty,v.unit,v.qty,v.unit,v.price,v.name,'PROVA-'||v.pos+20,now()+v.pos*interval '1 second'
+from (values
+('a7000000-0000-4000-8000-000000000016','Limoni',13,'kg','kg',141),
+('a7000000-0000-4000-8000-000000000016','Mele n/kg',20,'pz','kg',142),
+('a7000000-0000-4000-8000-000000000016','Fragole a cassa',3,'cassa','cassa',143),
+('a7000000-0000-4000-8000-000000000016','Pere di prova',8,'kg','kg',144)) v(order_id,name,qty,unit,price,pos)
+cross join purchase_order_items i
+where i.order_id='14000000-0000-4000-8000-000000000011' and i.product_name='Zucchine'
+on conflict(id) do nothing;
+
+-- Preparazione Blocco 3 «Da dove viene»: dati inventati. Spinaci con due lotti di due fornitori inventati, Bietole senza lotti, una riga «Aggiunto».
+SET LOCAL session_replication_role = replica;
+INSERT INTO supplier_records (id, buyer_company_id, archive_id, legal_name, city, province) VALUES
+('b3000000-0000-4000-8000-000000000001', '01000000-0000-4000-8000-000000000001', '05000000-0000-4000-8000-000000000001', 'Garbaglia Ortaggi', 'Latina', 'LT'),
+('b3000000-0000-4000-8000-000000000002', '01000000-0000-4000-8000-000000000001', '05000000-0000-4000-8000-000000000001', 'Agricola Belmonte', 'Fondi', 'LT')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO products (id, company_id, archive_id, code, description, category, danea_um) VALUES
+('b3000000-0000-4000-8000-000000000011', '01000000-0000-4000-8000-000000000001', '05000000-0000-4000-8000-000000000001', 'EX-SPI', 'Spinaci', 'Verdura', 'kg'),
+('b3000000-0000-4000-8000-000000000012', '01000000-0000-4000-8000-000000000001', '05000000-0000-4000-8000-000000000001', 'EX-BIE', 'Bietole', 'Verdura', 'kg'),
+('b3000000-0000-4000-8000-000000000021', '01000000-0000-4000-8000-000000000201', '05000000-0000-4000-8000-000000000201', 'AE-SPI', 'Spinaci', 'Verdura', 'kg'),
+('b3000000-0000-4000-8000-000000000022', '01000000-0000-4000-8000-000000000201', '05000000-0000-4000-8000-000000000201', 'AE-BIE', 'Bietole', 'Verdura', 'kg')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO product_supplier_links (id, company_id, product_id, supplier_record_id, is_preferred) VALUES
+('b3000000-0000-4000-8000-000000000031', '01000000-0000-4000-8000-000000000001', 'b3000000-0000-4000-8000-000000000011', 'b3000000-0000-4000-8000-000000000001', true),
+('b3000000-0000-4000-8000-000000000032', '01000000-0000-4000-8000-000000000001', 'b3000000-0000-4000-8000-000000000011', 'b3000000-0000-4000-8000-000000000002', false),
+('b3000000-0000-4000-8000-000000000033', '01000000-0000-4000-8000-000000000001', 'b3000000-0000-4000-8000-000000000012', 'b3000000-0000-4000-8000-000000000002', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO product_supplier_links (id, company_id, product_id, supplier_record_id, supplier_company_id, b2b_item_id, is_preferred) VALUES
+('b3000000-0000-4000-8000-000000000035', '01000000-0000-4000-8000-000000000201', 'b3000000-0000-4000-8000-000000000021', '09000000-0000-4000-8000-000000000211', '01000000-0000-4000-8000-000000000001', 'b3000000-0000-4000-8000-000000000011', false),
+('b3000000-0000-4000-8000-000000000036', '01000000-0000-4000-8000-000000000201', 'b3000000-0000-4000-8000-000000000022', '09000000-0000-4000-8000-000000000211', '01000000-0000-4000-8000-000000000001', 'b3000000-0000-4000-8000-000000000012', false)
+ON CONFLICT (id) DO NOTHING;
+-- Carichi inventati che danno origine ai due lotti di Spinaci (nessun movimento di magazzino).
+INSERT INTO goods_receipts (id, company_id, archive_id, order_id, supplier_record_id, location_id, number, status, received_at) VALUES
+('b3000000-0000-4000-8000-000000000051', '01000000-0000-4000-8000-000000000001', '05000000-0000-4000-8000-000000000001', '14000000-0000-4000-8000-000000000001', 'b3000000-0000-4000-8000-000000000001', '07000000-0000-4000-8000-000000000001', 'CAR-PROVA-B3-1', 'confermato', now() - interval '4 days'),
+('b3000000-0000-4000-8000-000000000052', '01000000-0000-4000-8000-000000000001', '05000000-0000-4000-8000-000000000001', '14000000-0000-4000-8000-000000000001', 'b3000000-0000-4000-8000-000000000002', '07000000-0000-4000-8000-000000000001', 'CAR-PROVA-B3-2', 'confermato', now() - interval '2 days')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO goods_receipt_items (id, company_id, receipt_id, product_id, verified_quantity, unit_code) VALUES
+('b3000000-0000-4000-8000-000000000061', '01000000-0000-4000-8000-000000000001', 'b3000000-0000-4000-8000-000000000051', 'b3000000-0000-4000-8000-000000000011', 30, 'kg'),
+('b3000000-0000-4000-8000-000000000062', '01000000-0000-4000-8000-000000000001', 'b3000000-0000-4000-8000-000000000052', 'b3000000-0000-4000-8000-000000000011', 20, 'kg')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO stock_lots (id, company_id, archive_id, product_id, location_id, goods_receipt_item_id, supplier_record_id, product_supplier_link_id, internal_code, producer_name, producer_lot_code, unit_code, initial_quantity, entered_at, status) VALUES
+('b3000000-0000-4000-8000-000000000071', '01000000-0000-4000-8000-000000000001', '05000000-0000-4000-8000-000000000001', 'b3000000-0000-4000-8000-000000000011', '07000000-0000-4000-8000-000000000001', 'b3000000-0000-4000-8000-000000000061', 'b3000000-0000-4000-8000-000000000001', 'b3000000-0000-4000-8000-000000000031', 'L-0412', 'Az. Agr. Garbaglia', 'GB-24-118', 'kg', 30, now() - interval '4 days', 'disponibile'),
+('b3000000-0000-4000-8000-000000000072', '01000000-0000-4000-8000-000000000001', '05000000-0000-4000-8000-000000000001', 'b3000000-0000-4000-8000-000000000011', '07000000-0000-4000-8000-000000000001', 'b3000000-0000-4000-8000-000000000062', 'b3000000-0000-4000-8000-000000000002', 'b3000000-0000-4000-8000-000000000032', 'L-0419', 'Soc. Agr. Belmonte', 'BM-0931', 'kg', 20, now() - interval '2 days', 'disponibile')
+ON CONFLICT (id) DO NOTHING;
+SET LOCAL session_replication_role = origin;
+-- Tre copie dello stesso ordine inventato (PREP-LOTTI-17/18/19): ogni prova consuma le righe.
+insert into purchase_orders (id,company_id,archive_id,supplier_record_id,relation_id,destination_location_id,number,status,sent_at,delivery_date,notes)
+select v.id::uuid,o.company_id,o.archive_id,o.supplier_record_id,o.relation_id,o.destination_location_id,v.number,'inviato',now(),now()::date+1,'Ordine inventato: da dove viene'
+from (values ('b3000000-0000-4000-8000-000000000041','PREP-LOTTI-17'),('b3000000-0000-4000-8000-000000000042','PREP-LOTTI-18'),('b3000000-0000-4000-8000-000000000043','PREP-LOTTI-19')) v(id,number)
+cross join purchase_orders o where o.id='14000000-0000-4000-8000-000200000001' on conflict(id) do nothing;
+select set_config('app.customer_order_edit','on',true);
+insert into purchase_order_items (id,company_id,order_id,product_id,product_supplier_link_id,ordered_quantity,unit_code,purchase_quantity,purchase_unit_code,price_unit_code,product_name,product_code,created_at)
+select md5(o.id||v.name)::uuid,'01000000-0000-4000-8000-000000000201',o.id::uuid,v.product_id::uuid,v.link_id::uuid,v.qty,'kg',v.qty,'kg','kg',v.name,v.code,now()+v.pos*interval '1 second'
+from (values
+('b3000000-0000-4000-8000-000000000021','b3000000-0000-4000-8000-000000000035',6,'Spinaci','AE-SPI',1),
+('b3000000-0000-4000-8000-000000000022','b3000000-0000-4000-8000-000000000036',4,'Bietole','AE-BIE',2)) v(product_id,link_id,qty,name,code,pos)
+cross join (values ('b3000000-0000-4000-8000-000000000041'),('b3000000-0000-4000-8000-000000000042'),('b3000000-0000-4000-8000-000000000043')) o(id)
+on conflict(id) do nothing;
+-- Riga «Aggiunto» dal fornitore (Cipolle dorate, 2 kg), inserita da un collaboratore dell'azienda d'esempio.
+insert into order_preparation_added_lines (id,order_id,company_id,product_id,product_name,product_code,requested_quantity,unit_code,price_unit_code,added_by)
+select md5(o.id||'aggiunto')::uuid,o.id::uuid,'01000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000030','Cipolle dorate','EX-CIP',2,'kg','kg',
+       (select m.user_id from company_members m where m.company_id='01000000-0000-4000-8000-000000000001' and m.status='attivo' and m.user_id is not null order by m.created_at limit 1)
+from (values ('b3000000-0000-4000-8000-000000000041'),('b3000000-0000-4000-8000-000000000042'),('b3000000-0000-4000-8000-000000000043')) o(id)
+on conflict(id) do nothing;
+
+-- Esporta file Danea: dati inventati. PREP-DANEA-21 già scaricato con il file (N. Danea 9001); PREP-DANEA-22 mai scaricato, con una riga «Aggiunto». Listino inventato.
+update products set price_unit_id='04cce10d-6c58-40b3-b26d-23b144272030'
+ where id in ('b3000000-0000-4000-8000-000000000011','b3000000-0000-4000-8000-000000000012','10000000-0000-4000-8000-000000000030') and price_unit_id is null;
+insert into product_prices (id,company_id,product_id,list_number,net_price) values
+('b4000000-0000-4000-8000-000000000001','01000000-0000-4000-8000-000000000001','b3000000-0000-4000-8000-000000000011',1,2.40),
+('b4000000-0000-4000-8000-000000000002','01000000-0000-4000-8000-000000000001','b3000000-0000-4000-8000-000000000012',1,1.90),
+('b4000000-0000-4000-8000-000000000003','01000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000030',1,1.10)
+on conflict (product_id,list_number) do nothing;
+insert into purchase_orders (id,company_id,archive_id,supplier_record_id,relation_id,destination_location_id,number,status,sent_at,delivery_date,notes)
+select v.id::uuid,o.company_id,o.archive_id,o.supplier_record_id,o.relation_id,o.destination_location_id,v.number,'bozza',now()-interval '1 day',now()::date+1,'Ordine inventato: esporta file Danea'
+from (values ('b4000000-0000-4000-8000-000000000021','PREP-DANEA-21'),('b4000000-0000-4000-8000-000000000022','PREP-DANEA-22')) v(id,number)
+cross join purchase_orders o where o.id='14000000-0000-4000-8000-000200000001' on conflict(id) do nothing;
+-- Le righe si inseriscono a ordine in bozza; subito dopo l'ordine risulta inviato.
+insert into purchase_order_items (id,company_id,order_id,product_id,product_supplier_link_id,ordered_quantity,unit_code,purchase_quantity,purchase_unit_code,price_unit_code,product_name,product_code,created_at)
+select md5(o.id||v.name)::uuid,'01000000-0000-4000-8000-000000000201',o.id::uuid,v.product_id::uuid,v.link_id::uuid,v.qty,'kg',v.qty,'kg','kg',v.name,v.code,now()+v.pos*interval '1 second'
+from (values
+('b3000000-0000-4000-8000-000000000021','b3000000-0000-4000-8000-000000000035',6,'Spinaci','AE-SPI',1),
+('b3000000-0000-4000-8000-000000000022','b3000000-0000-4000-8000-000000000036',4,'Bietole','AE-BIE',2)) v(product_id,link_id,qty,name,code,pos)
+cross join (values ('b4000000-0000-4000-8000-000000000021'),('b4000000-0000-4000-8000-000000000022')) o(id)
+on conflict(id) do nothing;
+update purchase_orders set status='inviato' where id in ('b4000000-0000-4000-8000-000000000021','b4000000-0000-4000-8000-000000000022') and status='bozza';
+insert into order_preparation_added_lines (id,order_id,company_id,product_id,product_name,product_code,requested_quantity,unit_code,price_unit_code,added_by)
+select 'b4000000-0000-4000-8000-000000000031','b4000000-0000-4000-8000-000000000022','01000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000030','Cipolle dorate','EX-CIP',2,'kg','kg',
+       (select m.user_id from company_members m where m.company_id='01000000-0000-4000-8000-000000000001' and m.status='attivo' and m.user_id is not null order by m.created_at limit 1)
+on conflict(id) do nothing;
+update purchase_orders set danea_exported_at=now()-interval '20 hours', danea_number=9001, danea_number_seller_id='01000000-0000-4000-8000-000000000001'
+ where id='b4000000-0000-4000-8000-000000000021' and danea_exported_at is null;
+insert into danea_order_download_state (order_id,company_id,last_at,kind,actor_user_id,content_signature,incomplete,legacy)
+select 'b4000000-0000-4000-8000-000000000021','01000000-0000-4000-8000-000000000001',now()-interval '20 hours','file','00000000-0000-4000-8000-000000000001',
+       public._danea_order_content_signature('b4000000-0000-4000-8000-000000000021','01000000-0000-4000-8000-000000000001'),false,false
+on conflict(order_id) do nothing;
+
+-- Matita e X: example data confined to this draft. No real customers or deliveries.
+INSERT INTO addresses(id,customer_record_id,label,address_line,postal_code,city,province) VALUES
+('b5000000-0000-4000-8000-000000000001','08000000-0000-4000-8000-000000000201','Deposito esempio','Via dei Girasoli 18','00100','Roma','RM'),
+('b5000000-0000-4000-8000-000000000002','08000000-0000-4000-8000-000000000201','Cucina esempio','Via del Mercato 7','00040','Frascati','RM') ON CONFLICT(id) DO NOTHING;
+INSERT INTO customer_destinations(id,seller_company_id,customer_record_id,address_id,label,status) VALUES
+('b5000000-0000-4000-8000-000000000011','01000000-0000-4000-8000-000000000001','08000000-0000-4000-8000-000000000201','b5000000-0000-4000-8000-000000000001','Deposito esempio','attivo'),
+('b5000000-0000-4000-8000-000000000012','01000000-0000-4000-8000-000000000001','08000000-0000-4000-8000-000000000201','b5000000-0000-4000-8000-000000000002','Cucina esempio','attivo') ON CONFLICT(id) DO NOTHING;
+INSERT INTO purchase_orders(id,company_id,archive_id,supplier_record_id,relation_id,destination_location_id,number,status,sent_at,delivery_date,delivery_time_from,delivery_time_to,delivery_address_text,danea_exported_at,danea_number,danea_number_seller_id)
+SELECT 'b5000000-0000-4000-8000-000000000023',o.company_id,o.archive_id,o.supplier_record_id,o.relation_id,o.destination_location_id,'PREP-AZIONI-ANNULLA','inviato',now(),current_date+1,'07:30','08:00','Via esempio 1, Roma',now(),99001,'01000000-0000-4000-8000-000000000001' FROM purchase_orders o WHERE o.id='b4000000-0000-4000-8000-000000000021' ON CONFLICT(id) DO NOTHING;
+INSERT INTO purchase_orders(id,company_id,archive_id,supplier_record_id,relation_id,destination_location_id,number,status,sent_at,delivery_date)
+SELECT v.id::uuid,o.company_id,o.archive_id,o.supplier_record_id,o.relation_id,o.destination_location_id,v.number,'inviato',now(),current_date+1 FROM purchase_orders o CROSS JOIN (VALUES ('b5000000-0000-4000-8000-000000000024','PREP-AZIONI-IN-CONSEGNA'),('b5000000-0000-4000-8000-000000000025','PREP-AZIONI-CONSEGNATO')) v(id,number) WHERE o.id='b4000000-0000-4000-8000-000000000021' ON CONFLICT(id) DO NOTHING;
+INSERT INTO supplier_delivery_documents(id,source,external_id,seller_company_id,buyer_company_id,doc_type,purchase_order_id,link_status,in_carico_at,consegna_stato,consegna_at)
+VALUES
+('b5000000-0000-4000-8000-000000000034','example','PREP-AZIONI-DDT-24','01000000-0000-4000-8000-000000000001','01000000-0000-4000-8000-000000000201','ddt','b5000000-0000-4000-8000-000000000024','collegato',now(),'non_consegnato',null),
+('b5000000-0000-4000-8000-000000000035','example','PREP-AZIONI-DDT-25','01000000-0000-4000-8000-000000000001','01000000-0000-4000-8000-000000000201','ddt','b5000000-0000-4000-8000-000000000025','collegato',now(),'consegnato',now()) ON CONFLICT(id) DO NOTHING;
+
+INSERT INTO danea_stations(id,company_id,name,username,password_hash,password_salt,allowed_uses,archive_id) VALUES ('b5000000-0000-4000-8000-000000000041','01000000-0000-4000-8000-000000000001','Postazione esempio azioni ordine','prep-actions-example','9b956423a5ca74c6f2b716f184539cd3096afc114e7824f7fb3ef6423a04def7','523c7ddffaf2daf62b476aacd44a47cd',ARRAY['ordini'],'05000000-0000-4000-8000-000000000001') ON CONFLICT(id) DO NOTHING;
+
+-- Bilance vere (dati inventati): una per l'azienda di prova e una per una seconda azienda, per provare la porta /api/public/bilance/peso.
+-- Le chiavi non stanno qui: si creano da Impostazioni › Bilance.
+insert into company_scales (id,company_id,name,sort_order,is_test) values
+('a8100000-0000-4000-8000-000000000011','01000000-0000-4000-8000-000000000001','Bizerba 1',0,false),
+('a8100000-0000-4000-8000-000000000012','01000000-0000-4000-8000-000000000002','Bizerba B',0,false)
+on conflict(id) do nothing;
+
+-- Preparazione divisa per giorno: ordini inventati per ogni caso (in ritardo, oggi, senza data, domani, giorni successivi). Date relative al giorno dell'azienda.
+insert into purchase_orders (id,company_id,archive_id,supplier_record_id,relation_id,destination_location_id,number,status,sent_at,delivery_date,delivery_time_from,delivery_time_to,notes)
+select v.id::uuid,o.company_id,o.archive_id,o.supplier_record_id,o.relation_id,o.destination_location_id,v.number,'bozza',now()-interval '3 days',
+       case when v.days is null then null else (now() at time zone 'Europe/Rome')::date + v.days end, v.t_from::time, v.t_to::time,'Ordine inventato: giorni di consegna'
+from (values
+ ('b6000000-0000-4000-8000-000000000031','PREP-GIORNI-31',-2,'07:00','07:30'),
+ ('b6000000-0000-4000-8000-000000000032','PREP-GIORNI-32',0,'09:00','09:30'),
+ ('b6000000-0000-4000-8000-000000000033','PREP-GIORNI-33',0,'06:30','07:00'),
+ ('b6000000-0000-4000-8000-000000000034','PREP-GIORNI-34',null,null,null),
+ ('b6000000-0000-4000-8000-000000000035','PREP-GIORNI-35',1,'07:30','08:00'),
+ ('b6000000-0000-4000-8000-000000000036','PREP-GIORNI-36',3,'08:00','08:30'),
+ ('b6000000-0000-4000-8000-000000000037','PREP-GIORNI-37',3,'06:00','06:30')) v(id,number,days,t_from,t_to)
+cross join purchase_orders o where o.id='14000000-0000-4000-8000-000200000001' on conflict(id) do nothing;
+insert into purchase_order_items (id,company_id,order_id,product_id,product_supplier_link_id,ordered_quantity,unit_code,purchase_quantity,purchase_unit_code,price_unit_code,product_name,product_code,created_at)
+select md5(o.id||v.name)::uuid,'01000000-0000-4000-8000-000000000201',o.id::uuid,v.product_id::uuid,v.link_id::uuid,v.qty,'kg',v.qty,'kg','kg',v.name,v.code,now()+v.pos*interval '1 second'
+from (values
+('b3000000-0000-4000-8000-000000000021','b3000000-0000-4000-8000-000000000035',6,'Spinaci','AE-SPI',1),
+('b3000000-0000-4000-8000-000000000022','b3000000-0000-4000-8000-000000000036',4,'Bietole','AE-BIE',2)) v(product_id,link_id,qty,name,code,pos)
+cross join (values ('b6000000-0000-4000-8000-000000000031'),('b6000000-0000-4000-8000-000000000032'),('b6000000-0000-4000-8000-000000000033'),('b6000000-0000-4000-8000-000000000034'),('b6000000-0000-4000-8000-000000000035'),('b6000000-0000-4000-8000-000000000036'),('b6000000-0000-4000-8000-000000000037')) o(id)
+on conflict(id) do nothing;
+update purchase_orders set status='inviato' where id::text like 'b6000000-0000-4000-8000-0000000000%' and status='bozza';
+
+-- Popup a un tocco: altre due bilance vere e tre tare inventate, per provare una/due/tre bilance e cinque tare. Le chiavi si creano dalle Impostazioni.
+insert into company_scales (id,company_id,name,sort_order,is_test) values
+('a8100000-0000-4000-8000-000000000013','01000000-0000-4000-8000-000000000001','Bizerba 2',0,false),
+('a8100000-0000-4000-8000-000000000014','01000000-0000-4000-8000-000000000001','Bizerba 3',0,false)
+on conflict do nothing;
+insert into company_tares (id,company_id,name,weight_kg,sort_order) values
+('a8000000-0000-4000-8000-000000000003','01000000-0000-4000-8000-000000000001','Plateau',0.3,3),
+('a8000000-0000-4000-8000-000000000004','01000000-0000-4000-8000-000000000001','Cassa plast.',0.8,4),
+('a8000000-0000-4000-8000-000000000005','01000000-0000-4000-8000-000000000001','Bins',2.5,5)
+on conflict do nothing;

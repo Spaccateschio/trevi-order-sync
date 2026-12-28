@@ -19,7 +19,11 @@
  * - Ordine righe <Rows>: al primo scarico alfabetico per descrizione (italiano,
  *   maiuscole/minuscole ignorate), a parità per codice. Nei riscarichi le righe
  *   restano nell'ordine con cui erano state inviate.
- * - Filtri di Danea (firstdate/lastdate/firstnum/lastnum) applicati.
+ * - Date del documento = giorno di consegna; se manca, la data di invio dell'ordine.
+ *   Nelle note «Consegna richiesta: …» e «Ordine ricevuto il …». Riscarichi nel
+ *   formato storico: Date = data di invio e note come prima.
+ * - Filtri di Danea (firstdate/lastdate/firstnum/lastnum) applicati; il filtro
+ *   per date usa sempre la data di invio, così le consegne future non restano fuori.
  * - Destinazione: se il locale del cliente è abbinato a una destinazione Danea
  *   del fornitore, il documento porta DeliveryName/Address/Postcode/City/Province
  *   copiati dalla scheda senza ritocchi; per la sede nessun Delivery*. Locale non
@@ -57,6 +61,11 @@ export type DaneaOrderLine = {
   vat_code: string | null;
   vat_perc: number | string | null;
   notes: string | null;
+  /** Riga lavorata in Preparazione: `quantity`/`unit` sono il preparato, qui resta l'ordinato dal cliente. */
+  ordered_quantity?: number | string | null;
+  ordered_unit?: string | null;
+  /** Riga «Aggiunto» in Preparazione: non è una riga dell'ordine del cliente. */
+  added?: boolean;
   /** Prezzo registrato allo scarico (listino in vigore): se presente sostituisce `price`. */
   export_price?: DaneaExportPrice | null;
 };
@@ -101,6 +110,16 @@ export type DaneaOrderCandidate = {
   danea_number?: number | null;
   /** Già scaricato in precedenza dalla stessa postazione (riscarico richiesto da Danea). */
   already_exported?: boolean;
+  /** false = scaricato con la regola unica delle righe: il riscarico senza modifiche resta nel formato del primo scarico. */
+  legacy_format?: boolean | null;
+  /** Ultimo scarico (file o automatico) e stato rispetto al contenuto attuale: solo per i riepiloghi. */
+  downloaded_at?: string | null;
+  download_kind?: "file" | "automatico" | null;
+  downloaded_by?: string | null;
+  needs_redownload?: boolean;
+  /** Preparazione iniziata e non conclusa («DA COMPLETARE»). */
+  incomplete?: boolean;
+  archive_id?: string | null;
   sent_at: string | null;
   order_date: string | null;
   delivery_date: string | null;
@@ -301,6 +320,37 @@ export function daneaOrderedNote(line: Pick<DaneaOrderLine, "quantity" | "unit">
   return `${fmtNum(q)} ${unit}`;
 }
 
+/**
+ * Prefisso di una riga con la regola unica: riga aggiunta dal fornitore, riga lavorata
+ * («ordinato 9 kg» accanto alla quantità preparata) oppure riga non toccata (forma breve di sempre).
+ */
+export function daneaPreparedNote(
+  line: Pick<DaneaOrderLine, "quantity" | "unit" | "ordered_quantity" | "ordered_unit" | "added">,
+): string | null {
+  if (line.added) return "Aggiunto in preparazione";
+  const q = toNum(line.ordered_quantity);
+  if (q === null) return daneaOrderedNote(line);
+  const unit = line.ordered_unit?.trim();
+  return q > 0 && unit ? `ordinato ${fmtNum(q)} ${unit}` : null;
+}
+
+/** Riscarico nel formato storico: righe nell'ordine d'invio, nessun prefisso. */
+const isLegacyReexport = (order: Pick<DaneaOrderCandidate, "already_exported" | "legacy_format">) =>
+  order.already_exported === true && order.legacy_format !== false;
+
+const itDay = (iso: string) => {
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+};
+
+/** Data del documento: giorno di consegna, altrimenti data di invio. Nei riscarichi storici resta la data di invio. */
+export function daneaDocumentDate(
+  order: Pick<DaneaOrderCandidate, "order_date" | "delivery_date" | "already_exported" | "legacy_format">,
+): string | null {
+  if (isLegacyReexport(order)) return order.order_date;
+  return order.delivery_date && /^\d{4}-\d{2}-\d{2}$/.test(order.delivery_date) ? order.delivery_date : order.order_date;
+}
+
 function footNotes(order: DaneaOrderCandidate): string | null {
   const parts: string[] = [];
   if (order.delivery_date) {
@@ -310,6 +360,10 @@ function footNotes(order: DaneaOrderCandidate): string | null {
         ? ` ${(order.delivery_time_from ?? "").slice(0, 5)}–${(order.delivery_time_to ?? "").slice(0, 5)}`
         : "";
     parts.push(`Consegna richiesta: ${d}/${m}/${y}${time}`);
+  }
+  // Il documento porta il giorno di consegna: la data in cui l'ordine è arrivato resta leggibile nelle note.
+  if (!isLegacyReexport(order) && order.order_date && /^\d{4}-\d{2}-\d{2}$/.test(order.order_date)) {
+    parts.push(`Ordine ricevuto il ${itDay(order.order_date)}`);
   }
   if (order.delivery_address_text) parts.push(`Luogo di consegna: ${order.delivery_address_text}`);
   // Locale non abbinato e nessun testo sull'ordine: il luogo resta almeno nelle note.
@@ -391,20 +445,21 @@ function documentXml(order: DaneaOrderCandidate): string {
     x += el("DeliveryProvince", delivery.province, i);
   }
   x += el("DocumentType", "C", i);
-  x += el("Date", order.order_date, i);
+  x += el("Date", daneaDocumentDate(order), i);
   x += el("Number", daneaDocumentNumber(order), i);
   x += el("InternalComment", `Ordine Trevi Fruit ${order.number ?? order.order_id}`, i);
   x += el("FootNotes", footNotes(order), i);
   x += `${i}<Rows>\n`;
   const r = "          ";
   // Riscarichi: ordine righe invariato; primo scarico: righe in ordine alfabetico.
-  const rows = order.already_exported === true ? order.lines : daneaSortedLines(order.lines);
+  const legacy = isLegacyReexport(order);
+  const rows = legacy ? order.lines : daneaSortedLines(order.lines);
   for (const line of rows) {
     const decision = line.export_price
-      ? daneaExportLineDecision(line.export_price, { quantity: line.quantity, unit: line.unit, reexport: order.already_exported === true })
+      ? daneaExportLineDecision(line.export_price, { quantity: line.quantity, unit: line.unit, reexport: legacy })
       : daneaLinePrice(line);
     // Riscarichi: nessun prefisso, l'XML resta identico a quello già inviato.
-    const ordered = order.already_exported === true ? null : daneaOrderedNote(line);
+    const ordered = legacy ? null : daneaPreparedNote(line);
     // Nota del cliente: al massimo 120 caratteri con «…» (intera in Hub). Regola uguale per primo scarico e riscarichi,
     // così l'XML di un ordine resta sempre identico a quello già inviato.
     const notes = [ordered, daneaCustomerNote(line.notes).text, decision.note].filter(Boolean).join(" – ");
