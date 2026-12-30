@@ -674,11 +674,17 @@ export function withDaneaState(bundle: PreparationBundle, rows: unknown): Prepar
     }),
   };
 }
-/** «DA COMPLETARE»: ordine «In lavorazione», cioè iniziato e non ancora pronto. Solo un avviso. */
+/**
+ * «DA COMPLETARE»: ordine iniziato davvero (preso o con una riga lavorata) e non ancora pronto.
+ * Il solo scarico Danea porta l'ordine «In preparazione» ma non mette il timbro. Solo un avviso.
+ */
 export function preparationToComplete(
   order: Pick<PreparationOrder, "stage" | "readyAt" | "hasDdt" | "assignedMemberId" | "lines">,
 ) {
-  return preparationStage(order) === "in_lavorazione";
+  return (
+    preparationStage(order) === "in_lavorazione" &&
+    (Boolean(order.assignedMemberId) || order.lines.some((line) => line.state !== "pending"))
+  );
 }
 /** Tab «Da inviare a Danea»: pronti non ancora scaricati e ordini «Da riscaricare». */
 export function preparationToSendDanea(
